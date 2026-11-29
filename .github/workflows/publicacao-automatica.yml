@@ -1,0 +1,81 @@
+# Publicação automática: todo PR aberto pela conta do Leandro (os agentes usam essa conta)
+# é publicado sozinho se passar no build e nas checagens. Para segurar um PR, ponha a
+# etiqueta "nao-publicar" ou abra como rascunho (draft).
+name: Publicação automática
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+concurrency:
+  group: publicacao-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checagens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Build (o mesmo da Vercel)
+        run: npm run build
+      - name: Checagens de publicação
+        run: node scripts/checar-publicacao.mjs origin/${{ github.base_ref }}
+
+  publicar:
+    needs: checagens
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.draft == false &&
+      !contains(github.event.pull_request.labels.*.name, 'nao-publicar')
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - name: Merge (squash)
+        id: merge
+        run: |
+          sha=$(gh api -X PUT "repos/$REPO/pulls/$PR/merge" \
+            -f merge_method=squash -f sha="$HEAD_SHA" --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" || echo "Branch $BRANCH já tinha sido apagada."
+          echo "PR #$PR publicado no commit $sha."
+      - name: Esperar o deploy da Vercel
+        env:
+          SHA: ${{ steps.merge.outputs.sha }}
+        run: |
+          for i in $(seq 1 60); do
+            estado=$(gh api "repos/$REPO/commits/$SHA/status" --jq .state)
+            total=$(gh api "repos/$REPO/commits/$SHA/status" --jq .total_count)
+            echo "Tentativa $i: estado=$estado ($total status)"
+            if [ "$total" != "0" ] && [ "$estado" = "success" ]; then echo "Deploy da Vercel ok."; exit 0; fi
+            if [ "$estado" = "failure" ] || [ "$estado" = "error" ]; then
+              gh issue create -R "$REPO" --title "Deploy da Vercel falhou depois do PR #$PR" \
+                --body "O PR #$PR passou nas checagens e foi publicado (commit $SHA), mas o deploy de produção da Vercel falhou. A versão anterior do site continua no ar. Os agentes leem esta issue na próxima execução."
+              exit 1
+            fi
+            sleep 15
+          done
+          gh issue create -R "$REPO" --title "Deploy da Vercel não respondeu depois do PR #$PR" \
+            --body "Depois de 15 minutos o commit $SHA ainda não tinha status de deploy da Vercel. Confira o painel da Vercel."
+          exit 1
