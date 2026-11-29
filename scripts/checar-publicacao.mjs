@@ -19,7 +19,8 @@ for (const arq of arquivos) {
   if (/\.(csv|xlsx|xls|tsv)$/i.test(arq)) erros.push(`Dados: planilha no PR (${arq}). Planilhas de vendas/anúncios ficam só no time-marketing.`);
 }
 const proibidos = /\b(KENP|ACOS)\b|Royalties Estimator|catalogo_vendas|dados\/(kdp|anuncios)\//;
-const adicionadas = git('diff', '-U0', `${base}...HEAD`).split('\n')
+// Este próprio arquivo contém a lista de termos proibidos, então fica fora da varredura.
+const adicionadas = git('diff', '-U0', `${base}...HEAD`, '--', '.', ':(exclude)scripts/checar-publicacao.mjs').split('\n')
   .filter((l) => l.startsWith('+') && !l.startsWith('+++'));
 for (const linha of adicionadas) {
   if (proibidos.test(linha)) erros.push(`Dados: termo de vendas/anúncios no PR: ${linha.slice(0, 160)}`);
