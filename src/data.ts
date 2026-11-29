@@ -4,6 +4,86 @@ import { articlesData } from "./articlesData";
 export const booksData: Book[] = [
   // IA & Agentes
   {
+    id: "practical-llm-engineering-python",
+    title: "Practical LLM Engineering with Python",
+    category: "ia",
+    asin: "B0GZY8NM3L",
+    description: "Build AI agents, RAG pipelines, MCP servers, and production AI applications with Python.",
+    lang: "Inglês",
+    coverEmoji: "🐍",
+    link: "https://www.amazon.com/dp/B0GZY8NM3L"
+  },
+  {
+    id: "vibe-coding-starter-kit",
+    title: "Vibe Coding Starter Kit",
+    category: "ia",
+    asin: "B0GMDTZ36L",
+    description: "Turn ideas into 3 real apps in one weekend using AI, Cursor and ChatGPT, with no coding required.",
+    lang: "Inglês",
+    coverEmoji: "🚀",
+    link: "https://www.amazon.com/dp/B0GMDTZ36L"
+  },
+  {
+    id: "mastering-mcp",
+    title: "Mastering the Model Context Protocol (MCP)",
+    category: "ia",
+    asin: "B0F6569VCX",
+    description: "19+ practical projects to integrate LLMs with data and tools through MCP.",
+    lang: "Inglês",
+    coverEmoji: "🔌",
+    link: "https://www.amazon.com/dp/B0F6569VCX"
+  },
+  {
+    id: "pydantic-ai-production",
+    title: "Pydantic AI in Production",
+    category: "ia",
+    asin: "B0FK3BZ7QJ",
+    description: "Building robust LLM agents for enterprise with Pydantic AI.",
+    lang: "Inglês",
+    coverEmoji: "🧩",
+    link: "https://www.amazon.com/dp/B0FK3BZ7QJ"
+  },
+  {
+    id: "python-ai-newbies",
+    title: "Python AI for Newbies",
+    category: "ia",
+    asin: "B0DZQXTPG5",
+    description: "A beginner-friendly first step into artificial intelligence with Python.",
+    lang: "Inglês",
+    coverEmoji: "🌱",
+    link: "https://www.amazon.com/dp/B0DZQXTPG5"
+  },
+  {
+    id: "vector-databases-genai",
+    title: "Vector Databases for Generative AI",
+    category: "dados",
+    asin: "B0FH35DYNJ",
+    description: "Build RAG apps in 48 hours with vector databases.",
+    lang: "Inglês",
+    coverEmoji: "🗂️",
+    link: "https://www.amazon.com/dp/B0FH35DYNJ"
+  },
+  {
+    id: "domine-o-dax",
+    title: "Domine o DAX: Seu Guia Completo para a Sintaxe de Funções no Power BI",
+    category: "dados",
+    asin: "B0DB8G6BCZ",
+    description: "Guia completo da sintaxe de funções DAX no Power BI.",
+    lang: "Português",
+    coverEmoji: "📊",
+    link: "https://www.amazon.com.br/dp/B0DB8G6BCZ"
+  },
+  {
+    id: "estruturas-dados-algoritmos-python",
+    title: "Dominando Estruturas de Dados e Algoritmos com Python",
+    category: "dados",
+    asin: "B0DXRS8V56",
+    description: "Estruturas de dados e algoritmos explicados na prática com Python.",
+    lang: "Português",
+    coverEmoji: "🧮",
+    link: "https://www.amazon.com.br/dp/B0DXRS8V56"
+  },
+  {
     id: "harness-engineering-ai-coding-agents",
     title: "Harness Engineering for AI Coding Agents",
     category: "ia",
@@ -65,14 +145,14 @@ export const booksData: Book[] = [
     link: "https://www.amazon.com/dp/B0FLKKVY46"
   },
   {
-    id: "ai-automation-n8n",
-    title: "AI Automation with n8n",
+    id: "n8n-automation-mastery",
+    title: "n8n Automation Mastery: The Ultimate Guide to Workflow Automation and AI Agents",
     category: "ia",
-    asin: "B0DZWG9XGW",
-    description: "Guia prático para automatizar tarefas corporativas repetitivas, integrando LLMs e fluxos de dados em produção.",
+    asin: "B0FNYMXNKK",
+    description: "A practical guide to workflow automation and AI agents with n8n.",
     lang: "Inglês",
     coverEmoji: "⚙️",
-    link: "https://www.amazon.com/dp/B0DZWG9XGW"
+    link: "https://www.amazon.com/dp/B0FNYMXNKK"
   },
   {
     id: "ai-employees",
@@ -259,14 +339,14 @@ export const booksData: Book[] = [
     link: "https://www.amazon.com/dp/B0F6MLW1WX"
   },
   {
-    id: "essential-n8n",
-    title: "Essential n8n Playbook",
+    id: "automate-anything-ai-agents",
+    title: "Automate Anything with AI Agents: 50 Powerful Workflows for Business Growth",
     category: "automacao",
-    asin: "B0F36KWF8N",
-    description: "Aprenda lógica de workflows de dados, tratamento de erros avançados e integrações webhook no orquestrador n8n.",
+    asin: "B0DYGH9YYR",
+    description: "50 ready-to-adapt AI agent workflows for business growth.",
     lang: "Inglês",
-    coverEmoji: "📔",
-    link: "https://www.amazon.com/dp/B0F36KWF8N"
+    coverEmoji: "🔁",
+    link: "https://www.amazon.com/dp/B0DYGH9YYR"
   },
   {
     id: "vector-dbs-es",
