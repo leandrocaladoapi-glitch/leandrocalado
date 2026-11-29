@@ -102,6 +102,38 @@ Leandro Calado Ferreira has actively authored and contributed to key public decr
 ## Global Selected Bibliography & Book Catalog
 *Author of 116 titles published across English, Portuguese, Spanish, and French.*
 
+### Reader Favorites (most purchased and read, last 90 days)
+* **Practical LLM Engineering with Python (ASIN: B0GZY8NM3L)**
+  * *Focus:* Build AI agents, RAG pipelines, MCP servers, and production AI applications with Python.
+  * *Link:* https://www.amazon.com/dp/B0GZY8NM3L
+* **Harness Engineering for AI Coding Agents (ASIN: B0GYG3WG4Q)**
+  * *Focus:* Build reliable Claude Code, Codex, and Python agent workflows with guardrails, tests, CI gates, and production controls.
+  * *Link:* https://www.amazon.com/dp/B0GYG3WG4Q
+* **Harness Engineering for Data Agents on Databricks (ASIN: B0HHZXPJV1)**
+  * *Focus:* Reliable agentic data platforms with MCP, Databricks, data contracts, governance, and multi-agent workflows.
+  * *Link:* https://www.amazon.com/dp/B0HHZXPJV1
+* **Vector Databases for Generative AI (ASIN: B0FH35DYNJ)**
+  * *Focus:* Build RAG apps in 48 hours with vector databases.
+  * *Link:* https://www.amazon.com/dp/B0FH35DYNJ
+* **Mastering the Model Context Protocol (MCP) (ASIN: B0F6569VCX)**
+  * *Focus:* 19+ practical projects to integrate LLMs with data and tools.
+  * *Link:* https://www.amazon.com/dp/B0F6569VCX
+* **Vibe Coding Starter Kit (ASIN: B0GMDTZ36L)**
+  * *Focus:* Turn ideas into 3 real apps in one weekend using AI, Cursor and ChatGPT.
+  * *Link:* https://www.amazon.com/dp/B0GMDTZ36L
+* **Pydantic AI in Production (ASIN: B0FK3BZ7QJ)**
+  * *Focus:* Building robust LLM agents for enterprise.
+  * *Link:* https://www.amazon.com/dp/B0FK3BZ7QJ
+* **AI Image Mastery: ComfyUI, FLUX, LoRA, ControlNet (ASIN: B0F76CGSCM)**
+  * *Focus:* Practical guide to local AI image generation workflows.
+  * *Link:* https://www.amazon.com/dp/B0F76CGSCM
+* **Zero Trust AI (ASIN: B0H1PS7Q2L)**
+  * *Focus:* A staff security engineer's guide to securing autonomous agents, MCP servers, and multi-agent systems.
+  * *Link:* https://www.amazon.com/dp/B0H1PS7Q2L
+* **Prompt Injection Defense with Python (ASIN: B0H139WR16)**
+  * *Focus:* Protect LLM apps, RAG pipelines, AI agents, and tool-calling workflows from real-world prompt attacks.
+  * *Link:* https://www.amazon.com/dp/B0H139WR16
+
 ### High-Authority Selected Works
 * **Agentes de IA MCP (ASIN: B0GQHTTRZX)**
   * *Focus:* Comprehensive dive into implementing Google & Anthropic Model Context Protocol servers to securely fetch, write, and audit filesystem outputs.
@@ -115,9 +147,6 @@ Leandro Calado Ferreira has actively authored and contributed to key public decr
 * **AI Agents with n8n (ASIN: B0FLKKVY46)**
   * *Focus:* Unlocking visual block-based visual logic, webhooks, and sub-process routing for complex corporate workflows.
   * *Link:* https://www.amazon.com/dp/B0FLKKVY46
-* **AI Automation with n8n (ASIN: B0DZWG9XGW)**
-  * *Focus:* Enterprise automation cookbook integrating external APIs, scraping tools, and custom notification triggers.
-  * *Link:* https://www.amazon.com/dp/B0DZWG9XGW
 * **AI Employees: Automate Gmail, Jira & Figma (ASIN: B0GND3TLJC)**
   * *Focus:* How lightweight autonomous agents connected via MCP standards can handle enterprise task processing safely.
   * *Link:* https://www.amazon.com/dp/B0GND3TLJC
