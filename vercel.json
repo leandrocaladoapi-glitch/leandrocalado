@@ -101,6 +101,10 @@
       "destination": "/harness-engineering/openai-wikimedia-rogue-agents.html"
     },
     {
+      "source": "/harness-engineering/archived-mcp-servers-ai-coding-agents",
+      "destination": "/harness-engineering/archived-mcp-servers-ai-coding-agents.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
