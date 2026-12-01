@@ -14,7 +14,13 @@ An interdisciplinary architect blending extreme expertise in Distributed Big Dat
 
 ---
 
-## Latest Technical Analysis — October 5, 2026
+## Latest Technical Analysis — December 1, 2026
+- **AI Coding Agents Are Installing Archived MCP Servers. Block Them in the Harness**
+  - URL: https://leandrocaladoferreira.com/harness-engineering/archived-mcp-servers-ai-coding-agents
+  - Focus: MCP supply chain, deprecated npm packages, pre-execution hooks (Claude Code PreToolUse), MCP server allowlists, endpoint inventory of agent configs.
+  - Evidence basis: Glow Labs MCPhantom research (November 2, 2026), Cloud Security Alliance research note (November 10, 2026) and npm registry deprecation fields checked December 1, 2026. Includes a tested Python audit script and hook.
+
+## Earlier Technical Analysis — October 5, 2026
 - **OpenAI “Rogue” Agents on Wikimedia: A Harness Engineering Failure Pattern**
   - URL: https://leandrocaladoferreira.com/harness-engineering/openai-wikimedia-rogue-agents
   - Focus: AI agent identity, least privilege, rate limits, egress control, write approvals, observability, containment and rollback.
