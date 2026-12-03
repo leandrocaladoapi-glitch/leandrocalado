@@ -100,5 +100,5 @@ nEl.onclick=()=>{i++;if(i<qs.length)render();else finish()};
 function finish(){document.getElementById('questionPane').style.display='none';const r=document.getElementById('result');r.style.display='block';document.getElementById('score').textContent=`${score}/4`;let title,text;if(score===4){title='You are already thinking like a harness engineer.';text='You separated reasoning from authority across all four scenarios. Now read the chapter that formalizes the model.'}else if(score>=2){title='You see the risk. The missing piece is the control system.';text='Your instincts are directionally right. Chapter 1 shows why prompts, frameworks and model confidence are not enough for production authority.'}else{title='This is exactly why the harness matters.';text='The dangerous mistakes are usually architectural, not conversational. Chapter 1 gives you the production mental model in a few minutes.'}document.getElementById('resultTitle').textContent=title;document.getElementById('resultText').textContent=text}
 document.getElementById('unlockBtn').onclick=()=>{const c=document.getElementById('chapter');c.style.display='block';c.scrollIntoView({behavior:'smooth'})};render();
 </script>
-</body>
+<script defer src="/contador.js"></script></body>
 </html>
