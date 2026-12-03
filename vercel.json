@@ -29,6 +29,10 @@
       "destination": "/ai-agent-reliability/recovering-agent-after-timeout.html"
     },
     {
+      "source": "/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout",
+      "destination": "/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout.html"
+    },
+    {
       "source": "/images/harness-data-agents-databricks-cover.webp",
       "destination": "/images/harness-data-agents-databricks-cover.jpg"
     },
