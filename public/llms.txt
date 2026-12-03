@@ -278,3 +278,5 @@ Book in preparation; no Amazon listing yet. Free deterministic Python incident l
 - Why Retries Create Duplicate Agent Actions: https://leandrocaladoferreira.com/ai-agent-reliability/retries-duplicate-agent-actions
 - A Python Evaluation Dataset for Agent Tool Contracts: https://leandrocaladoferreira.com/ai-agent-reliability/python-agent-evaluation-dataset
 - Recovering an Agent Worker After a Committed Action: https://leandrocaladoferreira.com/ai-agent-reliability/recovering-agent-after-timeout
+- How to Stop an AI Agent From Duplicating Actions After a Timeout: https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout
+- Interactive simulator (Hugging Face Space): https://huggingface.co/spaces/lcaladoferreira/agent-retry-duplicate-actions

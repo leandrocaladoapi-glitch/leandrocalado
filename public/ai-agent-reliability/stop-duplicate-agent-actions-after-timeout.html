@@ -1,0 +1,740 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to Stop an AI Agent From Duplicating Actions After a Timeout | Leandro Calado Ferreira</title><meta name="description" content="Give each authorized intention one stable idempotency key and store the effect with its receipt. Runnable Python, an interactive simulator and an FAQ."><link rel="canonical" href="https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout"><meta property="og:title" content="How to Stop an AI Agent From Duplicating Actions After a Timeout"><meta property="og:description" content="Give each authorized intention one stable idempotency key and store the effect with its receipt. Runnable Python, an interactive simulator and an FAQ."><meta property="og:url" content="https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout"><meta property="og:type" content="article"><meta name="twitter:card" content="summary"><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0b0e12;color:#e9edf2;font:17px/1.7 system-ui,-apple-system,sans-serif}a{color:#ffad6a;text-underline-offset:4px}a:hover{color:#ffd4b2}header,main,footer{max-width:1120px;margin:auto;padding:28px 24px}header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #28303b}header a{text-decoration:none;font-size:14px}main{padding-top:60px}h1,h2,h3{line-height:1.15;letter-spacing:-.035em}h1{font-size:clamp(42px,6.2vw,72px);max-width:950px;margin:16px 0 24px}h2{font-size:32px;margin-top:50px}h3{font-size:22px}.eyebrow{font:12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:#ffad6a}.lead{font-size:21px;line-height:1.6;color:#b8c2d0;max-width:780px}.status{display:inline-block;padding:6px 12px;border:1px solid #5c4530;color:#ffc694;border-radius:99px;font-size:12px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0}.button{display:inline-block;padding:13px 20px;border:1px solid #ffad6a;border-radius:5px;text-decoration:none;font-weight:650}.primary{background:#ffad6a;color:#131619}.primary:hover{background:#ffd4b2;color:#131619}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0}.card{padding:26px;border:1px solid #29333f;border-radius:8px;background:#11161e}.card h3{margin-top:0}.muted,footer{color:#9eabba}pre{padding:22px;background:#161d27;border:1px solid #303c4b;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 ui-monospace,monospace}code{font-family:ui-monospace,monospace;font-size:.88em}table{border-collapse:collapse;width:100%;margin:25px 0}th,td{padding:16px 12px;text-align:left;border-bottom:1px solid #29333f}th{color:#a6b8cc;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.bad{color:#ffa09b}.good{color:#8bd5ad}.notice{border-left:3px solid #ffad6a;padding:14px 22px;background:#17191b;color:#c3ccd6}.reading{max-width:820px}.reading p,.reading li{color:#c3ccd6}.reading h1{font-size:clamp(36px,5vw,56px)}.reading h2{font-size:28px}footer{margin-top:60px;border-top:1px solid #29333f;font-size:13px}a:focus-visible{outline:3px solid #fff;outline-offset:5px}@media(max-width:680px){.grid{grid-template-columns:1fr}header{flex-direction:column;gap:8px}main{padding-top:36px}td,th{padding:10px 6px;font-size:13px}.lead{font-size:18px}}</style><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to Stop an AI Agent From Duplicating Actions After a Timeout", "name": "How to Stop an AI Agent From Duplicating Actions After a Timeout", "description": "Give each authorized intention one stable idempotency key and store the effect with its receipt. Runnable Python, an interactive simulator and an FAQ.", "url": "https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout", "inLanguage": "en", "author": {"@type": "Person", "name": "Leandro Calado Ferreira", "url": "https://leandrocaladoferreira.com", "sameAs": ["https://huggingface.co/lcaladoferreira"]}, "datePublished": "2026-12-02", "dateModified": "2026-12-02"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I just tell the model not to retry?", "acceptedAnswer": {"@type": "Answer", "text": "No. Retries often come from the framework, the HTTP client or a job queue, not from the model. The tool has to be safe to call twice."}}, {"@type": "Question", "name": "Should the agent generate the idempotency key?", "acceptedAnswer": {"@type": "Answer", "text": "Generate it in deterministic code from the approved action, not in the model's output. A model asked to repeat a key can change it between attempts."}}, {"@type": "Question", "name": "Does this make the action exactly-once?", "acceptedAnswer": {"@type": "Answer", "text": "Inside one database transaction, a repeated delivery is applied once. Across a remote provider and your database you need the provider's idempotency support or a reconciliation step."}}, {"@type": "Question", "name": "What about reads?", "acceptedAnswer": {"@type": "Answer", "text": "Reads have no side effect to duplicate. Stripe's documentation says the same about its GET and DELETE requests: they are idempotent by definition, so sending a key there has no effect."}}]}]</script></head><body><header><a href="/">LEANDRO CALADO FERREIRA</a><nav><a href="/books/ai-agent-reliability-engineering">Agent reliability</a> · <a href="/books">Books</a> · <a href="/books/ai-agent-reliability-engineering#articles">Articles</a></nav></header><main><article class="reading"><p class="eyebrow">Practical engineering · December 2, 2026</p><h1>How to Stop an AI Agent From Duplicating Actions After a Timeout</h1>
+<p class="lead">Give each authorized intention one stable idempotency key, store the side effect and its receipt in the same transaction, and make every retry look up that receipt before doing anything. A timeout only tells the agent that it did not hear back; the tool may already have committed.</p>
+<p>If the agent retries with a fresh key, or with no key at all, the tool cannot tell a retry from a new request and applies the action again: a second refund, a second email, a second ticket. The fix lives at the boundary between the agent and the tool, not in the prompt.</p>
+<aside class="notice"><strong>Try it in your browser.</strong><p>The interactive simulator below runs the same incident twice: once with a naive retry and once with a stable key. Change which attempts lose their response and watch the account total.</p><a class="button primary" href="https://huggingface.co/spaces/lcaladoferreira/agent-retry-duplicate-actions" target="_blank" rel="noopener">Open the simulator on Hugging Face</a></aside>
+<iframe src="https://lcaladoferreira-agent-retry-duplicate-actions.static.hf.space" title="Agent retry duplicate-action simulator" loading="lazy" style="width:100%;height:900px;border:1px solid #29333f;border-radius:8px;margin:24px 0;background:#0b0e12"></iframe>
+
+<h2>Why the retry applies the action twice</h2>
+<p>Picture the sequence. The agent calls <code>issue_credit</code> for $10. The tool writes the credit, then the connection drops before the response reaches the agent. From the agent's side this is indistinguishable from a tool that never ran, so the framework retries. Without a way to recognize the second call, the tool writes another $10.</p>
+<p>The transcript afterwards looks clean: one timeout, one success. The account is wrong. That gap between what the log says and what the system did is why duplicate actions are hard to spot in review.</p>
+
+<h2>Key the intention, not the attempt</h2>
+<p>The key has to identify what was authorized, so every retry of that decision carries the same value. Generating a new UUID inside the retry loop defeats the purpose. Build it from facts that define the action, for example the action name, the customer and the incident the agent was asked to resolve, and create it once, before the first attempt.</p>
+<p>Stripe's API documentation describes the same contract: the client generates the key and the server uses it to recognize later retries of the same request. It also advises against putting sensitive data such as email addresses into keys, so prefer internal identifiers.</p>
+
+<h2>Store the effect and the receipt together</h2>
+<p>The tool must record "this key already produced this result" in the same transaction as the side effect. If the receipt is written separately, a crash between the two writes brings the duplicate back. This version uses only the Python standard library and SQLite:</p>
+<pre>import hashlib, json, sqlite3
+
+class ConflictingRetry(Exception):
+    pass
+
+def intention_key(customer_id, incident_id, action):
+    # One authorized intention -> one key. Never a new random key per attempt.
+    return f"{action}:{customer_id}:{incident_id}"
+
+def fingerprint(payload):
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+def setup(db):
+    db.execute("CREATE TABLE IF NOT EXISTS credits (id INTEGER PRIMARY KEY, customer TEXT, cents INTEGER)")
+    db.execute("CREATE TABLE IF NOT EXISTS receipts (key TEXT PRIMARY KEY, fingerprint TEXT, credit_id INTEGER)")
+
+def issue_credit(db, key, payload):
+    fp = fingerprint(payload)
+    with db:  # effect and receipt commit together, or not at all
+        row = db.execute("SELECT fingerprint, credit_id FROM receipts WHERE key = ?", (key,)).fetchone()
+        if row:
+            if row[0] != fp:
+                raise ConflictingRetry(f"key {key} was already used with a different payload")
+            return {"credit_id": row[1], "replayed": True}
+        cur = db.execute("INSERT INTO credits (customer, cents) VALUES (?, ?)",
+                         (payload["customer"], payload["cents"]))
+        db.execute("INSERT INTO receipts (key, fingerprint, credit_id) VALUES (?, ?, ?)",
+                   (key, fp, cur.lastrowid))
+        return {"credit_id": cur.lastrowid, "replayed": False}
+
+db = sqlite3.connect(":memory:")
+setup(db)
+key = intention_key("customer-42", "incident-7", "credit")
+payload = {"customer": "customer-42", "cents": 1000}
+first = issue_credit(db, key, payload)   # commits; imagine the response is lost here
+retry = issue_credit(db, key, payload)   # the agent retries after the timeout
+print(first, retry, db.execute("SELECT SUM(cents) FROM credits").fetchone()[0])</pre>
+<p>Running it prints <code>{'credit_id': 1, 'replayed': False} {'credit_id': 1, 'replayed': True} 1000</code>: one credit, and the retry gets the original receipt back.</p>
+
+<h2>Reject a different payload under the same key</h2>
+<p>Sometimes the retry is not identical. The model regenerates the arguments and asks for $15 instead of $10 under the same key. The safe answer is to refuse, not to apply the new amount and not to mint a new key automatically. In the code above the fingerprint check raises <code>ConflictingRetry</code>. The IETF draft for the <code>Idempotency-Key</code> HTTP header models the same case: a key must not be reused across different payloads of an operation, and the draft includes an error response for it.</p>
+
+<h2>When the tool is a remote API</h2>
+<p>A local transaction covers a tool that writes to your own database. It does not give exactly-once behavior across a third-party provider and your database. For remote writes, pass your key to the provider's idempotency mechanism when it has one. Stripe, for instance, accepts an <code>Idempotency-Key</code> header on POST requests and returns the saved result of the first request for later retries with the same key. Its documentation also notes that keys can be removed once they are at least 24 hours old, so a retry that arrives much later needs a lookup or a reconciliation step instead of a blind resend.</p>
+<p>Two limits belong in the same design. Cap the number of attempts and the total elapsed time, and give the transport a timeout that fits the remaining budget, because a deadline check before the call cannot interrupt a request that is already blocked.</p>
+
+<h2>A checklist for your agent's write tools</h2>
+<ul>
+<li>Every tool with a side effect accepts an idempotency key and refuses to run without one.</li>
+<li>The key is derived from the authorized intention and created before the first attempt.</li>
+<li>The side effect and the receipt are committed in one transaction.</li>
+<li>A repeated key with the same payload returns the stored receipt; with a different payload it is rejected.</li>
+<li>Remote calls forward the key to the provider, and uncertain outcomes go to reconciliation.</li>
+<li>Retries have a maximum count and a total deadline.</li>
+</ul>
+
+<h2>FAQ</h2>
+<h3>Can I just tell the model not to retry?</h3>
+<p>No. Retries often come from the framework, the HTTP client or a job queue, not from the model. The tool has to be safe to call twice.</p>
+<h3>Should the agent generate the idempotency key?</h3>
+<p>Generate it in deterministic code from the approved action, not in the model's output. A model asked to repeat a key can change it between attempts.</p>
+<h3>Does this make the action exactly-once?</h3>
+<p>Inside one database transaction, a repeated delivery is applied once. Across a remote provider and your database you need the provider's idempotency support or a reconciliation step.</p>
+<h3>What about reads?</h3>
+<p>Reads have no side effect to duplicate. Stripe's documentation says the same about its GET and DELETE requests: they are idempotent by definition, so sending a key there has no effect.</p>
+
+<p>This topic is part of <em>AI Agent Reliability Engineering</em>, a book I am writing around executable failures and verified corrections. The book is not yet released. The free lab reproduces this incident in Python with regression tests.</p>
+<aside class="notice"><strong>Run the original incident lab.</strong><p>Reproduce the failure, inspect the correction, and run the regression tests.</p><a class="button primary" href="/books/ai-agent-reliability-engineering#lab">Get the free Python lab</a></aside>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe API reference: Idempotent requests</a></li>
+<li><a href="https://docs.stripe.com/error-low-level">Stripe docs: Advanced error handling</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">IETF draft: The Idempotency-Key HTTP Header Field</a></li>
+<li><a href="/ai-agent-reliability/retries-duplicate-agent-actions">Why Retries Create Duplicate Agent Actions</a> (the incident this simulator reproduces)</li>
+</ul></article>
+<!-- MailerLite: formulário "Site - Lab gratuito" -->
+<section id="newsletter">
+<style type="text/css">
+/* Ajuste visual do formulário MailerLite ao tema escuro do site */
+#newsletter{margin-top:50px}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper{background-color:#11161e!important;border:1px solid #29333f!important;border-radius:8px!important;max-width:560px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4{color:#e9edf2!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:26px!important;font-weight:650!important;letter-spacing:-.02em!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p{color:#b8c2d0!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important;line-height:1.6!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input{background-color:#161d27!important;color:#e9edf2!important;border-color:#303c4b!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:16px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::placeholder{color:#9eabba!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button{background-color:#ffad6a!important;color:#131619!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover{background-color:#ffd4b2!important}
+</style>
+<style type="text/css">@import url("https://assets.mlcdn.com/fonts.css?version=1795166");</style>
+    <style type="text/css">
+    /* LOADER */
+    .ml-form-embedSubmitLoad {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+    }
+    .g-recaptcha {
+    transform: scale(1);
+    -webkit-transform: scale(1);
+    transform-origin: 0 0;
+    -webkit-transform-origin: 0 0;
+    height: ;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+    .ml-form-embedSubmitLoad:after {
+      content: " ";
+      display: block;
+      width: 11px;
+      height: 11px;
+      margin: 1px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+    border-color: #ffffff #ffffff #ffffff transparent;
+    animation: ml-form-embedSubmitLoad 1.2s linear infinite;
+    }
+    @keyframes ml-form-embedSubmitLoad {
+      0% {
+      transform: rotate(0deg);
+      }
+      100% {
+      transform: rotate(360deg);
+      }
+    }
+      #mlb2-49202489.ml-form-embedContainer {
+        box-sizing: border-box;
+        display: table;
+        margin: 0 auto;
+        position: static;
+        width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer h4,
+      #mlb2-49202489.ml-form-embedContainer p,
+      #mlb2-49202489.ml-form-embedContainer span,
+      #mlb2-49202489.ml-form-embedContainer button {
+        text-transform: none !important;
+        letter-spacing: normal !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper {
+        background-color: #f6f6f6;
+        border-width: 0px;
+        border-color: transparent;
+        border-radius: 4px;
+        border-style: solid;
+        box-sizing: border-box;
+        display: inline-block !important;
+        margin: 0;
+        padding: 0;
+        position: relative;
+              }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedPopup,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedDefault { width: 400px; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedForm { max-width: 400px; width: 100%; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-left { text-align: left; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-center { text-align: center; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-default { display: table-cell !important; vertical-align: middle !important; text-align: center !important; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-right { text-align: right; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedHeader img {
+        border-top-left-radius: 4px;
+        border-top-right-radius: 4px;
+        height: auto;
+        margin: 0 auto !important;
+        max-width: 100%;
+        width: undefinedpx;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody {
+        padding: 20px 20px 0 20px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody.ml-form-embedBodyHorizontal {
+        padding-bottom: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent {
+        text-align: left;
+        margin: 0 0 20px 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4 {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 30px;
+        font-weight: 400;
+        margin: 0 0 10px 0;
+        text-align: left;
+        word-break: break-word;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        margin: 0 0 10px 0;
+        text-align: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ul,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ul,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol ol {
+        list-style-type: lower-alpha;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol ol ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol ol ol {
+        list-style-type: lower-roman;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p a,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p a {
+        color: #000000;
+        text-decoration: underline;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-block-form .ml-field-group {
+        text-align: left!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-block-form .ml-field-group label {
+        margin-bottom: 5px;
+        color: #333333;
+        font-size: 14px;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-weight: bold; font-style: normal; text-decoration: none;;
+        display: inline-block;
+        line-height: 20px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p:last-child,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p:last-child {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody form {
+        margin: 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-formContent,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow {
+        margin: 0 0 20px 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow {
+        float: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-formContent.horozintalForm {
+        margin: 0;
+        padding: 0 0 20px 0;
+        width: 100%;
+        height: auto;
+        float: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow {
+        margin: 0 0 10px 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow.ml-last-item {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow.ml-formfieldHorizintal {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        height: auto;
+        line-height: 21px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 10px 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::-webkit-input-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input::-webkit-input-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::-moz-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input::-moz-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input:-ms-input-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input:-ms-input-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input:-moz-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input:-moz-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow textarea, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow textarea {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        height: auto;
+        line-height: 21px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+          border-color: #cccccc!important;
+          background-color: #ffffff!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input.custom-control-input[type="checkbox"]{
+        box-sizing: border-box;
+        padding: 0;
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+        margin-top: 5px;
+        margin-left: -1.5rem;
+        overflow: visible;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+        border-radius: 4px!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type=checkbox]:checked~.label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox input[type=checkbox]:checked~.label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox input[type=checkbox]:checked~.label-description::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e");
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox input[type=checkbox]:checked~.label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox input[type=checkbox]:checked~.label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type=checkbox]:checked~.label-description::before  {
+          border-color: #000000!important;
+          background-color: #000000!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::after {
+           top: 2px;
+           box-sizing: border-box;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+           top: 0px!important;
+           box-sizing: border-box!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+        top: 0px!important;
+           box-sizing: border-box!important;
+      }
+       #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::after {
+            top: 0px!important;
+            box-sizing: border-box!important;
+            position: absolute;
+            left: -1.5rem;
+            display: block;
+            width: 1rem;
+            height: 1rem;
+            content: "";
+       }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before {
+        top: 0px!important;
+        box-sizing: border-box!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-control-label::before {
+          position: absolute;
+          top: 4px;
+          left: -1.5rem;
+          display: block;
+          width: 16px;
+          height: 16px;
+          pointer-events: none;
+          content: "";
+          background-color: #ffffff;
+          border: #adb5bd solid 1px;
+          border-radius: 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-control-label::after {
+          position: absolute;
+          top: 2px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+          position: absolute;
+          top: 4px;
+          left: -1.5rem;
+          display: block;
+          width: 16px;
+          height: 16px;
+          pointer-events: none;
+          content: "";
+          background-color: #ffffff;
+          border: #adb5bd solid 1px;
+          border-radius: 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after {
+          position: absolute;
+          top: 0px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+          position: absolute;
+          top: 0px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-radio .custom-control-label::after {
+          background: no-repeat 50%/50% 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-checkbox .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+          background: no-repeat 50%/50% 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-control, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-control {
+        position: relative;
+        display: block;
+        min-height: 1.5rem;
+        padding-left: 1.5rem;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input {
+          position: absolute;
+          z-index: -1;
+          opacity: 0;
+          box-sizing: border-box;
+          padding: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label {
+          color: #000000;
+          font-size: 12px!important;
+          font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+          line-height: 22px;
+          margin-bottom: 0;
+          position: relative;
+          vertical-align: top;
+          font-style: normal;
+          font-weight: 700;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-select, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-select {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        line-height: 20px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 28px 10px 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+        height: auto;
+        display: inline-block;
+        vertical-align: middle;
+        background: url('https://assets.mlcdn.com/ml/images/default/dropdown.svg') no-repeat right .75rem center/8px 10px;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow {
+        height: auto;
+        width: 100%;
+        float: left;
+      }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal { width: 70%; float: left; }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-button-horizontal { width: 30%; float: left; }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-button-horizontal.labelsOn { padding-top: 25px;  }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .horizontal-fields { box-sizing: border-box; float: left; padding-right: 10px;  }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input {
+        background-color: #ffffff;
+        color: #333333;
+        border-color: #cccccc;
+        border-radius: 4px;
+        border-style: solid;
+        border-width: 1px;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 10px;
+        width: 100%;
+        box-sizing: border-box;
+        overflow-y: initial;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow button {
+        background-color: #000000 !important;
+        border-color: #000000;
+        border-style: solid;
+        border-width: 1px;
+        border-radius: 4px;
+        box-shadow: none;
+        color: #ffffff !important;
+        cursor: pointer;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        font-weight: 700;
+        line-height: 20px;
+        margin: 0 !important;
+        padding: 10px !important;
+        width: 100%;
+        height: auto;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow button:hover {
+        background-color: #333333 !important;
+        border-color: #333333 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type="checkbox"] {
+        box-sizing: border-box;
+        padding: 0;
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+        margin-top: 5px;
+        margin-left: -1.5rem;
+        overflow: visible;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description {
+        color: #000000;
+        display: block;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 12px;
+        text-align: left;
+        margin-bottom: 0;
+        position: relative;
+        vertical-align: top;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label {
+        font-weight: normal;
+        margin: 0;
+        padding: 0;
+        position: relative;
+        display: block;
+        min-height: 24px;
+        padding-left: 24px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label a {
+        color: #000000;
+        text-decoration: underline;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label p {
+        color: #000000 !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif !important;
+        font-size: 12px !important;
+        font-weight: normal !important;
+        line-height: 18px !important;
+        padding: 0 !important;
+        margin: 0 5px 0 0 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label p:last-child {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit {
+        margin: 0 0 20px 0;
+        float: left;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button {
+        background-color: #000000 !important;
+        border: none !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+        color: #ffffff !important;
+        cursor: pointer;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        line-height: 21px !important;
+        height: auto;
+        padding: 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button.loading {
+        display: none;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover {
+        background-color: #333333 !important;
+      }
+      .ml-subscribe-close {
+        width: 30px;
+        height: 30px;
+        background: url('https://assets.mlcdn.com/ml/images/default/modal_close.png') no-repeat;
+        background-size: 30px;
+        cursor: pointer;
+        margin-top: -10px;
+        margin-right: -10px;
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
+      .ml-error input, .ml-error textarea, .ml-error select {
+        border-color: red!important;
+      }
+      .ml-error .custom-checkbox-radio-list {
+        border: 1px solid red !important;
+        border-radius: 4px;
+        padding: 10px;
+      }
+      .ml-error .label-description,
+      .ml-error .label-description p,
+      .ml-error .label-description p a,
+      .ml-error label:first-child {
+        color: #ff0000 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow.ml-error .label-description p,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow.ml-error .label-description p:first-letter {
+        color: #ff0000 !important;
+      }
+            @media only screen and (max-width: 400px){
+        .ml-form-embedWrapper.embedDefault, .ml-form-embedWrapper.embedPopup { width: 100%!important; }
+        .ml-form-formContent.horozintalForm { float: left!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow { height: auto!important; width: 100%!important; float: left!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal { width: 100%!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal > div { padding-right: 0px!important; padding-bottom: 10px; }
+        .ml-form-formContent.horozintalForm .ml-button-horizontal { width: 100%!important; }
+        .ml-form-formContent.horozintalForm .ml-button-horizontal.labelsOn { padding-top: 0px!important; }
+      }
+    </style>
+    <div id="mlb2-49202489" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-49202489">
+      <div class="ml-form-align-center ">
+        <div class="ml-form-embedWrapper embedForm">
+          <div class="ml-form-embedBody ml-form-embedBodyDefault row-form">
+            <div class="ml-form-embedContent" style=" ">
+                <h4>Get the next lab by email</h4>
+                  <p>New free Python labs on AI agent reliability, early chapters and launch-day prices for new books. No spam. Unsubscribe anytime.</p>
+            </div>
+            <form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/subscribe" data-code="" method="post" target="_blank">
+              <div class="ml-form-formContent">
+                  <div class="ml-form-fieldRow ml-last-item">
+                    <div class="ml-field-group ml-field-email ml-validate-email ml-validate-required">
+                      <!-- input -->
+                      <input aria-label="email" aria-required="true" type="email" class="form-control" data-inputmask="" name="fields[email]" placeholder="Email" autocomplete="email">
+                      <!-- /input -->
+                      <!-- textarea -->
+                      <!-- /textarea -->
+                      <!-- select -->
+                      <!-- /select -->
+                      <!-- checkboxes -->
+            <!-- /checkboxes -->
+                      <!-- radio -->
+                      <!-- /radio -->
+                      <!-- countries -->
+                      <!-- /countries -->
+                    </div>
+                  </div>
+              </div>
+              <!-- Privacy policy -->
+              <!-- /Privacy policy -->
+<div class="ml-form-recaptcha ml-validate-required" style="float: left;">
+                <style type="text/css">
+  .ml-form-recaptcha {
+    margin-bottom: 20px;
+  }
+  .ml-form-recaptcha.ml-error iframe {
+    border: solid 1px #ff0000;
+  }
+  @media screen and (max-width: 480px) {
+    .ml-form-recaptcha {
+      width: 220px!important
+    }
+    .g-recaptcha {
+      transform: scale(0.78);
+      -webkit-transform: scale(0.78);
+      transform-origin: 0 0;
+      -webkit-transform-origin: 0 0;
+    }
+  }
+</style>
+  <script src="https://www.google.com/recaptcha/api.js"></script>
+  <div class="g-recaptcha" data-sitekey="6Lf1KHQUAAAAAFNKEX1hdSWCS3mRMv4FlFaNslaD"></div>
+</div>
+              <input type="hidden" name="ml-submit" value="1">
+              <div class="ml-form-embedSubmit">
+                  <button type="submit" class="primary">Send me the next lab</button>
+                <button disabled="disabled" style="display: none;" type="button" class="loading">
+                  <div class="ml-form-embedSubmitLoad"></div>
+                  <span class="sr-only">Loading...</span>
+                </button>
+              </div>
+              <input type="hidden" name="anticsrf" value="true">
+            </form>
+          </div>
+          <div class="ml-form-successBody row-success" style="display: none">
+            <div class="ml-form-successContent">
+                <h4>Almost there</h4>
+                  <p>Check your inbox and confirm your email to finish signing up.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <script>
+    function ml_webform_success_49202489() {
+      var $ = ml_jQuery || jQuery;
+      $('.ml-subscribe-form-49202489 .row-success').show();
+      $('.ml-subscribe-form-49202489 .row-form').hide();
+    }
+      </script>
+      <script src="https://groot.mailerlite.com/js/w/webforms.min.js?v83147fa8ce2d95cb73ece7f28b469519" type="text/javascript"></script>
+        <script>
+            fetch("https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/takel")
+        </script>
+</section>
+<!-- /MailerLite -->
+</main><footer>© 2026 Leandro Calado Ferreira · Original technical lab and writing.<br><a href="/books/ai-agent-reliability-engineering">AI Agent Reliability Engineering</a> · <a href="https://github.com/lcaladoferreira/lcaladoferreira/tree/main/agent-reliability-lab">GitHub source</a> · <a href="https://huggingface.co/lcaladoferreira">Hugging Face</a></footer></body></html>
