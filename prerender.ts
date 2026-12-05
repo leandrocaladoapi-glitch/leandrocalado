@@ -265,6 +265,7 @@ const harnessChecklistRoutes = crimeLanguages.map((language) => {
       <p class="font-mono text-xs uppercase text-[#F27D26] mt-10">${escapeHtml(copy.eyebrow)}</p>
       <h1 class="font-serif text-5xl font-light italic leading-tight mt-4">${escapeHtml(copy.title)}</h1>
       <p class="text-lg leading-relaxed text-gray-300 mt-6">${escapeHtml(copy.intro)}</p>
+      <p class="border border-[#F27D26]/40 bg-[#101010] p-5 text-gray-200 mt-6"><strong class="text-[#F27D26]">Check items 1 and 2 automatically:</strong> paste your <code>.mcp.json</code> or Claude Code <code>settings.json</code> into the free <a href="https://huggingface.co/spaces/lcaladoferreira/mcp-config-security-scan" target="_blank" rel="noopener" class="text-[#F27D26] underline">MCP Config Security Scan</a> to find unpinned MCP servers and permissions that allow arbitrary execution. It runs in your browser.</p>
       <figure class="mt-10"><img src="${harnessChecklistImage}" alt="${escapeHtml(copy.alt)}" width="1600" height="900" fetchpriority="high" class="aspect-video w-full object-cover" /><figcaption class="text-xs text-gray-500 mt-2">Original editorial illustration · September 10, 2026</figcaption></figure>
       <p class="border-l-4 border-amber-500 bg-amber-500/5 p-5 text-sm text-amber-100 mt-8"><strong>Evidence classification:</strong> ${escapeHtml(copy.classification)}</p>
       <nav aria-label="Languages" class="flex flex-wrap gap-2 mt-8">${languageLinks}</nav>
