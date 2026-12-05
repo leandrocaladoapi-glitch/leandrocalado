@@ -14,6 +14,14 @@ An interdisciplinary architect blending extreme expertise in Distributed Big Dat
 
 ---
 
+## Free pocketbooks — AI Agents in Practice series (read online, no signup)
+- **Agentic Data Engineering in Practice** (No. 1): agents that build, test and fix data pipelines; agent loop in plain Python, Databricks, n8n, MCP, evals and governance.
+  - URL: https://leandrocaladoferreira.com/books/agentic-data-engineering-practice
+- **MCP in Production 2026** (No. 2): stateless MCP servers, Tasks, MCP Apps and Skills, OAuth 2.1 scopes, one identity per agent, evaluation and observability.
+  - URL: https://leandrocaladoferreira.com/books/mcp-in-production-2026
+- **From Demo to Production: Agent Reliability & Evaluation** (No. 3): the production gap, harness, evals, observability, rollback and guardrails, 30-day playbook.
+  - URL: https://leandrocaladoferreira.com/books/from-demo-to-production
+
 ## Latest Technical Analysis — December 1, 2026
 - **AI Coding Agents Are Installing Archived MCP Servers. Block Them in the Harness**
   - URL: https://leandrocaladoferreira.com/harness-engineering/archived-mcp-servers-ai-coding-agents
