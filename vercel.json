@@ -113,6 +113,10 @@
       "destination": "/books/agentic-data-engineering-practice.html"
     },
     {
+      "source": "/books/mcp-in-production-2026",
+      "destination": "/books/mcp-in-production-2026.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
