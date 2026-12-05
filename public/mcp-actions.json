@@ -1,8 +1,99 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "site": "https://leandrocaladoferreira.com",
   "status": "experimental",
+  "description": "Tasks an AI agent can complete on leandrocaladoferreira.com: read the free labs and pocketbooks on data engineering and autonomous AI agents, download the lab, subscribe to the email list, follow the RSS feed and open the Amazon page of a book.",
+  "updated": "2026-12-05",
   "actions": [
+    {
+      "id": "subscribe-email-list",
+      "name": "Subscribe to the free lab email list",
+      "description": "Subscribe an email address to new free Python labs on AI agent reliability, early chapters and launch-day book prices. Double opt-in: the subscriber must confirm by email. The MailerLite form uses reCAPTCHA, so an agent may need the user to finish the step in a browser.",
+      "method": "form",
+      "endpoint": "https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/subscribe",
+      "http_method": "POST",
+      "form_page": "/books/ai-agent-reliability-engineering",
+      "parameters": {
+        "required": ["fields[email]"]
+      }
+    },
+    {
+      "id": "download-free-lab",
+      "name": "Download the free AI Agent Reliability Engineering lab",
+      "description": "Download the deterministic Python incident lab (source, MIT license, 20 regression tests). No account, no API key, no pip packages.",
+      "method": "download",
+      "endpoint": "/downloads/ai-agent-reliability-lab.zip",
+      "parameters": {
+        "required": []
+      }
+    },
+    {
+      "id": "read-free-pocketbook",
+      "name": "Read a free pocketbook online",
+      "description": "Open one of the free AI Agents in Practice pocketbooks, readable without signup.",
+      "method": "declarative",
+      "endpoint": "/books/{pocketbook}",
+      "parameters": {
+        "required": ["pocketbook"],
+        "enum": {
+          "pocketbook": ["agentic-data-engineering-practice", "mcp-in-production-2026", "from-demo-to-production"]
+        }
+      }
+    },
+    {
+      "id": "read-databricks-free-chapter",
+      "name": "Read Chapter 1 of Harness Engineering for Data Agents on Databricks",
+      "description": "Open the book page with a 4-question data-agent production test and the free first chapter.",
+      "method": "declarative",
+      "endpoint": "/books/harness-engineering-data-agents-databricks",
+      "parameters": {
+        "required": []
+      }
+    },
+    {
+      "id": "follow-rss-feed",
+      "name": "Follow new articles by RSS",
+      "description": "RSS 2.0 feed of the English articles, free labs and pocketbooks, newest first.",
+      "method": "declarative",
+      "endpoint": "/feed.xml",
+      "parameters": {
+        "required": []
+      }
+    },
+    {
+      "id": "open-hugging-face-tools",
+      "name": "Use the free tools on Hugging Face",
+      "description": "Browser-run Spaces (agent retry duplicate-action simulator, AI agent security scorecard, MCP config security scan) and open datasets.",
+      "method": "declarative",
+      "endpoint": "https://huggingface.co/lcaladoferreira",
+      "parameters": {
+        "required": []
+      }
+    },
+    {
+      "id": "buy-book",
+      "name": "Open the Amazon page of a book",
+      "description": "Open the Amazon.com product page of a book by Leandro Calado on data engineering, LLMs and AI agents.",
+      "method": "declarative",
+      "endpoint": "https://www.amazon.com/dp/{asin}",
+      "parameters": {
+        "required": ["asin"],
+        "enum": {
+          "asin": {
+            "B0HHZXPJV1": "Harness Engineering for Data Agents on Databricks",
+            "B0GYG3WG4Q": "Harness Engineering for AI Coding Agents",
+            "B0GZY8NM3L": "Practical LLM Engineering with Python",
+            "B0F6569VCX": "Mastering the Model Context Protocol (MCP)",
+            "B0FH35DYNJ": "Vector Databases for Generative AI",
+            "B0FK3BZ7QJ": "Pydantic AI in Production",
+            "B0H1PS7Q2L": "Zero Trust AI",
+            "B0H139WR16": "Prompt Injection Defense with Python",
+            "B0F8YZ3WVM": "AWS Data Engineer's Handbook",
+            "B0HHHDL9TB": "Nobody Told It to Lie (The AI Crime Files)"
+          }
+        }
+      }
+    },
     {
       "id": "read-ai-crime-files",
       "name": "Read documented autonomous AI crime cases",
@@ -11,16 +102,6 @@
       "endpoint": "/ai-crime-files",
       "parameters": {
         "optional": ["language", "case"]
-      }
-    },
-    {
-      "id": "buy-ai-crime-files-book",
-      "name": "Read Nobody Told It to Lie",
-      "description": "Open the official Amazon product page for Nobody Told It to Lie by Leandro Calado.",
-      "method": "declarative",
-      "endpoint": "https://www.amazon.com/dp/B0HHHDL9TB",
-      "parameters": {
-        "required": []
       }
     }
   ]
