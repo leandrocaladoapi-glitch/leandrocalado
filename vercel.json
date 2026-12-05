@@ -117,6 +117,10 @@
       "destination": "/books/mcp-in-production-2026.html"
     },
     {
+      "source": "/books/from-demo-to-production",
+      "destination": "/books/from-demo-to-production.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

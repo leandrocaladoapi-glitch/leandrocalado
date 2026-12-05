@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Demo to Production: Agent Reliability &amp; Evaluation — Leandro Calado Ferreira</title>
+<link rel="canonical" href="https://leandrocaladoferreira.com/books/from-demo-to-production">
+<meta name="description" content="Pocketbook No. 3 in the AI Agents in Practice series. How to close the production gap and ship AI agents you can trust. Free reading by Leandro Calado Ferreira.">
+<meta name="author" content="Leandro Calado Ferreira">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="book">
+<meta property="og:url" content="https://leandrocaladoferreira.com/books/from-demo-to-production">
+<meta property="og:title" content="From Demo to Production: Agent Reliability &amp; Evaluation — Leandro Calado Ferreira">
+<meta property="og:description" content="How to close the production gap and ship AI agents you can trust. Free pocketbook, No. 3 in the AI Agents in Practice series.">
+<meta property="og:site_name" content="Leandro Calado Ferreira">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="From Demo to Production: Agent Reliability &amp; Evaluation — Leandro Calado Ferreira">
+<meta name="twitter:description" content="How to close the production gap and ship AI agents you can trust. Free pocketbook.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0FWK7WG2SB"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0FWK7WG2SB');
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Book","name":"From Demo to Production: Agent Reliability & Evaluation","author":{"@type":"Person","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"},"inLanguage":"en","isPartOf":{"@type":"BookSeries","name":"Pocketbooks — AI Agents in Practice"},"url":"https://leandrocaladoferreira.com/books/from-demo-to-production"}
+</script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0e0c;color:#e8e6e1;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.7}
+a{color:#f27d26}
+a:hover{color:#ffa25e}
+header.top{border-bottom:1px solid #ffffff1a;padding:18px 20px}
+header.top nav{max-width:760px;margin:0 auto;font-size:14px}
+header.top a{color:#e8e6e1;text-decoration:none;margin-right:18px}
+header.top a:hover{color:#f27d26}
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+.badge{display:inline-block;border:1px solid #f27d26;color:#f27d26;border-radius:999px;padding:4px 12px;font-size:13px;letter-spacing:.04em;margin-bottom:18px}
+h1{font-family:Georgia,serif;font-size:42px;line-height:1.15;margin:0 0 10px}
+.subtitle{font-size:20px;color:#b9b6ae;margin:0 0 8px}
+.byline{color:#8f8c83;font-size:15px;margin:0 0 28px}
+h2{font-family:Georgia,serif;font-size:28px;line-height:1.3;margin:48px 0 12px;border-top:1px solid #ffffff1a;padding-top:32px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:8px}
+pre{background:#171715;border:1px solid #ffffff1a;border-radius:10px;padding:16px;overflow-x:auto;margin:0 0 16px}
+code{font-family:JetBrains Mono,ui-monospace,Menlo,monospace;font-size:13.5px}
+pre code{color:#d8e8c8}
+blockquote{border-left:3px solid #f27d26;margin:24px 0;padding:8px 0 8px 18px;color:#cfccc2}
+.cta{background:#171715;border:1px solid #f27d2666;border-radius:12px;padding:20px 22px;margin:28px 0}
+.cta strong{color:#f27d26}
+.cta p{margin:0 0 10px}
+.cta p:last-child{margin:0}
+.toc{background:#171715;border:1px solid #ffffff1a;border-radius:12px;padding:20px 22px;margin:28px 0}
+.toc h2{border:0;padding:0;margin:0 0 10px;font-size:18px}
+.toc ol{margin:0}
+.toc a{color:#e8e6e1;text-decoration:none}
+.toc a:hover{color:#f27d26}
+footer{border-top:1px solid #ffffff1a;margin-top:56px;padding-top:24px;color:#8f8c83;font-size:14px}
+.checklist{list-style:none;padding-left:0}
+.checklist li::before{content:"☐  "}
+</style>
+</head>
+<body>
+<header class="top"><nav><a href="/">Leandro Calado Ferreira</a><a href="/books">Books</a><a href="https://www.amazon.com/author/leandrocalado">Amazon author page</a></nav></header>
+<main>
+<span class="badge">Pocketbook No. 3 — AI Agents in Practice</span>
+<h1>From Demo to Production: Agent Reliability &amp; Evaluation</h1>
+<p class="subtitle">How to Close the Production Gap and Ship AI Agents You Can Trust</p>
+<p class="byline">By Leandro Calado Ferreira · Free reading · English · December 2026</p>
+
+<nav class="toc" aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#introduction">Introduction: Everyone Has a Demo</a></li>
+<li><a href="#chapter-1">Chapter 1. The Production Gap: Why Demos Die</a></li>
+<li><a href="#chapter-2">Chapter 2. Reliability Is a System, Not a Model</a></li>
+<li><a href="#chapter-3">Chapter 3. The Harness: The Boring Machine That Keeps Agents Alive</a></li>
+<li><a href="#chapter-4">Chapter 4. Evals: How to Know If Your Agent Is Still Good</a></li>
+<li><a href="#chapter-5">Chapter 5. Observability: Logs, Traces, and Cost You Can Actually Read</a></li>
+<li><a href="#chapter-6">Chapter 6. Rollback and Guardrails: Failing Safely</a></li>
+<li><a href="#chapter-7">Chapter 7. The 30-Day Playbook: From Demo to a Boring, Reliable Agent</a></li>
+<li><a href="#read-next">What to Read Next</a></li>
+</ol>
+</nav>
+
+<h2 id="introduction">Introduction: Everyone Has a Demo</h2>
+<p>In 2026, everyone has a demo.</p>
+<p>You have seen it a hundred times: an agent that writes a report, answers a question, calls a tool, and impresses a room. The demo takes ten minutes. The applause takes thirty seconds. The production system takes months — and most teams never get there.</p>
+<p>That is the production gap. It is not a model problem. The models are good enough. It is a reliability problem: a demo has to work once, for one person, on clean data, while you are watching. A production agent has to work a thousand times, for people you do not know, on data you did not clean, at 3 a.m., without you watching.</p>
+<p>Industry reports in 2026 tell the same story from different angles: most enterprises can build an agentic demo, fewer than one in five have one running reliably in production, and analysts warn that a large share of agentic projects will be cancelled — not because the models are weak, but because the cost is unclear, the business value is unclear, or the risk controls are weak.</p>
+<p>This pocketbook is about closing that gap. It is short on purpose. You will not learn a new framework here. You will learn the four things that separate a demo from a production agent — a harness, evals, observability, and rollback — and how to put them together in thirty days.</p>
+<p>By the end, you will have an evaluation set you can run every day, a harness that catches failures before your users do, logs you can actually read, and a rollback that takes minutes, not a weekend.</p>
+<div class="cta">
+<p><strong>Want the full version of this story?</strong></p>
+<p>The harness in depth, the evaluation patterns, and the production controls are in the author’s full books on Amazon. This pocketbook is the taste. The books are the meal.</p>
+<p><a href="https://www.amazon.com/author/leandrocalado">Browse Leandro Calado Ferreira’s books on Amazon →</a></p>
+</div>
+
+<h2 id="chapter-1">Chapter 1. The Production Gap: Why Demos Die</h2>
+<p>A demo hides seven problems. Production exposes all seven, usually in the same week.</p>
+<p>You already met them in the first pocketbook in this series, but they are worth naming again here, because this book is about fixing them, not just listing them:</p>
+<ol>
+<li><strong>Nondeterminism.</strong> The same prompt, the same data, a different answer.</li>
+<li><strong>Tool failures.</strong> An API returns a 500, a Databricks job times out, an MCP server goes down — and the agent invents an answer instead of saying it failed.</li>
+<li><strong>Data drift.</strong> A column is renamed, a source stops updating, and the agent keeps answering as if nothing changed.</li>
+<li><strong>Cost and latency.</strong> Ten calls in a demo become ten thousand in production, with no cache and no short-circuit.</li>
+<li><strong>Security and permissions.</strong> A demo runs with your credentials. Production runs with someone else’s data.</li>
+<li><strong>No observability.</strong> When a prototype fails, you are sitting next to it. When a production agent fails, you get a screenshot and a vague “it was wrong yesterday.”</li>
+<li><strong>No rollback.</strong> A bad prompt goes live to everyone at once, and there is no way back.</li>
+</ol>
+<p>None of these is a model problem. All seven are systems problems. That is good news: systems problems have systems answers, and they are boring, repeatable, and cheap compared with a cancelled project.</p>
+<p><strong>The test for this chapter:</strong> take one agent you already built and run it ten times on the same input. If you get ten different answers, you do not have a reliability problem to fix later. You have a demo. Write down what changed between runs. That list is your production backlog.</p>
+
+<h2 id="chapter-2">Chapter 2. Reliability Is a System, Not a Model</h2>
+<p>The most common mistake in agent work is trying to fix reliability by changing the model.</p>
+<p>A bigger model will not fix a missing timeout. A newer model will not fix a tool that fails silently. A better prompt will not fix data that changed yesterday and nobody noticed.</p>
+<p>Reliability is a system, and a system has four parts. This book gives one chapter to each of the last three, and this chapter to the first — because the first is the one teams skip.</p>
+<p><strong>1. A harness.</strong> The small, boring machine that runs the agent the same way every time: plan, act, observe, correct, stop. No harness, no production. You met the shape in Pocketbook #1:</p>
+<pre><code># run_agent.py — the shape, not the whole system
+def run_agent(request, run_id):
+    log_input(run_id, request)
+    plan = plan_with_model(request)          # small model, cheap, fast
+    result = execute_tools(plan, timeout=30) # retries, backoff, clear failures
+    score = evaluate(result, request)        # did it answer, cite, and stay in scope?
+    log_output(run_id, result, score)
+    if score &lt; 0.8:
+        return escalate_to_human(run_id, result)
+    return result</code></pre>
+<p><strong>2. Evals.</strong> A repeatable test that answers: “Is the agent still good at this?” — Chapter 4.</p>
+<p><strong>3. Observability.</strong> Logs, traces, and cost you can read — Chapter 5.</p>
+<p><strong>4. Rollback and guardrails.</strong> A way to fail safely and undo a bad change — Chapter 6.</p>
+<p>If you have all four, you can change one thing — a prompt, a model, a tool — without breaking everything else, and you can prove the change helped. If you are missing even one, every change is a gamble.</p>
+<p><strong>A practical rule:</strong> do not add a second agent until the first one is boring. Boring means reliable. Boring means you know when it fails, you can reproduce the failure, and you can roll it back. Excitement is for demos. Boring is for production.</p>
+
+<h2 id="chapter-3">Chapter 3. The Harness: The Boring Machine That Keeps Agents Alive</h2>
+<p>A harness is not a framework. It is a contract: every run goes through the same steps, in the same order, with the same limits, and the same log at the end.</p>
+<p>Here is a minimal harness in Python, expanded from the shape in Chapter 2. It is not a production system. It is the shape of one — and the shape is the point.</p>
+<pre><code># harness.py — a minimal production harness
+import time
+
+def run_agent(request, run_id, max_attempts=3, timeout=30):
+    log_input(run_id, request)
+    start = time.time()
+    for attempt in range(max_attempts):
+        try:
+            plan = plan_with_model(request)
+            result = execute_tools(plan, timeout=timeout)
+            score = evaluate(result, request)
+            log_output(run_id, result, score, elapsed=time.time() - start)
+            if score &gt;= 0.8:
+                return result
+            # Low score is not a failure to hide — it is a signal to escalate.
+            return escalate_to_human(run_id, result, score)
+        except ToolError as e:
+            log_error(run_id, e, attempt=attempt)
+            if attempt == max_attempts - 1:
+                return escalate_to_human(run_id, None, error=e)
+            continue  # retry with backoff, not with a guess
+    return escalate_to_human(run_id, None, error="max attempts reached")</code></pre>
+<p>Three details make this harness safe, and all three are easy to skip when you are excited:</p>
+<p><strong>A budget.</strong> Maximum attempts, maximum tool calls, maximum cost per run. Set it in code, not in a prompt. An agent without a budget is a loop that can run until your cloud bill notices.</p>
+<p><strong>A timeout and a retry policy.</strong> Every tool call gets a timeout, a retry with backoff, and a clear failure mode. A tool that fails should return “I could not do this, here is why” — never a confident guess.</p>
+<p><strong>An escalation rule.</strong> Decide in advance what “I don’t know” looks like. A missing table, a schema change, a permission error — these are things to stop on, and hand to a human with the evidence attached.</p>
+<p>In practice, the harness lives where the work lives. On Databricks, it is a notebook or a job, with Unity Catalog as the governance layer. In n8n, it is a workflow you can see: trigger, agent node, Databricks job, checks, then promote or escalate. Through MCP, it is the server that owns the tools, the credentials, and the permissions — the agent only sees the tool, never the secret.</p>
+<p><strong>Try it:</strong> take the agent from Chapter 1 and wrap it in this harness. Run it ten times. Count how many runs escalated, and why. That count — not the demo — is your reliability score.</p>
+
+<h2 id="chapter-4">Chapter 4. Evals: How to Know If Your Agent Is Still Good</h2>
+<p>An eval is a small, repeatable test that answers one question: “Is the agent still good at this?”</p>
+<p>Keep a small evaluation set — ten to twenty real examples, with the right answer attached. Run it every day, or every time you change a prompt, a model, or a tool. If the score drops, stop and look. Do not ship a prompt change because it “felt better in the demo.”</p>
+<p>A useful eval for an agent is not “did it sound smart?” It is three concrete checks:</p>
+<ol>
+<li><strong>Did it answer?</strong> Not a refusal, not a hallucinated guess, not an empty result.</li>
+<li><strong>Did it cite its source?</strong> Which table, which document, which tool call produced this answer? If it cannot cite its source, it is guessing.</li>
+<li><strong>Did it stay in scope?</strong> Did it do what was asked, and nothing it was not asked to do?</li>
+</ol>
+<p>Here is the shape of an eval, in Python. It is deliberately small — small is what makes it run every day.</p>
+<pre><code># evals.py — a small, daily eval set
+EVALS = [
+    {"input": "Summarize last week's sales from sales_curated.",
+     "expected_table": "sales_curated",
+     "must_cite": True},
+    {"input": "List customers with no orders in 30 days.",
+     "expected_table": "customers",
+     "must_cite": True},
+    # Add 8 to 18 more real examples, with the right answer attached.
+]
+
+def run_evals(agent):
+    passed = 0
+    for case in EVALS:
+        result = agent.run(case["input"])
+        ok = (
+            result.answered
+            and result.cited_table == case["expected_table"]
+            and result.in_scope
+        )
+        log_eval(case["input"], result, ok)
+        passed += ok
+    return passed / len(EVALS)</code></pre>
+<p>Run this set on a schedule — every morning, or on every pull request that touches a prompt. Keep the history. A score that drifts down slowly is more dangerous than a score that crashes, because nobody notices a slow drift until a user does.</p>
+<p><strong>Three eval habits that actually work:</strong></p>
+<ul>
+<li><strong>Golden examples, not vibes.</strong> Write the expected answer down, in advance. “The agent should be helpful” is not an eval. “The agent should cite sales_curated and return the total for last week” is.</li>
+<li><strong>Adversarial cases.</strong> Add two or three inputs designed to break the agent: a missing table, an ambiguous request, a prompt injection attempt. If the agent guesses instead of stopping, the eval caught a real risk.</li>
+<li><strong>A threshold, written down.</strong> Decide in advance: below 0.8, do not ship. Below 0.7, roll back. A threshold you write down before you see the score is a decision. A threshold you invent after you see the score is an excuse.</li>
+</ul>
+<p>If you cannot tick the eval box, you do not have a production agent. You have a very good demo. That is fine — as long as you know which one it is.</p>
+
+<h2 id="chapter-5">Chapter 5. Observability: Logs, Traces, and Cost You Can Actually Read</h2>
+<p>When a prototype fails, you are sitting next to it. When a production agent fails, you get a screenshot from a user and a vague “it was wrong yesterday.”</p>
+<p>Observability is the difference. It is not a dashboard. It is three logs for every run, and the discipline to read them.</p>
+<p><strong>1. The inputs.</strong> What was asked, by whom, and when? Log the request, the user, and the context the agent was given. Without the input, you cannot reproduce the failure.</p>
+<p><strong>2. The tool calls and their results.</strong> Which tools ran, in which order, what they returned, and how long they took? If you cannot trace a bad answer back to a bad tool call or a bad retrieval, you will fix the wrong thing.</p>
+<p><strong>3. The final answer, with its evaluation score.</strong> What did the agent say, what did it cite, and how did it score on your eval? Log the score, not just the text. A text log tells you what happened. A scored log tells you whether it is getting worse.</p>
+<pre><code># observability.py — three logs, every run
+def log_run(run_id, request, tool_calls, result, score, cost_usd, elapsed_s):
+    record = {
+        "run_id": run_id,
+        "input": request,
+        "tool_calls": [{"tool": t.name, "ok": t.ok, "ms": t.ms} for t in tool_calls],
+        "answer": result.text,
+        "cited": result.cited_table,
+        "score": score,
+        "cost_usd": cost_usd,
+        "elapsed_s": elapsed_s,
+    }
+    write_log(record)  # Databricks table, file, or your logging system — pick one and keep it</code></pre>
+<p><strong>Cost is observability too.</strong> Log tokens, time, and cost per run. An agent that makes five large-model calls per request, with no cache and no short-circuit, becomes a bill before it becomes a product. Use a smaller model for classification and routing. Cache repeated lookups. Only call the large model when the decision actually needs it.</p>
+<p><strong>A practical routine:</strong> every morning, read three things — the overnight eval score, the five most expensive runs, and the five lowest-scored runs. That is ten minutes. It will tell you more about your agent than any dashboard, because it tells you what is getting worse, what is getting expensive, and what your users are already noticing.</p>
+<p>In Databricks, Unity Catalog gives you lineage for free, if you use it: which table, which run, which prompt version produced this answer. Use it. When a user asks “why did the agent say that yesterday?”, lineage is the only honest answer.</p>
+
+<h2 id="chapter-6">Chapter 6. Rollback and Guardrails: Failing Safely</h2>
+<p>A prototype can be restarted. A production agent cannot be un-shipped. A bad prompt, a bad model version, or a bad tool change goes live to everyone at once — unless you built a way back.</p>
+<p>Rollback is not a feature you add at the end. It is a design decision you make at the start, and it has three parts.</p>
+<p><strong>1. Version everything.</strong> Prompts in GitHub, models pinned, tools versioned, deployments through your normal CI. If you cannot name the exact prompt version that produced yesterday’s answer, you cannot roll it back. Put the prompt in a file, give it a version, and deploy it like code — because it is code.</p>
+<p><strong>2. Guardrails around writes.</strong> An agent may propose anything. It may apply only what is reversible, tested, and logged. Start with read-only tools. Add a write tool only when you can name the exact check that runs before the write, and the exact rollback if it goes wrong. Least privilege, one identity per agent, and guardrails around tools that write, send, or delete. Log who asked for what, and what the agent actually did.</p>
+<p><strong>3. A rollback that takes minutes.</strong> A deployment through AWS Lambda or your normal CI, with the previous version one click away. A prompt change that can be reverted in minutes is an experiment. A prompt change that takes a weekend to revert is a risk.</p>
+<pre><code># rollback.py — the shape of a safe deploy
+# Deploy v12 of the prompt. Keep v11 live as the fallback.
+# If the eval score drops below 0.8 after deploy, revert to v11 automatically.
+
+def deploy(prompt_version):
+    run_evals(prompt_version)          # gate: no deploy without a passing eval
+    set_live(prompt_version)           # one change, one version, one log line
+    monitor(score_threshold=0.8)       # watch the first 100 runs
+    # If score &lt; 0.8: set_live(previous_version) — minutes, not a weekend</code></pre>
+<p><strong>The checklist before any agent touches production:</strong></p>
+<ul class="checklist">
+<li>A data contract exists for every table it reads or writes.</li>
+<li>An eval set exists, and it runs on a schedule.</li>
+<li>A budget exists: max attempts, max tool calls, max cost per run.</li>
+<li>Every run is logged: inputs, tool calls, outputs, and score.</li>
+<li>A human approves schema changes and production writes.</li>
+<li>A rollback exists, and someone has tested it.</li>
+</ul>
+<p>If you cannot tick all six, you do not have a production agent. You have a very good demo. That is fine — as long as you know which one it is, and as long as you do not ship it as if it were production.</p>
+
+<h2 id="chapter-7">Chapter 7. The 30-Day Playbook: From Demo to a Boring, Reliable Agent</h2>
+<p>You do not need a platform team to close the production gap. You need thirty days, one agent, and the discipline to stop at each gate.</p>
+<p><strong>Days 1–7: Measure the gap.</strong> Pick the agent that matters most — the one a human babysits, or the one users already complain about. Do not change anything yet. Just measure it: run your eval set, log the score, count the escalations, and write down the cost per run. That baseline is your business case. Without it, every later change is a guess.</p>
+<p><strong>Days 8–14: Build the harness, read-only.</strong> Wrap the agent in the harness from Chapter 3, with read-only MCP tools. Let it triage failures and propose fixes. Let it write tests and documentation. Do not let it write to production. Measure again: how many triages were right? How much time did they save? If the eval score holds, keep going. If it drops, you just learned something cheap.</p>
+<p><strong>Days 15–21: Add evals and observability.</strong> Add the eval set from Chapter 4 and the three logs from Chapter 5. Run the evals every morning. Read the five most expensive and five lowest-scored runs. Fix the one thing that keeps breaking — the contract, the eval, the cost — before you add anything new.</p>
+<p><strong>Days 22–30: Add one safe write, and a rollback.</strong> Pick one reversible, tested write — a staging table, a sandbox run, a draft report. Add the checks from Chapter 6. Deploy it with a versioned prompt and a tested rollback. Run it for a week. If the eval score holds and the cost is sane, keep it. If not, roll it back and write down why.</p>
+<p>At the end of thirty days you will have one of two honest outcomes, and both are wins: a small agent that works, with the evidence to prove it — or a clear, written reason why this particular agent is not ready yet, and what would make it ready. Both beat a demo that impressed a room and died the following Monday.</p>
+<p>Boring is the goal. Boring means reliable. Boring means you know when it fails, you can reproduce the failure, and you can roll it back. Build that, and then build the next one.</p>
+
+<h2 id="read-next">What to Read Next</h2>
+<p>This pocketbook was the taste. The full books go deeper, with the harness, the evaluation, and the production controls in full.</p>
+<p>Start here, in the author’s catalogue on Amazon:</p>
+<ul>
+<li><em>Automate Anything with AI Agents</em> — the introduction: how to build your first agent. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
+<li><em>Autonomous AI Employees with n8n and MCP</em> — orchestration and tools, the n8n and MCP patterns in full. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
+<li><a href="https://www.amazon.com.br/dp/B0GYG3WG4Q"><em>Harness Engineering for Data Agents on Databricks</em></a> — structure, tests, evaluation, and governance, the full version of Chapters 4 and 6.</li>
+<li><em>Production AI Agents: From Prototype to Production with Databricks, n8n, and MCP</em> — the closing book in the <em>AI Agents in Practice</em> series, when it is published: harness, evaluation, deployment, and the launch checklist. <a href="https://www.amazon.com/author/leandrocalado">Author’s Amazon page →</a></li>
+<li><em>Master Manus AI</em> — working with an autonomous agent, and what to watch for when it runs on its own. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
+</ul>
+<p>If you ran the eval in Chapter 4, read the logs in Chapter 5, or tested the rollback in Chapter 6, you already did the hard part. The next step is not a bigger model. It is a smaller, better-guarded loop — run every day, logged, evaluated, and boring enough to trust.</p>
+<p>Build that. Then build the next one.</p>
+
+<div class="cta">
+<p><strong>Keep reading — the full books are on Amazon.</strong></p>
+<p><a href="https://www.amazon.com/author/leandrocalado">Browse all books by Leandro Calado Ferreira on Amazon →</a></p>
+<p>Also free on this site: <a href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a></p>
+</div>
+
+<footer>
+<p><em>From Demo to Production: Agent Reliability &amp; Evaluation</em> — Pocketbook No. 3 in the AI Agents in Practice series. Written by Leandro Calado Ferreira. First published December 2026.</p>
+<p><a href="/">← Back to leandrocaladoferreira.com</a> · <a href="/books">All books</a></p>
+</footer>
+</main>
+<script defer src="/contador.js"></script>
+</body>
+</html>
