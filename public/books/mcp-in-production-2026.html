@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP in Production 2026 — Leandro Calado Ferreira</title>
+<link rel="canonical" href="https://leandrocaladoferreira.com/books/mcp-in-production-2026">
+<meta name="description" content="Pocketbook No. 2 in the AI Agents in Practice series. How to ship Model Context Protocol servers that are secure, governed, and reliable. Free reading by Leandro Calado Ferreira.">
+<meta name="author" content="Leandro Calado Ferreira">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="book">
+<meta property="og:url" content="https://leandrocaladoferreira.com/books/mcp-in-production-2026">
+<meta property="og:title" content="MCP in Production 2026 — Leandro Calado Ferreira">
+<meta property="og:description" content="How to ship Model Context Protocol servers that are secure, governed, and reliable. Free pocketbook, No. 2 in the AI Agents in Practice series.">
+<meta property="og:site_name" content="Leandro Calado Ferreira">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MCP in Production 2026 — Leandro Calado Ferreira">
+<meta name="twitter:description" content="How to ship Model Context Protocol servers that are secure, governed, and reliable. Free pocketbook.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0FWK7WG2SB"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0FWK7WG2SB');
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Book","name":"MCP in Production 2026","author":{"@type":"Person","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"},"inLanguage":"en","isPartOf":{"@type":"BookSeries","name":"Pocketbooks — AI Agents in Practice"},"url":"https://leandrocaladoferreira.com/books/mcp-in-production-2026"}
+</script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0e0c;color:#e8e6e1;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.7}
+a{color:#f27d26}
+a:hover{color:#ffa25e}
+header.top{border-bottom:1px solid #ffffff1a;padding:18px 20px}
+header.top nav{max-width:760px;margin:0 auto;font-size:14px}
+header.top a{color:#e8e6e1;text-decoration:none;margin-right:18px}
+header.top a:hover{color:#f27d26}
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+.badge{display:inline-block;border:1px solid #f27d26;color:#f27d26;border-radius:999px;padding:4px 12px;font-size:13px;letter-spacing:.04em;margin-bottom:18px}
+h1{font-family:Georgia,serif;font-size:42px;line-height:1.15;margin:0 0 10px}
+.subtitle{font-size:20px;color:#b9b6ae;margin:0 0 8px}
+.byline{color:#8f8c83;font-size:15px;margin:0 0 28px}
+h2{font-family:Georgia,serif;font-size:28px;line-height:1.3;margin:48px 0 12px;border-top:1px solid #ffffff1a;padding-top:32px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:8px}
+pre{background:#171715;border:1px solid #ffffff1a;border-radius:10px;padding:16px;overflow-x:auto;margin:0 0 16px}
+code{font-family:JetBrains Mono,ui-monospace,Menlo,monospace;font-size:13.5px}
+pre code{color:#d8e8c8}
+blockquote{border-left:3px solid #f27d26;margin:24px 0;padding:8px 0 8px 18px;color:#cfccc2}
+.cta{background:#171715;border:1px solid #f27d2666;border-radius:12px;padding:20px 22px;margin:28px 0}
+.cta strong{color:#f27d26}
+.cta p{margin:0 0 10px}
+.cta p:last-child{margin:0}
+.toc{background:#171715;border:1px solid #ffffff1a;border-radius:12px;padding:20px 22px;margin:28px 0}
+.toc h2{border:0;padding:0;margin:0 0 10px;font-size:18px}
+.toc ol{margin:0}
+.toc a{color:#e8e6e1;text-decoration:none}
+.toc a:hover{color:#f27d26}
+footer{border-top:1px solid #ffffff1a;margin-top:56px;padding-top:24px;color:#8f8c83;font-size:14px}
+.checklist{list-style:none;padding-left:0}
+.checklist li::before{content:"☐  "}
+</style>
+</head>
+<body>
+<header class="top"><nav><a href="/">Leandro Calado Ferreira</a><a href="/books">Books</a><a href="https://www.amazon.com/author/leandrocalado">Amazon author page</a></nav></header>
+<main>
+<span class="badge">Pocketbook No. 2 — AI Agents in Practice</span>
+<h1>MCP in Production 2026</h1>
+<p class="subtitle">How to Ship Model Context Protocol Servers That Are Secure, Governed, and Reliable</p>
+<p class="byline">By Leandro Calado Ferreira · Free reading · English · December 2026</p>
+
+<nav class="toc" aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#introduction">Introduction: MCP Stopped Being a Demo</a></li>
+<li><a href="#chapter-1">Chapter 1. What Changed in MCP in 2026</a></li>
+<li><a href="#chapter-2">Chapter 2. Stateless by Design: Architecture That Scales Like a Web Service</a></li>
+<li><a href="#chapter-3">Chapter 3. Tasks: Long Work Without Holding the Connection Open</a></li>
+<li><a href="#chapter-4">Chapter 4. MCP Apps and Skills: When the Server Ships the Interface and the Instructions</a></li>
+<li><a href="#chapter-5">Chapter 5. Authorization and Governance: OAuth 2.1, Scopes, and One Identity per Agent</a></li>
+<li><a href="#chapter-6">Chapter 6. Evaluation and Observability: Prove the Server Is Still Good</a></li>
+<li><a href="#chapter-7">Chapter 7. From One Server to Production: The 30-Day Playbook</a></li>
+<li><a href="#read-next">What to Read Next</a></li>
+</ol>
+</nav>
+
+<h2 id="introduction">Introduction: MCP Stopped Being a Demo</h2>
+<p>Something changed about the Model Context Protocol in 2026, and it was not a new model.</p>
+<p>It was a change of job.</p>
+<p>For its first two years, MCP was the easy way to connect an agent to a tool. You wrote a server, exposed a few tools, and watched an agent call them from a laptop. It worked, and it was exciting, because for the first time every agent spoke the same protocol to reach the same tools.</p>
+<p>In 2026, MCP became infrastructure. The protocol is now governed by the Agentic AI Foundation, under the Linux Foundation, and its biggest revision since launch — specification 2026-07-28 — rebuilt the core as a stateless request/response protocol. Sessions are gone. The handshake is gone. Tasks and MCP Apps moved into a versioned extensions framework. Authorization was hardened toward deployed OAuth 2.1 practice.</p>
+<p>That is the moment a protocol stops being a demo and starts being something a platform team has to operate: with identities, scopes, registries, audit logs, and a rollback plan.</p>
+<p>This pocketbook is a practical introduction to that shift. It is short on purpose. You will not learn the full specification here. You will learn what changed, why it matters, and how to ship one MCP server that is secure, governed, and reliable — and then a second one, the same way.</p>
+<p>By the end, you will have a stateless server, a task that runs in the background, a skill that travels with the server, and the three checks that decide whether a tool is allowed to run at all.</p>
+<div class="cta">
+<p><strong>Want the full version of this story?</strong></p>
+<p>The protocol in depth, the patterns for n8n orchestration, and the harness that keeps agents alive in production are in the author’s full books on Amazon. This pocketbook is the taste. The books are the meal.</p>
+<p><a href="https://www.amazon.com/author/leandrocalado">Browse Leandro Calado Ferreira’s books on Amazon →</a></p>
+</div>
+
+<h2 id="chapter-1">Chapter 1. What Changed in MCP in 2026</h2>
+<p>A protocol becomes infrastructure the day you can no longer restart it by hand.</p>
+<p>That day arrived for MCP in 2026. The protocol, introduced by Anthropic in November 2024, is now two years old, under neutral governance, and carrying enough ecosystem weight that every change has real adoption consequences. Anthropic reported more than 700 million monthly SDK downloads in late 2026, and more than 10,000 connectors for Claude — numbers that say, in plain language, that this is no longer an experiment.</p>
+<p>Three changes matter most. Learn them in this order, because each one fixes a problem the previous version left open.</p>
+<p><strong>1. The core went stateless.</strong></p>
+<p>The 2026-07-28 specification — the third major revision, and the largest since launch — removes the session layer entirely. There is no <code>initialize</code> / <code>initialized</code> handshake, and no <code>Mcp-Session-Id</code> header. Every request carries its own protocol version and client information in <code>_meta</code>, and a new <code>server/discover</code> method lets a client fetch a server’s capabilities whenever it needs them.</p>
+<p>That sounds like a small protocol detail. It is not. It means any server instance can answer any request. Plain round-robin load balancing works. A server can run on Lambda, on Workers, behind any load balancer, with no sticky sessions. Your MCP server finally scales like an ordinary web service.</p>
+<p><strong>2. Tasks and MCP Apps graduated to official extensions.</strong></p>
+<p>Tasks and MCP Apps left the experimental core and became versioned extensions, with reverse-DNS identifiers such as <code>io.modelcontextprotocol/tasks</code>, and independently versioned releases. The core can stay boring while product surfaces innovate.</p>
+<p>Tasks are for long-running work: create the work, poll for its status, cancel it cooperatively if you need to — instead of holding a connection open for twenty minutes. MCP Apps are for interfaces: a server can send back interactive HTML that the host renders inside a sandboxed iframe, instead of dumping a wall of text into the model’s context.</p>
+<p><strong>3. Authorization was hardened, and the deprecation clock started.</strong></p>
+<p>Authorization moved toward deployed OAuth 2.1 practice across several specification proposals. Dynamic Client Registration is deprecated in favor of CIMD — client ID metadata documents — and the protocol gained a formal deprecation lifecycle. Roots, Sampling, Logging, and Dynamic Client Registration became eligible for removal no earlier than a revision released on or after July 28, 2027.</p>
+<p>In practice, that means: if you shipped against the 2025-11-25 experimental Tasks API, you have a migration to do. If you relied on mid-request callbacks from the server back to the client — sampling the model, eliciting input, querying roots — that pattern is gone, replaced by Multi Round-Trip Requests: the server returns a result, and the client makes a follow-up call.</p>
+<p><strong>The rule for this book:</strong> treat MCP like a public API you operate, not like a plugin you installed. Version it, scope it, log it, and be able to turn one tool off without turning the whole server off.</p>
+
+<h2 id="chapter-2">Chapter 2. Stateless by Design: Architecture That Scales Like a Web Service</h2>
+<p>You do not need a new platform to ship a stateless MCP server. You need to stop keeping state where the protocol used to keep it for you.</p>
+<p>Here is the mental model, in one request.</p>
+<pre><code>POST /mcp HTTP/1.1
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: search
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": "req-42",
+  "method": "tools/call",
+  "params": {
+    "name": "search",
+    "arguments": {"query": "failed Databricks jobs today"},
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {"name": "data-agent", "version": "1.4.0"}
+    }
+  }
+}</code></pre>
+<p>Three things to notice, because each one changes how you deploy:</p>
+<p><strong>No handshake, no session.</strong> There is no <code>initialize</code> call before this request, and no session ID to store, expire, or lose when a container restarts. Each request is self-describing. That is what makes the server serverless-ready: any instance can answer, and a load balancer does not need to remember anything.</p>
+<p><strong>Routing by header.</strong> Requests route on <code>Mcp-Method</code> and <code>Mcp-Name</code> headers. List and resource-read results now carry cache hints — <code>ttlMs</code> and <code>cacheScope</code> — so a client can cache a tool list or a resource without asking again. Use them. A tool list that changes once a week should not be fetched on every call.</p>
+<p><strong>State, when you need it, is explicit.</strong> Applications that need state across calls can mint an explicit handle — a <code>basket_id</code>, a <code>ticket_id</code> — returned by a tool and passed back as an ordinary argument. The maintainers recommend this over transport-hidden state, because the model can see the handle and thread it between tools. If you cannot see the state, you cannot audit it.</p>
+<p>Here is the shape of a stateless server, in Python with FastMCP. It is not a production system. It is the shape of one.</p>
+<pre><code># mcp_server.py — the shape, not the whole system
+from fastmcp import FastMCP
+
+mcp = FastMCP("sales-tools")
+
+@mcp.tool
+def sales_summary(start_date: str, end_date: str) -&gt; dict:
+    # The server, not the agent, owns the connection and the permissions.
+    # No session is kept between calls. Every call is self-contained.
+    rows = query_governed_table(table="sales_curated",
+                                start=start_date, end=end_date)
+    return {"rows": len(rows),
+            "total_amount": sum(r.amount for r in rows)}
+
+if __name__ == "__main__":
+    # StreamableHTTP is the default transport in the 2026 revision.
+    mcp.run(transport="streamable-http", host="0.0.0.0", port=8000)</code></pre>
+<p>Deploy that behind a load balancer, with no sticky sessions, and it works. Deploy the old, session-based version the same way, and the second request lands on a different instance that has never heard of the first one.</p>
+<p><strong>A practical rule:</strong> if your server needs a session to answer a tool call, the state belongs in a database, a queue, or an explicit handle the client passes back — not in memory. Memory is where state goes to die, usually at 3 a.m., during a deploy.</p>
+<h3>Try it: kill the session, keep the server</h3>
+<p>Take one MCP server you already run. Remove any session storage from it. Make every tool call self-contained, with its inputs in the arguments and its state in an explicit handle.</p>
+<p>Then restart the server mid-run, and send the next request to a different instance. If it answers correctly, you have a stateless server. If it does not, you have just found the state you were hiding.</p>
+
+<h2 id="chapter-3">Chapter 3. Tasks: Long Work Without Holding the Connection Open</h2>
+<p>Some jobs do not fit in a single request. A data refresh, a model evaluation, a report that takes twenty minutes — holding a connection open for that long is not a design, it is a hope.</p>
+<p>Tasks are the 2026 answer. A Task is a unit of long-running work that a client creates, polls, and cancels cooperatively, instead of waiting on an open stream.</p>
+<p>The lifecycle is deliberately boring:</p>
+<ol>
+<li><strong>Create.</strong> The client asks the server to start a Task, and gets a task ID back immediately.</li>
+<li><strong>Poll.</strong> The client checks <code>tasks/get</code> / <code>tasks/update</code> for status, on its own schedule.</li>
+<li><strong>Listen.</strong> Notifications arrive via <code>subscriptions/listen</code>, so the client does not have to poll forever.</li>
+<li><strong>Cancel.</strong> Either side can cancel cooperatively with <code>tasks/cancel</code>, and the server stops cleanly.</li>
+</ol>
+<p>That pattern maps cleanly onto queue workers and cron jobs — the infrastructure teams already run — instead of onto a bidirectional stream that has to stay alive for the whole job.</p>
+<p>Here is the shape, as a client would use it. The exact method names follow the <code>io.modelcontextprotocol/tasks</code> extension.</p>
+<pre><code># tasks_client.py — the shape, not the whole system
+task = client.create_task(
+    tool="refresh_sales_mart",
+    arguments={"date": "2026-12-03"},
+)
+# The call returns immediately. The work runs in the background.
+while True:
+    status = client.tasks_get(task_id=task.id)
+    if status.state in ("completed", "failed", "cancelled"):
+        break
+    sleep(10)  # poll on your schedule, not the server's
+result = client.tasks_get(task_id=task.id, include_result=True)</code></pre>
+<p>Three details make Tasks safe, and all three are easy to skip when you are excited:</p>
+<p><strong>A Task needs an owner and a budget.</strong> Who started it, how long it may run, and what it may cost. A Task without a budget is a job that can run until your cloud bill notices. Set the timeout and the cost limit when you create it, not when you notice the bill.</p>
+<p><strong>A Task needs a visible state.</strong> Not just “running” or “done,” but what step it is on, what it has produced so far, and what it will do next. If a Task has been “running” for an hour with no update, that is not a long job. That is a stuck job, and your client should be able to say so.</p>
+<p><strong>A Task needs cooperative cancellation.</strong> The server must actually stop when asked — release its resources, mark its partial work, and report what it did and did not finish. A cancel that is ignored is not a cancel. It is a lie your system tells your users.</p>
+<p><strong>A practical rule:</strong> if a tool takes longer than a few seconds, it should probably be a Task, not a tool call. If it takes longer than a few minutes, it should definitely be one. Your agent, your client, and your load balancer will all thank you.</p>
+<h3>Try it: turn one slow tool into a Task</h3>
+<p>Pick the slowest tool on your server. The one that times out, or the one everyone avoids calling because it holds the connection open.</p>
+<p>Convert it to a Task: create, poll, cancel. Run it three times. Measure how long the client waited, how long the server worked, and whether a cancel actually stopped it. That measurement — not the code — is your first production lesson about long work.</p>
+
+<h2 id="chapter-4">Chapter 4. MCP Apps and Skills: When the Server Ships the Interface and the Instructions</h2>
+<p>Tools return JSON. Humans do not read JSON for fun.</p>
+<p>That is the problem MCP Apps solve. An MCP App is a server-rendered interactive interface — HTML, shipped by the server, rendered by the host inside a sandboxed iframe — instead of a wall of text dumped into the model’s context. A dashboard, a form, a calculator, a table the user can sort: whatever the server needs to show, rendered inline, not described in text.</p>
+<p>Claude and Claude Desktop were among the first hosts rendering MCP Apps, and the pattern is easy to reason about once you see the boundary:</p>
+<ul>
+<li><strong>The server</strong> decides what to show, and what the user can do in that interface.</li>
+<li><strong>The host</strong> sandboxes the interface, so the App cannot reach outside its frame.</li>
+<li><strong>App-initiated tool invocations</strong> traverse the ordinary <code>tools/call</code> path — the same path, the same scopes, the same audit log as any other tool call.</li>
+</ul>
+<p>Treat an MCP App as a privileged capability, with its own review bar. An App that can invoke a destructive tool is not a nicer UI. It is a new way to invoke a destructive tool, and it needs the same approval gate as the tool itself.</p>
+<p>Skills are the other half of the same shift, and they change where expertise lives.</p>
+<p>A Skill is a reusable, versioned file — or a set of files — that a server ships alongside its tools: step-by-step guidance, domain knowledge, checklists, and the order in which to use the tools. In late 2026, Anthropic shipped Skills over MCP as a public beta, alongside Tasks and Elicitation. The idea is simple: instead of every agent carrying the same instructions in its prompt, the server ships the instructions with the tools they describe.</p>
+<p>That is useful, and it is also a governance problem, because workflow logic now rides with the server. A server update can change how an agent behaves, without any change to the agent itself.</p>
+<p>Three rules for Apps and Skills in production:</p>
+<ol>
+<li><strong>Version them like code.</strong> A Skill is an executable instruction asset, not an informal prompt. Pin the version an agent uses in production, so it cannot silently drift to a new instruction set. When a Skill changes, that is a release, with a review and a changelog.</li>
+<li><strong>Review them at a separate bar.</strong> An App needs a UI review — what it shows, what it can invoke, what it can exfiltrate. A Skill needs a semantic review — what it tells the agent to do, and whether that instruction is safe when combined with the tools it can reach. A safe tool can still be used unsafely when the instruction layer is unmanaged.</li>
+<li><strong>Log which version did what.</strong> Log which Skill version triggered which MCP call, and retain that mapping for incident response. When something goes wrong, “which Skill was loaded?” is the first question, and “we don’t know” is not an answer.</li>
+</ol>
+<p>Here is the shape of a Skill, as a file the server ships. It is not a full Skill. It is the shape of one.</p>
+<pre><code># skill.md — sales-triage, v1.2.0
+# Owner: data-platform. Review: required for write actions.
+
+## When to use this skill
+When a Databricks job fails and the user asks what broke.
+
+## Steps
+1. Call `job_status` to get the failing step. Do not guess.
+2. Call `log_tail` for that step only. Do not read other jobs.
+3. Summarize in two sentences: what failed, and what to check first.
+4. If the fix is a schema change, stop and escalate to a human.
+   Do not propose a production write.
+
+## Never do
+- Never call a write tool from this skill.
+- Never read a table outside `sales_curated`.</code></pre>
+<p><strong>A practical rule:</strong> start with one Skill, for one job, with read-only tools. If you cannot name the owner, the version, and the review that approved it, you do not have a Skill in production. You have a prompt someone pasted into a server.</p>
+
+<h2 id="chapter-5">Chapter 5. Authorization and Governance: OAuth 2.1, Scopes, and One Identity per Agent</h2>
+<p>If there is one chapter in this book that decides whether your server survives a security review, it is this one.</p>
+<p>MCP in production is not an authentication problem. It is an authorization problem: not “who is this agent?” but “what is this agent allowed to do, right now, with this tool, on this data?”</p>
+<p>The 2026 specification hardens authorization toward deployed OAuth 2.1 practice. Dynamic Client Registration is deprecated in favor of CIMD — client ID metadata documents — and the protocol’s authorization work is spread across several specification proposals, all pointing the same way: tokens with narrow scopes, checked at call time, not just at session start.</p>
+<p>Here is the shape that works in 2026, and it is the same shape that works for any public API:</p>
+<p><strong>One identity per agent.</strong> An agent that reads sales should not also be able to delete users. Give it one identity, with the smallest permissions that let it do its job, and log everything it does under that identity. When an agent is compromised, or misconfigured, the blast radius is the identity — so make the identity small.</p>
+<p><strong>Scopes per tool, checked at call time.</strong> A token carries scopes such as <code>jira:read</code>, <code>s3:list</code>, <code>postgres:query:readonly</code>. The MCP server checks those scopes on every <code>tools/call</code>, not just once at the start. For high-risk tools, the server rejects any call whose scope has not been elevated to an approved state within the last few minutes — and that elevation comes from a human, through a review card, not from the agent asking nicely.</p>
+<pre><code>// authz.ts — the shape, not the whole system
+type ToolCall = { tool: string; scopes: string[]; actor: string };
+
+function authorize(call: ToolCall): "allow" | "deny" {
+  const required = REQUIRED_SCOPES[call.tool]; // e.g. ["postgres:query:readonly"]
+  if (!required.every((s) =&gt; call.scopes.includes(s))) return "deny";
+  if (DESTRUCTIVE_TOOLS.has(call.tool) &amp;&amp; !recentHumanApproval(call.actor)) {
+    return "deny"; // write tools need a fresh human approval, every time
+  }
+  return "allow";
+}</code></pre>
+<p><strong>The server owns the secret.</strong> The agent never sees a password, a token, or a connection string. The MCP server holds the credential, and the agent only sees the tool. That is the same rule from the first pocketbook, and it matters more here, because an MCP server is the place where secrets concentrate.</p>
+<p><strong>A registry, so you can see what exists.</strong> In 2026, the production shape is a registry that lets platform teams discover, validate, and enable servers. Every server exposes a capability document — tools, transport URL, auth requirements — at a well-known location, and the registry polls, validates, and indexes it. Pinterest published its internal MCP ecosystem the same way, and the AAIF Registry formalized capability metadata. If you cannot list your servers, you cannot govern them.</p>
+<p><strong>Separate owners for the two layers.</strong> Assign one owner for MCP server approval and a different owner for Skill approval, with shared change records. Require version pinning for every Skill used in production. Apply request-time policy checks before the agent loads a Skill or invokes a tool. Revoke or quarantine both the Skill and the MCP integration if either layer shows unsafe behavior.</p>
+<p>Cloud platforms have moved the same way. AWS moved its managed MCP server to general availability in 2026, exposing its service catalog through a single governed endpoint, with IAM-based governance, CloudTrail auditing, and a Skills model. The pattern is the same everywhere: the agent is a first-class principal, with narrower permissions than a human, and a full audit trail.</p>
+<p><strong>A practical rule:</strong> start with three tools, read-only, one identity, and a registry entry. That is enough to be useful, and small enough to be safe. Add a write tool only when you can name the exact check that runs before the write, the exact human who approves it, and the exact rollback if it goes wrong.</p>
+<h3>Try it: audit one server in an hour</h3>
+<p>List every tool on one MCP server. For each tool, write down: who can call it, what scope it needs, what data it can reach, and whether it writes, deletes, or exports anything.</p>
+<p>If you cannot answer one of those questions for one tool, that tool is not ready for production. Fix that answer before you add another tool.</p>
+
+<h2 id="chapter-6">Chapter 6. Evaluation and Observability: Prove the Server Is Still Good</h2>
+<p>A server that worked on Monday can be broken on Tuesday by a prompt change, a model change, a tool change, or a Skill update — and nothing in the protocol will tell you.</p>
+<p>Evaluation and observability are how you find out before your users do.</p>
+<p><strong>Evals: is the server still good at this?</strong></p>
+<p>Keep a small evaluation set — ten to twenty real examples, with the right answer attached. Run it every day, or every time you change a prompt, a model, a tool, or a Skill. If the score drops, stop and look. Do not ship a change because it “felt better in the demo.”</p>
+<p>A useful eval for an MCP server is not “did it sound smart?” It is: did it call the right tool, with the right arguments, did it cite the source it used, and did it stay in scope? If it cannot cite its source, it is guessing. If it called a write tool when a read tool would do, it is not just wrong — it is dangerous.</p>
+<p><strong>Observability: what did the server actually do?</strong></p>
+<p>Log three things for every call, and keep them together:</p>
+<ul>
+<li><strong>The inputs:</strong> who called, with which identity and scopes, and what arguments were passed.</li>
+<li><strong>The tool call and its result:</strong> which tool, how long it took, what it returned, and whether it failed.</li>
+<li><strong>The final answer and its evaluation score:</strong> what the agent said, and whether it was right.</li>
+</ul>
+<p>If you cannot trace a bad answer back to a bad tool call, a bad Skill version, or a bad retrieval, you will fix the wrong thing. And if you cannot trace a bad tool call back to the identity and scopes that allowed it, you cannot answer the only question a security review will ask: “Who did this, and why were they allowed to?”</p>
+<p><strong>Cost and lineage, again — because they are the same problem.</strong></p>
+<p>Log tokens, time, and cost per call. An agent that calls a large model five times per request, with no cache and no short-circuit, becomes a bill before it becomes a product. Use the cache hints from the 2026-07-28 spec on list and resource-read results. Use a smaller model for classification and routing. Only call the large model when the decision actually needs it.</p>
+<p>And keep lineage: which server version, which Skill version, which tool, which call produced this answer? That mapping — Skill version to MCP call — is the audit trail that lets you revoke or quarantine a Skill without guessing.</p>
+<p><strong>The checklist before any server goes to production:</strong></p>
+<ul class="checklist">
+<li>Every tool has an owner, a scope, and a documented blast radius.</li>
+<li>An eval set exists, and it runs on a schedule.</li>
+<li>A budget exists: max attempts, max tool calls, max cost per run.</li>
+<li>Every call is logged: identity, scopes, arguments, result, and score.</li>
+<li>A human approves destructive tools, every time, with a fresh approval.</li>
+<li>A rollback exists for the server, the Skill, and the tool list — and someone has tested it.</li>
+</ul>
+<p>If you cannot tick all six, you do not have a production server. You have a very good demo. That is fine — as long as you know which one it is.</p>
+
+<h2 id="chapter-7">Chapter 7. From One Server to Production: The 30-Day Playbook</h2>
+<p>You do not need a platform team to start. You need thirty days, one server, and the discipline to stop at each gate.</p>
+<p><strong>Days 1–7: Pick one server, and watch it.</strong> Choose the server your team already uses most, or the one with the scariest tools. Do not build a new server yet. Just log it: which tools are called, by whom, how often they fail, and how long they take. That log is your business case — and your risk register.</p>
+<p><strong>Days 8–14: Make it stateless, read-only.</strong> Remove session storage. Make every tool call self-contained. Add the cache hints from the spec. Keep the tools read-only. Add the registry entry, the scopes, and the audit log. Measure: how many calls were right? How many were denied, and why?</p>
+<p><strong>Days 15–21: Add one Task, and one Skill.</strong> Convert the slowest tool into a Task, with polling and cooperative cancellation. Ship one Skill, versioned, reviewed, for one job, with read-only tools. Run both for a week. If the eval score holds and the cost is sane, keep them. If not, roll them back and write down why.</p>
+<p><strong>Days 22–30: Decide what to scale.</strong> Now you have evidence, not enthusiasm. Either scale the pattern to a second server, or fix the one thing that kept breaking — the authorization, the eval, the cost. Do not add a second server until the first one is boring. Boring is the goal. Boring means reliable.</p>
+<p>At the end of thirty days you will have one of two honest outcomes, and both are wins: a small MCP server that works, with the evidence to prove it — or a clear, written reason why this particular server is not ready yet, and what would make it ready. Both beat a server that impressed a room and died the following Monday.</p>
+
+<h2 id="read-next">What to Read Next</h2>
+<p>This pocketbook was the taste. The full books go deeper, with the protocol in full, the patterns for n8n orchestration, and the harness that keeps agents alive in production.</p>
+<p>Start here, in the author’s catalogue on Amazon:</p>
+<ul>
+<li><em>Mastering the Model Context Protocol (MCP)</em> — the full protocol: tools, resources, prompts, and the 2026 specification in depth. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
+<li><em>Agentes de IA MCP</em> — MCP for AI agents: how agents discover, call, and orchestrate MCP servers in practice. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
+<li><em>Autonomous AI Employees with n8n and MCP</em> — orchestration and tools, the n8n patterns that turn MCP servers into working employees. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
+<li><a href="https://www.amazon.com.br/dp/B0GYG3WG4Q"><em>Harness Engineering for Data Agents on Databricks</em></a> — structure, tests, evaluation, and governance, the full version of Chapter 6.</li>
+<li><em>Production AI Agents: From Prototype to Production with Databricks, n8n, and MCP</em> — the closing book in the <em>AI Agents in Practice</em> series, when it is published: harness, evaluation, deployment, and the launch checklist. <a href="https://www.amazon.com/author/leandrocalado">Author’s Amazon page →</a></li>
+</ul>
+<p>If you made one server stateless, converted one slow tool into a Task, or shipped one versioned Skill, you already did the hard part. The next step is not a bigger server. It is a smaller, better-governed one — run every day, logged, evaluated, and boring enough to trust.</p>
+<p>Build that. Then build the next one.</p>
+
+<div class="cta">
+<p><strong>Keep reading — the full books are on Amazon.</strong></p>
+<p><a href="https://www.amazon.com/author/leandrocalado">Browse all books by Leandro Calado Ferreira on Amazon →</a></p>
+<p>Also free on this site: <a href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a></p>
+</div>
+
+<footer>
+<p><em>MCP in Production 2026</em> — Pocketbook No. 2 in the AI Agents in Practice series. Written by Leandro Calado Ferreira. First published December 2026.</p>
+<p><a href="/">← Back to leandrocaladoferreira.com</a> · <a href="/books">All books</a></p>
+</footer>
+</main>
+<script defer src="/contador.js"></script>
+</body>
+</html>
