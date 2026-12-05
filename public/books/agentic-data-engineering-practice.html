@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agentic Data Engineering in Practice — Leandro Calado Ferreira</title>
+<title>Agentic Data Engineering: How AI Agents Build Pipelines</title>
 <link rel="canonical" href="https://leandrocaladoferreira.com/books/agentic-data-engineering-practice">
-<meta name="description" content="Pocketbook No. 1 in the AI Agents in Practice series. How AI agents build, test, and fix data pipelines — without breaking production. Free reading by Leandro Calado Ferreira.">
+<meta name="description" content="Free pocketbook No. 1: how AI agents build, test and fix data pipelines on Databricks, n8n and MCP without breaking production. Read online, no signup.">
 <meta name="author" content="Leandro Calado Ferreira">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="book">
@@ -146,7 +146,7 @@ def run_pipeline_task(task, max_attempts=3):
 <p>Run it with the loop above. Count how many attempts it took. Write down where it got stuck. That list — not the code — is your first production lesson.</p>
 
 <h2 id="chapter-3">Chapter 3. Your First Agentic Pipeline on Databricks</h2>
-<p>Databricks is where this becomes concrete for most data teams, because the data, the compute, and the governance already live there.</p>
+<p>Databricks is where this becomes concrete for most data teams, because the data, the compute, and the governance already live there. The full setup is in <a href="/books/harness-engineering-data-agents-databricks">harness engineering for data agents on Databricks</a>.</p>
 <p>Here is a minimal, honest pattern. An agent writes a PySpark transformation. A human does not merge it blindly. A harness runs it, tests it, and only then lets it near a real table.</p>
 <pre><code># transform.py — written by an agent, checked by a harness
 from pyspark.sql import functions as F
@@ -266,7 +266,7 @@ def sales_summary(start_date, end_date):
 <ul>
 <li><em>Automate Anything with AI Agents</em> — the introduction: how to build your first agent. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
 <li><em>Autonomous AI Employees with n8n and MCP</em> — orchestration and tools, the n8n and MCP patterns from Chapters 4 and 5 in full. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
-<li><a href="https://www.amazon.com.br/dp/B0GYG3WG4Q"><em>Harness Engineering for Data Agents on Databricks</em></a> — structure, tests, evaluation, and governance, the full version of Chapter 6.</li>
+<li><a href="/books/harness-engineering-data-agents-databricks"><em>Harness Engineering for Data Agents on Databricks</em></a> (free Chapter 1 on this site; <a href="https://www.amazon.com/dp/B0HHZXPJV1">on Amazon</a>) — structure, tests, evaluation, and governance, the full version of Chapter 6.</li>
 <li><em>Production AI Agents: From Prototype to Production with Databricks, n8n, and MCP</em> — the closing book in the <em>AI Agents in Practice</em> series, when it is published: harness, evaluation, deployment, and the launch checklist. <a href="https://www.amazon.com/author/leandrocalado">Author’s Amazon page →</a></li>
 </ul>
 <p>If you built the loop in Chapter 2, ran the checks in Chapter 3, or wired the n8n workflow in Chapter 4, you already did the hard part. The next step is not a bigger model. It is a smaller, better-guarded loop — run every day, logged, evaluated, and boring enough to trust.</p>

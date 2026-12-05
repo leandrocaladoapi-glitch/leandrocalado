@@ -283,12 +283,12 @@ const harnessChecklistRoutes = crimeLanguages.map((language) => {
 const routes = [
   {
     path: "/",
-    title: "Leandro Calado Ferreira — Data Engineering, Applied AI & Harness Engineering",
-    description: "Professional portfolio of Leandro Calado Ferreira, data engineer and technical author covering applied AI, reliable agents, Harness Engineering and data systems.",
+    title: "Leandro Calado Ferreira: Data Engineering, AI and AI Agents",
+    description: "Data engineer and technical author. Articles, free labs and pocketbooks on data engineering, LLMs on data and autonomous AI agents, with code you can run.",
     canonical: "https://leandrocaladoferreira.com/",
     schemaType: "Home",
     htmlContent: `
-<section class="border-y border-[#F27D26]/30 bg-[#111] py-8 px-6"><div class="max-w-7xl mx-auto"><p class="text-[#F27D26] text-xs uppercase tracking-widest">New free Python incident lab</p><h2 class="text-2xl text-white mt-2">AI Agent Reliability Engineering</h2><p class="text-gray-400 mt-2">Reproduce duplicate actions after a timeout. Test contracts, restart recovery and concurrent delivery.</p><a href="/books/ai-agent-reliability-engineering" class="inline-block mt-4 text-[#F27D26] underline">Run the free lab and read the opening chapters →</a><p class="text-gray-400 mt-5 text-sm uppercase tracking-widest">New this week</p><ul class="mt-2 space-y-2 text-gray-300"><li><a href="/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout" class="underline">How to stop an AI agent from repeating an action after a timeout</a></li><li><a href="/harness-engineering/archived-mcp-servers-ai-coding-agents" class="underline">Why AI coding agents still install archived MCP servers</a></li><li><a href="https://huggingface.co/spaces/lcaladoferreira/ai-agent-security-scorecard" target="_blank" rel="noopener" class="underline">Score your agent harness on 10 security controls (free, in the browser)</a></li></ul><p class="text-gray-400 mt-5 text-sm uppercase tracking-widest">Free pocketbooks, read online</p><ul class="mt-2 space-y-2 text-gray-300"><li><a href="/books/mcp-in-production-2026" class="underline hover:text-[#F27D26]">MCP in Production 2026: stateless servers, tasks and OAuth scopes</a></li><li><a href="/books/from-demo-to-production" class="underline hover:text-[#F27D26]">From Demo to Production: evals, observability and rollback for agents</a></li><li><a href="/books/agentic-data-engineering-practice" class="underline hover:text-[#F27D26]">Agentic Data Engineering: agents that build and fix pipelines</a></li></ul></div></section>
+<section class="border-y border-[#F27D26]/30 bg-[#111] py-8 px-6"><div class="max-w-7xl mx-auto"><p class="text-[#F27D26] text-xs uppercase tracking-widest">New free Python incident lab</p><h2 class="text-2xl text-white mt-2">AI Agent Reliability Engineering</h2><p class="text-gray-400 mt-2">Reproduce duplicate actions after a timeout. Test contracts, restart recovery and concurrent delivery.</p><a href="/books/ai-agent-reliability-engineering" class="inline-block mt-4 text-[#F27D26] underline">Run the free lab and read the opening chapters →</a><p class="text-gray-400 mt-5 text-sm uppercase tracking-widest">New this week</p><ul class="mt-2 space-y-2 text-gray-300"><li><a href="/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout" class="underline">How to stop an AI agent from repeating an action after a timeout</a></li><li><a href="/harness-engineering/archived-mcp-servers-ai-coding-agents" class="underline">Why AI coding agents still install archived MCP servers</a></li><li><a href="https://huggingface.co/spaces/lcaladoferreira/ai-agent-security-scorecard" target="_blank" rel="noopener" class="underline">Score your agent harness on 10 security controls (free, in the browser)</a></li></ul><p class="text-gray-400 mt-5 text-sm uppercase tracking-widest">Free pocketbooks, read online</p><ul class="mt-2 space-y-2 text-gray-300"><li><a href="/books/mcp-in-production-2026" class="underline hover:text-[#F27D26]">MCP in Production 2026: stateless servers, tasks and OAuth scopes</a></li><li><a href="/books/from-demo-to-production" class="underline hover:text-[#F27D26]">From Demo to Production: evals, observability and rollback for agents</a></li><li><a href="/books/agentic-data-engineering-practice" class="underline hover:text-[#F27D26]">Agentic Data Engineering: agents that build and fix pipelines</a></li></ul><p class="text-gray-400 mt-5 text-sm uppercase tracking-widest">Data agents on Databricks</p><ul class="mt-2 space-y-2 text-gray-300"><li><a href="/books/harness-engineering-data-agents-databricks" class="underline hover:text-[#F27D26]">Can your Databricks data agent be trusted near production? Take the 4-question test</a></li></ul></div></section>
       <!-- Hero Section -->
       <section class="min-h-[85vh] flex flex-col justify-center py-20 px-6">
         <div class="max-w-7xl mx-auto w-full">
@@ -477,7 +477,7 @@ const routes = [
   },
   {
     path: "/ai-agents",
-    title: "Applied AI in Production — Technical Resources — Leandro Calado Ferreira",
+    title: "AI Agents in Production: MCP, Orchestration and Governance",
     description: "Practical resources on Model Context Protocol (MCP), agent orchestration with n8n, prompt engineering and governance of autonomous AI systems.",
     canonical: "https://leandrocaladoferreira.com/ai-agents",
     schemaType: "SemanticHub",
@@ -501,7 +501,7 @@ const routes = [
   },
   {
     path: "/data-engineering",
-    title: "Cloud Data Engineering — Technical Resources — Leandro Calado Ferreira",
+    title: "Data Engineering with Spark, Databricks and AWS Glue",
     description: "Distributed data architecture and ETL/ELT pipelines using Apache Spark, Databricks, Delta Lake, AWS Glue and PySpark.",
     canonical: "https://leandrocaladoferreira.com/data-engineering",
     schemaType: "SemanticHub",
