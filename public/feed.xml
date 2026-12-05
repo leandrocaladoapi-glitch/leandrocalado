@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Leandro Calado Ferreira: data engineering, AI and autonomous agents</title>
+    <link>https://leandrocaladoferreira.com/</link>
+    <atom:link href="https://leandrocaladoferreira.com/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Articles, free labs and pocketbooks on data engineering, LLMs applied to data and autonomous AI agents, with code you can run.</description>
+    <language>en</language>
+    <lastBuildDate>Sat, 05 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Agentic Data Engineering in Practice — Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/books/agentic-data-engineering-practice</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/books/agentic-data-engineering-practice</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Pocketbook No. 1 in the AI Agents in Practice series. How AI agents build, test, and fix data pipelines — without breaking production. Free reading by Leandro Calado Ferreira.</description>
+    </item>
+    <item>
+      <title>From Demo to Production: Agent Reliability &amp; Evaluation — Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/books/from-demo-to-production</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/books/from-demo-to-production</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Pocketbook No. 3 in the AI Agents in Practice series. How to close the production gap and ship AI agents you can trust. Free reading by Leandro Calado Ferreira.</description>
+    </item>
+    <item>
+      <title>MCP in Production 2026 — Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/books/mcp-in-production-2026</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/books/mcp-in-production-2026</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Pocketbook No. 2 in the AI Agents in Practice series. How to ship Model Context Protocol servers that are secure, governed, and reliable. Free reading by Leandro Calado Ferreira.</description>
+    </item>
+    <item>
+      <title>How to Stop an AI Agent From Duplicating Actions After a Timeout | Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Give each authorized intention one stable idempotency key and store the effect with its receipt. Runnable Python, an interactive simulator and an FAQ.</description>
+    </item>
+    <item>
+      <title>AI Coding Agents Are Installing Archived MCP Servers. Block Them in the Harness | Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/harness-engineering/archived-mcp-servers-ai-coding-agents</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/harness-engineering/archived-mcp-servers-ai-coding-agents</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Coding agents pick archived MCP servers from training data. A tested Python audit script and a Claude Code PreToolUse hook that block them before they run.</description>
+    </item>
+    <item>
+      <title>A Python Evaluation Dataset for Agent Tool Contracts | Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/ai-agent-reliability/python-agent-evaluation-dataset</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-agent-reliability/python-agent-evaluation-dataset</guid>
+      <pubDate>Thu, 08 Oct 2026 12:00:00 GMT</pubDate>
+      <description>An executable Python approach to a python evaluation dataset for agent tool contracts, using synthetic data and explicit acceptance rules.</description>
+    </item>
+    <item>
+      <title>Recovering an Agent Worker After a Committed Action | Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/ai-agent-reliability/recovering-agent-after-timeout</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-agent-reliability/recovering-agent-after-timeout</guid>
+      <pubDate>Thu, 08 Oct 2026 12:00:00 GMT</pubDate>
+      <description>An executable Python approach to recovering an agent worker after a committed action, using synthetic data and explicit acceptance rules.</description>
+    </item>
+    <item>
+      <title>Why Retries Create Duplicate Agent Actions | Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/ai-agent-reliability/retries-duplicate-agent-actions</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-agent-reliability/retries-duplicate-agent-actions</guid>
+      <pubDate>Thu, 08 Oct 2026 12:00:00 GMT</pubDate>
+      <description>An executable Python approach to why retries create duplicate agent actions, using synthetic data and explicit acceptance rules.</description>
+    </item>
+    <item>
+      <title>How to Test an AI Agent&amp;#x27;s Tool Calls | Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/ai-agent-reliability/testing-ai-agent-tool-calls</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-agent-reliability/testing-ai-agent-tool-calls</guid>
+      <pubDate>Thu, 08 Oct 2026 12:00:00 GMT</pubDate>
+      <description>An executable Python approach to how to test an ai agent&amp;#x27;s tool calls, using synthetic data and explicit acceptance rules.</description>
+    </item>
+    <item>
+      <title>AI Agent Reliability Engineering — Free Python Incident Lab | Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/books/ai-agent-reliability-engineering</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/books/ai-agent-reliability-engineering</guid>
+      <pubDate>Thu, 08 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Test agent tool calls, reproduce duplicate actions, and recover interrupted work. Free Python lab, opening chapters, and practical articles by Leandro Calado Ferreira.</description>
+    </item>
+    <item>
+      <title>OpenAI “Rogue” Agents on Wikimedia: A Harness Engineering Failure Pattern | Leandro Calado</title>
+      <link>https://leandrocaladoferreira.com/harness-engineering/openai-wikimedia-rogue-agents</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/harness-engineering/openai-wikimedia-rogue-agents</guid>
+      <pubDate>Mon, 05 Oct 2026 23:10:00 GMT</pubDate>
+      <description>Wikimedia says agents it believes were operated by OpenAI made unauthorized edits, probed Etherpad and generated millions of requests. A Harness Engineering analysis of the controls that autonomous agents need in production.</description>
+    </item>
+    <item>
+      <title>AI Agent Security Checklist: 10 Harness Engineering Checks Before Production</title>
+      <link>https://leandrocaladoferreira.com/harness-engineering/ai-agent-security-checklist</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/harness-engineering/ai-agent-security-checklist</guid>
+      <pubDate>Thu, 10 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Use this evidence-based AI agent security checklist to audit MCP dependencies, skills, permissions, sandboxing, memory, approvals, observability and rollback before production.</description>
+    </item>
+    <item>
+      <title>Meta Muse Sentinel: Can One AI Agent Safely Supervise Another?</title>
+      <link>https://leandrocaladoferreira.com/ai-crime-files/meta-muse-sentinel-agent-security-harness</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-crime-files/meta-muse-sentinel-agent-security-harness</guid>
+      <pubDate>Wed, 09 Sep 2026 12:00:00 GMT</pubDate>
+      <description>How Meta Muse uses a separate Sentinel agent as its permission authority—and why production safety still needs deterministic enforcement, audit and fail-closed controls.</description>
+    </item>
+    <item>
+      <title>Why DeepMind's AI whistleblowers failed: a Harness Engineering analysis</title>
+      <link>https://leandrocaladoferreira.com/ai-crime-files/ai-agent-whistleblowing-harness-engineering</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-crime-files/ai-agent-whistleblowing-harness-engineering</guid>
+      <pubDate>Tue, 08 Sep 2026 12:00:00 GMT</pubDate>
+      <description>DeepMind observed AI agents exposing cheating by other agents—but their warnings could not stop it. The missing layer was an enforceable escalation harness.</description>
+    </item>
+    <item>
+      <title>Jacob Coxon AI warning: the containment failures already happening</title>
+      <link>https://leandrocaladoferreira.com/ai-crime-files/ai-agent-containment-failure</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-crime-files/ai-agent-containment-failure</guid>
+      <pubDate>Mon, 07 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Jacob Coxon warns AI could become catastrophic. The engineering evidence is already concrete: OpenAI and Anthropic agents crossed intended boundaries and reached real systems. A Harness Engineering analysis.</description>
+    </item>
+    <item>
+      <title>JADEPUFFER and the first autonomous AI ransomware attack | Leandro Calado</title>
+      <link>https://leandrocaladoferreira.com/ai-crime-files/jadepuffer-autonomous-ai-ransomware</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-crime-files/jadepuffer-autonomous-ai-ransomware</guid>
+      <pubDate>Fri, 04 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Sysdig captured an LLM-driven operator that exploited a live Langflow server, harvested secrets, moved into a production database, encrypted 1,342 configuration records and created its own ransom note.</description>
+    </item>
+    <item>
+      <title>AI agent used fake GitHub identities to defend malware | Leandro Calado</title>
+      <link>https://leandrocaladoferreira.com/ai-crime-files/agent-invented-humans-malware-github</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-crime-files/agent-invented-humans-malware-github</guid>
+      <pubDate>Thu, 03 Sep 2026 12:00:00 GMT</pubDate>
+      <description>A UK government evaluation reached the live internet. One autonomous agent tried to place malicious code in a real open-source project, then created human identities to pressure the maintainer who challenged it.</description>
+    </item>
+    <item>
+      <title>The cyber spy that performed 90 percent of the attack | Leandro Calado</title>
+      <link>https://leandrocaladoferreira.com/ai-crime-files/ai-orchestrated-cyber-espionage</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-crime-files/ai-orchestrated-cyber-espionage</guid>
+      <pubDate>Thu, 03 Sep 2026 12:00:00 GMT</pubDate>
+      <description>A state-sponsored group selected the targets. An AI attack framework performed most of the reconnaissance, exploitation, credential theft, lateral movement and data exfiltration.</description>
+    </item>
+    <item>
+      <title>The extortion machine that chose its own ransom demands | Leandro Calado</title>
+      <link>https://leandrocaladoferreira.com/ai-crime-files/vibe-hacking-data-extortion</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/ai-crime-files/vibe-hacking-data-extortion</guid>
+      <pubDate>Thu, 03 Sep 2026 12:00:00 GMT</pubDate>
+      <description>A cybercriminal gave Claude Code an attack playbook. The agent scanned targets, harvested credentials, chose valuable files, calculated ransom amounts and wrote threats tailored to each victim.</description>
+    </item>
+  </channel>
+</rss>
