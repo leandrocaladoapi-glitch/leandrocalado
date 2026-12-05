@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Data Engineering in Practice — Leandro Calado Ferreira</title>
+<link rel="canonical" href="https://leandrocaladoferreira.com/books/agentic-data-engineering-practice">
+<meta name="description" content="Pocketbook No. 1 in the AI Agents in Practice series. How AI agents build, test, and fix data pipelines — without breaking production. Free reading by Leandro Calado Ferreira.">
+<meta name="author" content="Leandro Calado Ferreira">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="book">
+<meta property="og:url" content="https://leandrocaladoferreira.com/books/agentic-data-engineering-practice">
+<meta property="og:title" content="Agentic Data Engineering in Practice — Leandro Calado Ferreira">
+<meta property="og:description" content="How AI agents build, test, and fix data pipelines — without breaking production. Free pocketbook, No. 1 in the AI Agents in Practice series.">
+<meta property="og:site_name" content="Leandro Calado Ferreira">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Agentic Data Engineering in Practice — Leandro Calado Ferreira">
+<meta name="twitter:description" content="How AI agents build, test, and fix data pipelines — without breaking production. Free pocketbook.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0FWK7WG2SB"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0FWK7WG2SB');
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Book","name":"Agentic Data Engineering in Practice","author":{"@type":"Person","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"},"inLanguage":"en","isPartOf":{"@type":"BookSeries","name":"Pocketbooks — AI Agents in Practice"},"url":"https://leandrocaladoferreira.com/books/agentic-data-engineering-practice"}
+</script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0e0c;color:#e8e6e1;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.7}
+a{color:#f27d26}
+a:hover{color:#ffa25e}
+header.top{border-bottom:1px solid #ffffff1a;padding:18px 20px}
+header.top nav{max-width:760px;margin:0 auto;font-size:14px}
+header.top a{color:#e8e6e1;text-decoration:none;margin-right:18px}
+header.top a:hover{color:#f27d26}
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+.badge{display:inline-block;border:1px solid #f27d26;color:#f27d26;border-radius:999px;padding:4px 12px;font-size:13px;letter-spacing:.04em;margin-bottom:18px}
+h1{font-family:Georgia,serif;font-size:42px;line-height:1.15;margin:0 0 10px}
+.subtitle{font-size:20px;color:#b9b6ae;margin:0 0 8px}
+.byline{color:#8f8c83;font-size:15px;margin:0 0 28px}
+h2{font-family:Georgia,serif;font-size:28px;line-height:1.3;margin:48px 0 12px;border-top:1px solid #ffffff1a;padding-top:32px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 16px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin-bottom:8px}
+pre{background:#171715;border:1px solid #ffffff1a;border-radius:10px;padding:16px;overflow-x:auto;margin:0 0 16px}
+code{font-family:JetBrains Mono,ui-monospace,Menlo,monospace;font-size:13.5px}
+pre code{color:#d8e8c8}
+blockquote{border-left:3px solid #f27d26;margin:24px 0;padding:8px 0 8px 18px;color:#cfccc2}
+.cta{background:#171715;border:1px solid #f27d2666;border-radius:12px;padding:20px 22px;margin:28px 0}
+.cta strong{color:#f27d26}
+.cta p{margin:0 0 10px}
+.cta p:last-child{margin:0}
+.toc{background:#171715;border:1px solid #ffffff1a;border-radius:12px;padding:20px 22px;margin:28px 0}
+.toc h2{border:0;padding:0;margin:0 0 10px;font-size:18px}
+.toc ol{margin:0}
+.toc a{color:#e8e6e1;text-decoration:none}
+.toc a:hover{color:#f27d26}
+footer{border-top:1px solid #ffffff1a;margin-top:56px;padding-top:24px;color:#8f8c83;font-size:14px}
+.checklist{list-style:none;padding-left:0}
+.checklist li::before{content:"☐  "}
+</style>
+</head>
+<body>
+<header class="top"><nav><a href="/">Leandro Calado Ferreira</a><a href="/books">Books</a><a href="https://www.amazon.com/author/leandrocalado">Amazon author page</a></nav></header>
+<main>
+<span class="badge">Pocketbook No. 1 — AI Agents in Practice</span>
+<h1>Agentic Data Engineering in Practice</h1>
+<p class="subtitle">How AI Agents Build, Test, and Fix Data Pipelines — Without Breaking Production</p>
+<p class="byline">By Leandro Calado Ferreira · Free reading · English · December 2026</p>
+
+<nav class="toc" aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#introduction">Introduction: The Pipeline Changed Hands</a></li>
+<li><a href="#chapter-1">Chapter 1. What Agentic Data Engineering Actually Is</a></li>
+<li><a href="#chapter-2">Chapter 2. The Agent Loop, in Plain Python</a></li>
+<li><a href="#chapter-3">Chapter 3. Your First Agentic Pipeline on Databricks</a></li>
+<li><a href="#chapter-4">Chapter 4. n8n as the Orchestrator: When Visual Workflows Win</a></li>
+<li><a href="#chapter-5">Chapter 5. MCP: Give Your Agent Safe Access to Data and Tools</a></li>
+<li><a href="#chapter-6">Chapter 6. Evals, Contracts, and Governance: The Part That Keeps You Employed</a></li>
+<li><a href="#chapter-7">Chapter 7. From One Pipeline to a Platform: The 30-Day Playbook</a></li>
+<li><a href="#read-next">What to Read Next</a></li>
+</ol>
+</nav>
+
+<h2 id="introduction">Introduction: The Pipeline Changed Hands</h2>
+<p>Something changed in data engineering in 2026, and it was not a new database.</p>
+<p>It was who holds the wheel.</p>
+<p>For years, a data engineer wrote the pipeline: the ingestion, the transformation, the test, the fix at 2 a.m. when a source table changed its schema without telling anyone. AI helped — it completed code, it wrote SQL, it explained an error message. But it stopped when you stopped typing.</p>
+<p>Agentic data engineering is different. An agent does not just suggest a snippet. It plans a task, runs code, observes the result, corrects itself, and repeats until the task is done — or until it knows it needs a human.</p>
+<p>That loop is already shipping inside the platforms teams use every day. Databricks documents agents that create ingestion connectors and build pipelines in Python and SQL, and agents that detect failures and propose fixes validated in a sandbox. Snowflake, dbt, and Microsoft Fabric have shipped the same direction, each in their own way: a governed coding agent, a lifecycle agent grounded in lineage and contracts, a data agent that answers questions over governed data.</p>
+<p>This pocketbook is a practical introduction to that shift. It is short on purpose. You will not learn a framework here. You will learn the loop, the three places it already works, and the guardrails that keep it from becoming a very expensive mistake.</p>
+<p>By the end, you will have built a small agentic pipeline, wired it to n8n and MCP, and written the three checks that decide whether an agent is allowed to touch production at all.</p>
+<div class="cta">
+<p><strong>Want the full version of this story?</strong></p>
+<p>The harness, the evaluation, and the production controls are in the author’s full books on Amazon. This pocketbook is the taste. The books are the meal.</p>
+<p><a href="https://www.amazon.com/author/leandrocalado">Browse Leandro Calado Ferreira’s books on Amazon →</a></p>
+</div>
+
+<h2 id="chapter-1">Chapter 1. What Agentic Data Engineering Actually Is</h2>
+<p>A copilot suggests. An agent loops.</p>
+<p>That is the whole difference, and it matters more than any model name.</p>
+<p>A copilot sees your code, suggests the next ten lines, and stops. You are still the loop: you run it, you read the error, you fix it, you run it again.</p>
+<p>An agent is given a goal — “ingest this CSV, clean it, load it into Delta, and tell me if anything looks wrong” — and it runs the loop itself:</p>
+<ol>
+<li><strong>Plan.</strong> Break the goal into steps.</li>
+<li><strong>Act.</strong> Write and run code, call a tool, query a table.</li>
+<li><strong>Observe.</strong> Read the result, the error, the row count.</li>
+<li><strong>Correct.</strong> Change the plan and try again.</li>
+<li><strong>Stop.</strong> Finish, report, or escalate to a human when it cannot proceed safely.</li>
+</ol>
+<p>In 2026, that loop moved inside the pipeline itself. The work that already works, in practice, is narrow and boring — and that is why it works:</p>
+<ul>
+<li><strong>Triage.</strong> An agent reads a failed job, finds the failing step, and writes a summary a human can act on in two minutes instead of twenty.</li>
+<li><strong>Test scaffolding.</strong> An agent writes the first version of a test — a schema check, a row-count check, a freshness check — from the table it just built.</li>
+<li><strong>Documentation.</strong> An agent documents a pipeline from its lineage, its code, and its actual runs, instead of from a wiki page nobody updated.</li>
+<li><strong>Fix proposals.</strong> An agent proposes a fix for a broken transformation, and runs it in a sandbox first, so a human can approve it before it touches production.</li>
+</ul>
+<p>What does <em>not</em> work yet, without a human in the loop, is the rest: changing a production schema, writing to a production table, or deciding that a business rule has changed. Those stay behind human approval. That is not a limitation to work around. It is the design.</p>
+<p><strong>The rule for this book:</strong> an agent may propose anything. It may apply only what is reversible, tested, and logged.</p>
+
+<h2 id="chapter-2">Chapter 2. The Agent Loop, in Plain Python</h2>
+<p>You do not need a new platform to understand the loop. You need a small, boring harness that does the same thing every time.</p>
+<p>Here is the shape, in Python. It is not a production system. It is the shape of one.</p>
+<pre><code># agent_loop.py — the shape, not the whole system
+def run_pipeline_task(task, max_attempts=3):
+    plan = plan_task(task)              # 1. break the goal into steps
+    for attempt in range(max_attempts):
+        result = execute_step(plan)     # 2. run code / call a tool
+        observation = observe(result)   # 3. read logs, row counts, errors
+        if observation.ok:
+            return finish(result)
+        plan = correct_plan(plan, observation)  # 4. change the plan
+    return escalate_to_human(task, plan)        # 5. stop, and ask for help</code></pre>
+<p>Three details make this loop safe, and all three are easy to skip when you are excited:</p>
+<p><strong>A budget.</strong> Every loop needs a maximum number of attempts, a maximum number of tool calls, and a maximum cost. An agent without a budget is a loop that can run until your cloud bill notices. Set the budget in code, not in a prompt.</p>
+<p><strong>A log.</strong> Log the plan, every tool call and its result, and the final answer. If you cannot trace a bad table back to the step that created it, you will fix the wrong thing.</p>
+<p><strong>An escalation rule.</strong> Decide in advance what “I don’t know” looks like. A missing table, a schema change, a permission error — these are not things to guess around. They are things to stop on, and hand to a human with the evidence attached.</p>
+<p>Write those three down before you write your first agent. They are the difference between a demo and a system.</p>
+<h3>Try it: one loop, one table</h3>
+<p>Pick one small, real task. Not “modernize the platform.” Something like: “Load this week’s sales CSV into a staging table, and report the row count and any nulls in the customer_id column.”</p>
+<p>Run it with the loop above. Count how many attempts it took. Write down where it got stuck. That list — not the code — is your first production lesson.</p>
+
+<h2 id="chapter-3">Chapter 3. Your First Agentic Pipeline on Databricks</h2>
+<p>Databricks is where this becomes concrete for most data teams, because the data, the compute, and the governance already live there.</p>
+<p>Here is a minimal, honest pattern. An agent writes a PySpark transformation. A human does not merge it blindly. A harness runs it, tests it, and only then lets it near a real table.</p>
+<pre><code># transform.py — written by an agent, checked by a harness
+from pyspark.sql import functions as F
+
+def clean_sales(df):
+    return (
+        df
+        .withColumn("customer_id", F.trim(F.col("customer_id")))
+        .filter(F.col("customer_id").isNotNull())
+        .withColumn("amount", F.col("amount").cast("double"))
+        .filter(F.col("amount") &gt; 0)
+    )
+
+# checks the harness runs before anything is written
+def check_sales(df):
+    assert df.filter(F.col("customer_id").isNull()).count() == 0
+    assert df.filter(F.col("amount") &lt;= 0).count() == 0
+    return True</code></pre>
+<p>The agent’s job is to write <code>clean_sales</code>. The harness’s job is to run <code>check_sales</code>, plus two checks the agent did not write:</p>
+<ul>
+<li><strong>A schema check.</strong> Did the columns arrive with the names and types we expected? If a source renamed <code>customer_id</code> to <code>customerId</code>, stop here.</li>
+<li><strong>A freshness check.</strong> Is this data from today, or is it last Tuesday’s file with today’s name? If the source stopped updating, say so before you answer anything.</li>
+</ul>
+<p>In Databricks, that harness lives where the pipeline lives: a notebook or a job, with Unity Catalog as the governance layer — who can read what, what lineage a table has, and what changed, and when. The agent proposes. Unity Catalog, the tests, and a human approve.</p>
+<p><strong>A practical rule:</strong> never let an agent write directly to a production table. Let it write to a staging table, run the checks, and only then promote the result. The extra step costs minutes. The missing step costs weekends.</p>
+
+<h2 id="chapter-4">Chapter 4. n8n as the Orchestrator: When Visual Workflows Win</h2>
+<p>Not every agent needs to be code. Some of the best agentic pipelines are the ones a team can <em>see</em>.</p>
+<p>n8n is the orchestrator for those cases. It is a visual workflow tool: nodes, connections, retries, and webhooks you can trace with your eyes. For a data agent, that visibility is a feature, not a toy.</p>
+<p>Use n8n when the pipeline is mostly <em>coordination</em>:</p>
+<ul>
+<li>A file arrives in a bucket. Trigger a workflow.</li>
+<li>An agent cleans it, checks it, and loads it.</li>
+<li>If a check fails, send a message to Slack, open a ticket, and stop — do not guess.</li>
+<li>If it passes, trigger the next job in Databricks, and log the run.</li>
+</ul>
+<p>Use code — Python, a Databricks job, a Lambda function — when the pipeline is mostly <em>computation</em>: heavy joins, window functions, model inference, or anything that would be painful as a diagram.</p>
+<p>A good hybrid looks like this:</p>
+<pre><code>New file in storage
+  → n8n trigger (webhook / schedule)
+    → Agent node: plan the load, write the PySpark step
+      → Databricks job: run it in a sandbox, run the checks
+        → If checks pass: promote to staging, notify the team
+        → If checks fail: escalate to a human, with the log attached</code></pre>
+<p>The n8n workflow is the nervous system. Databricks is the muscle. The agent is the part that decides, in the moment, what to do next — inside the limits you set.</p>
+<p><strong>A practical rule:</strong> if you cannot draw the workflow on one page, it is too big for one workflow. Split it. Agents, like people, do better with small, clear jobs.</p>
+
+<h2 id="chapter-5">Chapter 5. MCP: Give Your Agent Safe Access to Data and Tools</h2>
+<p>An agent without tools is a very smart person locked in an empty room. It can reason, but it cannot <em>do</em> anything.</p>
+<p>The Model Context Protocol — MCP — is how agents reach tools in 2026. It is an open standard, originally from Anthropic, now under the Linux Foundation’s Agentic AI Foundation. In its 2026-07-28 specification, MCP became stateless: no handshake, no session to manage, so a server scales like any other web service. It also added Tasks for long-running work, MCP Apps for interfaces shipped by the server, and a growing focus on authorization and governance.</p>
+<p>You do not need to memorize the specification. You need the mental model:</p>
+<ul>
+<li><strong>An MCP server</strong> exposes tools: “query this table,” “list files in this bucket,” “run this check.”</li>
+<li><strong>An MCP client</strong> — your agent — calls those tools, and only those tools.</li>
+<li><strong>The protocol</strong> is the contract in between: what a tool does, what it needs, and what it returns.</li>
+</ul>
+<p>Here is the shape of a safe MCP tool, in Python. Notice what it does <em>not</em> do: it does not give the agent a database password, and it does not let it write anywhere it wants.</p>
+<pre><code># mcp_server.py — the shape of a safe tool
+# Tool: "sales_summary"
+# What it does: reads from ONE governed table, returns aggregates only.
+# What it cannot do: write, delete, or read any other table.
+
+def sales_summary(start_date, end_date):
+    # The server, not the agent, owns the connection and the permissions.
+    rows = query_governed_table(
+        table="sales_curated",
+        start=start_date,
+        end=end_date,
+    )
+    return {"rows": len(rows), "total_amount": sum(r.amount for r in rows)}</code></pre>
+<p>Three rules for MCP in production:</p>
+<ol>
+<li><strong>Least privilege, one identity per agent.</strong> An agent that reads sales should not also be able to delete users. Give it one identity, with the smallest permissions that let it do its job, and log everything it does under that identity.</li>
+<li><strong>Read first, write later — much later.</strong> Start with read-only tools. Add a write tool only when you can name the exact check that runs before the write, and the exact rollback if it goes wrong.</li>
+<li><strong>The server owns the secret.</strong> The agent never sees a password, a token, or a connection string. The MCP server holds the credential, and the agent only sees the tool.</li>
+</ol>
+<p>MCP is the connectivity layer. Skills — small, reusable files that capture domain knowledge — are the other half of the 2026 stack, and they travel with the server. Together, they are why an agent built in 2026 can reach a SaaS app, a shared drive, or an internal database without a bespoke integration for each one.</p>
+<p>Start with one server, three tools, and read-only access. That is enough to be useful, and small enough to be safe.</p>
+
+<h2 id="chapter-6">Chapter 6. Evals, Contracts, and Governance: The Part That Keeps You Employed</h2>
+<p>Here is the statistic that should shape everything in this book.</p>
+<p>In 2026, most enterprises can build an agentic demo. Fewer than one in five, by the industry reports circulating this year, have one running reliably in production. And analysts warn that a large share of agentic projects will be cancelled — not because the models are weak, but because the cost is unclear, the business value is unclear, or the risk controls are weak.</p>
+<p>Governance is not the boring part. Governance is the part that decides whether your agent survives its first quarter.</p>
+<p>Three practices, in order:</p>
+<h3>1. Data contracts</h3>
+<p>A data contract is a promise between the producer of a table and everyone who consumes it: these columns, these types, this freshness, this quality. When a contract breaks, the pipeline stops <em>before</em> it writes bad data, and someone is paged with a clear message.</p>
+<p>Write contracts for the tables your agent touches. An agent that reads a table without a contract is reading a rumor.</p>
+<h3>2. Evals</h3>
+<p>An eval is a small, repeatable test that answers one question: “Is the agent still good at this?”</p>
+<p>Keep a small evaluation set — ten to twenty real examples, with the right answer attached. Run it every day, or every time you change a prompt, a model, or a tool. If the score drops, stop and look. Do not ship a prompt change because it “felt better in the demo.”</p>
+<p>A useful eval for a data agent is not “did it sound smart?” It is: did it answer, did it cite the table it used, and did it stay in scope? If it cannot cite its source, it is guessing.</p>
+<h3>3. Cost and lineage</h3>
+<p>Log tokens, time, and cost per run. An agent that makes five large-model calls per request, with no cache and no short-circuit, becomes a bill before it becomes a product. Use a smaller model for classification and routing. Cache repeated lookups. Only call the large model when the decision actually needs it.</p>
+<p>And keep lineage: which table, which run, which prompt version, which tool call produced this answer? In Databricks, Unity Catalog gives you that lineage for free, if you use it. Use it. When a user asks “why did the agent say that yesterday?”, lineage is the only honest answer.</p>
+<p><strong>The checklist before any agent touches production:</strong></p>
+<ul class="checklist">
+<li>A data contract exists for every table it reads or writes.</li>
+<li>An eval set exists, and it runs on a schedule.</li>
+<li>A budget exists: max attempts, max tool calls, max cost per run.</li>
+<li>Every run is logged: inputs, tool calls, outputs, and score.</li>
+<li>A human approves schema changes and production writes.</li>
+<li>A rollback exists, and someone has tested it.</li>
+</ul>
+<p>If you cannot tick all six, you do not have a production agent. You have a very good demo. That is fine — as long as you know which one it is.</p>
+
+<h2 id="chapter-7">Chapter 7. From One Pipeline to a Platform: The 30-Day Playbook</h2>
+<p>You do not need a platform team to start. You need thirty days, one pipeline, and the discipline to stop at each gate.</p>
+<p><strong>Days 1–7: Pick one pipeline, and watch it.</strong> Choose the pipeline that fails most often, or the one a human babysits every week. Do not build an agent yet. Just log it: how often it fails, why, and how long the fix takes. That log is your business case.</p>
+<p><strong>Days 8–14: Build the loop, read-only.</strong> Build the agent loop from Chapter 2, with read-only MCP tools. Let it triage failures and propose fixes. Let it write tests and documentation. Do not let it write to production. Measure: how many triages were right? How much time did they save?</p>
+<p><strong>Days 15–21: Add one safe write.</strong> Pick one reversible, tested write — a staging table, a sandbox run, a draft report. Add the checks from Chapter 6. Run it for a week. If the eval score holds and the cost is sane, keep it. If not, roll it back and write down why.</p>
+<p><strong>Days 22–30: Decide what to scale.</strong> Now you have evidence, not enthusiasm. Either scale the loop to a second pipeline, or fix the one thing that kept breaking — the contract, the eval, the cost. Do not add a second agent until the first one is boring. Boring is the goal. Boring means reliable.</p>
+<p>At the end of thirty days you will have one of two honest outcomes, and both are wins: a small agentic pipeline that works, with the evidence to prove it — or a clear, written reason why this particular pipeline is not ready yet, and what would make it ready. Both beat a demo that impressed a room and died the following Monday.</p>
+
+<h2 id="read-next">What to Read Next</h2>
+<p>This pocketbook was the taste. The full books go deeper, with the harness, the evaluation, and the production controls in full.</p>
+<p>Start here, in the author’s catalogue on Amazon:</p>
+<ul>
+<li><em>Automate Anything with AI Agents</em> — the introduction: how to build your first agent. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
+<li><em>Autonomous AI Employees with n8n and MCP</em> — orchestration and tools, the n8n and MCP patterns from Chapters 4 and 5 in full. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
+<li><a href="https://www.amazon.com.br/dp/B0GYG3WG4Q"><em>Harness Engineering for Data Agents on Databricks</em></a> — structure, tests, evaluation, and governance, the full version of Chapter 6.</li>
+<li><em>Production AI Agents: From Prototype to Production with Databricks, n8n, and MCP</em> — the closing book in the <em>AI Agents in Practice</em> series, when it is published: harness, evaluation, deployment, and the launch checklist. <a href="https://www.amazon.com/author/leandrocalado">Author’s Amazon page →</a></li>
+</ul>
+<p>If you built the loop in Chapter 2, ran the checks in Chapter 3, or wired the n8n workflow in Chapter 4, you already did the hard part. The next step is not a bigger model. It is a smaller, better-guarded loop — run every day, logged, evaluated, and boring enough to trust.</p>
+<p>Build that. Then build the next one.</p>
+
+<div class="cta">
+<p><strong>Keep reading — the full books are on Amazon.</strong></p>
+<p><a href="https://www.amazon.com/author/leandrocalado">Browse all books by Leandro Calado Ferreira on Amazon →</a></p>
+<p>Also free on this site: <a href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a></p>
+</div>
+
+<footer>
+<p><em>Agentic Data Engineering in Practice</em> — Pocketbook No. 1 in the AI Agents in Practice series. Written by Leandro Calado Ferreira. First published December 2026.</p>
+<p><a href="/">← Back to leandrocaladoferreira.com</a> · <a href="/books">All books</a></p>
+</footer>
+</main>
+<script defer src="/contador.js"></script>
+</body>
+</html>
