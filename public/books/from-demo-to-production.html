@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>From Demo to Production: Agent Reliability &amp; Evaluation — Leandro Calado Ferreira</title>
+<title>From Demo to Production: AI Agent Reliability &amp; Evaluation</title>
 <link rel="canonical" href="https://leandrocaladoferreira.com/books/from-demo-to-production">
-<meta name="description" content="Pocketbook No. 3 in the AI Agents in Practice series. How to close the production gap and ship AI agents you can trust. Free reading by Leandro Calado Ferreira.">
+<meta name="description" content="Free pocketbook No. 3: close the production gap for AI agents with a harness, evals, observability, rollback and guardrails, plus a 30-day playbook.">
 <meta name="author" content="Leandro Calado Ferreira">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="book">
@@ -165,7 +165,7 @@ def run_agent(request, run_id, max_attempts=3, timeout=30):
 <p><strong>A budget.</strong> Maximum attempts, maximum tool calls, maximum cost per run. Set it in code, not in a prompt. An agent without a budget is a loop that can run until your cloud bill notices.</p>
 <p><strong>A timeout and a retry policy.</strong> Every tool call gets a timeout, a retry with backoff, and a clear failure mode. A tool that fails should return “I could not do this, here is why” — never a confident guess.</p>
 <p><strong>An escalation rule.</strong> Decide in advance what “I don’t know” looks like. A missing table, a schema change, a permission error — these are things to stop on, and hand to a human with the evidence attached.</p>
-<p>In practice, the harness lives where the work lives. On Databricks, it is a notebook or a job, with Unity Catalog as the governance layer. In n8n, it is a workflow you can see: trigger, agent node, Databricks job, checks, then promote or escalate. Through MCP, it is the server that owns the tools, the credentials, and the permissions — the agent only sees the tool, never the secret.</p>
+<p>In practice, the harness lives where the work lives. On Databricks, it is a notebook or a job, with Unity Catalog as the governance layer (<a href="/books/harness-engineering-data-agents-databricks">test whether your Databricks data agent is production-ready</a>). In n8n, it is a workflow you can see: trigger, agent node, Databricks job, checks, then promote or escalate. Through MCP, it is the server that owns the tools, the credentials, and the permissions — the agent only sees the tool, never the secret.</p>
 <p><strong>Try it:</strong> take the agent from Chapter 1 and wrap it in this harness. Run it ten times. Count how many runs escalated, and why. That count — not the demo — is your reliability score.</p>
 
 <h2 id="chapter-4">Chapter 4. Evals: How to Know If Your Agent Is Still Good</h2>
@@ -274,7 +274,7 @@ def deploy(prompt_version):
 <ul>
 <li><em>Automate Anything with AI Agents</em> — the introduction: how to build your first agent. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
 <li><em>Autonomous AI Employees with n8n and MCP</em> — orchestration and tools, the n8n and MCP patterns in full. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
-<li><a href="https://www.amazon.com.br/dp/B0GYG3WG4Q"><em>Harness Engineering for Data Agents on Databricks</em></a> — structure, tests, evaluation, and governance, the full version of Chapters 4 and 6.</li>
+<li><a href="/books/harness-engineering-data-agents-databricks"><em>Harness Engineering for Data Agents on Databricks</em></a> (free Chapter 1 on this site; <a href="https://www.amazon.com/dp/B0HHZXPJV1">on Amazon</a>) — structure, tests, evaluation, and governance, the full version of Chapters 4 and 6.</li>
 <li><em>Production AI Agents: From Prototype to Production with Databricks, n8n, and MCP</em> — the closing book in the <em>AI Agents in Practice</em> series, when it is published: harness, evaluation, deployment, and the launch checklist. <a href="https://www.amazon.com/author/leandrocalado">Author’s Amazon page →</a></li>
 <li><em>Master Manus AI</em> — working with an autonomous agent, and what to watch for when it runs on its own. <a href="https://www.amazon.com/author/leandrocalado">Find it on the author’s Amazon page →</a></li>
 </ul>
