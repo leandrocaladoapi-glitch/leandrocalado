@@ -703,6 +703,7 @@ function generatePersonSchema() {
     "sameAs": [
       "https://www.linkedin.com/in/lcaladoferreira/",
       "https://github.com/lcaladoferreira",
+      "https://huggingface.co/lcaladoferreira",
       "https://leandrocaladoferreira.medium.com/",
       "https://leandrocalado.jusbrasil.com.br/",
       "http://lattes.cnpq.br/0050162670485497"
@@ -1201,6 +1202,7 @@ function run() {
             <span>© ${new Date().getFullYear()} Leandro Calado Ferreira. All rights reserved.</span>
             <div class="flex flex-wrap items-center gap-4 text-[#F27D26] font-bold">
               <a href="https://github.com/lcaladoferreira" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="https://huggingface.co/lcaladoferreira" target="_blank" rel="noopener noreferrer">Hugging Face</a>
               <a href="https://www.linkedin.com/in/lcaladoferreira/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
               <a href="https://leandrocalado.jusbrasil.com.br/" target="_blank" rel="noopener noreferrer">Jusbrasil</a>
               <a href="https://leandrocaladoferreira.medium.com/" target="_blank" rel="noopener noreferrer">Medium</a>

@@ -138,6 +138,13 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
         description: language === "pt"
           ? "Repositório público contendo implementações locais, servidores MCP customizados, scripts de automação, pipelines ETL e código React."
           : "Public ecosystem containing code structures, customized lightweight MCP servers, automated data flows, ETL loops, and scalable React templates."
+      },
+      {
+        name: "Hugging Face: Spaces and Datasets",
+        url: "https://huggingface.co/lcaladoferreira",
+        description: language === "pt"
+          ? "Spaces que rodam no navegador (simulador de retries de agentes, scorecard de segurança de agentes, scan de configuração MCP) e datasets abertos."
+          : "Browser-run Spaces (agent retry simulator, AI agent security scorecard, MCP config security scan) and open datasets you can download."
       }
     ]
   };

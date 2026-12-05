@@ -207,6 +207,20 @@ export default function App() {
                 GitHub <ExternalLink className="w-3 h-3 text-[#F27D26]" />
               </a>
               <a
+                href="https://huggingface.co/lcaladoferreira"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#F27D26] transition-colors inline-flex items-center gap-1 font-bold uppercase tracking-wider"
+              >
+                Hugging Face <ExternalLink className="w-3 h-3 text-[#F27D26]" />
+              </a>
+              <a
+                href="/feed.xml"
+                className="hover:text-[#F27D26] transition-colors inline-flex items-center gap-1 font-bold uppercase tracking-wider"
+              >
+                RSS
+              </a>
+              <a
                 href="https://www.linkedin.com/in/lcaladoferreira/"
                 target="_blank"
                 rel="noopener noreferrer"
