@@ -531,6 +531,7 @@ export default function HarnessEngineeringBook({ isDark, language, onNavigate }:
             <div className="md:col-span-7 space-y-6 text-left leading-relaxed">
               <p>{t.problemP1}</p>
               <p>{t.problemP2}</p>
+              <p>Free reading on the same gap: <a href="/books/from-demo-to-production" className="underline hover:text-[#F27D26]">why agent demos die in production</a> (run one agent ten times on the same input and compare), and <a href="/books/mcp-in-production-2026" className="underline hover:text-[#F27D26]">how to ship MCP servers with scoped authorization</a>.</p>
               
               <div className="pt-4">
                 <a 
