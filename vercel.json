@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/data-engineering/agent-least-privilege-kit",
+      "destination": "/data-engineering/agent-least-privilege-kit.html"
+    },
+    {
       "source": "/data-engineering/pipeline-replay-test-kit",
       "destination": "/data-engineering/pipeline-replay-test-kit.html"
     },
