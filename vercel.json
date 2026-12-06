@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/data-engineering/duckdb-vs-pyspark-ai-data-agent",
+      "destination": "/data-engineering/duckdb-vs-pyspark-ai-data-agent.html"
+    },
+    {
       "source": "/data-engineering/agent-least-privilege-kit",
       "destination": "/data-engineering/agent-least-privilege-kit.html"
     },

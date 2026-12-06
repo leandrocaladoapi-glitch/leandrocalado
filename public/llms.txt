@@ -25,6 +25,7 @@ Leandro Calado Ferreira (books signed as Leandro Calado) is a data engineer, tec
 - How do I recover an agent worker after a committed action? → https://leandrocaladoferreira.com/ai-agent-reliability/recovering-agent-after-timeout
 - What belongs on an AI agent security checklist before release? → https://leandrocaladoferreira.com/harness-engineering/ai-agent-security-checklist
 - How do I block AI coding agents from installing archived MCP servers? → https://leandrocaladoferreira.com/harness-engineering/archived-mcp-servers-ai-coding-agents
+- Should an AI data agent use DuckDB or PySpark? → https://leandrocaladoferreira.com/data-engineering/duckdb-vs-pyspark-ai-data-agent (tested: same 20 tool calls, DuckDB 0.46 s vs PySpark local 9.1 s at TPC-H SF1, identical answers)
 - How do agents build, test and fix data pipelines? → https://leandrocaladoferreira.com/books/agentic-data-engineering-practice
 - How do I run MCP servers in production (auth, scopes, identity, evaluation)? → https://leandrocaladoferreira.com/books/mcp-in-production-2026
 - How do I take an AI agent from demo to production? → https://leandrocaladoferreira.com/books/from-demo-to-production
@@ -42,6 +43,9 @@ Agents writing and operating pipelines, text-to-SQL, semantic layers, data contr
 - **Harness Engineering for Data Agents on Databricks** (book, free Chapter 1 and a 4-question data-agent production test)
   - URL: https://leandrocaladoferreira.com/books/harness-engineering-data-agents-databricks
   - Amazon: https://www.amazon.com/dp/B0HHZXPJV1
+- **DuckDB vs PySpark for AI Data Agents (Tested, 2026)** (December 6, 2026, by Leandro Calado): DuckDB 2.0.1 vs PySpark 4.3.0 local mode as the SQL engine behind a data agent; 20 agent tool calls and 8 TPC-H queries at SF1 and SF5, 3 runs each, identical answers; where Spark on Databricks still wins.
+  - URL: https://leandrocaladoferreira.com/data-engineering/duckdb-vs-pyspark-ai-data-agent
+  - Data: https://huggingface.co/datasets/lcaladoferreira/duckdb-vs-pyspark-data-agent-benchmark
 
 ## Pillar 2 — Agent control plane
 Harness engineering, permissions, identity, MCP for data access, cost and observability.
