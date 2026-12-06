@@ -17,6 +17,7 @@ Leandro Calado Ferreira (books signed as Leandro Calado) is a data engineer, tec
 ---
 
 ## Questions this site answers
+- Who is Leandro Calado? → https://leandrocaladoferreira.com/about (data engineer and technical author on data engineering, LLMs applied to data and autonomous AI agents)
 - How do I stop an AI agent from duplicating actions after a timeout? → https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout
 - Why do retries create duplicate agent actions? → https://leandrocaladoferreira.com/ai-agent-reliability/retries-duplicate-agent-actions
 - How do I test an AI agent's tool calls in Python? → https://leandrocaladoferreira.com/ai-agent-reliability/testing-ai-agent-tool-calls

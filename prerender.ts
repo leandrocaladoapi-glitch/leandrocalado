@@ -665,10 +665,11 @@ function generatePersonSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": "https://leandrocaladoferreira.com/#person",
     "name": "Leandro Calado Ferreira",
     "alternateName": "Leandro Calado",
     "url": "https://leandrocaladoferreira.com",
-    "jobTitle": "Senior Data Engineer, Technical Author & Founder",
+    "jobTitle": "Data Engineer and Technical Author",
     "legalName": "Leandro Calado Ferreira",
     "worksFor": {
       "@type": "Organization",
@@ -688,24 +689,28 @@ function generatePersonSchema() {
       }
     ],
     "knowsAbout": [
-      "Harness Engineering Book",
+      "Data Engineering",
+      "Autonomous AI Agents",
+      "AI Agents on Production Data",
+      "LLM Engineering with Python",
+      "Text-to-SQL",
+      "Harness Engineering",
       "Model Context Protocol (MCP)",
-      "AI Systems Architect",
-      "AI Agents",
-      "n8n Workflow Automation",
-      "AWS Glue PySpark ETL",
-      "Databricks Lakehouse Big Data",
-      "Apache Spark",
-      "Prompt Injection & LLM Safety",
-      "Geopolitics & Air Transportation Regulation"
+      "Databricks",
+      "AWS Glue and PySpark",
+      "Vector Databases and RAG",
+      "AI Agent Security",
+      "Prompt Injection Defense"
     ],
-    "description": "Leandro Calado Ferreira é um conceituado Engenheiro de Dados, AI Systems Architect, pós-graduando em MBA de Data Science pela USP e Autor Técnico Internacional com mais de 116 manuais de Inteligência Artificial, Big Data e Engenharia publicados na Amazon Kindle KDP.",
+    "description": "Leandro Calado Ferreira, who signs his books as Leandro Calado, is a data engineer and technical author. He writes about data engineering, LLMs applied to data and autonomous AI agents, and publishes tests and free tools that show how agents behave on real data. He founded LCF Consulting.",
     "sameAs": [
       "https://www.linkedin.com/in/lcaladoferreira/",
       "https://github.com/lcaladoferreira",
       "https://huggingface.co/lcaladoferreira",
       "https://leandrocaladoferreira.medium.com/",
       "https://leandrocalado.jusbrasil.com.br/",
+      "https://www.amazon.com/author/leandrocalado",
+      "https://www.abebooks.com/author/b0dctm3lgp/leandro-calado",
       "http://lattes.cnpq.br/0050162670485497"
     ]
   };
@@ -721,6 +726,7 @@ function generateBooksSchema() {
     "url": book.link,
     "author": {
       "@type": "Person",
+      "@id": "https://leandrocaladoferreira.com/#person",
       "name": "Leandro Calado Ferreira"
     },
     "description": book.description,
@@ -752,6 +758,7 @@ function generateArticlesSchema() {
     "url": art.link,
     "author": {
       "@type": "Person",
+      "@id": "https://leandrocaladoferreira.com/#person",
       "name": "Leandro Calado Ferreira"
     },
     "publisher": {
@@ -855,7 +862,7 @@ function generateAICrimeSchema(schemaType: string) {
         "datePublished": articlePublishedIso,
         "dateModified": articlePublishedIso,
         "inLanguage": language,
-        "author": { "@type": "Person", "name": "Leandro Calado Ferreira", "alternateName": "Leandro Calado", "url": "https://leandrocaladoferreira.com/" },
+        "author": { "@type": "Person", "@id": "https://leandrocaladoferreira.com/#person", "name": "Leandro Calado Ferreira", "alternateName": "Leandro Calado", "url": "https://leandrocaladoferreira.com/" },
         "publisher": { "@type": "Organization", "name": "LCF Consulting", "url": "https://leandrocaladoferreira.com" },
         "articleSection": "The AI Crime Files",
         "keywords": article.keywords.join(", "),
