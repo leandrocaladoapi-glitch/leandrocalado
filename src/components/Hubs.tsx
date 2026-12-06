@@ -458,6 +458,19 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
 
         {renderKnowledgeGraph(connections)}
 
+        {language !== "pt" && (
+          <section className="mb-12">
+            <h2 className="text-xl font-light italic mb-4 text-[#F27D26]" style={{ fontFamily: "'Georgia', serif" }}>
+              Data agents, tested on real data
+            </h2>
+            <ul className="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+              <li><a className="text-[#F27D26] underline" href="/data-engineering/duckdb-vs-pyspark-ai-data-agent">DuckDB vs PySpark for AI data agents</a>: the same 20 tool calls and 8 TPC-H queries on both engines, with the open dataset.</li>
+              <li><a className="text-[#F27D26] underline" href="/data-engineering/pipeline-replay-test-kit">Pipeline Replay Test Kit</a>: check whether an AI-written pipeline survives duplicated and late batches.</li>
+              <li><a className="text-[#F27D26] underline" href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a>: derive minimal GRANTs for a data agent from its own query log.</li>
+            </ul>
+          </section>
+        )}
+
         <section className="mb-12">
           <h2 
             className="text-xl font-light italic mb-4 text-[#F27D26]"
