@@ -606,47 +606,63 @@ const routes = [
     schemaType: "HarnessBook",
     htmlContent: `
       <section class="py-20 px-6 max-w-4xl mx-auto text-left">
-        <span class="text-[#F27D26] uppercase font-bold text-xs tracking-widest font-mono">NEW RELEASE TECHNICAL MANUAL</span>
-        <h1 class="text-4xl sm:text-5xl font-light italic mt-3 mb-6 font-serif text-white leading-tight">Harness Engineering Book for AI Coding Agents</h1>
-        <p class="text-gray-300 text-lg leading-relaxed mb-8">
-          Harness Engineering for AI Coding Agents is a practical harness engineering book by Leandro Calado for developers building reliable Claude Code, Cursor, Codex, and multi-agent coding workflows with guardrails, automated tests, CI gates, memory control, tool permissions, and production-ready software delivery.
-        </p>
-        <div class="flex gap-4">
-          <a href="https://www.amazon.com.br/dp/B0GYG3WG4Q" target="_blank" rel="noopener noreferrer" class="px-6 py-4 bg-[#F27D26] text-white text-xs font-mono uppercase tracking-widest font-bold hover:bg-[#d96613] transition-colors rounded-sm">Harness Engineering Book on Amazon Kindle</a>
+        <span class="text-[#F27D26] uppercase font-bold text-xs tracking-widest font-mono">Book · Claude Code · Cursor · Codex</span>
+        <h1 class="text-4xl sm:text-5xl font-light italic mt-3 mb-4 font-serif text-white leading-tight">Your CLAUDE.md is a request. A gate is a rule.</h1>
+        <p class="text-gray-400 text-sm mb-8">Harness Engineering for AI Coding Agents, by <a href="/about" class="text-[#F27D26] underline">Leandro Calado</a>, data engineer and author of books on data engineering, LLMs and AI agents</p>
+        <p class="text-gray-300 text-lg leading-relaxed mb-4">Your AGENTS.md says "never touch migrations/". Which line of code makes that true?</p>
+        <p class="text-gray-300 text-lg leading-relaxed mb-4">For most teams, none. The rule lives in a Markdown file the agent reads at the start of a session, and the agent usually follows it. Usually is what you get from a prompt.</p>
+        <p class="text-gray-300 text-lg leading-relaxed mb-8">Harness engineering treats a coding agent like a capable contractor with no context: you write the rules down, and you also build the checks that reject work that breaks them. <strong class="text-white">Harness Engineering for AI Coding Agents</strong> shows how to build that layer around Claude Code, Cursor and Codex.</p>
+        <div class="flex flex-wrap gap-4">
+          <a href="https://www.amazon.com/dp/B0GYG3WG4Q" target="_blank" rel="noopener noreferrer" class="px-6 py-4 bg-[#F27D26] text-white text-xs font-mono uppercase tracking-widest font-bold hover:bg-[#d96613] transition-colors rounded-sm">Get the book on Amazon</a>
           <a href="/harness-engineering/ai-agent-security-checklist" class="px-6 py-4 border border-[#F27D26]/50 text-[#F27D26] text-xs font-mono uppercase tracking-widest font-bold rounded-sm">Free AI Agent Security Checklist</a>
         </div>
       </section>
 
       <section class="py-16 border-t border-white/5 px-6 max-w-4xl mx-auto text-left">
-        <h2 class="text-2xl font-light italic font-serif text-white mb-6">Vibe coding works in prototypes. It breaks in production.</h2>
-        <p class="text-gray-400 text-sm leading-relaxed mb-4">
-          AI coding agents make it feel easy to refactor modules, wire new endpoints, or patch bugs in minutes. The diffs look clean, the code compiles, and tests might even pass—until a race condition, a missing security check, or a silently deleted guard shows up weeks later.
-        </p>
-        <p class="text-gray-400 text-sm leading-relaxed mb-4">
-          This is the structural problem with vibe coding: it optimizes for the appearance of correctness, not verified correctness, and your team pays for it with hidden security issues, on-call duty, and painful cleanup deployments.
-        </p>
+        <h2 class="text-2xl font-light italic font-serif text-white mb-6">Stop arguing with prompts. Make the merge fail.</h2>
+        <p class="text-gray-400 text-sm leading-relaxed mb-4">Here is the "never touch migrations/" rule turned into a check. It reads the files changed on the branch and exits with an error if any of them sits on a protected path. Python standard library only.</p>
+        <pre style="background:#0a0a0a;border:1px solid rgba(255,255,255,.12);padding:16px;overflow-x:auto;font-size:13px;line-height:1.5;color:#d6d6d6;border-radius:4px"><code>import fnmatch
+import subprocess
+import sys
+
+# The same rule you wrote in AGENTS.md, now as data a machine checks.
+PROTECTED = ["migrations/*", ".github/workflows/*", "*.env", "infra/prod/*"]
+
+def changed_files(base="origin/main"):
+    out = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"],
+                         capture_output=True, text=True, check=True).stdout
+    return [line for line in out.splitlines() if line]
+
+def violations(files, patterns=PROTECTED):
+    return [f for f in files if any(fnmatch.fnmatch(f, p) for p in patterns)]
+
+if __name__ == "__main__":
+    files = sys.argv[1:] or changed_files()
+    blocked = violations(files)
+    for f in blocked:
+        print(f"BLOCKED: protected path changed: {f}")
+    sys.exit(1 if blocked else 0)</code></pre>
+        <p class="text-gray-400 text-sm leading-relaxed mb-4">Try it without a repository: <code>python protected_paths_gate.py src/app.py migrations/0042_drop_users.sql</code> prints <code>BLOCKED: protected path changed: migrations/0042_drop_users.sql</code> and exits with code 1. Make it a required CI check and the branch cannot merge, whether a person or an agent wrote the change.</p>
+        <h3 class="text-lg font-bold text-[#F27D26] mt-8 mb-2 font-mono">Where this take is wrong</h3>
+        <p class="text-gray-400 text-sm leading-relaxed mb-4">AGENTS.md still earns its place. It is the agent's context, it cuts down the wrong attempts before any check runs, and the book starts with it. Paths are also the easy case: "don't weaken the tests" cannot be checked with a glob, which is why the book adds a coverage differential gate and security scans on top. The rule file and the gate do different jobs, and you need both.</p>
         <p class="text-gray-400 text-sm leading-relaxed mb-4">Free reading on the same gap: <a href="/books/from-demo-to-production" class="text-[#F27D26] underline">why agent demos die in production</a> (run one agent ten times on the same input and compare), and <a href="/books/mcp-in-production-2026" class="text-[#F27D26] underline">how to ship MCP servers with scoped authorization</a>.</p>
       </section>
 
       <section class="py-16 border-t border-white/5 px-6 max-w-4xl mx-auto text-left">
-        <h2 class="text-2xl font-light italic font-serif text-white mb-6">You don’t trust the AI. You control it with systems.</h2>
-        <p class="text-gray-400 text-sm leading-relaxed mb-4">
-          This book introduces harness engineering: treating AI coding agents like powerful but context-free contractors operating inside a strict system of constraints, checks, and gates.
-        </p>
-        <p class="text-gray-400 text-sm leading-relaxed mb-4">
-          Instead of arguing with prompts, you surround the agent with AGENTS.md rules, task specs, plan-verify-execute loops, tests, static analysis, security scans, and CI gates that automatically reject unsafe output.
-        </p>
-      </section>
-
-      <section class="py-16 border-t border-white/5 px-6 max-w-4xl mx-auto text-left">
-        <h2 class="text-2xl font-light italic font-serif text-white mb-6">By the end of the book, you will have a complete harness system</h2>
-        <ul class="space-y-4 text-sm text-gray-300">
-          <li><strong>AGENTS.md Constitution:</strong> Define allowed folders, prohibited operations, and required structures.</li>
-          <li><strong>Task Spec YAML contracts:</strong> Turn vague prompts into strict contracts prior to running agents.</li>
-          <li><strong>Plan-Verify-Execute loops:</strong> Verify lines of change proposed prior to actual filesystem write.</li>
-          <li><strong>Validators & Gates:</strong> Bandit security regex scans, Mypy, Ruff, and Coverage differential gates.</li>
-          <li><strong>CI Gating & PR Reviews:</strong> Automated Actions block merge attempts if checks fail.</li>
+        <h2 class="text-2xl font-light italic font-serif text-white mb-6">What you build in the book</h2>
+        <ul class="space-y-4 text-sm text-gray-300 list-disc pl-5">
+          <li>Write an AGENTS.md "constitution" with allowed folders, prohibited operations and the structure every change must follow.</li>
+          <li>Turn a vague prompt into a task spec in YAML that the agent has to satisfy before anyone reviews the diff.</li>
+          <li>Run plan-verify-execute loops, so the proposed change is checked before anything is written to disk.</li>
+          <li>Gate every change with Bandit security scans, Mypy, Ruff and a coverage differential that catches tests quietly getting weaker.</li>
+          <li>Wire the checks into CI so a failing check blocks the merge, whoever wrote the code.</li>
+          <li>Set tool permissions and sandboxes, so the agent's reach matches the task in front of it.</li>
+          <li>Control what the agent remembers between sessions instead of letting context pile up.</li>
+          <li>Plan rollback before the agent ships, so the bad change has a way back.</li>
+          <li>Apply the same harness to multi-agent coding workflows, where one agent's output becomes another agent's input.</li>
+          <li>Use the same allowed-folder rules to keep an agent out of <code>migrations/</code>, workflow files and production infra, enforced by checks instead of reminders.</li>
         </ul>
+        <p class="text-gray-400 text-sm leading-relaxed mt-6">Running agents on data platforms rather than application code? The sibling book <a href="/books/harness-engineering-data-agents-databricks" class="text-[#F27D26] underline">Harness Engineering for Data Agents on Databricks</a> applies the same idea to catalogs, pipelines and data contracts, with a free first chapter.</p>
       </section>
 
       <section class="py-16 border-t border-white/5 px-6 max-w-4xl mx-auto text-left">
@@ -654,35 +670,29 @@ const routes = [
         <div class="space-y-8">
           <div>
             <h3 class="text-lg font-bold text-[#F27D26] mb-2 font-mono">What is a harness engineering book?</h3>
-            <p class="text-gray-300 text-sm leading-relaxed">
-              A harness engineering book explains how to design the control layer around AI agents, including prompts, tools, permissions, memory, tests, CI gates, observability, and production guardrails.
-            </p>
+            <p class="text-gray-300 text-sm leading-relaxed">A harness engineering book explains how to design the control layer around AI agents, including prompts, tools, permissions, memory, tests, CI gates, observability, and production guardrails.</p>
           </div>
           <div>
-            <h3 class="text-lg font-bold text-[#F27D26] mb-2 font-mono">Is this book about AI coding agents?</h3>
-            <p class="text-gray-300 text-sm leading-relaxed">
-              Yes. This book is fully dedicated to designing, building, and deploying reliable AI coding agents. It covers the shift from simple prompt-based solutions to robust multi-agent setups that operate securely inside commercial environments.
-            </p>
+            <h3 class="text-lg font-bold text-[#F27D26] mb-2 font-mono">Is a CLAUDE.md or AGENTS.md file enough to keep a coding agent safe?</h3>
+            <p class="text-gray-300 text-sm leading-relaxed">It tells the agent what you want, and the agent can still do something else. A rule becomes enforced when a check (a hook, a permission, a test or a required CI job) rejects the change that breaks it. The book uses both: AGENTS.md for intent, gates for enforcement.</p>
           </div>
           <div>
             <h3 class="text-lg font-bold text-[#F27D26] mb-2 font-mono">Does the book cover Claude Code and Cursor AI?</h3>
-            <p class="text-gray-300 text-sm leading-relaxed">
-              Absolutely. The book addresses modern AI coding tools like Claude Code, Cursor AI, and other LLM interfaces, showing how to build automated gates, prompt harnesses, and verification routines to keep their output 100% stable.
-            </p>
+            <p class="text-gray-300 text-sm leading-relaxed">Yes. It covers Claude Code, Cursor and Codex, and shows how to put automated gates and verification routines around their output so changes that fail a check are rejected.</p>
           </div>
           <div>
             <h3 class="text-lg font-bold text-[#F27D26] mb-2 font-mono">Who is Leandro Calado?</h3>
-            <p class="text-gray-300 text-sm leading-relaxed">
-              Leandro Calado is a Senior Data Engineer, AI Systems Architect, and international author of 116 technical books on Amazon KDP. He specializes in designing robust cloud pipelines (AWS/Azure) and building secure multi-agent systems.
-            </p>
+            <p class="text-gray-300 text-sm leading-relaxed">Leandro Calado is a data engineer and technical author who writes about data engineering, LLMs on data and autonomous AI agents, with code you can run. More on the <a href="/about" class="text-[#F27D26] underline">about page</a>.</p>
           </div>
           <div>
             <h3 class="text-lg font-bold text-[#F27D26] mb-2 font-mono">Is this book for production-ready AI agent workflows?</h3>
-            <p class="text-gray-300 text-sm leading-relaxed">
-              Yes. It moves beyond simple prototypes and 'vibe coding' to explain production guardrails, validation loops, code differential gates, and sandboxing architectures that make AI code delivery safe for real-world companies.
-            </p>
+            <p class="text-gray-300 text-sm leading-relaxed">Yes. It moves past prototypes and vibe coding to production guardrails, validation loops, coverage differential gates and sandboxing for AI-written code.</p>
           </div>
         </div>
+      </section>
+      <section class="py-12 border-t border-white/5 px-6 max-w-4xl mx-auto text-left">
+        <a href="https://www.amazon.com/dp/B0GYG3WG4Q" target="_blank" rel="noopener noreferrer" class="inline-block px-6 py-4 bg-[#F27D26] text-white text-xs font-mono uppercase tracking-widest font-bold rounded-sm">Get Harness Engineering for AI Coding Agents</a>
+        <p class="text-gray-500 text-xs mt-4">Free tools from the same author: <a href="https://huggingface.co/spaces/lcaladoferreira/ai-agent-security-scorecard" target="_blank" rel="noopener" class="underline">AI Agent Security Scorecard</a> and <a href="https://huggingface.co/spaces/lcaladoferreira/mcp-config-security-scan" target="_blank" rel="noopener" class="underline">MCP Config Security Scan</a> on Hugging Face.</p>
       </section>
     `
   },
@@ -999,11 +1009,8 @@ function generateSchemaForRoute(schemaType: string) {
           "@id": "https://leandrocaladoferreira.com/books/harness-engineering-ai-coding-agents/#book",
           "name": "Harness Engineering for AI Coding Agents",
           "alternateName": "Harness Engineering Book",
-          "author": {
-            "@type": "Person",
-            "name": "Leandro Calado",
-            "url": "https://leandrocaladoferreira.com"
-          },
+          "author": { "@id": "https://leandrocaladoferreira.com/#person" },
+          "sameAs": "https://www.amazon.com/dp/B0GYG3WG4Q",
           "description": "Read Harness Engineering for AI Coding Agents by Leandro Calado, a practical harness engineering book about Claude Code, Cursor, Codex, multi-agent coding workflows, guardrails, tests, CI gates, memory control, tool permissions, and production-ready AI agent systems.",
           "inLanguage": "en",
           "bookFormat": "EBook",
