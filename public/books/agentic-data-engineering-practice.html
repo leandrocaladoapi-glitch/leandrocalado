@@ -227,6 +227,7 @@ def sales_summary(start_date, end_date):
 </ol>
 <p>MCP is the connectivity layer. Skills — small, reusable files that capture domain knowledge — are the other half of the 2026 stack, and they travel with the server. Together, they are why an agent built in 2026 can reach a SaaS app, a shared drive, or an internal database without a bespoke integration for each one.</p>
 <p>Start with one server, three tools, and read-only access. That is enough to be useful, and small enough to be safe.</p>
+<p>When the agent does get write access, the token decides how bad a mistake can get. The free <a href="https://huggingface.co/spaces/lcaladoferreira/agent-write-access-policy" target="_blank" rel="noopener">Agent Write-Access Policy Simulator</a> runs the same agent SQL against two SQLite copies of a database, one with an owner token and one behind a policy (table scope, no DDL, no DELETE without WHERE, a row cap). In the default run the owner token loses 52 rows the task never asked to touch; the policy loses none. It runs in your browser.</p>
 
 <h2 id="chapter-6">Chapter 6. Evals, Contracts, and Governance: The Part That Keeps You Employed</h2>
 <p>Here is the statistic that should shape everything in this book.</p>
