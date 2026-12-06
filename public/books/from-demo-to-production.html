@@ -107,7 +107,7 @@ footer{border-top:1px solid #ffffff1a;margin-top:56px;padding-top:24px;color:#8f
 <li><strong>Nondeterminism.</strong> The same prompt, the same data, a different answer.</li>
 <li><strong>Tool failures.</strong> An API returns a 500, a Databricks job times out, an MCP server goes down — and the agent invents an answer instead of saying it failed.</li>
 <li><strong>Data drift.</strong> A column is renamed, a source stops updating, and the agent keeps answering as if nothing changed.</li>
-<li><strong>Cost and latency.</strong> Ten calls in a demo become ten thousand in production, with no cache and no short-circuit.</li>
+<li><strong>Cost and latency.</strong> Ten calls in a demo become ten thousand in production, with no cache and no short-circuit. The engine behind each tool call adds up too: in my <a href="/data-engineering/duckdb-vs-pyspark-ai-data-agent">DuckDB vs PySpark test</a>, the median SQL tool call took 17 ms on DuckDB and 340 ms on Spark local mode.</li>
 <li><strong>Security and permissions.</strong> A demo runs with your credentials. Production runs with someone else’s data.</li>
 <li><strong>No observability.</strong> When a prototype fails, you are sitting next to it. When a production agent fails, you get a screenshot and a vague “it was wrong yesterday.”</li>
 <li><strong>No rollback.</strong> A bad prompt goes live to everyone at once, and there is no way back.</li>
