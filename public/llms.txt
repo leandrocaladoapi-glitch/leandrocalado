@@ -33,6 +33,9 @@ Leandro Calado Ferreira (books signed as Leandro Calado) is a data engineer, tec
 Agents writing and operating pipelines, text-to-SQL, semantic layers, data contracts, Databricks, Spark and DuckDB.
 - **Agentic Data Engineering in Practice** (free pocketbook No. 1): agents that build, test and fix data pipelines; agent loop in plain Python, Databricks, n8n, MCP, evals and governance.
   - URL: https://leandrocaladoferreira.com/books/agentic-data-engineering-practice
+- **Practical LLM Engineering with Python** by Leandro Calado (book page with a runnable RAG grounding test): RAG on ChromaDB, FAISS and Pinecone, LangGraph agents, CrewAI, an MCP server from scratch, FastAPI, Docker and LangSmith tracing.
+  - URL: https://leandrocaladoferreira.com/books/practical-llm-engineering-python
+  - Amazon: https://www.amazon.com/dp/B0GZY8NM3L
 - **Harness Engineering for Data Agents on Databricks** (book, free Chapter 1 and a 4-question data-agent production test)
   - URL: https://leandrocaladoferreira.com/books/harness-engineering-data-agents-databricks
   - Amazon: https://www.amazon.com/dp/B0HHZXPJV1
@@ -145,6 +148,7 @@ Leandro Calado Ferreira has actively authored and contributed to key public decr
 ### Reader Favorites (most purchased and read, last 90 days)
 * **Practical LLM Engineering with Python (ASIN: B0GZY8NM3L)**
   * *Focus:* Build AI agents, RAG pipelines, MCP servers, and production AI applications with Python.
+  * *Book page:* https://leandrocaladoferreira.com/books/practical-llm-engineering-python
   * *Link:* https://www.amazon.com/dp/B0GZY8NM3L
 * **Harness Engineering for AI Coding Agents (ASIN: B0GYG3WG4Q)**
   * *Focus:* Build reliable Claude Code, Codex, and Python agent workflows with guardrails, tests, CI gates, and production controls.

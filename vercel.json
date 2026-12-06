@@ -109,6 +109,10 @@
       "destination": "/harness-engineering/archived-mcp-servers-ai-coding-agents.html"
     },
     {
+      "source": "/books/practical-llm-engineering-python",
+      "destination": "/books/practical-llm-engineering-python.html"
+    },
+    {
       "source": "/books/agentic-data-engineering-practice",
       "destination": "/books/agentic-data-engineering-practice.html"
     },
