@@ -85,7 +85,7 @@ export default function HarnessEngineeringBook({ isDark, language, onNavigate }:
   const cardClass = isDark ? "bg-[#111827] border-gray-800" : "bg-white border-gray-200 shadow-sm";
   const subTitleClass = isDark ? "text-gray-400" : "text-gray-600";
 
-  const amazonUrl = "https://www.amazon.com.br/dp/B0GYG3WG4Q"; // Real Amazon link.
+  const amazonUrl = "https://www.amazon.com/dp/B0GYG3WG4Q"; // Real Amazon link.
 
   // Multi-language translation catalog
   const isPt = language === "pt";
@@ -400,16 +400,16 @@ export default function HarnessEngineeringBook({ isDark, language, onNavigate }:
         ? "Does the book cover Claude Code and Cursor AI?" 
         : "Does the book cover Claude Code and Cursor AI?",
       a: isPt 
-        ? "Absolutely. The book addresses modern AI coding tools like Claude Code, Cursor AI, and other LLM interfaces, showing how to build automated gates, prompt harnesses, and verification routines to keep their output 100% stable." 
-        : "Absolutely. The book addresses modern AI coding tools like Claude Code, Cursor AI, and other LLM interfaces, showing how to build automated gates, prompt harnesses, and verification routines to keep their output 100% stable."
+        ? "Yes. It covers Claude Code, Cursor and Codex, and shows how to put automated gates and verification routines around their output so changes that fail a check are rejected." 
+        : "Yes. It covers Claude Code, Cursor and Codex, and shows how to put automated gates and verification routines around their output so changes that fail a check are rejected."
     },
     {
       q: isPt 
         ? "Who is Leandro Calado?" 
         : "Who is Leandro Calado?",
       a: isPt 
-        ? "Leandro Calado is a Senior Data Engineer, AI Systems Architect, and international author of 116 technical books on Amazon KDP. He specializes in designing robust cloud pipelines (AWS/Azure) and building secure multi-agent systems." 
-        : "Leandro Calado is a Senior Data Engineer, AI Systems Architect, and international author of 116 technical books on Amazon KDP. He specializes in designing robust cloud pipelines (AWS/Azure) and building secure multi-agent systems."
+        ? "Leandro Calado is a data engineer and technical author who writes about data engineering, LLMs on data and autonomous AI agents, with code you can run." 
+        : "Leandro Calado is a data engineer and technical author who writes about data engineering, LLMs on data and autonomous AI agents, with code you can run."
     },
     {
       q: isPt 
