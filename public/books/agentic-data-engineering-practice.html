@@ -220,7 +220,7 @@ def sales_summary(start_date, end_date):
     return {"rows": len(rows), "total_amount": sum(r.amount for r in rows)}</code></pre>
 <p>Three rules for MCP in production:</p>
 <ol>
-<li><strong>Least privilege, one identity per agent.</strong> An agent that reads sales should not also be able to delete users. Give it one identity, with the smallest permissions that let it do its job, and log everything it does under that identity.</li>
+<li><strong>Least privilege, one identity per agent.</strong> An agent that reads sales should not also be able to delete users. Give it one identity, with the smallest permissions that let it do its job, and log everything it does under that identity. To size those permissions from the SQL the agent really ran, use the free <a href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a>.</li>
 <li><strong>Read first, write later — much later.</strong> Start with read-only tools. Add a write tool only when you can name the exact check that runs before the write, and the exact rollback if it goes wrong.</li>
 <li><strong>The server owns the secret.</strong> The agent never sees a password, a token, or a connection string. The MCP server holds the credential, and the agent only sees the tool.</li>
 </ol>
