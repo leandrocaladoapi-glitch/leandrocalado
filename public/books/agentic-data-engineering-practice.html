@@ -147,6 +147,7 @@ def run_pipeline_task(task, max_attempts=3):
 
 <h2 id="chapter-3">Chapter 3. Your First Agentic Pipeline on Databricks</h2>
 <p>Databricks is where this becomes concrete for most data teams, because the data, the compute, and the governance already live there. The full setup is in <a href="/books/harness-engineering-data-agents-databricks">harness engineering for data agents on Databricks</a>.</p>
+<p>The cluster is not always the right engine for the agent's questions, though. When the data fits on one machine, the same 20 agent tool calls took 0.46 s on DuckDB and 9.1 s on PySpark in local mode in my <a href="/data-engineering/duckdb-vs-pyspark-ai-data-agent">tested DuckDB vs PySpark comparison</a>, with identical answers.</p>
 <p>Here is a minimal, honest pattern. An agent writes a PySpark transformation. A human does not merge it blindly. A harness runs it, tests it, and only then lets it near a real table.</p>
 <pre><code># transform.py — written by an agent, checked by a harness
 from pyspark.sql import functions as F

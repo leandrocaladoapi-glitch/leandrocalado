@@ -547,6 +547,12 @@ const routes = [
             <p>Enterprise pipelines can adopt a <strong>Lakehouse</strong> design, organizing data into Bronze, Silver and Gold layers on Amazon S3 or Azure Data Lake Storage, with Delta Lake for managed tables.</p>
             <h3 class="text-lg italic font-serif text-white mt-8 mb-3">Data Platform Optimization and FinOps</h3>
             <p>Engineering work for Itaú Unibanco included Glue and PySpark data workloads. Query design, execution planning and resource selection are key concerns when controlling data-platform costs.</p>
+            <h3 class="text-lg italic font-serif text-white mt-8 mb-3">Data agents, tested on real data</h3>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><a class="text-[#F27D26] underline" href="/data-engineering/duckdb-vs-pyspark-ai-data-agent">DuckDB vs PySpark for AI data agents</a>: the same 20 tool calls and 8 TPC-H queries on both engines, with the open dataset.</li>
+              <li><a class="text-[#F27D26] underline" href="/data-engineering/pipeline-replay-test-kit">Pipeline Replay Test Kit</a>: check whether an AI-written pipeline survives duplicated and late batches.</li>
+              <li><a class="text-[#F27D26] underline" href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a>: derive minimal GRANTs for a data agent from its own query log.</li>
+            </ul>
           </div>
           <div class="mt-12 text-left">
             <a href="/start-here" class="text-[10px] uppercase font-bold font-mono tracking-widest text-[#F27D26] hover:underline">&larr; Back to home</a>
