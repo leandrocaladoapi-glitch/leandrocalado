@@ -314,19 +314,50 @@ const routes = [
   },
   {
     path: "/about",
-    title: "About Leandro Calado Ferreira — Professional Background",
-    description: "Learn about Leandro Calado Ferreira's experience in data engineering, AI systems, technology governance and technical publishing.",
+    title: "Who Is Leandro Calado? Data Engineer and Author on AI Agents",
+    description: "Leandro Calado is a data engineer and technical author who writes about data engineering, LLMs applied to data and autonomous AI agents, with free tools and tests you can run.",
     canonical: "https://leandrocaladoferreira.com/about",
-    schemaType: "About",
+    schemaType: "ProfilePage",
     htmlContent: `
       <section class="py-24 px-6 text-[#F5F5F0]">
         <div class="max-w-3xl mx-auto">
-          <span class="text-[#F27D26] uppercase font-bold text-[10px] tracking-widest">Background and Focus</span>
-          <h1 class="text-4xl sm:text-5xl font-light italic mt-3 mb-8 font-serif">Leandro Calado Ferreira</h1>
-          <div class="space-y-6 text-gray-400 text-sm leading-relaxed">
-            <p><strong>Interdisciplinary background:</strong> Data engineer and AI systems practitioner with postgraduate studies in data science at USP and software development at IGTI, and additional work on agentic AI and Model Context Protocol (MCP).</p>
-            <p>Professional experience in data pipelines, Databricks optimization, PySpark workloads and AI-enabled automation, with particular interest in reliable tool execution and prompt-injection defenses.</p>
-            <p>His technical writing discusses practical engineering methods for automation, cloud computing and technology governance.</p>
+          <span class="text-[#F27D26] uppercase font-bold text-[10px] tracking-widest">About the author</span>
+          <h1 class="text-4xl sm:text-5xl font-light italic mt-3 mb-8 font-serif">Who is Leandro Calado?</h1>
+          <div class="space-y-6 text-gray-300 text-base leading-relaxed">
+            <p>Leandro Calado (full name Leandro Calado Ferreira) is a data engineer and technical author based in São Paulo, Brazil. He writes about data engineering, LLMs applied to data and autonomous AI agents, and he publishes tests and free tools that show how agents behave on real data before they get near production.</p>
+            <p>His work sits on three questions: what happens when agents write and run data pipelines or SQL, which controls (permissions, identity, MCP access, cost limits) keep them safe, and how agents fail on data, from duplicated actions after a timeout to prompt injection, with the test that reproduces each failure and the fix.</p>
+          </div>
+
+          <h2 class="text-2xl font-serif italic mt-14 mb-4">Free tools and datasets on Hugging Face</h2>
+          <ul class="list-disc pl-5 space-y-2 text-gray-400 text-sm leading-relaxed">
+            <li><a class="text-[#F27D26] underline" href="https://huggingface.co/spaces/lcaladoferreira/agent-retry-duplicate-actions">Agent Retry Duplicate-Action Simulator</a>: see how a retry after a timeout can run the same agent action twice.</li>
+            <li><a class="text-[#F27D26] underline" href="https://huggingface.co/spaces/lcaladoferreira/ai-agent-security-scorecard">AI Agent Security Scorecard</a>: score an agent setup against 10 controls.</li>
+            <li><a class="text-[#F27D26] underline" href="https://huggingface.co/spaces/lcaladoferreira/mcp-config-security-scan">MCP Config Security Scan</a>: find unpinned MCP servers and permissions that allow arbitrary execution.</li>
+            <li><a class="text-[#F27D26] underline" href="https://huggingface.co/datasets/lcaladoferreira/ai-agent-security-tools">Open-Source AI Agent Security Tools</a> (dataset).</li>
+          </ul>
+
+          <h2 class="text-2xl font-serif italic mt-14 mb-4">Free labs, guides and pocketbooks</h2>
+          <ul class="list-disc pl-5 space-y-2 text-gray-400 text-sm leading-relaxed">
+            <li><a class="text-[#F27D26] underline" href="/books/agentic-data-engineering-practice">Agentic Data Engineering in Practice</a> (free pocketbook)</li>
+            <li><a class="text-[#F27D26] underline" href="/books/mcp-in-production-2026">MCP in Production 2026</a> (free pocketbook)</li>
+            <li><a class="text-[#F27D26] underline" href="/books/from-demo-to-production">From Demo to Production</a> (free pocketbook)</li>
+            <li><a class="text-[#F27D26] underline" href="/books/ai-agent-reliability-engineering">AI Agent Reliability Engineering</a> (free lab)</li>
+            <li><a class="text-[#F27D26] underline" href="/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout">How to stop an AI agent from duplicating actions after a timeout</a></li>
+            <li><a class="text-[#F27D26] underline" href="/harness-engineering/ai-agent-security-checklist">AI agent security checklist</a></li>
+          </ul>
+
+          <h2 class="text-2xl font-serif italic mt-14 mb-4">Books on data engineering, LLMs and AI agents</h2>
+          <ul class="list-disc pl-5 space-y-2 text-gray-400 text-sm leading-relaxed">
+            <li><a class="text-[#F27D26] underline" href="/books/harness-engineering-data-agents-databricks">Harness Engineering for Data Agents on Databricks</a>: agentic data platforms with MCP, data contracts and governance (<a class="underline" href="https://www.amazon.com/dp/B0HHZXPJV1" rel="noopener">Amazon</a>)</li>
+            <li><a class="text-[#F27D26] underline" href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a>: guardrails, tests and CI gates for Claude Code, Codex and Python agents (<a class="underline" href="https://www.amazon.com/dp/B0GYG3WG4Q" rel="noopener">Amazon</a>)</li>
+            <li><a class="text-[#F27D26] underline" href="/books/practical-llm-engineering-python">Practical LLM Engineering with Python</a>: AI agents, RAG pipelines and MCP servers (<a class="underline" href="https://www.amazon.com/dp/B0GZY8NM3L" rel="noopener">Amazon</a>)</li>
+            <li>Mastering the Model Context Protocol (MCP): practical projects to connect LLMs with data and tools (<a class="underline" href="https://www.amazon.com/dp/B0F6569VCX" rel="noopener">Amazon</a>)</li>
+          </ul>
+
+          <h2 class="text-2xl font-serif italic mt-14 mb-4">Background</h2>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p>He works as a data engineer on data pipelines, Databricks optimization and PySpark workloads, and founded LCF Consulting. He did postgraduate studies in data science at USP and in software development at IGTI.</p>
+            <p>Profiles: <a class="text-[#F27D26] underline" href="https://huggingface.co/lcaladoferreira">Hugging Face</a>, <a class="text-[#F27D26] underline" href="https://github.com/lcaladoferreira">GitHub</a>, <a class="text-[#F27D26] underline" href="https://www.linkedin.com/in/lcaladoferreira/">LinkedIn</a>, <a class="text-[#F27D26] underline" href="https://www.amazon.com/author/leandrocalado">Amazon author page</a>. New articles: <a class="text-[#F27D26] underline" href="/feed.xml">RSS feed</a>.</p>
           </div>
           <div class="mt-12 text-left">
             <a href="/" class="text-[10px] uppercase font-bold font-mono tracking-widest text-[#F27D26] hover:underline">&larr; Back to home</a>
@@ -1042,6 +1073,19 @@ function generateSchemaForRoute(schemaType: string) {
   }
   if (schemaType.startsWith('HarnessChecklist:')) {
     return JSON.stringify(generateHarnessChecklistSchema(schemaType), null, 2);
+  }
+
+  if (schemaType === 'ProfilePage') {
+    return JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "@id": "https://leandrocaladoferreira.com/about#profile",
+      "url": "https://leandrocaladoferreira.com/about",
+      "name": "Who is Leandro Calado?",
+      "inLanguage": "en",
+      "dateModified": "2026-12-05",
+      "mainEntity": person
+    }, null, 2);
   }
 
   // General WebPage schemas pointing back to Leandro
