@@ -11,7 +11,8 @@ export const booksData: Book[] = [
     description: "Build AI agents, RAG pipelines, MCP servers, and production AI applications with Python.",
     lang: "Inglês",
     coverEmoji: "🐍",
-    link: "https://www.amazon.com/dp/B0GZY8NM3L"
+    link: "https://www.amazon.com/dp/B0GZY8NM3L",
+    page: "/books/practical-llm-engineering-python"
   },
   {
     id: "vibe-coding-starter-kit",

@@ -8,6 +8,8 @@ export interface Book {
   lang: "Português" | "Inglês" | "Espanhol" | "Alemão";
   coverEmoji: string;
   link: string;
+  /** Book page on this site, when one exists. */
+  page?: string;
 }
 
 export interface Article {
