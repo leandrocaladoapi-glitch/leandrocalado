@@ -169,6 +169,7 @@ def check_sales(df):
 <ul>
 <li><strong>A schema check.</strong> Did the columns arrive with the names and types we expected? If a source renamed <code>customer_id</code> to <code>customerId</code>, stop here.</li>
 <li><strong>A freshness check.</strong> Is this data from today, or is it last Tuesday’s file with today’s name? If the source stopped updating, say so before you answer anything.</li>
+<li><strong>A replay check.</strong> Run the load step again with the same batch, a batch with duplicate rows, a late batch and an old batch. The table must end in the same state every time. The free <a href="/data-engineering/pipeline-replay-test-kit">Pipeline Replay Test Kit</a> does this in DuckDB with pytest.</li>
 </ul>
 <p>In Databricks, that harness lives where the pipeline lives: a notebook or a job, with Unity Catalog as the governance layer — who can read what, what lineage a table has, and what changed, and when. The agent proposes. Unity Catalog, the tests, and a human approve.</p>
 <p><strong>A practical rule:</strong> never let an agent write directly to a production table. Let it write to a staging table, run the checks, and only then promote the result. The extra step costs minutes. The missing step costs weekends.</p>

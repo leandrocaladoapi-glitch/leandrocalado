@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/data-engineering/pipeline-replay-test-kit",
+      "destination": "/data-engineering/pipeline-replay-test-kit.html"
+    },
+    {
       "source": "/books/ai-agent-reliability-engineering",
       "destination": "/books/ai-agent-reliability-engineering.html"
     },
