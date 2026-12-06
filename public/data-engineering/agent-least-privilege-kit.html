@@ -4,6 +4,7 @@
 <p>In the sample that ships with the kit, a revenue-reporting agent reads three tables and maintains one staging table. It used 7 table privileges. The shared service account it logged in with holds 35, so 28 of them were never used, including write access to every analytics table. Every one of those 28 is something the agent can do the day a prompt or a bug sends it the wrong way, and the audit log would show the service account, not the agent.</p>
 
 <aside class="notice"><strong>Try it on your own query log.</strong><p>The browser version parses the SQL inside your tab; nothing is uploaded.</p><a class="button primary" href="https://huggingface.co/spaces/lcaladoferreira/agent-least-privilege-grants" target="_blank" rel="noopener">Open the GRANT generator on Hugging Face</a></aside>
+<p>To see what the missing grant costs, the <a href="https://huggingface.co/spaces/lcaladoferreira/agent-write-access-policy" target="_blank" rel="noopener">Agent Write-Access Policy Simulator</a> runs the same agent cleanup twice: with an owner token it drops <code>audit_log</code> and empties <code>orders</code>; with a scoped token and a row cap it loses no rows.</p>
 <iframe src="https://lcaladoferreira-agent-least-privilege-grants.static.hf.space" title="Agent Least-Privilege GRANT Generator" loading="lazy" style="width:100%;height:1250px;border:1px solid #29333f;border-radius:8px;margin:24px 0;background:#0b0e12"></iframe>
 
 <h2>From query log to GRANTs</h2>
