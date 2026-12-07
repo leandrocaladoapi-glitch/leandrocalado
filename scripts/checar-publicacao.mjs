@@ -1,6 +1,7 @@
 // Checagens que liberam a publicação automática de um PR (rodam depois de `npm run build`).
 // 1. Nenhum dado de vendas/anúncios entra no repositório público.
-// 2. Todo link interno e todo arquivo referenciado nas páginas geradas existe em dist/.
+// 2. Todo link interno e todo arquivo referenciado nas páginas geradas existe em dist/ do jeito que a Vercel serve
+//    (sem cleanUrls: /x só abre se existir dist/x, dist/x/index.html ou um rewrite em vercel.json; dist/x.html sozinho não basta).
 // 3. sitemap.xml só aponta para páginas que existem.
 // Uso: node scripts/checar-publicacao.mjs [ref-base]   (ref-base padrão: origin/main)
 import { execFileSync } from 'node:child_process';
@@ -46,7 +47,7 @@ function resolve(rota) {
   const limpa = decodeURIComponent(rota).replace(/\/+$/, '') || '/';
   if (limpa === '/') return existe('index.html');
   const rel = limpa.slice(1);
-  if (existe(rel) || existe(`${rel}.html`) || existe(`${rel}/index.html`)) return true;
+  if (existe(rel) || existe(`${rel}/index.html`)) return true;
   for (const r of rewrites) {
     const m = limpa.match(r.re);
     if (!m) continue;
