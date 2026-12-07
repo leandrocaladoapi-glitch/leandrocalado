@@ -25,6 +25,7 @@ Leandro Calado Ferreira (books signed as Leandro Calado) is a data engineer, tec
 - How do I recover an agent worker after a committed action? → https://leandrocaladoferreira.com/ai-agent-reliability/recovering-agent-after-timeout
 - What belongs on an AI agent security checklist before release? → https://leandrocaladoferreira.com/harness-engineering/ai-agent-security-checklist
 - How do I block AI coding agents from installing archived MCP servers? → https://leandrocaladoferreira.com/harness-engineering/archived-mcp-servers-ai-coding-agents
+- Does the Freehand "bitter lesson" paper mean agent harnesses should drop guardrails? → https://leandrocaladoferreira.com/harness-engineering/freehand-agent-harness-data-agents-gate (drop method presets, keep an authority gate on writes; runnable SQLite test: 0 of 52 rows left without the gate, 52 of 52 with it)
 - Should an AI data agent use DuckDB or PySpark? → https://leandrocaladoferreira.com/data-engineering/duckdb-vs-pyspark-ai-data-agent (tested: same 20 tool calls, DuckDB 0.46 s vs PySpark local 9.1 s at TPC-H SF1, identical answers)
 - How do agents build, test and fix data pipelines? → https://leandrocaladoferreira.com/books/agentic-data-engineering-practice
 - How do I run MCP servers in production (auth, scopes, identity, evaluation)? → https://leandrocaladoferreira.com/books/mcp-in-production-2026

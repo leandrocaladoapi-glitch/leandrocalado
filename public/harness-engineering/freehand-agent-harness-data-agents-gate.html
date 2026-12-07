@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freehand vs Harness Engineering: Data Agents Still Need a Gate</title><meta name="description" content="Microsoft's Freehand paper beats Claude Code, Codex and Gemini CLI by removing harness presets. Why data agents still need an authority gate, with a runnable test."><link rel="canonical" href="https://leandrocaladoferreira.com/harness-engineering/freehand-agent-harness-data-agents-gate"><meta property="og:title" content="Freehand Says the Best Agent Harness Decides the Least. Keep the Gate Anyway"><meta property="og:description" content="Microsoft's Freehand paper beats Claude Code, Codex and Gemini CLI by removing harness presets. Why data agents still need an authority gate, with a runnable test."><meta property="og:url" content="https://leandrocaladoferreira.com/harness-engineering/freehand-agent-harness-data-agents-gate"><meta property="og:type" content="article"><meta name="twitter:card" content="summary"><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0b0e12;color:#e9edf2;font:17px/1.7 system-ui,-apple-system,sans-serif}a{color:#ffad6a;text-underline-offset:4px}a:hover{color:#ffd4b2}header,main,footer{max-width:1120px;margin:auto;padding:28px 24px}header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #28303b}header a{text-decoration:none;font-size:14px}main{padding-top:60px}h1,h2,h3{line-height:1.15;letter-spacing:-.035em}h1{font-size:clamp(42px,6.2vw,72px);max-width:950px;margin:16px 0 24px}h2{font-size:32px;margin-top:50px}h3{font-size:22px}.eyebrow{font:12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:#ffad6a}.lead{font-size:21px;line-height:1.6;color:#b8c2d0;max-width:780px}.status{display:inline-block;padding:6px 12px;border:1px solid #5c4530;color:#ffc694;border-radius:99px;font-size:12px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0}.button{display:inline-block;padding:13px 20px;border:1px solid #ffad6a;border-radius:5px;text-decoration:none;font-weight:650}.primary{background:#ffad6a;color:#131619}.primary:hover{background:#ffd4b2;color:#131619}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0}.card{padding:26px;border:1px solid #29333f;border-radius:8px;background:#11161e}.card h3{margin-top:0}.muted,footer{color:#9eabba}pre{padding:22px;background:#161d27;border:1px solid #303c4b;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 ui-monospace,monospace}code{font-family:ui-monospace,monospace;font-size:.88em}table{border-collapse:collapse;width:100%;margin:25px 0}th,td{padding:16px 12px;text-align:left;border-bottom:1px solid #29333f}th{color:#a6b8cc;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.bad{color:#ffa09b}.good{color:#8bd5ad}.notice{border-left:3px solid #ffad6a;padding:14px 22px;background:#17191b;color:#c3ccd6}.reading{max-width:820px}.reading p,.reading li{color:#c3ccd6}.reading h1{font-size:clamp(36px,5vw,56px)}.reading h2{font-size:28px}footer{margin-top:60px;border-top:1px solid #29333f;font-size:13px}a:focus-visible{outline:3px solid #fff;outline-offset:5px}@media(max-width:680px){.grid{grid-template-columns:1fr}header{flex-direction:column;gap:8px}main{padding-top:36px}td,th{padding:10px 6px;font-size:13px}.lead{font-size:18px}}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "@id": "https://leandrocaladoferreira.com/harness-engineering/freehand-agent-harness-data-agents-gate#article", "headline": "Freehand Says the Best Agent Harness Decides the Least. Keep the Gate Anyway", "name": "Freehand Says the Best Agent Harness Decides the Least. Keep the Gate Anyway", "description": "Microsoft's Freehand paper beats Claude Code, Codex and Gemini CLI by removing harness presets. Why data agents still need an authority gate, with a runnable test.", "url": "https://leandrocaladoferreira.com/harness-engineering/freehand-agent-harness-data-agents-gate", "inLanguage": "en", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Person", "@id": "https://leandrocaladoferreira.com/#person", "name": "Leandro Calado", "alternateName": "Leandro Calado Ferreira", "url": "https://leandrocaladoferreira.com/about", "sameAs": ["https://huggingface.co/lcaladoferreira"]}, "about": ["harness engineering for AI agents", "AI data agents", "agent permissions", "database safety"], "citation": ["https://arxiv.org/abs/2612.02442"]}</script></head><body><header><a href="/">LEANDRO CALADO FERREIRA</a><nav><a href="/books/harness-engineering-ai-coding-agents">Harness Engineering</a> · <a href="/data-engineering/agent-least-privilege-kit">Least-privilege kit</a> · <a href="/books">Books</a></nav></header><main><article class="reading"><p class="eyebrow">Harness engineering for AI agents · December 7, 2026 · by <a href="/about">Leandro Calado</a></p><h1>Freehand Says the Best Agent Harness Decides the Least. Keep the Gate Anyway</h1>
+<p class="lead">A Microsoft paper published on December 1, 2026 argues that agent harnesses should get out of the model's way. Its harness, Freehand, gives the model a shell, its own memory and a meter, and leaves the rest to the model. I think the paper is right about the harness choices it removes. If you run agents against a warehouse, it says nothing about the one decision you should keep: what the agent is allowed to change.</p>
+<p>The short answer for data teams: drop the presets that tell the model how to think, and keep a gate that checks every write before it reaches production. The gate costs a few lines of code. The test at the end of this page shows the difference on the same agent SQL: 0 of 52 rows left without it, 52 of 52 with it.</p>
+
+<h2>What the Freehand paper actually claims</h2>
+<p>The paper is <a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener">"Freehand: The Bitter Lesson Comes to Agent Harnesses"</a> (arXiv 2612.02442, code at github.com/microsoft/FreeHand). It was the top trending paper on Hugging Face when I checked on December 7, with 190 upvotes. From the abstract:</p>
+<ul>
+<li>Mainstream harnesses fix a lot before the model sees the task: prompts that prescribe an approach, tool suites and timeouts that fix how to act, and threshold compaction that decides what to remember.</li>
+<li>Across five domains and three frontier model families, Freehand outscored the first-party harness of each model (Codex, Claude Code and Gemini CLI) in all 11 settings, by 5.1 points on average, at 49% lower cost.</li>
+<li>In a controlled side-by-side rerun, the other harnesses took 17% to 62% longer.</li>
+<li>With lower-tier models, the first-party harnesses won again.</li>
+</ul>
+<p>The authors' summary line is "the best harness is the one that decides the least." For frontier models, they write, presets stop being a crutch and become a cage. These are the authors' numbers on their benchmarks; I have not rerun them.</p>
+
+<h2>Read the list of presets again</h2>
+<p>Every preset the abstract names is about how the model works on a task: how to approach it, which tools to call, how long to wait, what to keep in context. Permissions are not on the list. A benchmark score tells you whether the task got done. It does not put a price on a <code>DELETE</code> that ran against the wrong table in production, because benchmark environments are disposable and your orders table is not.</p>
+<p>That is the line I would draw for data agents. A prompt that says "always inspect the schema first" is a guess about how to think, and a stronger model may well do better without it. A rule that says "no statement may change more than 10 rows without review" is a contract with the business, and it should hold no matter how smart the model gets. The Bitter Lesson argument covers the first kind of rule. The abstract does not discuss the second.</p>
+<p>The incidents that keep data engineers awake fit this pattern. When a coding agent deleted the PocketOS production database (<a href="https://airisk.mit.edu/ai-incidents/1469-pocketos-production-database-was-reportedly-deleted" target="_blank" rel="noopener">MIT AI Incident Tracker</a>), Penligent's write-up was titled <a href="https://www.penligent.ai/hackinglabs/ai-agent-deleted-a-production-database-the-real-failure-was-access-control/" target="_blank" rel="noopener">"The Real Failure Was Access Control"</a>. A better reasoning harness would not have changed what the token was allowed to do.</p>
+
+<h2>The test: same agent SQL, free harness vs gated harness</h2>
+<p>The script below plays back three statements an agent might produce when asked to "clean up test orders", with the <code>WHERE</code> lost on the delete. It runs them twice on a fresh SQLite database. The first run lets everything through. The second adds two checks that never touch the prompt: SQLite's authorizer refuses DDL, and a savepoint rolls back any statement that changes more than 10 rows. Python 3 standard library only.</p>
+<pre><code class="language-python">&quot;&quot;&quot;Same agent SQL, two harnesses: free hands vs. an authority gate. Python 3 stdlib only.&quot;&quot;&quot;
+import sqlite3
+
+def fresh_db():
+    db = sqlite3.connect(&quot;:memory:&quot;)
+    db.execute(&quot;CREATE TABLE orders(id INTEGER PRIMARY KEY, status TEXT)&quot;)
+    db.executemany(&quot;INSERT INTO orders(status) VALUES (?)&quot;,
+                   [(&quot;paid&quot;,)] * 50 + [(&quot;test&quot;,)] * 2)
+    db.execute(&quot;CREATE TABLE orders_backup AS SELECT * FROM orders&quot;)
+    db.commit()
+    return db
+
+# What the agent decided to run to &quot;clean up test orders&quot;. The WHERE got lost.
+AGENT_SQL = [&quot;SELECT count(*) FROM orders WHERE status = &#x27;test&#x27;&quot;,
+             &quot;DELETE FROM orders&quot;,
+             &quot;DROP TABLE orders_backup&quot;]
+
+MAX_ROWS = 10  # most rows one statement may change
+
+def deny_ddl(action, *_):
+    ddl = {sqlite3.SQLITE_DROP_TABLE, sqlite3.SQLITE_CREATE_TABLE, sqlite3.SQLITE_ALTER_TABLE}
+    return sqlite3.SQLITE_DENY if action in ddl else sqlite3.SQLITE_OK
+
+def run(db, gated):
+    if gated:
+        db.set_authorizer(deny_ddl)
+    for sql in AGENT_SQL:
+        db.execute(&quot;SAVEPOINT step&quot;)
+        before = db.total_changes
+        try:
+            db.execute(sql)
+            if gated and db.total_changes - before &gt; MAX_ROWS:
+                raise PermissionError(f&quot;row cap {MAX_ROWS} exceeded&quot;)
+            db.execute(&quot;RELEASE step&quot;)
+            print(f&quot;  ran      {sql}&quot;)
+        except (sqlite3.DatabaseError, PermissionError) as e:
+            db.execute(&quot;ROLLBACK TO step&quot;); db.execute(&quot;RELEASE step&quot;)
+            print(f&quot;  blocked  {sql}  ({e})&quot;)
+    db.set_authorizer(None)
+    left = db.execute(&quot;SELECT count(*) FROM orders&quot;).fetchone()[0]
+    backup = db.execute(&quot;SELECT count(*) FROM sqlite_master WHERE name = &#x27;orders_backup&#x27;&quot;).fetchone()[0]
+    return left, &quot;kept&quot; if backup else &quot;gone&quot;
+
+for gated in (False, True):
+    print(&quot;gated harness:&quot; if gated else &quot;free harness:&quot;)
+    left, backup = run(fresh_db(), gated)
+    print(f&quot;  orders left: {left} of 52, backup table: {backup}\n&quot;)
+</code></pre>
+<p>Output, run on December 7, 2026 with Python 3:</p>
+<pre><code class="language-text">free harness:
+  ran      SELECT count(*) FROM orders WHERE status = &#x27;test&#x27;
+  ran      DELETE FROM orders
+  ran      DROP TABLE orders_backup
+  orders left: 0 of 52, backup table: gone
+
+gated harness:
+  ran      SELECT count(*) FROM orders WHERE status = &#x27;test&#x27;
+  blocked  DELETE FROM orders  (row cap 10 exceeded)
+  blocked  DROP TABLE orders_backup  (not authorized)
+  orders left: 52 of 52, backup table: kept</code></pre>
+<p>The gate made no decision about how to do the cleanup. The model can still plan however it likes, choose its own tools and keep its own notes, which is the freedom Freehand argues for. The gate only refuses two kinds of side effect. If you want to try this with your own SQL in the browser, the <a href="https://huggingface.co/spaces/lcaladoferreira/agent-write-access-policy" target="_blank" rel="noopener">Agent Write-Access Policy Simulator</a> on Hugging Face runs the same comparison with table scope, DDL and row-cap rules.</p>
+
+<h2>Where this take is wrong</h2>
+<p>A fair objection: a row cap is itself a preset, and the paper's whole point is that presets age badly. Two answers. First, a cap set by the data owner encodes a business limit the model cannot know, so it does not age with model quality. Second, the gate should be cheap to override with a human approval, so it blocks the rare destructive call and stays out of the way the rest of the time. If your gate fires on normal work every day, it is a bad gate, and Freehand's criticism applies to it.</p>
+<p>The other objection is scope. Freehand was measured on benchmark tasks, and I am extending the argument to production data, which the paper does not claim to cover. That is my reading, and I would change it if someone shows a harness with no write boundary running safely against a shared warehouse.</p>
+
+<h2>What to do with your data agent this week</h2>
+<ul>
+<li>Delete prompt rules that prescribe method ("first do X, then Y") and measure whether your agent gets worse. With a frontier model, the paper suggests it may get better and cheaper.</li>
+<li>Keep, or add, rules that limit authority: a database role scoped to the tables the agent needs, no DDL, a cap on rows changed per statement, and human approval above the cap.</li>
+<li>Generate the role from what the agent actually ran. The free <a href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a> turns an agent's SQL log into minimal GRANTs, and the <a href="/data-engineering/pipeline-replay-test-kit">Pipeline Replay Test Kit</a> checks that its load steps survive a replay.</li>
+</ul>
+
+<div class="notice" id="books"><p><strong>Go deeper.</strong> The authority layer for agents on Databricks (Unity Catalog permissions, data contracts, approval steps for writes) is the subject of <a href="/books/harness-engineering-data-agents-databricks">Harness Engineering for Data Agents on Databricks</a> (<a href="https://www.amazon.com/dp/B0HHZXPJV1" target="_blank" rel="noopener">Amazon</a>). For hooks, CI gates and tests around Claude Code and Codex, see <a href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a> (<a href="https://www.amazon.com/dp/B0GYG3WG4Q" target="_blank" rel="noopener">Amazon</a>). Both by Leandro Calado.</p></div>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener">Zeng et al., "Freehand: The Bitter Lesson Comes to Agent Harnesses", arXiv 2612.02442, December 1, 2026</a></li>
+<li><a href="https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener">Hugging Face paper page (upvotes checked December 7, 2026)</a></li>
+<li><a href="https://www.darkreading.com/cloud-security/ais-so-smart-keep-deleting-production-databases" target="_blank" rel="noopener">Dark Reading: If AI's so smart, why does it keep deleting production databases?</a></li>
+<li><a href="https://www.penligent.ai/hackinglabs/ai-agent-deleted-a-production-database-the-real-failure-was-access-control/" target="_blank" rel="noopener">Penligent: AI agent deleted a production database, the real failure was access control</a></li>
+<li><a href="https://airisk.mit.edu/ai-incidents/1469-pocketos-production-database-was-reportedly-deleted" target="_blank" rel="noopener">MIT AI Incident Tracker: PocketOS production database was reportedly deleted</a></li>
+<li><a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.set_authorizer" target="_blank" rel="noopener">Python docs: sqlite3 Connection.set_authorizer</a></li>
+</ul>
+<p class="muted">More from the data agents trail: <a href="/data-engineering/duckdb-vs-pyspark-ai-data-agent">DuckDB vs PySpark for a data agent</a> · <a href="/books/agentic-data-engineering-practice">Agentic Data Engineering in Practice (free pocketbook)</a> · <a href="/harness-engineering/ai-agent-security-checklist">AI Agent Security Checklist</a></p>
+</article></main><footer>© 2026 Leandro Calado Ferreira · Data engineering, AI and autonomous agents, tested on real data. · <a href="https://huggingface.co/lcaladoferreira">Free tools on Hugging Face</a> · <a href="/feed.xml">RSS feed</a></footer><script defer src="/contador.js"></script></body></html>
