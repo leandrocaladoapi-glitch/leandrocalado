@@ -5,6 +5,22 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/bounties",
+      "destination": "/bounties.html"
+    },
+    {
+      "source": "/bounties/terms",
+      "destination": "/bounties/terms.html"
+    },
+    {
+      "source": "/bounties/sql-write-gate",
+      "destination": "/bounties/sql-write-gate.html"
+    },
+    {
+      "source": "/harness-engineering/freehand-agent-harness-data-agents-gate",
+      "destination": "/harness-engineering/freehand-agent-harness-data-agents-gate.html"
+    },
+    {
       "source": "/data-engineering/duckdb-vs-pyspark-ai-data-agent",
       "destination": "/data-engineering/duckdb-vs-pyspark-ai-data-agent.html"
     },

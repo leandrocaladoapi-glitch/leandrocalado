@@ -257,6 +257,7 @@ def deploy(prompt_version):
 <li>A human approves schema changes and production writes.</li>
 <li>A rollback exists, and someone has tested it.</li>
 </ul>
+<p>The check that runs before a production write is the one most often done badly. <a href="/bounties/sql-write-gate">Bounty #1 on the bounty board</a> publishes 29 tests for a SQL write gate, from stacked statements to a trigger that deletes from a read-only table; a regex gate passes 19 of them.</p>
 <p>If you cannot tick all six, you do not have a production agent. You have a very good demo. That is fine — as long as you know which one it is, and as long as you do not ship it as if it were production.</p>
 
 <h2 id="chapter-7">Chapter 7. The 30-Day Playbook: From Demo to a Boring, Reliable Agent</h2>
