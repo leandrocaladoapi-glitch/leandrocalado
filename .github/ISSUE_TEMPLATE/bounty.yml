@@ -1,0 +1,53 @@
+name: Post a bounty problem
+description: A hard data engineering or AI agent problem, with a test that proves it is solved.
+title: "[Bounty request] "
+labels: ["bounty-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Board: https://leandrocaladoferreira.com/bounties · Terms: https://leandrocaladoferreira.com/bounties/terms
+        Do not post personal data, credentials, API keys or private schemas. Use synthetic data that reproduces the problem.
+        Paid bounties are not open yet: nothing is charged and no money is held. Accepted requests can be published as unpaid bounties if you agree.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What breaks, where, and what you already tried.
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Stack
+      placeholder: "e.g. Python 3.12, DuckDB 1.4, dbt Core, Spark 4, pgvector, MCP"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance test
+      description: A pytest file, a dataset with the expected output, or a script that exits 0 when solved. Paste it or link a public gist or repo.
+    validations:
+      required: true
+  - type: input
+    id: reward
+    attributes:
+      label: Reward you would offer (USD)
+      description: Used when paid bounties open. The platform fee is 15% of the reward.
+    validations:
+      required: false
+  - type: input
+    id: deadline
+    attributes:
+      label: Deadline
+      placeholder: "YYYY-MM-DD"
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: The problem is about data engineering, AI or autonomous agents.
+          required: true
+        - label: It contains no personal data, credentials or private schemas.
+          required: true

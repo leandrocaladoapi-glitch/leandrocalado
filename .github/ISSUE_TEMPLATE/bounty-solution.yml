@@ -1,0 +1,42 @@
+name: Submit a bounty solution
+description: A link to your solution for an open bounty. We run the acceptance test and post the output here.
+title: "[Bounty solution] #"
+labels: ["bounty-solution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open bounties: https://leandrocaladoferreira.com/bounties · Terms: https://leandrocaladoferreira.com/bounties/terms
+        The first submission whose solution passes the unchanged acceptance test wins.
+  - type: input
+    id: bounty
+    attributes:
+      label: Bounty
+      placeholder: "https://leandrocaladoferreira.com/bounties/sql-write-gate"
+    validations:
+      required: true
+  - type: input
+    id: solution
+    attributes:
+      label: Public repo or gist with your solution
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Your local test output
+      description: Paste the last lines of pytest (or the bounty's script) and your Python version.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: profile
+    attributes:
+      label: Profile for the Hall of Solvers (GitHub or Hugging Face URL)
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: I wrote this solution or have the right to submit it, and I allow a summary with credit on leandrocaladoferreira.com.
+          required: true
