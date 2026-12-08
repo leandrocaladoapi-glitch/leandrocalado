@@ -17,6 +17,10 @@
       "destination": "/bounties/sql-write-gate.html"
     },
     {
+      "source": "/harness-engineering/claude-md-is-not-a-guardrail",
+      "destination": "/harness-engineering/claude-md-is-not-a-guardrail.html"
+    },
+    {
       "source": "/harness-engineering/freehand-agent-harness-data-agents-gate",
       "destination": "/harness-engineering/freehand-agent-harness-data-agents-gate.html"
     },

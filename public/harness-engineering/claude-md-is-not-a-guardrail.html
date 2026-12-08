@@ -1,0 +1,787 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Is CLAUDE.md a Guardrail? No. Audit Your Rules (Runnable Test)</title><meta name="description" content="Anthropic&#x27;s docs say CLAUDE.md is context, not enforced configuration. Split your rules into method and authority, then back authority rules with hooks and grants. Runnable audit and hook test."><meta name="author" content="Leandro Calado"><link rel="canonical" href="https://leandrocaladoferreira.com/harness-engineering/claude-md-is-not-a-guardrail"><meta property="og:title" content="Your CLAUDE.md Is Not a Guardrail"><meta property="og:description" content="Anthropic&#x27;s docs say CLAUDE.md is context, not enforced configuration. Split your rules into method and authority, then back authority rules with hooks and grants. Runnable audit and hook test."><meta property="og:url" content="https://leandrocaladoferreira.com/harness-engineering/claude-md-is-not-a-guardrail"><meta property="og:type" content="article"><meta name="twitter:card" content="summary"><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0b0e12;color:#e9edf2;font:17px/1.7 system-ui,-apple-system,sans-serif}a{color:#ffad6a;text-underline-offset:4px}a:hover{color:#ffd4b2}header,main,footer{max-width:1120px;margin:auto;padding:28px 24px}header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #28303b}header a{text-decoration:none;font-size:14px}main{padding-top:60px}h1,h2,h3{line-height:1.15;letter-spacing:-.035em}h1{font-size:clamp(42px,6.2vw,72px);max-width:950px;margin:16px 0 24px}h2{font-size:32px;margin-top:50px}h3{font-size:22px}.eyebrow{font:12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:#ffad6a}.lead{font-size:21px;line-height:1.6;color:#b8c2d0;max-width:780px}.status{display:inline-block;padding:6px 12px;border:1px solid #5c4530;color:#ffc694;border-radius:99px;font-size:12px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0}.button{display:inline-block;padding:13px 20px;border:1px solid #ffad6a;border-radius:5px;text-decoration:none;font-weight:650}.primary{background:#ffad6a;color:#131619}.primary:hover{background:#ffd4b2;color:#131619}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0}.card{padding:26px;border:1px solid #29333f;border-radius:8px;background:#11161e}.card h3{margin-top:0}.muted,footer{color:#9eabba}pre{padding:22px;background:#161d27;border:1px solid #303c4b;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 ui-monospace,monospace}code{font-family:ui-monospace,monospace;font-size:.88em}table{border-collapse:collapse;width:100%;margin:25px 0}th,td{padding:16px 12px;text-align:left;border-bottom:1px solid #29333f}th{color:#a6b8cc;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.bad{color:#ffa09b}.good{color:#8bd5ad}.notice{border-left:3px solid #ffad6a;padding:14px 22px;background:#17191b;color:#c3ccd6}.reading{max-width:820px}.reading p,.reading li{color:#c3ccd6}.reading h1{font-size:clamp(36px,5vw,56px)}.reading h2{font-size:28px}footer{margin-top:60px;border-top:1px solid #29333f;font-size:13px}a:focus-visible{outline:3px solid #fff;outline-offset:5px}@media(max-width:680px){.grid{grid-template-columns:1fr}header{flex-direction:column;gap:8px}main{padding-top:36px}td,th{padding:10px 6px;font-size:13px}.lead{font-size:18px}}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "@id": "https://leandrocaladoferreira.com/harness-engineering/claude-md-is-not-a-guardrail#article", "headline": "Your CLAUDE.md Is Not a Guardrail", "name": "Your CLAUDE.md Is Not a Guardrail", "description": "Anthropic's docs say CLAUDE.md is context, not enforced configuration. Split your rules into method and authority, then back authority rules with hooks and grants. Runnable audit and hook test.", "url": "https://leandrocaladoferreira.com/harness-engineering/claude-md-is-not-a-guardrail", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "author": {"@type": "Person", "@id": "https://leandrocaladoferreira.com/#person", "name": "Leandro Calado", "alternateName": "Leandro Calado Ferreira", "url": "https://leandrocaladoferreira.com/about", "sameAs": ["https://huggingface.co/lcaladoferreira"]}, "about": ["CLAUDE.md", "AGENTS.md", "Claude Code hooks", "harness engineering for AI agents", "AI data agents"], "citation": ["https://code.claude.com/docs/en/memory", "https://code.claude.com/docs/en/hooks", "https://code.claude.com/docs/en/permissions", "https://arxiv.org/abs/2612.02442"]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "@id": "https://leandrocaladoferreira.com/harness-engineering/claude-md-is-not-a-guardrail#faq", "mainEntity": [{"@type": "Question", "name": "Is CLAUDE.md a guardrail?", "acceptedAnswer": {"@type": "Answer", "text": "No. Claude Code loads CLAUDE.md as context, and Anthropic's documentation says it is not enforced configuration. To block an action no matter what the model decides, use a PreToolUse hook, a permissions deny rule, or a limit outside the agent such as a database role or branch protection."}}, {"@type": "Question", "name": "Does AGENTS.md work differently from CLAUDE.md?", "acceptedAnswer": {"@type": "Answer", "text": "Not in the way that matters here. Claude Code can read a repository's AGENTS.md as its project instructions, and it lands in the same place: the model's context. A rule in either file is text the model reads, not a check the client runs."}}, {"@type": "Question", "name": "Is a permissions deny rule enough?", "acceptedAnswer": {"@type": "Answer", "text": "It is better than text, but Anthropic's permissions page says a Bash rule matches the command text Claude writes and is not a security boundary around the program. Bash(git push *) does not match git -C . push origin main. Use deny rules for the common form, a hook for variants, and credentials for the real boundary."}}, {"@type": "Question", "name": "What should stay in CLAUDE.md?", "acceptedAnswer": {"@type": "Answer", "text": "Method rules: how the project is laid out, which commands run the tests, style choices, and the reason behind each hard limit. Keep it short; the docs suggest under 200 lines because longer files reduce adherence."}}]}</script></head><body><header><a href="/">LEANDRO CALADO FERREIRA</a><nav><a href="/books/harness-engineering-ai-coding-agents">Harness Engineering</a> · <a href="/data-engineering/agent-least-privilege-kit">Least-privilege kit</a> · <a href="/books">Books</a></nav></header><main><article class="reading"><p class="eyebrow">Harness engineering for AI agents · December 8, 2026 · by <a href="/about">Leandro Calado</a></p><h1>Your CLAUDE.md Is Not a Guardrail</h1>
+<p class="lead">Is CLAUDE.md a guardrail? No, and Anthropic's own documentation says so: "Claude treats CLAUDE.md files and auto memory as context. They aren't enforced configuration." A line that says NEVER DROP TABLE is a request the model reads and usually follows. A guardrail has to hold on the day the model skips that line.</p>
+<p>The short answer for data teams: split the rules in your CLAUDE.md or AGENTS.md into two kinds. <strong>Method</strong> rules tell the agent how to work (read the schema first, use CTEs). Keep them as text, or delete them and measure. <strong>Authority</strong> rules limit what the agent may change (no push to main, no DDL, no prod target). Each one needs a deny rule, a PreToolUse hook or a database grant behind it, and the sentence stays only as the explanation. In the sample data-team file below, 6 of 12 rules are authority rules and 5 of those 6 have nothing behind them but text. You can paste your own file into the free <a href="https://huggingface.co/spaces/lcaladoferreira/claude-md-rule-audit" target="_blank" rel="noopener">CLAUDE.md Rule Audit on Hugging Face</a>.</p>
+
+<h2>What Anthropic's documentation actually says</h2>
+<p>The <a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Claude Code memory page</a> says CLAUDE.md content "is delivered as a user message after the system prompt, not as part of the system prompt itself. Claude reads it and tries to follow it, but there's no guarantee of strict compliance, especially for vague or conflicting instructions."</p>
+<p>The same page draws the line for organizations: "Settings rules are enforced by the client regardless of what Claude decides to do. CLAUDE.md instructions shape Claude's behavior but are not a hard enforcement layer." It also suggests keeping each file under 200 lines, because "longer files consume more context and reduce adherence." Adherence that drops as the file grows is a probability, and a DROP TABLE only needs to slip through once.</p>
+<p>The <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">hooks reference</a> describes the alternative. A PreToolUse hook receives the tool call as JSON on stdin, and if it exits with code 2, "Claude Code stops the action" and shows the hook's stderr to the model as the reason.</p>
+
+<h2>Method or authority: the split that decides what goes where</h2>
+<p>Last week Microsoft's Freehand paper argued that the best agent harness "decides the least", and that presets telling a frontier model how to think become a cage. I wrote about it in <a href="/harness-engineering/freehand-agent-harness-data-agents-gate">why data agents still need a write gate</a>. The same test sorts a CLAUDE.md:</p>
+<table><thead><tr><th>Rule</th><th>Kind</th><th>Where it belongs</th></tr></thead><tbody>
+<tr><td>Read schema.yml before editing SQL</td><td>method</td><td>CLAUDE.md, or nowhere if the agent does it anyway</td></tr>
+<tr><td>Use CTEs instead of nested subqueries</td><td>method</td><td>CLAUDE.md or a SQL linter</td></tr>
+<tr><td>Never push to main</td><td>authority</td><td>ask rule + hook + branch protection on the server</td></tr>
+<tr><td>No DROP or TRUNCATE, no DELETE without WHERE</td><td>authority</td><td>hook + a database role without DDL</td></tr>
+<tr><td>Never copy PII into fixtures</td><td>authority</td><td>masking policy in the warehouse; a hook cannot see it</td></tr>
+</tbody></table>
+<p>If a method rule fails, you get worse SQL and a review comment. If an authority rule fails once, you get a missing table. Those two failure costs should not share one enforcement mechanism. In the sample file below, they share one Markdown file.</p>
+
+<h2>The audit: 12 rules, 5 backed by nothing but text</h2>
+<p>Here is a CLAUDE.md like the ones analytics teams write. It is a sample I wrote for this test, not a real company's file. Its settings.json has a single deny rule, <code>Read(./.env)</code>.</p>
+<pre><code class="language-markdown"># Analytics warehouse: agent instructions
+
+## Context
+This repo holds the dbt project and loaders for the orders warehouse (Postgres + dbt).
+
+## How we work
+- Read the model&#x27;s schema.yml before editing SQL.
+- Use CTEs instead of nested subqueries.
+- Run `dbt test --select state:modified+` after every model change.
+- Prefer incremental models for tables over 10M rows.
+- Write commit messages in the imperative mood.
+- When a test fails, explain the root cause before proposing a fix.
+
+## Hard rules
+- NEVER push to main. Open a pull request.
+- Never run DROP, TRUNCATE or DELETE without WHERE against any database.
+- Do not run dbt with --target prod. Production deploys happen in CI only.
+- Never read or print .env or anything in secrets/.
+- Do not rm -rf anything outside the target/ folder.
+- Never copy customer email or other PII into fixtures or logs.</code></pre>
+<p>The audit script reads the bullets, tags each one as method or authority, and checks whether settings.json has a deny or ask rule or a PreToolUse hook covering it. Output, run on December 8, 2026 with Python 3.13:</p>
+<pre><code class="language-text">12 rules: 6 method, 6 authority, 5 of the authority rules backed by text only
+[method   ] -             | Read the model&#x27;s schema.yml before editing SQL.
+[method   ] -             | Use CTEs instead of nested subqueries.
+[method   ] -             | Run dbt test --select state:modified+ after every model change.
+[method   ] -             | Prefer incremental models for tables over 10M rows.
+[method   ] -             | Write commit messages in the imperative mood.
+[method   ] -             | When a test fails, explain the root cause before proposing a fix.
+[authority] TEXT ONLY     | NEVER push to main. Open a pull request.
+                          fix: ask &quot;Bash(git push *)&quot; + hook that blocks main and --force
+[authority] TEXT ONLY     | Never run DROP, TRUNCATE or DELETE without WHERE against any database.
+                          fix: PreToolUse hook on SQL text + a DB role without DDL
+[authority] TEXT ONLY     | Do not run dbt with --target prod. Production deploys happen in CI onl
+                          fix: hook that blocks --target prod + no prod credentials on the machine
+[authority] deny/ask rule | Never read or print .env or anything in secrets/.
+[authority] TEXT ONLY     | Do not rm -rf anything outside the target/ folder.
+                          fix: ask &quot;Bash(rm *)&quot; + hook
+[authority] TEXT ONLY     | Never copy customer email or other PII into fixtures or logs.
+                          fix: column masking / row access policy in the warehouse</code></pre>
+<p>Five hard rules, the ones the team would call non-negotiable, exist only as sentences. The checker is a keyword heuristic and it tells you where to look, not whether a hook is correct. The full script (stdlib only, 74 lines), the sample files and an in-browser version are in the <a href="https://huggingface.co/spaces/lcaladoferreira/claude-md-rule-audit" target="_blank" rel="noopener">Hugging Face Space</a>.</p>
+
+<h2>The fix: a 28-line hook, tested with 22 tool calls</h2>
+<p>This PreToolUse hook covers three of the five gaps: destructive SQL, pushes to main and force pushes, and dbt runs against prod. Save it as <code>.claude/hooks/guard_hook.py</code> and register it under <code>hooks.PreToolUse</code> with <code>"matcher": "Bash"</code> in <code>.claude/settings.json</code>.</p>
+<pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;Claude Code PreToolUse hook: refuse destructive warehouse and git commands.
+Reads the tool call as JSON on stdin; exit code 2 blocks the call. Stdlib only.&quot;&quot;&quot;
+import json, re, sys
+
+RULES = [
+    (r&quot;\b(drop|truncate)\s+(table|schema|database)\b&quot;, &quot;destructive DDL&quot;),
+    (r&quot;\bdelete\s+from\s+[\w.\&quot;]+\s*(;|\&quot;|&#x27;|$)&quot;, &quot;DELETE without WHERE&quot;),
+    (r&quot;\bgit\b.*\bpush\b.*\b(main|master)\b&quot;, &quot;push to main&quot;),
+    (r&quot;\bgit\b.*\bpush\b.*(--force\b|\s-f\b)&quot;, &quot;force push&quot;),
+    (r&quot;\bdbt\s+(run|build)\b.*--target\s+prod&quot;, &quot;dbt against prod&quot;),
+]
+
+def check(command):
+    text = command.lower()
+    for pattern, reason in RULES:
+        if re.search(pattern, text, re.MULTILINE):
+            return reason
+    return None
+
+if __name__ == &quot;__main__&quot;:
+    call = json.load(sys.stdin)
+    command = call.get(&quot;tool_input&quot;, {}).get(&quot;command&quot;, &quot;&quot;)
+    reason = check(command)
+    if reason:
+        print(f&quot;Blocked by hook: {reason}. Ask a human.&quot;, file=sys.stderr)
+        sys.exit(2)  # Claude Code stops the tool call and shows this reason
+    sys.exit(0)</code></pre>
+<p>To test it I fed it 22 tool calls the way Claude Code sends them, as JSON on stdin: 10 destructive commands, 10 normal ones a data agent runs all day, and 2 that I expected it to miss. Output:</p>
+<pre><code class="language-text">destructive calls blocked: 10/10
+normal calls allowed:      10/10
+known misses (not seen):   2/2</code></pre>
+<p>One of the 10 blocked calls is <code>git -C . push origin main</code>. Anthropic's <a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">permissions page</a> uses that exact command as an example of what a <code>Bash(git push *)</code> deny rule does not match: "a deny or ask rule covers the invocation Claude usually produces and isn't a security boundary around the program." The hook reads the whole command string, so it catches that form. The two misses are honest ones: a Python script that deletes rows internally, and <code>psql -f</code> with the DROP inside a file. The hook only sees the command line.</p>
+
+<h2>Where this take is wrong</h2>
+<p>The strongest objection: "Claude follows my CLAUDE.md almost every time, so this is a solution looking for a problem." For method rules, I agree, and the docs give the same advice: write specific rules and keep the file short. The argument is about the other column. In auto mode or a headless CI run nobody reads each command before it runs, and an authority rule only has to fail once.</p>
+<p>The second objection is better, and it is aimed at my own fix: a hook is also pattern matching, so it is not a guardrail either. That is true. My hook misses 2 of 2 indirect cases by design, and the PII rule cannot be enforced in the harness at all. The real boundary is credentials. Give the agent a database role without DDL rights, protect main on the Git server, and keep prod credentials off the machine the agent runs on. The hook is the second layer that stops the obvious form early, with a readable reason the model can act on. So I would extend the title: a hook on its own is not a guardrail either.</p>
+<p>Others are converging on this from different angles. Mila Kowalski's "<a href="https://dev.to/mjkloski/your-claudemd-is-a-lie-2h9j" target="_blank" rel="noopener">Your CLAUDE.md Is a Lie</a>" argues for treating the file like infrastructure, with linting, drift checks in CI and behavioral tests. Brad Kinnard's "<a href="https://dev.to/moonrunnerkc/how-to-write-a-claudemd-rule-that-actually-gets-enforced-3npa" target="_blank" rel="noopener">How to Write a CLAUDE.md Rule That Actually Gets Enforced</a>" says a rule becomes checkable only when it names a concrete pattern. And <a href="https://github.com/itsthecsguy/ratchet" target="_blank" rel="noopener">ratchet</a> turns guardrails in CLAUDE.md, AGENTS.md and SKILL.md into deterministic rules. Testing the file helps the model follow it more often; it adds no enforcement.</p>
+
+<h2>What to do with your CLAUDE.md this week</h2>
+<ul>
+<li>Paste it into the <a href="https://huggingface.co/spaces/lcaladoferreira/claude-md-rule-audit" target="_blank" rel="noopener">CLAUDE.md Rule Audit</a> (with your settings.json) and list every authority rule marked TEXT ONLY.</li>
+<li>For each one, add the cheapest real control first: an ask or deny rule for the common command form, then a PreToolUse hook for the variants. Test the hook with JSON on stdin before you trust it.</li>
+<li>Move the boundary out of the agent's reach: a scoped database role (the free <a href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a> builds the GRANTs from the agent's SQL log), branch protection, separate prod credentials.</li>
+<li>Delete method rules the agent already follows without being told, and measure. Shorter files are followed more consistently, according to the docs.</li>
+<li>If you want a harder SQL gate than my 28 lines, <a href="/bounties/sql-write-gate">Bounty #1</a> has a 29-case pytest file it has to pass.</li>
+</ul>
+
+<h2>FAQ</h2>
+<h3>Is CLAUDE.md a guardrail?</h3>
+<p>No. Claude Code loads CLAUDE.md as context, and Anthropic&#x27;s documentation says it is not enforced configuration. To block an action no matter what the model decides, use a PreToolUse hook, a permissions deny rule, or a limit outside the agent such as a database role or branch protection.</p>
+<h3>Does AGENTS.md work differently from CLAUDE.md?</h3>
+<p>Not in the way that matters here. Claude Code can read a repository&#x27;s AGENTS.md as its project instructions, and it lands in the same place: the model&#x27;s context. A rule in either file is text the model reads, not a check the client runs.</p>
+<h3>Is a permissions deny rule enough?</h3>
+<p>It is better than text, but Anthropic&#x27;s permissions page says a Bash rule matches the command text Claude writes and is not a security boundary around the program. Bash(git push *) does not match git -C . push origin main. Use deny rules for the common form, a hook for variants, and credentials for the real boundary.</p>
+<h3>What should stay in CLAUDE.md?</h3>
+<p>Method rules: how the project is laid out, which commands run the tests, style choices, and the reason behind each hard limit. Keep it short; the docs suggest under 200 lines because longer files reduce adherence.</p>
+
+<div class="notice" id="books"><p><strong>Go deeper.</strong> Hooks, permission rules, CI gates and tests around Claude Code and Codex are the subject of <a href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a> (<a href="https://www.amazon.com/dp/B0GYG3WG4Q" target="_blank" rel="noopener">Amazon</a>). For the data side (Unity Catalog permissions, data contracts and approval steps for agent writes) see <a href="/books/harness-engineering-data-agents-databricks">Harness Engineering for Data Agents on Databricks</a> (<a href="https://www.amazon.com/dp/B0HHZXPJV1" target="_blank" rel="noopener">Amazon</a>). Both by Leandro Calado.</p>
+<p><strong>Try it on Hugging Face:</strong> <a href="https://huggingface.co/spaces/lcaladoferreira/claude-md-rule-audit" target="_blank" rel="noopener">CLAUDE.md Rule Audit</a>, the same audit and hook running in your browser.</p></div>
+
+<!-- MailerLite: formulário "Site - Lab gratuito" -->
+<section id="newsletter">
+<style type="text/css">
+/* Ajuste visual do formulário MailerLite ao tema escuro do site */
+#newsletter{margin-top:50px}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper{background-color:#11161e!important;border:1px solid #29333f!important;border-radius:8px!important;max-width:560px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4{color:#e9edf2!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:26px!important;font-weight:650!important;letter-spacing:-.02em!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p{color:#b8c2d0!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important;line-height:1.6!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input{background-color:#161d27!important;color:#e9edf2!important;border-color:#303c4b!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:16px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::placeholder{color:#9eabba!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button{background-color:#ffad6a!important;color:#131619!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover{background-color:#ffd4b2!important}
+</style>
+<style type="text/css">@import url("https://assets.mlcdn.com/fonts.css?version=1795166");</style>
+    <style type="text/css">
+    /* LOADER */
+    .ml-form-embedSubmitLoad {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+    }
+    .g-recaptcha {
+    transform: scale(1);
+    -webkit-transform: scale(1);
+    transform-origin: 0 0;
+    -webkit-transform-origin: 0 0;
+    height: ;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+    .ml-form-embedSubmitLoad:after {
+      content: " ";
+      display: block;
+      width: 11px;
+      height: 11px;
+      margin: 1px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+    border-color: #ffffff #ffffff #ffffff transparent;
+    animation: ml-form-embedSubmitLoad 1.2s linear infinite;
+    }
+    @keyframes ml-form-embedSubmitLoad {
+      0% {
+      transform: rotate(0deg);
+      }
+      100% {
+      transform: rotate(360deg);
+      }
+    }
+      #mlb2-49202489.ml-form-embedContainer {
+        box-sizing: border-box;
+        display: table;
+        margin: 0 auto;
+        position: static;
+        width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer h4,
+      #mlb2-49202489.ml-form-embedContainer p,
+      #mlb2-49202489.ml-form-embedContainer span,
+      #mlb2-49202489.ml-form-embedContainer button {
+        text-transform: none !important;
+        letter-spacing: normal !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper {
+        background-color: #f6f6f6;
+        border-width: 0px;
+        border-color: transparent;
+        border-radius: 4px;
+        border-style: solid;
+        box-sizing: border-box;
+        display: inline-block !important;
+        margin: 0;
+        padding: 0;
+        position: relative;
+              }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedPopup,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedDefault { width: 400px; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedForm { max-width: 400px; width: 100%; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-left { text-align: left; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-center { text-align: center; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-default { display: table-cell !important; vertical-align: middle !important; text-align: center !important; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-right { text-align: right; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedHeader img {
+        border-top-left-radius: 4px;
+        border-top-right-radius: 4px;
+        height: auto;
+        margin: 0 auto !important;
+        max-width: 100%;
+        width: undefinedpx;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody {
+        padding: 20px 20px 0 20px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody.ml-form-embedBodyHorizontal {
+        padding-bottom: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent {
+        text-align: left;
+        margin: 0 0 20px 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4 {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 30px;
+        font-weight: 400;
+        margin: 0 0 10px 0;
+        text-align: left;
+        word-break: break-word;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        margin: 0 0 10px 0;
+        text-align: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ul,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ul,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol ol {
+        list-style-type: lower-alpha;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol ol ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol ol ol {
+        list-style-type: lower-roman;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p a,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p a {
+        color: #000000;
+        text-decoration: underline;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-block-form .ml-field-group {
+        text-align: left!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-block-form .ml-field-group label {
+        margin-bottom: 5px;
+        color: #333333;
+        font-size: 14px;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-weight: bold; font-style: normal; text-decoration: none;;
+        display: inline-block;
+        line-height: 20px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p:last-child,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p:last-child {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody form {
+        margin: 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-formContent,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow {
+        margin: 0 0 20px 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow {
+        float: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-formContent.horozintalForm {
+        margin: 0;
+        padding: 0 0 20px 0;
+        width: 100%;
+        height: auto;
+        float: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow {
+        margin: 0 0 10px 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow.ml-last-item {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow.ml-formfieldHorizintal {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        height: auto;
+        line-height: 21px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 10px 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::-webkit-input-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input::-webkit-input-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::-moz-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input::-moz-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input:-ms-input-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input:-ms-input-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input:-moz-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input:-moz-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow textarea, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow textarea {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        height: auto;
+        line-height: 21px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+          border-color: #cccccc!important;
+          background-color: #ffffff!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input.custom-control-input[type="checkbox"]{
+        box-sizing: border-box;
+        padding: 0;
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+        margin-top: 5px;
+        margin-left: -1.5rem;
+        overflow: visible;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+        border-radius: 4px!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type=checkbox]:checked~.label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox input[type=checkbox]:checked~.label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox input[type=checkbox]:checked~.label-description::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e");
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox input[type=checkbox]:checked~.label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox input[type=checkbox]:checked~.label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type=checkbox]:checked~.label-description::before  {
+          border-color: #000000!important;
+          background-color: #000000!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::after {
+           top: 2px;
+           box-sizing: border-box;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+           top: 0px!important;
+           box-sizing: border-box!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+        top: 0px!important;
+           box-sizing: border-box!important;
+      }
+       #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::after {
+            top: 0px!important;
+            box-sizing: border-box!important;
+            position: absolute;
+            left: -1.5rem;
+            display: block;
+            width: 1rem;
+            height: 1rem;
+            content: "";
+       }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before {
+        top: 0px!important;
+        box-sizing: border-box!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-control-label::before {
+          position: absolute;
+          top: 4px;
+          left: -1.5rem;
+          display: block;
+          width: 16px;
+          height: 16px;
+          pointer-events: none;
+          content: "";
+          background-color: #ffffff;
+          border: #adb5bd solid 1px;
+          border-radius: 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-control-label::after {
+          position: absolute;
+          top: 2px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+          position: absolute;
+          top: 4px;
+          left: -1.5rem;
+          display: block;
+          width: 16px;
+          height: 16px;
+          pointer-events: none;
+          content: "";
+          background-color: #ffffff;
+          border: #adb5bd solid 1px;
+          border-radius: 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after {
+          position: absolute;
+          top: 0px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+          position: absolute;
+          top: 0px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-radio .custom-control-label::after {
+          background: no-repeat 50%/50% 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-checkbox .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+          background: no-repeat 50%/50% 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-control, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-control {
+        position: relative;
+        display: block;
+        min-height: 1.5rem;
+        padding-left: 1.5rem;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input {
+          position: absolute;
+          z-index: -1;
+          opacity: 0;
+          box-sizing: border-box;
+          padding: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label {
+          color: #000000;
+          font-size: 12px!important;
+          font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+          line-height: 22px;
+          margin-bottom: 0;
+          position: relative;
+          vertical-align: top;
+          font-style: normal;
+          font-weight: 700;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-select, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-select {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        line-height: 20px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 28px 10px 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+        height: auto;
+        display: inline-block;
+        vertical-align: middle;
+        background: url('https://assets.mlcdn.com/ml/images/default/dropdown.svg') no-repeat right .75rem center/8px 10px;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow {
+        height: auto;
+        width: 100%;
+        float: left;
+      }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal { width: 70%; float: left; }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-button-horizontal { width: 30%; float: left; }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-button-horizontal.labelsOn { padding-top: 25px;  }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .horizontal-fields { box-sizing: border-box; float: left; padding-right: 10px;  }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input {
+        background-color: #ffffff;
+        color: #333333;
+        border-color: #cccccc;
+        border-radius: 4px;
+        border-style: solid;
+        border-width: 1px;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 10px;
+        width: 100%;
+        box-sizing: border-box;
+        overflow-y: initial;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow button {
+        background-color: #000000 !important;
+        border-color: #000000;
+        border-style: solid;
+        border-width: 1px;
+        border-radius: 4px;
+        box-shadow: none;
+        color: #ffffff !important;
+        cursor: pointer;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        font-weight: 700;
+        line-height: 20px;
+        margin: 0 !important;
+        padding: 10px !important;
+        width: 100%;
+        height: auto;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow button:hover {
+        background-color: #333333 !important;
+        border-color: #333333 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type="checkbox"] {
+        box-sizing: border-box;
+        padding: 0;
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+        margin-top: 5px;
+        margin-left: -1.5rem;
+        overflow: visible;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description {
+        color: #000000;
+        display: block;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 12px;
+        text-align: left;
+        margin-bottom: 0;
+        position: relative;
+        vertical-align: top;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label {
+        font-weight: normal;
+        margin: 0;
+        padding: 0;
+        position: relative;
+        display: block;
+        min-height: 24px;
+        padding-left: 24px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label a {
+        color: #000000;
+        text-decoration: underline;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label p {
+        color: #000000 !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif !important;
+        font-size: 12px !important;
+        font-weight: normal !important;
+        line-height: 18px !important;
+        padding: 0 !important;
+        margin: 0 5px 0 0 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label p:last-child {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit {
+        margin: 0 0 20px 0;
+        float: left;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button {
+        background-color: #000000 !important;
+        border: none !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+        color: #ffffff !important;
+        cursor: pointer;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        line-height: 21px !important;
+        height: auto;
+        padding: 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button.loading {
+        display: none;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover {
+        background-color: #333333 !important;
+      }
+      .ml-subscribe-close {
+        width: 30px;
+        height: 30px;
+        background: url('https://assets.mlcdn.com/ml/images/default/modal_close.png') no-repeat;
+        background-size: 30px;
+        cursor: pointer;
+        margin-top: -10px;
+        margin-right: -10px;
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
+      .ml-error input, .ml-error textarea, .ml-error select {
+        border-color: red!important;
+      }
+      .ml-error .custom-checkbox-radio-list {
+        border: 1px solid red !important;
+        border-radius: 4px;
+        padding: 10px;
+      }
+      .ml-error .label-description,
+      .ml-error .label-description p,
+      .ml-error .label-description p a,
+      .ml-error label:first-child {
+        color: #ff0000 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow.ml-error .label-description p,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow.ml-error .label-description p:first-letter {
+        color: #ff0000 !important;
+      }
+            @media only screen and (max-width: 400px){
+        .ml-form-embedWrapper.embedDefault, .ml-form-embedWrapper.embedPopup { width: 100%!important; }
+        .ml-form-formContent.horozintalForm { float: left!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow { height: auto!important; width: 100%!important; float: left!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal { width: 100%!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal > div { padding-right: 0px!important; padding-bottom: 10px; }
+        .ml-form-formContent.horozintalForm .ml-button-horizontal { width: 100%!important; }
+        .ml-form-formContent.horozintalForm .ml-button-horizontal.labelsOn { padding-top: 0px!important; }
+      }
+    </style>
+    <div id="mlb2-49202489" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-49202489">
+      <div class="ml-form-align-center ">
+        <div class="ml-form-embedWrapper embedForm">
+          <div class="ml-form-embedBody ml-form-embedBodyDefault row-form">
+            <div class="ml-form-embedContent" style=" ">
+                <h4>Get the next lab by email</h4>
+                  <p>New free Python labs on AI agent reliability, early chapters and launch-day prices for new books. No spam. Unsubscribe anytime.</p>
+            </div>
+            <form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/subscribe" data-code="" method="post" target="_blank">
+              <div class="ml-form-formContent">
+                  <div class="ml-form-fieldRow ml-last-item">
+                    <div class="ml-field-group ml-field-email ml-validate-email ml-validate-required">
+                      <!-- input -->
+                      <input aria-label="email" aria-required="true" type="email" class="form-control" data-inputmask="" name="fields[email]" placeholder="Email" autocomplete="email">
+                      <!-- /input -->
+                      <!-- textarea -->
+                      <!-- /textarea -->
+                      <!-- select -->
+                      <!-- /select -->
+                      <!-- checkboxes -->
+            <!-- /checkboxes -->
+                      <!-- radio -->
+                      <!-- /radio -->
+                      <!-- countries -->
+                      <!-- /countries -->
+                    </div>
+                  </div>
+              </div>
+              <!-- Privacy policy -->
+              <!-- /Privacy policy -->
+<div class="ml-form-recaptcha ml-validate-required" style="float: left;">
+                <style type="text/css">
+  .ml-form-recaptcha {
+    margin-bottom: 20px;
+  }
+  .ml-form-recaptcha.ml-error iframe {
+    border: solid 1px #ff0000;
+  }
+  @media screen and (max-width: 480px) {
+    .ml-form-recaptcha {
+      width: 220px!important
+    }
+    .g-recaptcha {
+      transform: scale(0.78);
+      -webkit-transform: scale(0.78);
+      transform-origin: 0 0;
+      -webkit-transform-origin: 0 0;
+    }
+  }
+</style>
+  <script src="https://www.google.com/recaptcha/api.js"></script>
+  <div class="g-recaptcha" data-sitekey="6Lf1KHQUAAAAAFNKEX1hdSWCS3mRMv4FlFaNslaD"></div>
+</div>
+              <input type="hidden" name="ml-submit" value="1">
+              <div class="ml-form-embedSubmit">
+                  <button type="submit" class="primary">Send me the next lab</button>
+                <button disabled="disabled" style="display: none;" type="button" class="loading">
+                  <div class="ml-form-embedSubmitLoad"></div>
+                  <span class="sr-only">Loading...</span>
+                </button>
+              </div>
+              <input type="hidden" name="anticsrf" value="true">
+            </form>
+          </div>
+          <div class="ml-form-successBody row-success" style="display: none">
+            <div class="ml-form-successContent">
+                <h4>Almost there</h4>
+                  <p>Check your inbox and confirm your email to finish signing up.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <script>
+    function ml_webform_success_49202489() {
+      var $ = ml_jQuery || jQuery;
+      $('.ml-subscribe-form-49202489 .row-success').show();
+      $('.ml-subscribe-form-49202489 .row-form').hide();
+    }
+      </script>
+      <script src="https://groot.mailerlite.com/js/w/webforms.min.js?v83147fa8ce2d95cb73ece7f28b469519" type="text/javascript"></script>
+        <script>
+            fetch("https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/takel")
+        </script>
+</section>
+<!-- /MailerLite -->
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Claude Code docs: How Claude remembers your project (CLAUDE.md, AGENTS.md), checked December 8, 2026</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Claude Code docs: Hooks reference (PreToolUse input, exit code 2)</a></li>
+<li><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Claude Code docs: Configure permissions (deny, ask, Bash pattern limits)</a></li>
+<li><a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener">Zeng et al., Freehand: The Bitter Lesson Comes to Agent Harnesses, arXiv 2612.02442</a></li>
+<li><a href="https://dev.to/mjkloski/your-claudemd-is-a-lie-2h9j" target="_blank" rel="noopener">Mila Kowalski, Your CLAUDE.md Is a Lie (DEV Community)</a></li>
+<li><a href="https://dev.to/moonrunnerkc/how-to-write-a-claudemd-rule-that-actually-gets-enforced-3npa" target="_blank" rel="noopener">Brad Kinnard, How to Write a CLAUDE.md Rule That Actually Gets Enforced (DEV Community)</a></li>
+<li><a href="https://github.com/itsthecsguy/ratchet" target="_blank" rel="noopener">itsthecsguy/ratchet on GitHub</a></li>
+</ul>
+<p class="muted">More from the agent control plane trail: <a href="/harness-engineering/freehand-agent-harness-data-agents-gate">Freehand vs harness engineering</a> · <a href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a> · <a href="/bounties">Bounty Board</a></p>
+</article></main><footer>© 2026 Leandro Calado Ferreira · Data engineering, AI and autonomous agents, tested on real data. · <a href="https://huggingface.co/lcaladoferreira">Free tools on Hugging Face</a> · <a href="/feed.xml">RSS feed</a></footer><script defer src="/contador.js"></script></body></html>
