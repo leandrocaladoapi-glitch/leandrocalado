@@ -515,6 +515,9 @@
                   <p>
                     Instead of arguing with prompts, you surround the agent with AGENTS.md rules, task specs, plan-verify-execute loops, tests, static analysis, security scans, and CI gates that automatically reject unsafe output.
                   </p>
+                  <p>
+                    A rule written in AGENTS.md or CLAUDE.md is still text the model reads. The article <a href="/harness-engineering/claude-md-is-not-a-guardrail" class="underline">which CLAUDE.md rules need a hook behind them</a> has a runnable audit and a PreToolUse hook tested on 22 tool calls.
+                  </p>
                 </div>
               </div>
 
