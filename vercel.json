@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/harness-engineering/mcp-vs-cli-agent-database-access",
+      "destination": "/harness-engineering/mcp-vs-cli-agent-database-access.html"
+    },
+    {
       "source": "/bounties",
       "destination": "/bounties.html"
     },
