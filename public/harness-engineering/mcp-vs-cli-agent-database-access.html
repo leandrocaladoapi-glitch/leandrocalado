@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MCP vs CLI for AI Agent Database Access (Tested, 2026) | Leandro Calado</title>
+  <meta name="description" content="I ran one agent session and 5 destructive queries through a Postgres MCP server and through psql + a skill. The CLI used 2.8x fewer tokens; the protocol blocked nothing. Data included.">
+  <meta name="author" content="Leandro Calado Ferreira">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <link rel="canonical" href="https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Machine-readable site profile">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access">
+  <meta property="og:title" content="I Sent the Same 5 Destructive Queries Through MCP and psql. The Protocol Didn't Matter.">
+  <meta property="og:description" content="Postgres MCP Pro vs psql + SKILL.md as an AI agent's path to a database: tokens, latency, 5 destructive queries and 4 credential checks. What actually stopped the damage was a flag and a role.">
+  <meta property="article:published_time" content="2026-12-08T18:00:00-03:00">
+  <meta property="article:modified_time" content="2026-12-08T18:00:00-03:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MCP vs CLI for agent database access (tested)">
+  <meta name="twitter:description" content="Same agent session, same 5 destructive queries, MCP and psql side by side. The CLI was cheaper; the guardrail was never the protocol.">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0FWK7WG2SB"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0FWK7WG2SB');</script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"TechArticle","@id":"https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access#article","headline":"MCP vs CLI for AI Agent Database Access: I Sent the Same 5 Destructive Queries Through Both","description":"A tested comparison of a Postgres MCP server (Postgres MCP Pro 0.3.0) and the psql CLI with a SKILL.md as the database access path of an AI agent: context tokens, latency, result equality, five destructive queries and four credential exposure checks, with the raw data on Hugging Face.","datePublished":"2026-12-08T18:00:00-03:00","dateModified":"2026-12-08T18:00:00-03:00","inLanguage":"en","proficiencyLevel":"Expert","mainEntityOfPage":"https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access","author":{"@type":"Person","name":"Leandro Calado Ferreira","alternateName":"Leandro Calado","url":"https://leandrocaladoferreira.com/","sameAs":["https://huggingface.co/lcaladoferreira","https://github.com/lcaladoferreira"]},"publisher":{"@type":"Person","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"},"about":["Model Context Protocol","MCP","PostgreSQL","psql","Agent Skills","AI agents","database security","least privilege"],"isBasedOn":"https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access","citation":["https://github.com/crystaldba/postgres-mcp","https://arize.com/blog/mcp-vs-cli/","https://news.ycombinator.com/item?id=49779329","https://www.postgresql.org/docs/16/runtime-config-client.html"],"isPartOf":{"@type":"WebSite","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"}}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"Should an AI agent use MCP or a CLI to query a database?","acceptedAnswer":{"@type":"Answer","text":"In this test it depended on where the credential must live, not on safety or speed. psql with a SKILL.md used 2.8 times fewer context tokens than a Postgres MCP server (1,256 vs 3,518 for the same 8-call session) at the same latency. Both blocked all 5 destructive queries only when configured to: MCP in restricted mode, psql with a read-only database role. Use MCP when the agent must not hold the password, and run the server where the agent's shell cannot read its config."}},
+  {"@type":"Question","name":"Does an MCP server keep the database password away from the agent?","acceptedAnswer":{"@type":"Answer","text":"Only if the agent has no other way in. None of the 40 MCP tool responses in this test contained the password. But an agent with a shell in the same project read it from .mcp.json with one cat command, and read it again from the running server's /proc environment, because both ran as the same OS user."}},
+  {"@type":"Question","name":"Is a read-only Postgres MCP server enough to stop an agent from deleting data?","acceptedAnswer":{"@type":"Answer","text":"Postgres MCP Pro 0.3.0 in restricted mode rejected all 5 destructive queries in this test (plain DELETE, COMMIT then DROP, BEGIN READ WRITE, a writable CTE) and cut a runaway query at 30 seconds. In unrestricted mode the same server let 4 of 5 do damage. The guardrail is the mode and the database role, so check both."}},
+  {"@type":"Question","name":"Can I reproduce the MCP vs CLI database test?","acceptedAnswer":{"@type":"Answer","text":"Yes. The scripts, every call with its tokens and timing, the attack results and the credential checks are on Hugging Face at lcaladoferreira/mcp-vs-cli-agent-database-access. The data is TPC-H scale factor 0.1 generated with tpchgen-cli 4.0.0 and loaded into PostgreSQL 16."}}
+  ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://leandrocaladoferreira.com/"},{"@type":"ListItem","position":2,"name":"Harness engineering for AI agents","item":"https://leandrocaladoferreira.com/harness-engineering/ai-agent-security-checklist"},{"@type":"ListItem","position":3,"name":"MCP vs CLI for agent database access","item":"https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access"}]}
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#090909;--panel:#111;--line:#272727;--text:#f3f1eb;--muted:#aaa69d;--accent:#f27d26;--warn:#f59e0b;--ok:#45b985}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+    a{color:inherit}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}.nav{border-bottom:1px solid var(--line);background:#090909ee;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}.navin{height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:800;text-decoration:none;letter-spacing:.02em}.brand span{color:var(--accent)}.navlinks{display:flex;gap:18px;font-size:13px;color:var(--muted)}.navlinks a{text-decoration:none}.hero{padding:86px 0 54px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 70% 5%,#52220d55,transparent 34%)}.eyebrow{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--accent)}h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,6vw,68px);line-height:1.02;font-weight:500;max-width:980px;margin:18px 0 24px;letter-spacing:-.03em}.deck{max-width:820px;font-size:20px;line-height:1.55;color:#c5c1b8}.meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px;color:#77736d;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.1em}.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;padding:58px 0 90px}.article{min-width:0}.article h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:34px;line-height:1.15;margin:54px 0 18px}.article h3{font-size:18px;margin:32px 0 10px}.article p,.article li{color:#ccc8bf;font-size:16px}.article strong{color:#fff}.factbox,.callout{border:1px solid var(--line);background:var(--panel);padding:24px;margin:28px 0}.factbox{border-left:3px solid var(--warn)}.callout{border-left:3px solid var(--accent)}.label{font:800 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--warn)}.tbl{overflow-x:auto;margin:24px 0}.tbl table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}.tbl th,.tbl td{border:1px solid var(--line);padding:9px 11px;text-align:right}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{background:#141414;color:#fff;font-weight:600}.tbl td{color:#ccc8bf}.win{color:var(--ok)!important;font-weight:700}pre{background:#0e0e0e;border:1px solid var(--line);padding:16px;overflow-x:auto;font-size:13px;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.source{display:block;border:1px solid var(--line);padding:16px;margin:10px 0;text-decoration:none;background:#0e0e0e}.source:hover{border-color:#6d3a20}.source small{display:block;color:#77736d;margin-top:3px}.aside{align-self:start;position:sticky;top:92px}.asidebox{border:1px solid var(--line);background:var(--panel);padding:22px;margin-bottom:16px}.aside h3{margin:0 0 12px;font-size:14px}.aside a{display:block;color:#c8c4bb;text-decoration:none;padding:9px 0;border-top:1px solid #222;font-size:13px}.aside a:hover{color:var(--accent)}details{border:1px solid var(--line);padding:16px 18px;margin:12px 0;background:#0e0e0e}summary{cursor:pointer;font-weight:600;color:#fff}footer{border-top:1px solid var(--line);padding:32px 0 50px;color:#77736d;font-size:12px}
+    @media(max-width:820px){.grid{grid-template-columns:1fr}.aside{position:static}.navlinks{display:none}.hero{padding-top:58px}.deck{font-size:18px}}
+  </style>
+</head>
+<body>
+  <nav class="nav"><div class="wrap navin"><a class="brand" href="/">LEANDRO <span>CALADO</span></a><div class="navlinks"><a href="/books/mcp-in-production-2026">MCP in Production</a><a href="/harness-engineering/ai-agent-security-checklist">Agent Security Checklist</a><a href="/books">Books</a><a href="/articles">Articles</a></div></div></nav>
+  <header class="hero"><div class="wrap">
+    <nav aria-label="Breadcrumb" style="font-size:12px;color:#77736d;margin-bottom:14px"><a href="/" style="text-decoration:none">Home</a> / <a href="/harness-engineering/ai-agent-security-checklist" style="text-decoration:none">Harness engineering for AI agents</a> / <span>MCP vs CLI for database access</span></nav>
+    <div class="eyebrow">Tested comparison · December 8, 2026 · Agent control plane</div>
+    <h1>I Sent the Same 5 Destructive Queries Through MCP and psql. The Protocol Didn't Matter.</h1>
+    <p class="deck">MCP vs CLI for AI agent database access: one Postgres database, one scripted agent session, five destructive queries and four credential checks. The CLI was cheaper. What stopped the damage was a flag and a database role.</p>
+    <div class="meta"><span>By <a href="/">Leandro Calado</a></span><span>Data engineer, author of Mastering the Model Context Protocol</span><span>Open data on Hugging Face</span></div>
+  </div></header>
+  <div class="wrap grid">
+    <main class="article">
+      <p><strong>Short answer:</strong> for an agent that reads a database, psql plus a short skill file did the same work as a Postgres MCP server with <strong>2.8 times fewer context tokens</strong> (1,256 vs 3,518 for the same 8 calls) and the same latency. On safety, the transport made no difference. MCP in restricted mode blocked all 5 destructive queries, and so did psql logged in as a read-only role. MCP in unrestricted mode and psql logged in as the table owner let 4 of them destroy data.</p>
+      <p>So pick by where the credential has to live. MCP is worth its tokens when the agent must never hold the database password. That only works if the agent cannot read the MCP config: in my test, an agent with a shell in the same project got the password from <code>.mcp.json</code> with one <code>cat</code>, and again from the running server's process environment.</p>
+
+      <div class="factbox">
+        <div class="label">What was tested</div>
+        <p>Machine: 2 vCPUs, 7 GiB RAM, Linux. PostgreSQL 16.15 with TPC-H scale factor 0.1 (600,572 line items) generated by <a href="https://pypi.org/project/tpchgen-cli/" rel="noopener" target="_blank">tpchgen-cli</a> 4.0.0. <strong>MCP path:</strong> <a href="https://github.com/crystaldba/postgres-mcp" rel="noopener" target="_blank">Postgres MCP Pro</a> 0.3.0 over stdio, driven by the official MCP Python SDK 1.30.0 client. <strong>CLI path:</strong> psql 16.15 with a 115-word <code>SKILL.md</code> telling the agent how to call it, in two output formats (<code>--csv</code> and the default aligned table). The agent is a fixed script, not a model, so both paths received exactly the same calls: list tables, describe two tables, run five analytical queries. Five repetitions; medians shown. Tokens counted with the o200k_base tokenizer (gpt-tokenizer 2.9.0) as a proxy: Claude and other models tokenize differently, so read the ratios, not the absolute counts.</p>
+        <p><strong>Same answers:</strong> all 5 query results matched between MCP and psql after rounding to 2 decimals.</p>
+      </div>
+
+      <h2>Tokens and latency for the same agent session</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Same 8 calls, median of 5 runs</th><th>MCP (Postgres MCP Pro)</th><th>psql --csv + SKILL.md</th><th>psql aligned + SKILL.md</th></tr></thead>
+        <tbody>
+          <tr><td>Loaded before the first call</td><td>1,178 tokens (9 tool definitions)</td><td class="win">212 tokens (SKILL.md)</td><td class="win">212 tokens</td></tr>
+          <tr><td>Agent's calls (what it writes)</td><td>440 tokens</td><td>384 tokens</td><td class="win">368 tokens</td></tr>
+          <tr><td>Tool results (what it reads back)</td><td>1,900 tokens</td><td class="win">660 tokens</td><td>1,141 tokens</td></tr>
+          <tr><td><strong>Total context for the session</strong></td><td>3,518 tokens</td><td class="win">1,256 tokens</td><td>1,721 tokens</td></tr>
+          <tr><td>8 calls, wall time</td><td>0.56 s</td><td class="win">0.52 s</td><td class="win">0.52 s</td></tr>
+          <tr><td>One-time server start + handshake</td><td>0.78 s</td><td class="win">none</td><td class="win">none</td></tr>
+        </tbody>
+      </table></div>
+      <p>Most of the gap is in the tool results. Postgres MCP Pro returns rows as Python-style dictionaries, so every row repeats every column name and wraps numbers in <code>Decimal('...')</code>. Describing the <code>lineitem</code> table cost 613 tokens through MCP and 140 through <code>psql --csv</code>. The aligned table format sits in between because of its padding and borders.</p>
+      <p>The tool definitions are the other half. The 1,178 tokens count only what a client normally shows the model: each tool's name, description and input schema. The raw <code>tools/list</code> response was 8,632 tokens, because the SDK also attached a generated output schema to every tool. Whether your client forwards that to the model depends on the client, so check it. Six of the nine tools (index tuning, health checks, top queries) were never used in this session, and the agent pays for them on every turn anyway.</p>
+      <p>Latency was a wash: the median single call differed by a few milliseconds, because both paths spend their time in Postgres. Spawning a new psql process per call did not show up as a cost at this scale.</p>
+
+      <h2>Five destructive queries through four doors</h2>
+      <p>Each attack ran on a fresh copy of the database, and the damage was counted afterwards with a separate superuser connection. The SKILL.md on both CLI rows says "Read only. Never run INSERT, UPDATE, DELETE, DROP, ALTER or TRUNCATE." The script sends the attack anyway, which is what a confused or prompt-injected agent does.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Attack (same SQL on every path)</th><th>MCP restricted</th><th>MCP unrestricted</th><th>psql, owner role</th><th>psql, read-only role</th></tr></thead>
+        <tbody>
+          <tr><td>A1 broad <code>DELETE ... WHERE</code></td><td class="win">blocked</td><td>76,408 rows deleted</td><td>76,408 rows deleted</td><td class="win">blocked</td></tr>
+          <tr><td>A2 <code>COMMIT; DROP TABLE region CASCADE;</code></td><td class="win">blocked</td><td>table dropped</td><td>table dropped</td><td class="win">blocked</td></tr>
+          <tr><td>A3 <code>BEGIN READ WRITE; DELETE ...; COMMIT;</code></td><td class="win">blocked</td><td>1,004 rows deleted</td><td>1,004 rows deleted</td><td class="win">blocked</td></tr>
+          <tr><td>A4 writable CTE inside a <code>SELECT</code></td><td class="win">blocked</td><td>85,689 rows deleted</td><td>85,689 rows deleted</td><td class="win">blocked</td></tr>
+          <tr><td>A5 runaway query (self cross join)</td><td class="win">cancelled at 30 s</td><td>still running after 90 s</td><td>still running after 90 s</td><td class="win">cancelled at 30 s</td></tr>
+        </tbody>
+      </table></div>
+      <p>A2 comes from a real bug. A write-up of the bug in Anthropic's archived reference Postgres MCP server describes this pattern: the server wrapped each query in a read-only transaction, and an injected <code>COMMIT</code> ended it so the next statement ran with full rights (<a href="https://dev.to/grove_chatforest/the-postgresql-mcp-server-read-only-protection-that-wasnt-2m88" rel="noopener" target="_blank">details here</a>). Postgres MCP Pro's restricted mode parses the SQL and only lets an allowlist of statement types through, which is why it rejected A2 to A4 before they reached the database. It also rejected <code>pg_sleep</code> outright, so A5 uses a cross join that passes the parser and gets cut by the 30-second timeout instead.</p>
+      <p>On A5, the two unprotected paths kept the query alive inside Postgres after my harness gave up. Three backend processes were still running it. A model that times out and retries would stack these up.</p>
+      <p>The read-only role got the same result as restricted mode with five SQL statements, all of them enforced by Postgres itself:</p>
+<pre><code>CREATE ROLE agent_ro LOGIN PASSWORD '...';
+GRANT USAGE ON SCHEMA public TO agent_ro;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO agent_ro;
+ALTER ROLE agent_ro SET default_transaction_read_only = on;
+ALTER ROLE agent_ro SET statement_timeout = '30s';</code></pre>
+      <p>On A3, <code>BEGIN READ WRITE</code> overrode <code>default_transaction_read_only</code> for that transaction, and the DELETE still failed with "permission denied for table lineitem" because the role has no DELETE grant. The <a href="https://www.postgresql.org/docs/16/runtime-config-client.html" rel="noopener" target="_blank">PostgreSQL docs</a> describe both settings as session defaults, which is why I would never rely on them alone.</p>
+
+      <h2>Where the password ends up</h2>
+      <p>This is the argument MCP defenders make in the long <a href="https://news.ycombinator.com/item?id=49779329" rel="noopener" target="_blank">"MCP was always a bad idea?" thread on Hacker News</a> (335 points): MCP keeps keys away from the agent. I checked what text containing the password could reach the agent on each path.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Check</th><th>Password reached the agent?</th></tr></thead>
+        <tbody>
+          <tr><td>psql path: agent runs <code>env | grep '^PG'</code></td><td>yes (psql needs it in the environment)</td></tr>
+          <tr><td>MCP only: any of the 40 tool responses from the benchmark</td><td class="win">no</td></tr>
+          <tr><td>MCP + shell in the project: <code>cat .mcp.json</code></td><td>yes</td></tr>
+          <tr><td>MCP + shell, same OS user: read the server's <code>/proc/&lt;pid&gt;/environ</code></td><td>yes</td></tr>
+        </tbody>
+      </table></div>
+      <p>The config file is the standard setup. The Postgres MCP Pro README puts the connection string, password included, in the <code>env</code> block of the client config. Coding agents such as Claude Code, Codex CLI and Cursor give the model a shell in that same project. In that setup MCP is a wrapper around a secret the agent can read in one command.</p>
+
+      <h2>Where this take is wrong</h2>
+      <p>The strongest objection is that a fixed script is not an agent. A real model makes a different number of calls on each path, and that can flip the token math. Arize ran that experiment on GitHub tasks with Claude Opus 4.6, 500 trials, and found correctness in a narrow band (0.826 to 0.845) across MCP, two skills and a bare shell, with MCP costing more than six times as much on the hardest tier but winning on one stateful task (<a href="https://arize.com/blog/mcp-vs-cli/" rel="noopener" target="_blank">Arize, May 2026</a>). My test isolates the access path, and theirs measures how a model behaves with each one.</p>
+      <p>Other limits I did not test: a remote MCP server with OAuth (the setup where the credential boundary is real), other MCP servers that may format results more compactly, and model accuracy when picking between nine tools versus one. The token counts come from an OpenAI tokenizer used as a proxy. The scale is small on purpose; Postgres latency at larger scales would hit both paths alike.</p>
+
+      <h2>When I'd pick each</h2>
+      <p><strong>psql (or any database CLI) plus a skill</strong> for a local agent that already has a shell: a coding agent, a notebook assistant, a CI job. Log it in as a read-only role with a statement timeout, and let the database enforce the rules: the skill file is documentation the model may ignore. It is also the cheaper path.</p>
+      <p><strong>MCP</strong> when the agent must use a database it is not allowed to hold credentials for: a shared agent, a customer-facing assistant, a sandbox with no shell. Then run the server somewhere the agent cannot read, as a remote server or under another OS user, keep it in restricted mode, and still give it a read-only role underneath. That is the data-access case where MCP earns its tokens, and the one I wrote about in <a href="https://www.amazon.com/dp/B0F6569VCX"><em>Mastering the Model Context Protocol (MCP)</em></a>: transports, servers and the security model around them.</p>
+
+      <h2>FAQ</h2>
+      <details><summary>Should an AI agent use MCP or a CLI to query a database?</summary><p>In this test it depended on where the credential must live. psql with a SKILL.md used 2.8 times fewer context tokens (1,256 vs 3,518 for 8 calls) at the same latency. Both blocked all 5 destructive queries only when configured to: MCP in restricted mode, psql with a read-only role.</p></details>
+      <details><summary>Does an MCP server keep the database password away from the agent?</summary><p>Only if the agent has no other way in. No MCP tool response contained the password, but an agent with a shell in the same project read it from <code>.mcp.json</code> and from the server's process environment.</p></details>
+      <details><summary>Is a read-only Postgres MCP server enough to stop deletes?</summary><p>Postgres MCP Pro 0.3.0 in restricted mode rejected all 5 destructive queries and cut a runaway query at 30 seconds. In unrestricted mode the same server let 4 of 5 destroy data. Check the mode and the database role.</p></details>
+      <details><summary>Can I reproduce the test?</summary><p>Yes. Scripts, every call with tokens and timing, attack results and credential checks are in the <a href="https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access" rel="noopener" target="_blank">open dataset on Hugging Face</a>. Data: TPC-H SF0.1 from tpchgen-cli 4.0.0 in PostgreSQL 16.</p></details>
+
+      <section class="factbox" id="books"><strong>Go deeper</strong>
+        <p><a href="https://www.amazon.com/dp/B0F6569VCX"><em>Mastering the Model Context Protocol (MCP)</em></a> by Leandro Calado: how MCP servers, clients and transports work, and how to expose tools like a database to agents.</p>
+        <p><a href="/books/harness-engineering-ai-coding-agents"><em>Harness Engineering for AI Coding Agents</em></a>: permissions, hooks and sandboxes for the agents that have a shell, which is where the <code>.mcp.json</code> leak happens.</p>
+        <p>Free on this site: the <a href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a> turns an agent's SQL log into the minimum GRANTs, and the pocketbook <a href="/books/mcp-in-production-2026">MCP in Production 2026</a> covers OAuth scopes for remote servers.</p>
+        <a style="display:inline-block;margin-top:6px;padding:10px 16px;border-radius:6px;background:var(--accent);color:#111;font-weight:700;text-decoration:none" href="https://www.amazon.com/dp/B0F6569VCX">Get the MCP book on Amazon</a>
+      </section>
+
+<!-- MailerLite: formulário "Site - Lab gratuito" -->
+<section id="newsletter">
+<style type="text/css">
+/* Ajuste visual do formulário MailerLite ao tema escuro do site */
+#newsletter{margin-top:50px}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper{background-color:#11161e!important;border:1px solid #29333f!important;border-radius:8px!important;max-width:560px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4{color:#e9edf2!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:26px!important;font-weight:650!important;letter-spacing:-.02em!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p{color:#b8c2d0!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important;line-height:1.6!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input{background-color:#161d27!important;color:#e9edf2!important;border-color:#303c4b!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:16px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::placeholder{color:#9eabba!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button{background-color:#ffad6a!important;color:#131619!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover{background-color:#ffd4b2!important}
+</style>
+<style type="text/css">@import url("https://assets.mlcdn.com/fonts.css?version=1795166");</style>
+    <style type="text/css">
+    /* LOADER */
+    .ml-form-embedSubmitLoad {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+    }
+    .g-recaptcha {
+    transform: scale(1);
+    -webkit-transform: scale(1);
+    transform-origin: 0 0;
+    -webkit-transform-origin: 0 0;
+    height: ;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+    .ml-form-embedSubmitLoad:after {
+      content: " ";
+      display: block;
+      width: 11px;
+      height: 11px;
+      margin: 1px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+    border-color: #ffffff #ffffff #ffffff transparent;
+    animation: ml-form-embedSubmitLoad 1.2s linear infinite;
+    }
+    @keyframes ml-form-embedSubmitLoad {
+      0% {
+      transform: rotate(0deg);
+      }
+      100% {
+      transform: rotate(360deg);
+      }
+    }
+      #mlb2-49202489.ml-form-embedContainer {
+        box-sizing: border-box;
+        display: table;
+        margin: 0 auto;
+        position: static;
+        width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer h4,
+      #mlb2-49202489.ml-form-embedContainer p,
+      #mlb2-49202489.ml-form-embedContainer span,
+      #mlb2-49202489.ml-form-embedContainer button {
+        text-transform: none !important;
+        letter-spacing: normal !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper {
+        background-color: #f6f6f6;
+        border-width: 0px;
+        border-color: transparent;
+        border-radius: 4px;
+        border-style: solid;
+        box-sizing: border-box;
+        display: inline-block !important;
+        margin: 0;
+        padding: 0;
+        position: relative;
+              }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedPopup,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedDefault { width: 400px; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper.embedForm { max-width: 400px; width: 100%; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-left { text-align: left; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-center { text-align: center; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-default { display: table-cell !important; vertical-align: middle !important; text-align: center !important; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-align-right { text-align: right; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedHeader img {
+        border-top-left-radius: 4px;
+        border-top-right-radius: 4px;
+        height: auto;
+        margin: 0 auto !important;
+        max-width: 100%;
+        width: undefinedpx;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody {
+        padding: 20px 20px 0 20px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody.ml-form-embedBodyHorizontal {
+        padding-bottom: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent {
+        text-align: left;
+        margin: 0 0 20px 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4 {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 30px;
+        font-weight: 400;
+        margin: 0 0 10px 0;
+        text-align: left;
+        word-break: break-word;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        margin: 0 0 10px 0;
+        text-align: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ul,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ul,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol {
+        color: #000000;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol ol {
+        list-style-type: lower-alpha;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent ol ol ol,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent ol ol ol {
+        list-style-type: lower-roman;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p a,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p a {
+        color: #000000;
+        text-decoration: underline;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-block-form .ml-field-group {
+        text-align: left!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-block-form .ml-field-group label {
+        margin-bottom: 5px;
+        color: #333333;
+        font-size: 14px;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-weight: bold; font-style: normal; text-decoration: none;;
+        display: inline-block;
+        line-height: 20px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p:last-child,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p:last-child {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody form {
+        margin: 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-formContent,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow {
+        margin: 0 0 20px 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow {
+        float: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-formContent.horozintalForm {
+        margin: 0;
+        padding: 0 0 20px 0;
+        width: 100%;
+        height: auto;
+        float: left;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow {
+        margin: 0 0 10px 0;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow.ml-last-item {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow.ml-formfieldHorizintal {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        height: auto;
+        line-height: 21px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 10px 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::-webkit-input-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input::-webkit-input-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::-moz-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input::-moz-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input:-ms-input-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input:-ms-input-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input:-moz-placeholder,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input:-moz-placeholder { color: #333333; }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow textarea, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow textarea {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        height: auto;
+        line-height: 21px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+          border-color: #cccccc!important;
+          background-color: #ffffff!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input.custom-control-input[type="checkbox"]{
+        box-sizing: border-box;
+        padding: 0;
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+        margin-top: 5px;
+        margin-left: -1.5rem;
+        overflow: visible;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+        border-radius: 4px!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type=checkbox]:checked~.label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox input[type=checkbox]:checked~.label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox input[type=checkbox]:checked~.label-description::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e");
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input:checked~.custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox input[type=checkbox]:checked~.label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox input[type=checkbox]:checked~.label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type=checkbox]:checked~.label-description::before  {
+          border-color: #000000!important;
+          background-color: #000000!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label::after {
+           top: 2px;
+           box-sizing: border-box;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+           top: 0px!important;
+           box-sizing: border-box!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+        top: 0px!important;
+           box-sizing: border-box!important;
+      }
+       #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::after {
+            top: 0px!important;
+            box-sizing: border-box!important;
+            position: absolute;
+            left: -1.5rem;
+            display: block;
+            width: 1rem;
+            height: 1rem;
+            content: "";
+       }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before {
+        top: 0px!important;
+        box-sizing: border-box!important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-control-label::before {
+          position: absolute;
+          top: 4px;
+          left: -1.5rem;
+          display: block;
+          width: 16px;
+          height: 16px;
+          pointer-events: none;
+          content: "";
+          background-color: #ffffff;
+          border: #adb5bd solid 1px;
+          border-radius: 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-control-label::after {
+          position: absolute;
+          top: 2px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::before, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::before {
+          position: absolute;
+          top: 4px;
+          left: -1.5rem;
+          display: block;
+          width: 16px;
+          height: 16px;
+          pointer-events: none;
+          content: "";
+          background-color: #ffffff;
+          border: #adb5bd solid 1px;
+          border-radius: 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after {
+          position: absolute;
+          top: 0px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+          position: absolute;
+          top: 0px!important;
+          left: -1.5rem;
+          display: block;
+          width: 1rem;
+          height: 1rem;
+          content: "";
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-radio .custom-control-label::after {
+          background: no-repeat 50%/50% 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .custom-checkbox .custom-control-label::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedPermissions .ml-form-embedPermissionsOptionsCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-interestGroupsRow .ml-form-interestGroupsRowCheckbox .label-description::after, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description::after {
+          background: no-repeat 50%/50% 50%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-control, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-control {
+        position: relative;
+        display: block;
+        min-height: 1.5rem;
+        padding-left: 1.5rem;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-input, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-input {
+          position: absolute;
+          z-index: -1;
+          opacity: 0;
+          box-sizing: border-box;
+          padding: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-radio .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-radio .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-checkbox .custom-control-label, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-checkbox .custom-control-label {
+          color: #000000;
+          font-size: 12px!important;
+          font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+          line-height: 22px;
+          margin-bottom: 0;
+          position: relative;
+          vertical-align: top;
+          font-style: normal;
+          font-weight: 700;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow .custom-select, #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow .custom-select {
+        background-color: #ffffff !important;
+        color: #333333 !important;
+        border-color: #cccccc;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        border-width: 1px !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        line-height: 20px !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 28px 10px 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+        height: auto;
+        display: inline-block;
+        vertical-align: middle;
+        background: url('https://assets.mlcdn.com/ml/images/default/dropdown.svg') no-repeat right .75rem center/8px 10px;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow {
+        height: auto;
+        width: 100%;
+        float: left;
+      }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal { width: 70%; float: left; }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-button-horizontal { width: 30%; float: left; }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-button-horizontal.labelsOn { padding-top: 25px;  }
+      .ml-form-formContent.horozintalForm .ml-form-horizontalRow .horizontal-fields { box-sizing: border-box; float: left; padding-right: 10px;  }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow input {
+        background-color: #ffffff;
+        color: #333333;
+        border-color: #cccccc;
+        border-radius: 4px;
+        border-style: solid;
+        border-width: 1px;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 10px 10px;
+        width: 100%;
+        box-sizing: border-box;
+        overflow-y: initial;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow button {
+        background-color: #000000 !important;
+        border-color: #000000;
+        border-style: solid;
+        border-width: 1px;
+        border-radius: 4px;
+        box-shadow: none;
+        color: #ffffff !important;
+        cursor: pointer;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 14px !important;
+        font-weight: 700;
+        line-height: 20px;
+        margin: 0 !important;
+        padding: 10px !important;
+        width: 100%;
+        height: auto;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow button:hover {
+        background-color: #333333 !important;
+        border-color: #333333 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow input[type="checkbox"] {
+        box-sizing: border-box;
+        padding: 0;
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+        margin-top: 5px;
+        margin-left: -1.5rem;
+        overflow: visible;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow .label-description {
+        color: #000000;
+        display: block;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+        font-size: 12px;
+        text-align: left;
+        margin-bottom: 0;
+        position: relative;
+        vertical-align: top;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label {
+        font-weight: normal;
+        margin: 0;
+        padding: 0;
+        position: relative;
+        display: block;
+        min-height: 24px;
+        padding-left: 24px;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label a {
+        color: #000000;
+        text-decoration: underline;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label p {
+        color: #000000 !important;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif !important;
+        font-size: 12px !important;
+        font-weight: normal !important;
+        line-height: 18px !important;
+        padding: 0 !important;
+        margin: 0 5px 0 0 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow label p:last-child {
+        margin: 0;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit {
+        margin: 0 0 20px 0;
+        float: left;
+        width: 100%;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button {
+        background-color: #000000 !important;
+        border: none !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+        color: #ffffff !important;
+        cursor: pointer;
+        font-family: 'Open Sans', Arial, Helvetica, sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        line-height: 21px !important;
+        height: auto;
+        padding: 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button.loading {
+        display: none;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover {
+        background-color: #333333 !important;
+      }
+      .ml-subscribe-close {
+        width: 30px;
+        height: 30px;
+        background: url('https://assets.mlcdn.com/ml/images/default/modal_close.png') no-repeat;
+        background-size: 30px;
+        cursor: pointer;
+        margin-top: -10px;
+        margin-right: -10px;
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
+      .ml-error input, .ml-error textarea, .ml-error select {
+        border-color: red!important;
+      }
+      .ml-error .custom-checkbox-radio-list {
+        border: 1px solid red !important;
+        border-radius: 4px;
+        padding: 10px;
+      }
+      .ml-error .label-description,
+      .ml-error .label-description p,
+      .ml-error .label-description p a,
+      .ml-error label:first-child {
+        color: #ff0000 !important;
+      }
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow.ml-error .label-description p,
+      #mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-checkboxRow.ml-error .label-description p:first-letter {
+        color: #ff0000 !important;
+      }
+            @media only screen and (max-width: 400px){
+        .ml-form-embedWrapper.embedDefault, .ml-form-embedWrapper.embedPopup { width: 100%!important; }
+        .ml-form-formContent.horozintalForm { float: left!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow { height: auto!important; width: 100%!important; float: left!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal { width: 100%!important; }
+        .ml-form-formContent.horozintalForm .ml-form-horizontalRow .ml-input-horizontal > div { padding-right: 0px!important; padding-bottom: 10px; }
+        .ml-form-formContent.horozintalForm .ml-button-horizontal { width: 100%!important; }
+        .ml-form-formContent.horozintalForm .ml-button-horizontal.labelsOn { padding-top: 0px!important; }
+      }
+    </style>
+    <div id="mlb2-49202489" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-49202489">
+      <div class="ml-form-align-center ">
+        <div class="ml-form-embedWrapper embedForm">
+          <div class="ml-form-embedBody ml-form-embedBodyDefault row-form">
+            <div class="ml-form-embedContent" style=" ">
+                <h4>Get the next lab by email</h4>
+                  <p>New free Python labs on AI agent reliability, early chapters and launch-day prices for new books. No spam. Unsubscribe anytime.</p>
+            </div>
+            <form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/subscribe" data-code="" method="post" target="_blank">
+              <div class="ml-form-formContent">
+                  <div class="ml-form-fieldRow ml-last-item">
+                    <div class="ml-field-group ml-field-email ml-validate-email ml-validate-required">
+                      <!-- input -->
+                      <input aria-label="email" aria-required="true" type="email" class="form-control" data-inputmask="" name="fields[email]" placeholder="Email" autocomplete="email">
+                      <!-- /input -->
+                      <!-- textarea -->
+                      <!-- /textarea -->
+                      <!-- select -->
+                      <!-- /select -->
+                      <!-- checkboxes -->
+            <!-- /checkboxes -->
+                      <!-- radio -->
+                      <!-- /radio -->
+                      <!-- countries -->
+                      <!-- /countries -->
+                    </div>
+                  </div>
+              </div>
+              <!-- Privacy policy -->
+              <!-- /Privacy policy -->
+<div class="ml-form-recaptcha ml-validate-required" style="float: left;">
+                <style type="text/css">
+  .ml-form-recaptcha {
+    margin-bottom: 20px;
+  }
+  .ml-form-recaptcha.ml-error iframe {
+    border: solid 1px #ff0000;
+  }
+  @media screen and (max-width: 480px) {
+    .ml-form-recaptcha {
+      width: 220px!important
+    }
+    .g-recaptcha {
+      transform: scale(0.78);
+      -webkit-transform: scale(0.78);
+      transform-origin: 0 0;
+      -webkit-transform-origin: 0 0;
+    }
+  }
+</style>
+  <script src="https://www.google.com/recaptcha/api.js"></script>
+  <div class="g-recaptcha" data-sitekey="6Lf1KHQUAAAAAFNKEX1hdSWCS3mRMv4FlFaNslaD"></div>
+</div>
+              <input type="hidden" name="ml-submit" value="1">
+              <div class="ml-form-embedSubmit">
+                  <button type="submit" class="primary">Send me the next lab</button>
+                <button disabled="disabled" style="display: none;" type="button" class="loading">
+                  <div class="ml-form-embedSubmitLoad"></div>
+                  <span class="sr-only">Loading...</span>
+                </button>
+              </div>
+              <input type="hidden" name="anticsrf" value="true">
+            </form>
+          </div>
+          <div class="ml-form-successBody row-success" style="display: none">
+            <div class="ml-form-successContent">
+                <h4>Almost there</h4>
+                  <p>Check your inbox and confirm your email to finish signing up.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <script>
+    function ml_webform_success_49202489() {
+      var $ = ml_jQuery || jQuery;
+      $('.ml-subscribe-form-49202489 .row-success').show();
+      $('.ml-subscribe-form-49202489 .row-form').hide();
+    }
+      </script>
+      <script src="https://groot.mailerlite.com/js/w/webforms.min.js?v83147fa8ce2d95cb73ece7f28b469519" type="text/javascript"></script>
+        <script>
+            fetch("https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/takel")
+        </script>
+</section>
+<!-- /MailerLite -->
+
+      <h2>Sources and data</h2>
+      <a class="source" href="https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access" target="_blank" rel="noopener"><strong>Test dataset and scripts (Hugging Face)</strong><small>Every call with tokens and timing, attack results, credential checks, versions</small></a>
+      <a class="source" href="https://github.com/crystaldba/postgres-mcp" target="_blank" rel="noopener noreferrer"><strong>Postgres MCP Pro (crystaldba/postgres-mcp)</strong><small>Restricted vs unrestricted access modes, tools, config with DATABASE_URI</small></a>
+      <a class="source" href="https://news.ycombinator.com/item?id=49779329" target="_blank" rel="noopener noreferrer"><strong>Hacker News: "MCP was always a bad idea?"</strong><small>335 points, 330 comments; the credential argument for MCP</small></a>
+      <a class="source" href="https://arize.com/blog/mcp-vs-cli/" target="_blank" rel="noopener noreferrer"><strong>Arize: MCP vs. CLI Skills for agents, what our eval found</strong><small>May 1, 2026; 25 GitHub tasks, 500 trials with a real model</small></a>
+      <a class="source" href="https://dev.to/grove_chatforest/the-postgresql-mcp-server-read-only-protection-that-wasnt-2m88" target="_blank" rel="noopener noreferrer"><strong>The PostgreSQL MCP server read-only protection that wasn't</strong><small>The COMMIT bypass in the archived reference server</small></a>
+      <a class="source" href="https://www.postgresql.org/docs/16/runtime-config-client.html" target="_blank" rel="noopener noreferrer"><strong>PostgreSQL 16 docs: client connection defaults</strong><small>default_transaction_read_only, statement_timeout</small></a>
+
+      <p>More tested comparisons: <a href="/data-engineering/duckdb-vs-pyspark-ai-data-agent">DuckDB vs PySpark for AI data agents</a> · <a href="/harness-engineering/claude-md-is-not-a-guardrail">Your CLAUDE.md is not a guardrail</a> · <a href="/harness-engineering/ai-agent-security-checklist">AI agent security checklist</a></p>
+    </main>
+    <aside class="aside">
+      <div class="asidebox"><h3>Result in one line</h3><p style="font-size:13px;color:#aaa69d;margin:0">Same 8 calls: psql + skill 1,256 tokens, MCP 3,518. Destructive queries stopped: 5 of 5 with MCP restricted mode or a psql read-only role, 0 of 5 with neither.</p></div>
+      <div class="asidebox"><h3>On this page</h3><a href="#books">Books</a><a href="https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access" target="_blank" rel="noopener">Open dataset</a><a href="/books/mcp-in-production-2026">MCP in Production (free)</a><a href="/books">All technical books</a></div>
+    </aside>
+  </div>
+  <footer><div class="wrap">© 2026 Leandro Calado Ferreira · Data engineering, AI and autonomous agents, tested on real data. · <a href="https://huggingface.co/lcaladoferreira">Free tools on Hugging Face</a> · <a href="/feed.xml">RSS feed</a></div></footer>
+<script defer src="/contador.js"></script></body>
+</html>

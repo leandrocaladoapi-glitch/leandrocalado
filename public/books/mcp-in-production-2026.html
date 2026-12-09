@@ -94,6 +94,7 @@ footer{border-top:1px solid #ffffff1a;margin-top:56px;padding-top:24px;color:#8f
 <p>In 2026, MCP became infrastructure. The protocol is now governed by the Agentic AI Foundation, under the Linux Foundation, and its biggest revision since launch — specification 2026-07-28 — rebuilt the core as a stateless request/response protocol. Sessions are gone. The handshake is gone. Tasks and MCP Apps moved into a versioned extensions framework. Authorization was hardened toward deployed OAuth 2.1 practice.</p>
 <p>That is the moment a protocol stops being a demo and starts being something a platform team has to operate: with identities, scopes, registries, audit logs, and a rollback plan.</p>
 <p>This pocketbook is a practical introduction to that shift. It is short on purpose. You will not learn the full specification here. You will learn what changed, why it matters, and how to ship one MCP server that is secure, governed, and reliable — and then a second one, the same way.</p>
+<p>Before you pick MCP for database access at all, see my <a href="/harness-engineering/mcp-vs-cli-agent-database-access">tested MCP vs CLI comparison</a>: the same agent session and 5 destructive queries through a Postgres MCP server and through psql.</p>
 <p>By the end, you will have a stateless server, a task that runs in the background, a skill that travels with the server, and the three checks that decide whether a tool is allowed to run at all.</p>
 <div class="cta">
 <p><strong>Want the full version of this story?</strong></p>
