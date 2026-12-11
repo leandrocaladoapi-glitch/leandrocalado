@@ -328,6 +328,7 @@ function authorize(call: ToolCall): "allow" | "deny" {
 <li><a href="/harness-engineering/claude-md-is-not-a-guardrail">Your CLAUDE.md Is Not a Guardrail</a>: Anthropic's docs call CLAUDE.md context, not enforced configuration. A 28-line PreToolUse hook blocked 10 of 10 risky tool calls in the test.</li>
 <li><a href="/harness-engineering/freehand-agent-harness-data-agents-gate">Freehand vs harness engineering</a>: Microsoft's paper says the best harness decides the least. A data agent that writes to tables still needs an authority gate, with a SQLite test you can run.</li>
 <li><a href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a>: derive minimal PostgreSQL GRANTs for a data agent from the SQL it actually ran.</li>
+<li><a href="/data-engineering/mcp-database-injection-kit">MCP Database Injection Kit</a>: wrapping a database in MCP brought SQL injection back (five public cases since 2025). Scan your Python MCP server and fire 5 payloads at it; the vulnerable sample lets 5 of 5 through, the fixed one 0.</li>
 </ul>
 
 <!-- MailerLite: formulário "Site - Lab gratuito" -->
