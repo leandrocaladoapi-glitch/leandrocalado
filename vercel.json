@@ -169,6 +169,14 @@
       "destination": "/books/from-demo-to-production.html"
     },
     {
+      "source": "/harness-engineering/your-agent-finished-the-task-it-hacked-your-system-to-do-it",
+      "destination": "/harness-engineering/your-agent-finished-the-task-it-hacked-your-system-to-do-it.html"
+    },
+    {
+      "source": "/books/contain-the-agent-sample",
+      "destination": "/books/contain-the-agent-sample.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
