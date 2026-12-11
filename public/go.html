@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Opening the book on Amazon — Leandro Calado Ferreira</title>
+<style>body{font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.5}</style>
+</head>
+<body>
+<p id="msg">Opening the book on Amazon…</p>
+<p><a id="link" href="https://www.amazon.com/author/leandrocalado">Continue to Amazon →</a></p>
+<script>
+// Link curto para os livros: /go/CODIGO-DO-LIVRO?src=canal (ex.: /go/B0GZY8NM3L?src=hf).
+// Conta o clique (sem cookie e sem dado pessoal) e manda para a página do livro na Amazon.
+// Só aceita um código de livro de 10 caracteres e só redireciona para amazon.com/dp/.
+(function () {
+  var NS = "leandrocaladoferreira-com";
+  var BASE = "https://abacus.jasoncameron.dev/hit/" + NS + "/";
+  var limpa = function (k) { return String(k).toLowerCase().replace(/[^a-z0-9_.-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64); };
+  var m = location.pathname.match(/\/go\/([A-Za-z0-9]{10})\/?$/);
+  var destino = m ? "https://www.amazon.com/dp/" + m[1].toUpperCase() : "https://www.amazon.com/author/leandrocalado";
+  document.getElementById("link").href = destino;
+  try {
+    if (!navigator.webdriver) {
+      var canal = new URLSearchParams(location.search).get("src") || new URLSearchParams(location.search).get("utm_source");
+      if (!canal) { try { canal = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "direto"; } catch (e) { canal = "direto"; } }
+      var dia = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+      var chaves = ["amazon-total", "amazon-dia-" + dia, m ? "amazon-" + m[1].toUpperCase() : "amazon-autor", "amazon-pg-go", "amazon-src-" + canal, "go-total"];
+      chaves.forEach(function (k) { fetch(BASE + limpa(k), { method: "GET", mode: "no-cors", keepalive: true, credentials: "omit" }).catch(function () {}); });
+    }
+  } catch (e) {}
+  setTimeout(function () { location.replace(destino); }, 150);
+})();
+</script>
+</body>
+</html>

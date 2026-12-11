@@ -177,6 +177,10 @@
       "destination": "/books/contain-the-agent-sample.html"
     },
     {
+      "source": "/go/:asin",
+      "destination": "/go.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
