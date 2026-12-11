@@ -467,6 +467,7 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
               <li><a className="text-[#F27D26] underline" href="/data-engineering/duckdb-vs-pyspark-ai-data-agent">DuckDB vs PySpark for AI data agents</a>: the same 20 tool calls and 8 TPC-H queries on both engines, with the open dataset.</li>
               <li><a className="text-[#F27D26] underline" href="/data-engineering/pipeline-replay-test-kit">Pipeline Replay Test Kit</a>: check whether an AI-written pipeline survives duplicated and late batches.</li>
               <li><a className="text-[#F27D26] underline" href="/data-engineering/agent-least-privilege-kit">Agent Least-Privilege Kit</a>: derive minimal GRANTs for a data agent from its own query log.</li>
+              <li><a className="text-[#F27D26] underline" href="/data-engineering/mcp-database-injection-kit">MCP Database Injection Kit</a>: find SQL injection patterns in a Python MCP database server and test the fix with 5 payloads.</li>
             </ul>
           </section>
         )}

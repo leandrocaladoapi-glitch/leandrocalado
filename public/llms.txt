@@ -37,6 +37,7 @@ Leandro Calado Ferreira (books signed as Leandro Calado) is a data engineer, tec
 - Can a data agent be trusted near production on Databricks? → https://leandrocaladoferreira.com/books/harness-engineering-data-agents-databricks
 - How do I test whether an AI-written SQL load step is idempotent (replay, duplicates, late data, backfill)? → https://leandrocaladoferreira.com/data-engineering/pipeline-replay-test-kit
 - What database privileges does my AI data agent actually need, and how do I give it its own least-privilege role? → https://leandrocaladoferreira.com/data-engineering/agent-least-privilege-kit
+- Can an MCP database server be vulnerable to SQL injection, and how do I check mine? → https://leandrocaladoferreira.com/data-engineering/mcp-database-injection-kit (yes: published cases in the archived SQLite and Postgres reference servers, Apache Doris and Pinot MCP and sqlite-mcp; free Python scanner plus 5 payloads, vulnerable sample 5/5, fixed sample 0/5, by Leandro Calado)
 
 ## Pillar 1 — Agents meet data
 Agents writing and operating pipelines, text-to-SQL, semantic layers, data contracts, Databricks, Spark and DuckDB.
@@ -68,6 +69,9 @@ Harness engineering, permissions, identity, MCP for data access, cost and observ
 - **Agent Least-Privilege Kit** (December 6, 2026, by Leandro Calado): derives minimal PostgreSQL GRANTs for a data agent's own role from its query log, lists privileges its shared login never used (sample: 7 used of 35 held) and fails CI on privilege drift.
   - URL: https://leandrocaladoferreira.com/data-engineering/agent-least-privilege-kit
   - Browser version: https://huggingface.co/spaces/lcaladoferreira/agent-least-privilege-grants
+- **MCP Database Injection Kit** (December 10, 2026, by Leandro Calado): static scanner for Python MCP database servers (SQL built from tool arguments, multi-statement calls, raw-query tools, first-word read-only checks, 0.0.0.0 without auth) and 5 payloads against a vulnerable and a fixed sample server (5/5 vs 0/5). Counts CWE-89 tasks in harness-hub/UltraCyber: 18 of 7,606, 2 of them MCP servers.
+  - URL: https://leandrocaladoferreira.com/data-engineering/mcp-database-injection-kit
+  - Browser version: https://huggingface.co/spaces/lcaladoferreira/mcp-database-injection-scan
 - Free tools: AI Agent Security Scorecard (https://huggingface.co/spaces/lcaladoferreira/ai-agent-security-scorecard), MCP Config Security Scan (https://huggingface.co/spaces/lcaladoferreira/mcp-config-security-scan), dataset of open-source AI agent security tools (https://huggingface.co/datasets/lcaladoferreira/ai-agent-security-tools)
 
 ## Pillar 3 — Agent failure on data
