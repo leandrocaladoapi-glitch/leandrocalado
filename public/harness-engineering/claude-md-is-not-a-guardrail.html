@@ -122,7 +122,8 @@ known misses (not seen):   2/2</code></pre>
 <p>Method rules: how the project is laid out, which commands run the tests, style choices, and the reason behind each hard limit. Keep it short; the docs suggest under 200 lines because longer files reduce adherence.</p>
 
 <div class="notice" id="books"><p><strong>Go deeper.</strong> Hooks, permission rules, CI gates and tests around Claude Code and Codex are the subject of <a href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a> (<a href="https://www.amazon.com/dp/B0GYG3WG4Q" target="_blank" rel="noopener">Amazon</a>). For the data side (Unity Catalog permissions, data contracts and approval steps for agent writes) see <a href="/books/harness-engineering-data-agents-databricks">Harness Engineering for Data Agents on Databricks</a> (<a href="https://www.amazon.com/dp/B0HHZXPJV1" target="_blank" rel="noopener">Amazon</a>). Both by Leandro Calado.</p>
-<p><strong>Try it on Hugging Face:</strong> <a href="https://huggingface.co/spaces/lcaladoferreira/claude-md-rule-audit" target="_blank" rel="noopener">CLAUDE.md Rule Audit</a>, the same audit and hook running in your browser.</p></div>
+<p><strong>Try it on Hugging Face:</strong> <a href="https://huggingface.co/spaces/lcaladoferreira/claude-md-rule-audit" target="_blank" rel="noopener">CLAUDE.md Rule Audit</a>, the same audit and hook running in your browser.</p>
+<p><strong>Same problem in skills:</strong> of 2,370 data and SQL agent skills on skills.sh, 234 mention destructive SQL and no write guard, and 165 of those carry a Snyk "Pass". Paste your SKILL.md into the <a href="https://huggingface.co/spaces/lcaladoferreira/data-skill-write-gate-check" target="_blank" rel="noopener">Data Skill Write-Gate Check</a>.</p></div>
 
 <!-- MailerLite: formulário "Site - Lab gratuito" -->
 <section id="newsletter">
