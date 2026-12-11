@@ -28,12 +28,12 @@
 <p>The fourth row needs no injection at all. The tool's "read-only" check looks at the first word, sees SELECT and runs the query on a connection that can read every table. That is why the kit treats a raw-query tool as a database permission problem: the fixed server runs it on a SQLite <code>mode=ro</code> connection with an authorizer that denies <code>api_keys</code>. On PostgreSQL the same job is done by a role with SELECT on the allowed tables only.</p>
 
 <h2>What the scanner flags</h2>
-<pre>samples/vulnerable_server.py:25  MCP105 HIGH   listens on every network interface and the file shows no authentication
-samples/vulnerable_server.py:35  MCP101 HIGH   SQL built with f-string inside find_customer()
+<pre>samples/vulnerable_server.py:35  MCP101 HIGH   SQL built with f-string inside find_customer()
 samples/vulnerable_server.py:42  MCP101 HIGH   SQL built with string concatenation (+) inside count_rows()
 samples/vulnerable_server.py:48  MCP104 MEDIUM read-only check by first word only
 samples/vulnerable_server.py:50  MCP103 MEDIUM tool read_query() executes the caller's SQL verbatim
 samples/vulnerable_server.py:57  MCP101 HIGH   SQL built with % formatting inside purge_old_orders()
+samples/vulnerable_server.py:63  MCP105 HIGH   listens on every network interface and the file shows no authentication
 
 6 finding(s): 4 HIGH, 2 MEDIUM</pre>
 <p>On the fixed server it prints "No findings." The fifth rule, MCP102, catches <code>executescript()</code> and other calls that run several statements at once, the Datadog case.</p>
@@ -42,7 +42,7 @@ samples/vulnerable_server.py:57  MCP101 HIGH   SQL built with % formatting insid
 <ul class="kitlist">
 <li><code>mcp_sql_scan.py</code>, the scanner. Standard-library <code>ast</code> only: it never imports your code or touches a database. Exit code 1 on any HIGH finding.</li>
 <li><code>payloads.py</code>, the 4 honest calls and 5 hostile payloads, run against both servers on a fresh fake SQLite file.</li>
-<li><code>samples/vulnerable_server.py</code> and <code>samples/fixed_server.py</code>, FastMCP servers with the same four tools. They run without the <code>mcp</code> package for testing.</li>
+<li><code>samples/vulnerable_server.py</code> and <code>samples/fixed_server.py</code>, MCP servers (Python SDK 2.x, <code>MCPServer</code>) with the same four tools. The tests run without the <code>mcp</code> package installed.</li>
 <li>25 pytest tests: the fixed server keeps honest answers and blocks every payload, the vulnerable one stays vulnerable (so the demo cannot quietly break), and edge cases for each rule.</li>
 <li><code>ci/mcp-sql-scan.yml</code>, a GitHub Actions gate that fails a pull request with a HIGH finding.</li>
 </ul>
