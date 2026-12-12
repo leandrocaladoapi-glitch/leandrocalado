@@ -173,6 +173,10 @@
       "destination": "/harness-engineering/your-agent-finished-the-task-it-hacked-your-system-to-do-it.html"
     },
     {
+      "source": "/harness-engineering/agents-send-79-percent-of-api-traffic",
+      "destination": "/harness-engineering/agents-send-79-percent-of-api-traffic.html"
+    },
+    {
       "source": "/books/contain-the-agent-sample",
       "destination": "/books/contain-the-agent-sample.html"
     },
