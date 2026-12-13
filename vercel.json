@@ -187,6 +187,10 @@
     {
       "source": "/(.*)",
       "destination": "/index.html"
+    },
+    {
+      "source": "/harness-engineering/agent-reads-outside-project-by-default",
+      "destination": "/harness-engineering/agent-reads-outside-project-by-default.html"
     }
   ]
 }
