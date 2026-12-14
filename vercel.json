@@ -189,6 +189,10 @@
       "destination": "/vagas.html"
     },
     {
+      "source": "/aulas-etl-com-agentes",
+      "destination": "/aulas-etl-com-agentes.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     },
