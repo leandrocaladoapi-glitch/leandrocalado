@@ -185,6 +185,10 @@
       "destination": "/go.html"
     },
     {
+      "source": "/vagas",
+      "destination": "/vagas.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     },
