@@ -199,6 +199,10 @@
     {
       "source": "/harness-engineering/agent-reads-outside-project-by-default",
       "destination": "/harness-engineering/agent-reads-outside-project-by-default.html"
+    },
+    {
+      "source": "/harness-engineering/malware-targets-the-files-your-agent-reads",
+      "destination": "/harness-engineering/malware-targets-the-files-your-agent-reads.html"
     }
   ]
 }
