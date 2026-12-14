@@ -6,6 +6,7 @@
 (function () {
   try {
     if (navigator.webdriver) return;
+    try { if (localStorage.getItem("lc-nocount") === "1") return; } catch (e) {}
     var NS = "leandrocaladoferreira-com";
     var BASE = "https://abacus.jasoncameron.dev/hit/" + NS + "/";
     var limpa = function (key) {
@@ -45,6 +46,76 @@
         return;
       }
       if (/huggingface\.co|hf\.space/.test(a.href)) { hit("hf-clique-total"); }
+    }, true);
+  } catch (err) { /* nunca quebra a página */ }
+})();
+
+// Rastreadores profissionais: Google Analytics 4 (G-0FWK7WG2SB) e Umami Cloud (sem cookies).
+// 1. Garante que os dois estão carregados em TODAS as páginas (as estáticas de public/ não tinham o GA4).
+// 2. Manda eventos para os dois: amazon-click (livro, página, canal), huggingface-click e newsletter-signup.
+// 3. Checagens do time: abrir qualquer página com ?nocount desliga Abacus, GA4 e Umami neste navegador;
+//    ?count=1 religa. Assim as visitas do próprio time não inflam os números.
+(function () {
+  try {
+    var GA = "G-0FWK7WG2SB";
+    var UMAMI = "de44af2a-4e8f-485e-a3f8-59cd9f1dfa7d";
+    var q = location.search + location.hash;
+    try {
+      if (/[?&#]count=1\b/.test(q)) { localStorage.removeItem("lc-nocount"); localStorage.removeItem("umami.disabled"); }
+      else if (/[?&#]nocount\b/.test(q)) { localStorage.setItem("lc-nocount", "1"); localStorage.setItem("umami.disabled", "1"); }
+      if (localStorage.getItem("lc-nocount") === "1") { window["ga-disable-" + GA] = true; return; }
+    } catch (e) {}
+
+    if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", GA);
+      var g = document.createElement("script");
+      g.async = true;
+      g.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
+      document.head.appendChild(g);
+    }
+    if (!document.querySelector('script[src*="cloud.umami.is/script.js"]')) {
+      var u = document.createElement("script");
+      u.defer = true;
+      u.src = "https://cloud.umami.is/script.js";
+      u.setAttribute("data-website-id", UMAMI);
+      document.head.appendChild(u);
+    }
+
+    var pagina = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "") || "/";
+    var canal = "direto";
+    try {
+      var utm = new URLSearchParams(location.search).get("utm_source");
+      if (utm) canal = utm;
+      else if (document.referrer) {
+        var ref = new URL(document.referrer).hostname.replace(/^www\./, "");
+        canal = ref === location.hostname.replace(/^www\./, "") ? "site" : ref;
+      }
+    } catch (e) {}
+
+    var evento = function (nome, dados) {
+      dados = dados || {};
+      dados.page = pagina;
+      dados.channel = canal;
+      try { if (window.gtag) window.gtag("event", nome.replace(/-/g, "_"), Object.assign({ transport_type: "beacon" }, dados)); } catch (e) {}
+      try { if (window.umami && window.umami.track) window.umami.track(nome, dados); } catch (e) {}
+    };
+
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a) return;
+      var m = a.href.match(/amazon\.[a-z.]+\/(?:[^\/]+\/)?dp\/([A-Z0-9]{10})/i);
+      if (m || /amazon\.[a-z.]+\/(?:-\/[a-z]+\/)?(?:author|stores)\//i.test(a.href)) {
+        evento("amazon-click", { book: m ? m[1].toUpperCase() : "author-page" });
+      } else if (/huggingface\.co|hf\.space/.test(a.href)) {
+        evento("huggingface-click", { target: a.href.replace(/^https?:\/\//, "").slice(0, 100) });
+      }
+    }, true);
+    document.addEventListener("submit", function (e) {
+      var f = e.target;
+      if (f && f.action && /mailerlite/.test(f.action)) evento("newsletter-signup", {});
     }, true);
   } catch (err) { /* nunca quebra a página */ }
 })();
