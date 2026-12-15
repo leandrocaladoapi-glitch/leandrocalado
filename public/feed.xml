@@ -8,6 +8,13 @@
     <language>en</language>
     <lastBuildDate>Sat, 05 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>Text-to-SQL Is Solved on Leaderboards and Unsolved in Your Warehouse — Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/data-engineering/text-to-sql-leaderboards-vs-your-warehouse</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/data-engineering/text-to-sql-leaderboards-vs-your-warehouse</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <description>30 business questions on a clean and a real warehouse: schema-literal SQL matched the governed metric 30/30 vs 2/30. A SQL guardrail allowed all 28 wrong answers. Runnable test by Leandro Calado.</description>
+    </item>
+    <item>
       <title>Agentic Data Engineering in Practice — Leandro Calado Ferreira</title>
       <link>https://leandrocaladoferreira.com/books/agentic-data-engineering-practice</link>
       <guid isPermaLink="true">https://leandrocaladoferreira.com/books/agentic-data-engineering-practice</guid>
