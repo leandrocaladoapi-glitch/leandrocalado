@@ -193,10 +193,6 @@
       "destination": "/aulas-etl-com-agentes.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    },
-    {
       "source": "/harness-engineering/agent-reads-outside-project-by-default",
       "destination": "/harness-engineering/agent-reads-outside-project-by-default.html"
     },
@@ -207,6 +203,10 @@
     {
       "source": "/harness-engineering/trusted-insider-ai-agent-codebase",
       "destination": "/harness-engineering/trusted-insider-ai-agent-codebase.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
