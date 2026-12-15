@@ -33,6 +33,10 @@
       "destination": "/harness-engineering/freehand-agent-harness-data-agents-gate.html"
     },
     {
+      "source": "/data-engineering/text-to-sql-leaderboards-vs-your-warehouse",
+      "destination": "/data-engineering/text-to-sql-leaderboards-vs-your-warehouse.html"
+    },
+    {
       "source": "/data-engineering/duckdb-vs-pyspark-ai-data-agent",
       "destination": "/data-engineering/duckdb-vs-pyspark-ai-data-agent.html"
     },
