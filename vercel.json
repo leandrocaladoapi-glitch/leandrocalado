@@ -203,6 +203,10 @@
     {
       "source": "/harness-engineering/malware-targets-the-files-your-agent-reads",
       "destination": "/harness-engineering/malware-targets-the-files-your-agent-reads.html"
+    },
+    {
+      "source": "/harness-engineering/trusted-insider-ai-agent-codebase",
+      "destination": "/harness-engineering/trusted-insider-ai-agent-codebase.html"
     }
   ]
 }
