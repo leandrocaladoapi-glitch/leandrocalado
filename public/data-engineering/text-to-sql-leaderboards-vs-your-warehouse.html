@@ -10,7 +10,7 @@
 
 <h2>The test: same 30 questions, same SQL, two warehouses</h2>
 <p>The script builds two SQLite warehouses from the same random seed: 400 customers, 3,000 orders, refunds, FX rates, 6,000 product events. The <strong>clean</strong> one is what a benchmark ships, with conventions that match the schema. The <strong>dirty</strong> one switches on eight conventions that production warehouses commonly carry:</p>
-<table><thead><tr><th>Trap</th><th>What the schema shows</th><th>What the business means</th><th>Questions it breaks alone</th></tr></thead><tbody>
+<div style="overflow-x:auto"><table><thead><tr><th>Trap</th><th>Schema shows</th><th>Business means</th><th>Broken alone</th></tr></thead><tbody>
 <tr><td>Internal accounts</td><td>an <code>is_internal</code> column (5% of customers)</td><td>QA and employee orders never count</td><td class="bad">26 / 30</td></tr>
 <tr><td>Soft deletes</td><td><code>deleted_at</code> (3% of orders)</td><td>deleted orders never count</td><td class="bad">19 / 30</td></tr>
 <tr><td>Reporting timezone</td><td>timestamps, no zone</td><td>days and months cut at midnight in São Paulo (UTC-3)</td><td class="bad">15 / 30</td></tr>
@@ -19,7 +19,7 @@
 <tr><td>SCD2 history</td><td><code>customer_history</code> with valid_from/valid_to</td><td>segment at the time of the order</td><td>5 / 30</td></tr>
 <tr><td>Junk region codes</td><td>NULL, '' and 'N/A'</td><td>one UNKNOWN bucket</td><td>3 / 30</td></tr>
 <tr><td>Replayed event loads</td><td>4% duplicate <code>event_id</code></td><td>count each event once</td><td>2 / 30</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>For each question there are two queries. The <strong>schema-literal</strong> query is the one a careful analyst writes with only the schema: it filters <code>status = 'completed'</code> and joins the obvious keys. The <strong>governed</strong> query is compiled from a 14-line semantic contract that writes those business meanings down:</p>
 <pre><code class="language-yaml"># contract.yaml - the definitions the schema does not tell you
 reporting_timezone: America/Sao_Paulo   # UTC-3, no DST since 2019
