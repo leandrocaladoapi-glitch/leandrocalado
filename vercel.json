@@ -209,6 +209,10 @@
       "destination": "/harness-engineering/trusted-insider-ai-agent-codebase.html"
     },
     {
+      "source": "/harness-engineering/gitlab-whispered-instructions-to-your-agent",
+      "destination": "/harness-engineering/gitlab-whispered-instructions-to-your-agent.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
