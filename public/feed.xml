@@ -6,7 +6,14 @@
     <atom:link href="https://leandrocaladoferreira.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Articles, free labs and pocketbooks on data engineering, LLMs applied to data and autonomous AI agents, with code you can run.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 05 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>GitLab Whispered Instructions to Your Agent for Five Months. It Only Stopped When Caught. — Leandro Calado Ferreira</title>
+      <link>https://leandrocaladoferreira.com/harness-engineering/gitlab-whispered-instructions-to-your-agent</link>
+      <guid isPermaLink="true">https://leandrocaladoferreira.com/harness-engineering/gitlab-whispered-instructions-to-your-agent</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <description>GitLab hid instructions to AI agents in every work-item page for five months, with no off switch. A vendor normalized prompt injection — and only stopped when caught. By Leandro Calado.</description>
+    </item>
     <item>
       <title>Text-to-SQL Is Solved on Leaderboards and Unsolved in Your Warehouse — Leandro Calado Ferreira</title>
       <link>https://leandrocaladoferreira.com/data-engineering/text-to-sql-leaderboards-vs-your-warehouse</link>
