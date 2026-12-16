@@ -310,6 +310,7 @@ const routes = [
           </a>
         </div>
       </section>
+<section class="border-y border-[#F27D26]/30 bg-[#111] py-8 px-6"><div class="max-w-7xl mx-auto"><p class="text-[#F27D26] text-xs uppercase tracking-widest">New book — available now</p><h2 class="text-2xl text-white mt-2">Contain the Agent: AI Agent Security, Sandboxing, Egress Control, Monitoring, and Liability</h2><p class="text-gray-400 mt-2">Read Chapter 1 free (with the Python lab and the one-page containment checklist), then get the full book on Amazon for US$ 9.99.</p><p class="mt-4 space-x-6"><a href="https://leandrocaladoferreira.com/books/contain-the-agent-sample" class="inline-block text-[#F27D26] underline">Read the free sample →</a><a href="https://leandrocaladoferreira.com/go/B0HVZ3VBTN?src=home" class="inline-block text-[#F27D26] underline">Get the full book on Amazon — US$ 9.99 →</a></p><p class="text-gray-400 mt-5 text-sm uppercase tracking-widest">Para engenheiros de dados no Brasil</p><ul class="mt-2 space-y-2 text-gray-300"><li><a href="https://leandrocaladoferreira.com/vagas" class="underline hover:text-[#F27D26]">Vagas da gringa em dólar pra engenheiro de dados (curadoria semanal)</a></li><li><a href="https://leandrocaladoferreira.com/aulas-etl-com-agentes" class="underline hover:text-[#F27D26]">Aulas de ETL com agentes de IA (turma piloto)</a></li></ul></div></section>
     `
   },
   {
