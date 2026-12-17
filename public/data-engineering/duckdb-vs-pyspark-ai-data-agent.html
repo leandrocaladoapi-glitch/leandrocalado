@@ -54,7 +54,7 @@
   <div class="wrap grid">
     <main class="article">
       <p><strong>Short answer:</strong> if your data agent answers questions over data that fits on one machine, give it DuckDB. In my test, a session of 20 typical agent tool calls (schema checks, samples, point lookups, small aggregates) took <strong>0.46 s on DuckDB and 9.1 s on PySpark</strong> at TPC-H scale factor 1, and <strong>0.74 s vs 17.4 s</strong> at scale factor 5. Spark also spent 7.5 to 8.6 seconds just creating its session, before the agent's first query ran.</p>
-      <p>Spark earns its place when the data does not fit on one node, or when it already sits in governed Delta tables that the agent must read through Unity Catalog permissions. I did not test a multi-node cluster, so this article makes no claim about one. What I measured is Spark in local mode, <code>SparkSession.builder.master("local[*]")</code>, the way it runs in a notebook or an agent prototype on one box.</p>
+      <p>Spark earns its place when the data does not fit on one node, or when it already sits in governed Delta tables that the agent must read through Unity Catalog permissions. I did not test a multi-node cluster, so this article makes no claim about one. What I measured is Spark in local mode, <code>SparkSession.builder.master("local[*]")</code>, the way it runs in a notebook or an agent prototype on one box. Curious whether people are still looking these engines up? The <a href="/trend-radar/duckdb">DuckDB attention forecast for the next 28 days</a> and the <a href="/trend-radar/apache-spark">Apache Spark trend forecast</a> are rebuilt every day from Wikipedia pageviews.</p>
 
       <div class="factbox">
         <div class="label">What was tested</div>

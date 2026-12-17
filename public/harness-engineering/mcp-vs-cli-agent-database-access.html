@@ -54,7 +54,7 @@
   <div class="wrap grid">
     <main class="article">
       <p><strong>Short answer:</strong> for an agent that reads a database, psql plus a short skill file did the same work as a Postgres MCP server with <strong>2.8 times fewer context tokens</strong> (1,256 vs 3,518 for the same 8 calls) and the same latency. On safety, the transport made no difference. MCP in restricted mode blocked all 5 destructive queries, and so did psql logged in as a read-only role. MCP in unrestricted mode and psql logged in as the table owner let 4 of them destroy data.</p>
-      <p>So pick by where the credential has to live. MCP is worth its tokens when the agent must never hold the database password. That only works if the agent cannot read the MCP config: in my test, an agent with a shell in the same project got the password from <code>.mcp.json</code> with one <code>cat</code>, and again from the running server's process environment.</p>
+      <p>So pick by where the credential has to live. MCP is worth its tokens when the agent must never hold the database password. That only works if the agent cannot read the MCP config: in my test, an agent with a shell in the same project got the password from <code>.mcp.json</code> with one <code>cat</code>, and again from the running server's process environment. How much attention MCP itself is getting right now is on the <a href="/trend-radar/model-context-protocol">Model Context Protocol trend forecast</a>, updated daily.</p>
 
       <div class="factbox">
         <div class="label">What was tested</div>
