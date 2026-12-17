@@ -38,7 +38,9 @@ footer{margin-top:60px;border-top:1px solid #29333f;font-size:13px;color:#9eabba
 <button class="chip" data-sort="fall" aria-pressed="false" data-umami-event="radar-sort-fall">Cooling down</button>
 <button class="chip" data-sort="size" aria-pressed="false" data-umami-event="radar-sort-size">Most attention</button>
 </div>
-<div class="bar"><input type="search" id="q" placeholder="Search: ChatGPT, Labubu, Switch 2, Solana…" aria-label="Search"><select id="cat" aria-label="Category"><option value="">All categories</option></select></div>
+<div class="bar" id="cats" role="toolbar" aria-label="Sector"><button class="chip" data-cat="" aria-pressed="true">All sectors</button></div>
+<div class="bar"><input type="search" id="q" placeholder="Search: ChatGPT, DuckDB, Labubu, Switch 2, Solana…" aria-label="Search"></div>
+<div class="notice" id="sector-book" hidden></div>
 <div class="grid" id="grid" aria-live="polite"></div>
 <p class="muted small" id="empty" hidden>Nothing matches that search.</p>
 
@@ -73,6 +75,12 @@ footer{margin-top:60px;border-top:1px solid #29333f;font-size:13px;color:#9eabba
 (function(){
 var DATA='https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json';
 var state={sort:'rise',q:'',cat:''},R=null;
+var BOOKS={
+'Data and AI engineering':'<strong>From the author of this radar.</strong> Agents that build, test and fix data pipelines: <a href="/books/agentic-data-engineering-practice">Agentic Data Engineering in Practice</a> (free pocketbook). Putting an LLM behind a real pipeline: <a href="/books/practical-llm-engineering-python">Practical LLM Engineering with Python</a>.',
+'AI tools':'<strong>Using these tools for real work?</strong> <a href="/books/practical-llm-engineering-python">Practical LLM Engineering with Python</a> by Leandro Calado covers RAG, evals and agents you can ship. For coding agents with guardrails: <a href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a>.',
+'AI companies':'<strong>Following the AI labs?</strong> The engineering side of what they ship is in <a href="/books/practical-llm-engineering-python">Practical LLM Engineering with Python</a> and the free pocketbook <a href="/books/from-demo-to-production">From Demo to Production</a>.'
+};
+
 function $(id){return document.getElementById(id)}
 function slug(s){return s.toLowerCase().normalize('NFKD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')}
 function pc(x){var v=Math.round(x*100);return (v>0?'+':'')+v+'%'}
@@ -103,11 +111,16 @@ function render(){
   var q=state.q.toLowerCase(),xs=R.items.filter(function(it){return(!state.cat||it.category===state.cat)&&(!q||it.name.toLowerCase().indexOf(q)>=0||it.category.toLowerCase().indexOf(q)>=0)});
   var k={rise:function(a,b){return b.change-a.change},fall:function(a,b){return a.change-b.change},spike:function(a,b){return b.spike_7d-a.spike_7d},size:function(a,b){return b.views_last28-a.views_last28}}[state.sort];
   xs.sort(k);$('grid').innerHTML=xs.map(card).join('');$('empty').hidden=xs.length>0;
+  var bk=BOOKS[state.cat];$('sector-book').hidden=!bk;if(bk)$('sector-book').innerHTML=bk;
   var h=location.hash.slice(1);if(h&&$(h)){$(h).classList.add('hl');}
 }
 fetch(DATA,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
   R=d;var cats=[];d.items.forEach(function(it){if(cats.indexOf(it.category)<0)cats.push(it.category)});
-  cats.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;$('cat').appendChild(o)});
+  var pref=['AI tools','Data and AI engineering','AI companies','Side hustles and money online','Viral products','Gadgets','Games','Platforms and apps','Crypto (attention, not price)','Stocks people chase (attention, not price)'];
+  cats.sort(function(a,b){var i=pref.indexOf(a),j=pref.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
+  cats.forEach(function(c){var b=document.createElement('button');b.className='chip';b.dataset.cat=c;b.setAttribute('aria-pressed','false');b.setAttribute('data-umami-event','radar-sector');b.setAttribute('data-umami-event-sector',c);b.textContent=c.replace(/ \(attention, not price\)/,'');$('cats').appendChild(b)});
+  var want=new URLSearchParams(location.search).get('sector');if(want){cats.forEach(function(c){if(slug(c)===want)state.cat=c})}
+  wireCats();
   $('n-items').textContent=d.items.length;
   $('meta').textContent='Forecast for '+d.items.length+' items · data through '+d.data_through+' · model '+d.model+' · updated '+d.generated_at.slice(0,16).replace('T',' ')+' UTC';
   var bt=d.backtest;$('stats').hidden=false;
@@ -119,7 +132,7 @@ fetch(DATA,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.statu
 }).catch(function(e){$('meta').textContent='The forecast file could not be loaded right now ('+e.message+'). It is regenerated every morning; try again in a few minutes.';$('bt').innerHTML='<tr><td colspan="2" class="muted">Not available right now.</td></tr>'});
 document.querySelectorAll('[data-sort]').forEach(function(b){b.addEventListener('click',function(){state.sort=b.dataset.sort;document.querySelectorAll('[data-sort]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});if(R)render()})});
 $('q').addEventListener('input',function(e){state.q=e.target.value;if(R)render()});
-$('cat').addEventListener('change',function(e){state.cat=e.target.value;if(R)render()});
+function wireCats(){document.querySelectorAll('[data-cat]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cat===state.cat);b.addEventListener('click',function(){state.cat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});var u=new URL(location.href);if(state.cat)u.searchParams.set('sector',slug(state.cat));else u.searchParams.delete('sector');history.replaceState(null,'',u);if(R)render()})})}
 $('nl-form').addEventListener('submit',function(){setTimeout(function(){$('nl-ok').hidden=false;$('nl-form').hidden=true},600)});
 })();
 </script>
