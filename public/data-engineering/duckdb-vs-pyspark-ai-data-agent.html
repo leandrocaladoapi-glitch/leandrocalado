@@ -107,6 +107,7 @@ def run_sql(sql: str) -&gt; list[tuple]:
 
 print(run_sql("select count(*) from orders where o_custkey = 4242"))</code></pre>
       <p>Whichever engine you pick, the harness around <code>run_sql</code> matters more than the engine: a read-only connection, a row limit, a timeout, and a list of tables the agent may touch. DuckDB makes those cheap to add in-process. On Databricks you get them from Unity Catalog grants and SQL warehouse settings, which is the case for Spark below.</p>
+      <p>Add one more item to that harness if an agent is allowed to make the pipeline faster: a full comparison of its output against a frozen reference. When I let six plausible speed changes loose on a 3-million-trip DuckDB ingest, the only two that were faster (1.31x and 1.44x) skipped the dedupe and silently dropped 615 trips, and a timestamp change passed both the row count and the revenue total while altering all 23,585 daily rows. Data and script: <a href="https://huggingface.co/datasets/lcaladoferreira/boxbox-perfrace-data-ingest-speedups" rel="noopener" target="_blank">BOXBOX/PerfRace on a data ingest</a> on Hugging Face.</p>
 
       <h2>Where this take is wrong</h2>
       <p>The strongest objection: "local mode is not how anyone runs Spark in production." True. I tested it because it is what you get on a single box, and the first question for an agent prototype is whether it needs a cluster at all. Here are the cases where I would not use DuckDB, none of which this test measured:</p>
@@ -784,6 +785,7 @@ print(run_sql("select count(*) from orders where o_custkey = 4242"))</code></pre
 
       <h2>Sources and data</h2>
       <a class="source" href="https://huggingface.co/datasets/lcaladoferreira/duckdb-vs-pyspark-data-agent-benchmark" target="_blank" rel="noopener"><strong>Benchmark dataset and scripts (Hugging Face)</strong><small>Per-run, per-query and per-call timings, versions, result hashes · December 6, 2026</small></a>
+      <a class="source" href="https://huggingface.co/datasets/lcaladoferreira/boxbox-perfrace-data-ingest-speedups" target="_blank" rel="noopener"><strong>Speedup vs correctness checks on a DuckDB ingest (Hugging Face)</strong><small>6 variants, 4 checks, DuckDB 2.0.1 · December 17, 2026</small></a>
       <a class="source" href="https://spark.apache.org/docs/latest/submitting-applications" target="_blank" rel="noopener noreferrer"><strong>Apache Spark 4.3.0 docs: Submitting Applications (master URLs)</strong><small>Consulted December 5, 2026</small></a>
       <a class="source" href="https://www.duckdb.org/docs/2.0/guides/troubleshooting/oom_errors.html" target="_blank" rel="noopener noreferrer"><strong>DuckDB 2.0 docs: out-of-memory errors and larger-than-memory processing</strong><small>Consulted December 5, 2026</small></a>
       <a class="source" href="https://pypi.org/project/tpchgen-cli/" target="_blank" rel="noopener noreferrer"><strong>tpchgen-cli on PyPI: TPC-H data generator</strong><small>Version 4.0.0 used for the data</small></a>
