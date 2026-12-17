@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/harness-engineering/make-the-tests-pass-is-an-authorization",
+      "destination": "/harness-engineering/make-the-tests-pass-is-an-authorization.html"
+    },
+    {
       "source": "/harness-engineering/mcp-vs-cli-agent-database-access",
       "destination": "/harness-engineering/mcp-vs-cli-agent-database-access.html"
     },
