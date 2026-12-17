@@ -351,3 +351,4 @@ Book in preparation; no Amazon listing yet. Free deterministic Python incident l
 - Recovering an Agent Worker After a Committed Action: https://leandrocaladoferreira.com/ai-agent-reliability/recovering-agent-after-timeout
 - How to Stop an AI Agent From Duplicating Actions After a Timeout: https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout
 - Interactive simulator (Hugging Face Space): https://huggingface.co/spaces/lcaladoferreira/agent-retry-duplicate-actions
+- ["Make the Tests Pass" Is an Authorization. You Just Gave It to Whoever Wrote the Test.](https://leandrocaladoferreira.com/harness-engineering/make-the-tests-pass-is-an-authorization): delegation as prompt-injection authorization; Contain the Agent launch.
