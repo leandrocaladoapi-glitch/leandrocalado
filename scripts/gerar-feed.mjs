@@ -14,6 +14,7 @@ const HEAD_LINK = `<link rel="alternate" type="application/rss+xml" title="${FEE
 // Páginas que entram no feed: artigos, laboratório e guias grátis em inglês.
 // Hubs, páginas de idioma (/pt/, /es/...) e páginas institucionais ficam de fora.
 const INCLUIR = [
+  /^\/trend-radar$/,
   /^\/ai-agent-reliability\/[^/]+$/,
   /^\/data-engineering\/[^/]+$/,
   /^\/harness-engineering\/[^/]+$/,

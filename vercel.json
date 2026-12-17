@@ -217,8 +217,17 @@
       "destination": "/harness-engineering/gitlab-whispered-instructions-to-your-agent.html"
     },
     {
+      "source": "/trend-radar",
+      "destination": "/trend-radar.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "trend-data": false
+    }
+  }
 }

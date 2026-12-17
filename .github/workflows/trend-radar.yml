@@ -1,0 +1,61 @@
+# Trend Radar: every day, forecasts the next 28 days of public attention for ~190
+# products, AI tools, games, apps and assets (Wikipedia pageviews + TimesFM 2.5).
+# The result goes to the "trend-data" branch (never to main) and the page
+# /trend-radar reads it from there. No secrets needed.
+name: Trend Radar
+
+on:
+  schedule:
+    - cron: "37 9 * * *"   # 06:37 em São Paulo, after Wikimedia publishes the previous day
+  workflow_dispatch:
+
+concurrency:
+  group: trend-radar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/trend-radar/requirements.txt
+      - name: Install (CPU torch)
+        run: |
+          pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r scripts/trend-radar/requirements.txt
+      - name: Cache model weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-timesfm-2.5-200m
+      - name: Forecast
+        run: python3 scripts/trend-radar/forecast.py "$RUNNER_TEMP/radar"
+      - name: Publish to trend-data branch
+        env:
+          OUT: ${{ runner.temp }}/radar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin trend-data >/dev/null; then
+            git fetch --depth 1 origin trend-data
+            git worktree add "$RUNNER_TEMP/data" FETCH_HEAD
+            cd "$RUNNER_TEMP/data" && git checkout -B trend-data
+          else
+            git worktree add --detach "$RUNNER_TEMP/data"
+            cd "$RUNNER_TEMP/data" && git checkout --orphan trend-data && git rm -rfq .
+          fi
+          mkdir -p history
+          cp "$OUT/radar.json" radar.json
+          cp "$OUT"/history/*.json history/
+          printf 'Data for https://leandrocaladoferreira.com/trend-radar (generated daily by .github/workflows/trend-radar.yml on main).\n' > README.md
+          git add -A
+          git commit -qm "Trend Radar $(date -u +%F)" || { echo "No change"; exit 0; }
+          git push origin trend-data
