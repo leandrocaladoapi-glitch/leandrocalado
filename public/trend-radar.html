@@ -47,6 +47,8 @@ footer{margin-top:60px;border-top:1px solid #29333f;font-size:13px;color:#9eabba
 <section class="nl" id="newsletter"><h3 style="margin-top:0">Get the 5 biggest breakouts every week</h3><p class="muted small">One short email with what the radar flags before it peaks, plus the data engineering behind it. Unsubscribe anytime.</p>
 <form id="nl-form" action="https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/subscribe" method="post" target="nl-frame" data-umami-event="radar-newsletter"><input type="email" name="fields[email]" placeholder="you@email.com" required autocomplete="email" aria-label="Email"><input type="hidden" name="ml-submit" value="1"><input type="hidden" name="anticsrf" value="true"><button class="button" type="submit">Send me the breakouts</button></form><p id="nl-ok" class="up small" hidden>Done. Check your inbox to confirm.</p><iframe name="nl-frame" title="newsletter" hidden></iframe></section>
 
+<!--trend-radar:static-->
+
 <article class="reading">
 <h2 id="track-record">Track record: is this better than guessing?</h2>
 <p>Every day the radar hides the most recent 28 days, forecasts them from the data before, and compares the forecast with what happened. It also scores the laziest possible forecast, "next month looks like last month", so you can see whether the model earns its place.</p>
@@ -71,6 +73,7 @@ footer{margin-top:60px;border-top:1px solid #29333f;font-size:13px;color:#9eabba
 </article>
 </main>
 <footer>© 2026 Leandro Calado Ferreira · Data engineering, AI and autonomous agents, tested on real data. · Data: Wikimedia pageviews (CC0) · Model: TimesFM 2.5 (Apache-2.0) · <a href="/feed.xml">RSS feed</a></footer>
+<!--trend-radar:pages-->
 <script>
 (function(){
 var DATA='https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json';
@@ -82,7 +85,9 @@ var BOOKS={
 };
 
 function $(id){return document.getElementById(id)}
-function slug(s){return s.toLowerCase().normalize('NFKD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')}
+function slug(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')}
+function nm(s){return String(s).replace(/^I(Phone|Pad|Pod|Mac)/,'i$1')}
+var PAGES=window.RADAR_PAGES||[];
 function pc(x){var v=Math.round(x*100);return (v>0?'+':'')+v+'%'}
 function cls(x){return x>=0.10?'up':(x<=-0.10?'down':'flat')}
 function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n)}
@@ -98,14 +103,15 @@ function spark(it){
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(it.name)+': last 120 days of pageviews and 28-day forecast"><line x1="'+X(o)+'" y1="0" x2="'+X(o)+'" y2="'+H+'" stroke="#3a4655" stroke-dasharray="3 3"/><polygon points="'+band+'" fill="'+c+'" opacity=".18"/><polyline points="'+p+'" fill="none" stroke="#9eabba" stroke-width="1.5"/><polyline points="'+fp+'" fill="none" stroke="'+c+'" stroke-width="2.2"/></svg>';
 }
 function card(it){
-  var id=slug(it.name),url='https://leandrocaladoferreira.com/trend-radar#'+id;
-  var txt=it.name+(it.change>=0?' is forecast to get ':' is forecast to lose ')+pc(Math.abs(it.change)).replace('+','')+(it.change>=0?' more':'')+' attention in the next 28 days (TimesFM, free Trend Radar)';
+  var id=slug(it.name),url=PAGES.indexOf(id)>=0?'https://leandrocaladoferreira.com/trend-radar/'+id:'https://leandrocaladoferreira.com/trend-radar#'+id;
+  var txt=nm(it.name)+(it.change>=0?' is forecast to get ':' is forecast to lose ')+pc(Math.abs(it.change)).replace('+','')+(it.change>=0?' more':'')+' attention in the next 28 days (TimesFM, free Trend Radar)';
   var b='<span class="badge">'+(it.signal==='rising'?'Rising':it.signal==='cooling'?'Cooling':'Steady')+'</span>';
   if(it.confident)b+='<span class="badge sure">'+(it.signal==='rising'?'Likely rise':'Likely drop')+'</span>';
   if(it.spike_7d>=0.30)b+='<span class="badge hot">Spiking now '+pc(it.spike_7d)+'</span>';
-  return '<div class="card" id="'+id+'"><div class="top"><div><h3>'+esc(it.name)+'</h3><div class="cat">'+esc(it.category)+'</div></div><div class="big '+cls(it.change)+'">'+pc(it.change)+'</div></div>'+spark(it)+
+  var more=PAGES.indexOf(id)>=0?'<a href="/trend-radar/'+id+'" data-umami-event="radar-item-page">Full forecast</a>':'';
+  return '<div class="card" id="'+id+'"><div class="top"><div><h3>'+esc(nm(it.name))+'</h3><div class="cat">'+esc(it.category)+'</div></div><div class="big '+cls(it.change)+'">'+pc(it.change)+'</div></div>'+spark(it)+
   '<div class="row"><span>last 28d: '+fmt(it.views_last28)+'/day</span><span>range '+pc(it.change_low)+' to '+pc(it.change_high)+'</span></div><div>'+b+'</div>'+
-  '<div class="share"><a href="https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(url)+'" target="_blank" rel="noopener" data-umami-event="radar-share-x">Share on X</a><a href="https://www.reddit.com/submit?url='+encodeURIComponent(url)+'&title='+encodeURIComponent(txt)+'" target="_blank" rel="noopener" data-umami-event="radar-share-reddit">Reddit</a><a href="https://wa.me/?text='+encodeURIComponent(txt+' '+url)+'" target="_blank" rel="noopener" data-umami-event="radar-share-whatsapp">WhatsApp</a><a href="'+it.url+'" target="_blank" rel="noopener">Wikipedia</a></div></div>';
+  '<div class="share">'+more+'<a href="https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(url)+'" target="_blank" rel="noopener" data-umami-event="radar-share-x">Share on X</a><a href="https://www.reddit.com/submit?url='+encodeURIComponent(url)+'&title='+encodeURIComponent(txt)+'" target="_blank" rel="noopener" data-umami-event="radar-share-reddit">Reddit</a><a href="https://wa.me/?text='+encodeURIComponent(txt+' '+url)+'" target="_blank" rel="noopener" data-umami-event="radar-share-whatsapp">WhatsApp</a><a href="'+it.url+'" target="_blank" rel="noopener">Wikipedia</a></div></div>';
 }
 function render(){
   var q=state.q.toLowerCase(),xs=R.items.filter(function(it){return(!state.cat||it.category===state.cat)&&(!q||it.name.toLowerCase().indexOf(q)>=0||it.category.toLowerCase().indexOf(q)>=0)});

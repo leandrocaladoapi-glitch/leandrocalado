@@ -221,6 +221,14 @@
       "destination": "/trend-radar.html"
     },
     {
+      "source": "/trend-radar/sector/:sector",
+      "destination": "/trend-radar/sector/:sector.html"
+    },
+    {
+      "source": "/trend-radar/:item",
+      "destination": "/trend-radar/:item.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
