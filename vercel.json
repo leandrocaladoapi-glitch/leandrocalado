@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/podcast/vagas-gringa-1.mp3",
+      "destination": "/api/podcast-vagas-gringa-1"
+    },
+    {
       "source": "/forecast/data-engineer-2027",
       "destination": "/forecast/data-engineer-2027.html"
     },
