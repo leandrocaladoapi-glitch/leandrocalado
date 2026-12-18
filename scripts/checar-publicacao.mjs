@@ -54,6 +54,8 @@ function resolve(rota) {
     let destino = r.destino;
     r.nomes.forEach((n, i) => { destino = destino.replace(`:${n}`, m[i + 1]); });
     if (existe(destino.slice(1))) return true;
+    // Rewrite para função serverless da Vercel: /api/x é servido por api/x.js (ou .ts/.mjs) na raiz do repo.
+    if (/^\/api\/[\w-]+$/.test(destino) && ['.js', '.mjs', '.ts'].some((ext) => fs.existsSync(destino.slice(1) + ext))) return true;
   }
   return false;
 }

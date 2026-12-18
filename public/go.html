@@ -9,6 +9,7 @@
 <style>body{font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.5}</style>
 </head>
 <body>
+<script src="/amazon-loja.js"></script>
 <p id="msg">Opening the book on Amazon…</p>
 <p><a id="link" href="https://www.amazon.com/author/leandrocalado">Continue to Amazon →</a></p>
 <script>
@@ -21,13 +22,16 @@
   var limpa = function (k) { return String(k).toLowerCase().replace(/[^a-z0-9_.-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64); };
   var m = location.pathname.match(/\/go\/([A-Za-z0-9]{10})\/?$/);
   var destino = m ? "https://www.amazon.com/dp/" + m[1].toUpperCase() : "https://www.amazon.com/author/leandrocalado";
+  // Mesma regra de loja local do contador.js (carregado antes): o leitor abre o livro na Amazon do país dele.
+  var loja = (window.lcAmazonLoja && window.lcAmazonLoja.loja) || "com";
+  if (m && window.lcAmazonLoja) destino = window.lcAmazonLoja.local(destino);
   document.getElementById("link").href = destino;
   try {
     if (!navigator.webdriver) {
       var canal = new URLSearchParams(location.search).get("src") || new URLSearchParams(location.search).get("utm_source");
       if (!canal) { try { canal = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "direto"; } catch (e) { canal = "direto"; } }
       var dia = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
-      var chaves = ["amazon-total", "amazon-dia-" + dia, m ? "amazon-" + m[1].toUpperCase() : "amazon-autor", "amazon-pg-go", "amazon-src-" + canal, "go-total"];
+      var chaves = ["amazon-total", "amazon-dia-" + dia, m ? "amazon-" + m[1].toUpperCase() : "amazon-autor", "amazon-pg-go", "amazon-src-" + canal, "amazon-loja-" + loja, "go-total"];
       chaves.forEach(function (k) { fetch(BASE + limpa(k), { method: "GET", mode: "no-cors", keepalive: true, credentials: "omit" }).catch(function () {}); });
     }
   } catch (e) {}
