@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/forecast/data-engineer-2027",
+      "destination": "/forecast/data-engineer-2027.html"
+    },
+    {
       "source": "/harness-engineering/make-the-tests-pass-is-an-authorization",
       "destination": "/harness-engineering/make-the-tests-pass-is-an-authorization.html"
     },
