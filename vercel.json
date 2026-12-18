@@ -229,6 +229,10 @@
       "destination": "/trend-radar/:item.html"
     },
     {
+      "source": "/podcast-vagas-gringa",
+      "destination": "/podcast-vagas-gringa.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
