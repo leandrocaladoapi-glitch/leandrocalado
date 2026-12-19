@@ -81,7 +81,7 @@ for (const lang of langs) {
     assert(html.includes(`href="${hub}/${item}"`), `${lang}: missing related case`);
   }
   assert(html.includes('href="/books/harness-engineering-ai-coding-agents"'));
-  assert(html.includes('https://www.amazon.com/dp/B0HHHDL9TB'));
+  assert(html.includes('/go/B0HHHDL9TB?src='), `${lang}: tracked Amazon link`);
   assert(html.includes('amazon_book_click'));
   // The intended Vercel rewrite must precede the SPA fallback and reach this file.
   const matching = rewrites.find(rule => new RegExp('^' + rule.source.replace(':slug', '[^/]+') + '$').test(route(lang)));
