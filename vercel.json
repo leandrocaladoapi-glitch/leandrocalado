@@ -13,6 +13,10 @@
       "destination": "/forecast/data-engineer-2027.html"
     },
     {
+      "source": "/harness-engineering/cockroachdb-closed-source-ai-data-engineering",
+      "destination": "/harness-engineering/cockroachdb-closed-source-ai-data-engineering.html"
+    },
+    {
       "source": "/harness-engineering/make-the-tests-pass-is-an-authorization",
       "destination": "/harness-engineering/make-the-tests-pass-is-an-authorization.html"
     },

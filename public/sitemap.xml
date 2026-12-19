@@ -638,7 +638,7 @@
   <url><loc>https://leandrocaladoferreira.com/books/agentic-data-engineering-practice</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://leandrocaladoferreira.com/books/mcp-in-production-2026</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://leandrocaladoferreira.com/books/from-demo-to-production</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://leandrocaladoferreira.com/data-engineering/pipeline-replay-test-kit</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://leandrocaladoferreira.com/data-engineering/pipeline-replay-test-kit</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://leandrocaladoferreira.com/data-engineering/mcp-database-injection-kit</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://leandrocaladoferreira.com/data-engineering/agent-least-privilege-kit</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://leandrocaladoferreira.com/harness-engineering/freehand-agent-harness-data-agents-gate</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -681,4 +681,5 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url><loc>https://leandrocaladoferreira.com/harness-engineering/cockroachdb-closed-source-ai-data-engineering</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
