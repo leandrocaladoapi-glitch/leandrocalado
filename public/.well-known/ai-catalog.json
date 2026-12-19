@@ -1,0 +1,18 @@
+{
+  "name": "Leandro Calado Ferreira",
+  "description": "Data engineering, AI agents and agent security: articles, free pocketbooks, daily Trend Radar attention forecasts, weekly remote-USD jobs data for Brazil/LATAM, and books.",
+  "url": "https://leandrocaladoferreira.com",
+  "resources": [
+    {"type": "llms", "url": "https://leandrocaladoferreira.com/llms.txt"},
+    {"type": "llms-full", "url": "https://leandrocaladoferreira.com/llms-full.txt"},
+    {"type": "sitemap", "url": "https://leandrocaladoferreira.com/sitemap.xml"},
+    {"type": "rss", "url": "https://leandrocaladoferreira.com/feed.xml"},
+    {"type": "license", "url": "https://leandrocaladoferreira.com/license.xml", "note": "RSL: search/ai-index free; ai-input and ai-train US$0.005 per crawl via TollBit"},
+    {"type": "dataset", "url": "https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json", "note": "Trend Radar daily 28-day attention forecast, raw JSON"},
+    {"type": "page", "url": "https://leandrocaladoferreira.com/trend-radar"},
+    {"type": "page", "url": "https://leandrocaladoferreira.com/forecast/data-engineer-2027"},
+    {"type": "page", "url": "https://leandrocaladoferreira.com/vagas"},
+    {"type": "podcast", "url": "https://leandrocaladoferreira.com/podcast-vagas-gringa"},
+    {"type": "books", "url": "https://leandrocaladoferreira.com/books"}
+  ]
+}

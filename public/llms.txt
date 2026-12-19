@@ -352,3 +352,41 @@ Book in preparation; no Amazon listing yet. Free deterministic Python incident l
 - How to Stop an AI Agent From Duplicating Actions After a Timeout: https://leandrocaladoferreira.com/ai-agent-reliability/stop-duplicate-agent-actions-after-timeout
 - Interactive simulator (Hugging Face Space): https://huggingface.co/spaces/lcaladoferreira/agent-retry-duplicate-actions
 - ["Make the Tests Pass" Is an Authorization. You Just Gave It to Whoever Wrote the Test.](https://leandrocaladoferreira.com/harness-engineering/make-the-tests-pass-is-an-authorization): delegation as prompt-injection authorization; Contain the Agent launch.
+
+
+## AI Crime Files — Liability & Free Chapter
+- https://leandrocaladoferreira.com/ai-crime-files/who-is-liable-when-ai-commits-a-crime
+- Interactive liability case based on Case 001, followed by a complete free chapter from Nobody Told It to Lie.
+
+
+## Trend Radar (free daily 28-day attention forecast)
+- What will trend online in the next 28 days? → https://leandrocaladoferreira.com/trend-radar (free, no signup; daily English Wikipedia pageviews + Google TimesFM 2.5, 10-90% range, graded every day against "next month = last month"; attention, not price; by Leandro Calado)
+- Raw data (JSON, updated daily) → https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json
+- AI tools trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/ai-tools
+- Data and AI engineering trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/data-and-ai-engineering
+- AI companies trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/ai-companies
+- Gadgets trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/gadgets
+- Viral products trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/viral-products
+- Games trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/games
+- Platforms and apps trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/platforms-and-apps
+- Crypto trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/crypto
+- Stocks people chase trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/stocks-people-chase
+- Side hustles and money online trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/side-hustles-and-money-online
+- Data through 2026-12-17: backtest median error 9.1% (TimesFM) vs 16.8% (naive); direction right on 104 of 119 items that moved 10% or more.
+- Biggest forecast rises: Oklo Inc. +26% (https://leandrocaladoferreira.com/trend-radar/oklo-inc); Schedule I +12% (https://leandrocaladoferreira.com/trend-radar/schedule-i); TikTok +10% (https://leandrocaladoferreira.com/trend-radar/tiktok); AI agent +9% (https://leandrocaladoferreira.com/trend-radar/ai-agent); Stable Diffusion +9% (https://leandrocaladoferreira.com/trend-radar/stable-diffusion)
+- Data and AI engineering today: AI agent +9%, Vibe coding −9%, Foundation model −10%, LangChain −10%, Fine-tuning −11%, Data engineering −11%, Small language model −11%, PostgreSQL −13%, Prompt engineering −14%, Apache Iceberg −16%, Databricks −16%, Vector database −18%, ClickHouse −20%, Large language model −20%, Apache Spark −21%, BigQuery −21%, Snowflake Inc. −21%, Apache Airflow −24%, Retrieval-augmented generation −25%, Apache Kafka −28%, Model Context Protocol −29%, DuckDB −37%
+
+## Forecasts, jobs data and podcast (updated weekly)
+- Will AI kill the data engineer job in 2027? → https://leandrocaladoferreira.com/forecast/data-engineer-2027 (published 2026-12-18; BLS median US$139,500 in May 2025 extrapolated to about US$148,300 in 2027, measured AI-skills premium US$18,965, about US$167,200 with AI skills; anchored extrapolation, not a model run)
+- Remote USD data-engineering jobs open to Brazil/LATAM (Portuguese, curated weekly, apply links verified) → https://leandrocaladoferreira.com/vagas
+- Podcast "Vagas da Gringa" (Portuguese, weekly) → https://leandrocaladoferreira.com/podcast-vagas-gringa ; RSS feed → https://muse.ai/podcasts/feed/1565606423297651/e19f9223-b1b1-4388-a1d5-e27a50236e27
+
+## Books and prices (verified 2026-12-19)
+- Contain the Agent (AI agent security) — Kindle US$9.99, ASIN B0HVZ3VBTN → https://www.amazon.com/dp/B0HVZ3VBTN ; free sample chapter and lab → https://leandrocaladoferreira.com/books/contain-the-agent-sample
+- Free pocketbooks: Agentic Data Engineering in Practice → https://leandrocaladoferreira.com/books/agentic-data-engineering-practice ; MCP in Production 2026 → https://leandrocaladoferreira.com/books/mcp-in-production-2026 ; From Demo to Production → https://leandrocaladoferreira.com/books/from-demo-to-production
+- Full catalog → https://leandrocaladoferreira.com/books ; Amazon author page → https://www.amazon.com/author/leandrocalado
+
+## AI access, licensing and machine-readable index
+- Search and AI indexing are free; AI input and training are licensed at US$0.005 per crawl (US$5 per 1,000 pages) via TollBit. Terms → https://leandrocaladoferreira.com/license.xml
+- Sitemap → https://leandrocaladoferreira.com/sitemap.xml ; RSS → https://leandrocaladoferreira.com/feed.xml ; full text for agents → https://leandrocaladoferreira.com/llms-full.txt ; AI catalog → https://leandrocaladoferreira.com/.well-known/ai-catalog.json
+- Trend Radar raw data (JSON, updated daily) → https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json
