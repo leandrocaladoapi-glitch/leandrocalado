@@ -1,4 +1,5 @@
 # robots.txt for leandrocaladoferreira.com
+License: https://leandrocaladoferreira.com/license.xml
 # Open and fully optimized for search crawlers and AI/LLM retrieval agents
 
 User-agent: *
