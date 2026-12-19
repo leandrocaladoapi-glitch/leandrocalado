@@ -85,7 +85,7 @@ export default function HarnessEngineeringBook({ isDark, language, onNavigate }:
   const cardClass = isDark ? "bg-[#111827] border-gray-800" : "bg-white border-gray-200 shadow-sm";
   const subTitleClass = isDark ? "text-gray-400" : "text-gray-600";
 
-  const amazonUrl = "https://www.amazon.com/dp/B0GYG3WG4Q"; // Real Amazon link.
+  const amazonUrl = "/go/B0GYG3WG4Q?src=site"; // Real Amazon link.
 
   // Multi-language translation catalog
   const isPt = language === "pt";

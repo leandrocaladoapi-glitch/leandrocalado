@@ -24,15 +24,18 @@
   var destino = m ? "https://www.amazon.com/dp/" + m[1].toUpperCase() : "https://www.amazon.com/author/leandrocalado";
   // Mesma regra de loja local do contador.js (carregado antes): o leitor abre o livro na Amazon do país dele.
   var loja = (window.lcAmazonLoja && window.lcAmazonLoja.loja) || "com";
-  if (m && window.lcAmazonLoja) destino = window.lcAmazonLoja.local(destino);
+  var lojaParam = new URLSearchParams(location.search).get("loja");
+  if (m && lojaParam && /^[a-z.]+$/.test(lojaParam) && loja === "com") { destino = "https://www.amazon." + lojaParam + "/dp/" + m[1].toUpperCase(); loja = lojaParam; }
+  else if (m && window.lcAmazonLoja) destino = window.lcAmazonLoja.local(destino);
   document.getElementById("link").href = destino;
   try {
     if (!navigator.webdriver) {
       var canal = new URLSearchParams(location.search).get("src") || new URLSearchParams(location.search).get("utm_source");
       if (!canal) { try { canal = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "direto"; } catch (e) { canal = "direto"; } }
       var dia = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
-      var chaves = ["amazon-total", "amazon-dia-" + dia, m ? "amazon-" + m[1].toUpperCase() : "amazon-autor", "amazon-pg-go", "amazon-src-" + canal, "amazon-loja-" + loja, "go-total"];
+      var chaves = ["amazon-total", "amazon-dia-" + dia, m ? "amazon-" + m[1].toUpperCase() : "amazon-autor", m ? "amazon-dia-" + dia + "-" + m[1].toUpperCase() : "amazon-dia-" + dia + "-autor", "amazon-pg-go", "amazon-src-" + canal, "amazon-loja-" + loja, "go-total"];
       chaves.forEach(function (k) { fetch(BASE + limpa(k), { method: "GET", mode: "no-cors", keepalive: true, credentials: "omit" }).catch(function () {}); });
+      try { if (window.umami && window.umami.track) window.umami.track("amazon-click", { book: m ? m[1].toUpperCase() : "author-page", channel: canal, page: "/go" }); } catch (e) {}
     }
   } catch (e) {}
   setTimeout(function () { location.replace(destino); }, 150);
