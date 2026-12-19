@@ -9,12 +9,14 @@
       <permits type="usage">ai-input</permits>
       <payment type="crawl">
         <amount currency="USD">0.005</amount>
+        <standard>https://internetcollective.org/license</standard>
       </payment>
     </license>
     <license>
       <permits type="usage">ai-train</permits>
       <payment type="crawl">
         <amount currency="USD">0.005</amount>
+        <standard>https://internetcollective.org/license</standard>
       </payment>
     </license>
   </content>
