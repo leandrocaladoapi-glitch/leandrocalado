@@ -120,7 +120,7 @@ print(run_sql("select count(*) from orders where o_custkey = 4242"))</code></pre
 
       <h2>When I'd pick each</h2>
       <p><strong>DuckDB</strong> for the interactive layer of a data agent: exploration, text-to-SQL over extracts or a lake path that fits on one node, local evaluation of agent answers, and CI tests that replay agent queries. It starts in the same process, uses a fraction of the memory, and in this test returned the same answers 15 to 24 times faster.</p>
-      <p><strong>Spark on Databricks</strong> when the agent must act on governed production tables or on data that outgrows a node. There, the engine choice comes with the access model, and the access model is what keeps an agent out of trouble. That trade-off (identity per agent, scoped grants, data contracts in front of every tool) is what my book <a href="https://www.amazon.com/dp/B0HHZXPJV1"><em>Harness Engineering for Data Agents on Databricks</em></a> is about.</p>
+      <p><strong>Spark on Databricks</strong> when the agent must act on governed production tables or on data that outgrows a node. There, the engine choice comes with the access model, and the access model is what keeps an agent out of trouble. That trade-off (identity per agent, scoped grants, data contracts in front of every tool) is what my book <a href="/go/B0HHZXPJV1?src=data-engineering-duckdb-vs-pyspark-ai-data-agent"><em>Harness Engineering for Data Agents on Databricks</em></a> is about.</p>
 
       <h2>FAQ</h2>
       <details><summary>Is DuckDB faster than PySpark for an AI data agent?</summary><p>On one machine, yes, in this test. At TPC-H scale factors 1 and 5, DuckDB 2.0.1 ran 20 typical agent tool calls in 0.46 s and 0.74 s; PySpark 4.3.0 in local mode needed 9.1 s and 17.4 s. Both returned identical answers. Multi-node clusters were not tested.</p></details>
@@ -130,8 +130,8 @@ print(run_sql("select count(*) from orders where o_custkey = 4242"))</code></pre
 
       <section class="factbox" id="books"><strong>Go deeper</strong>
         <p><a href="/books/harness-engineering-data-agents-databricks"><em>Harness Engineering for Data Agents on Databricks</em></a> by Leandro Calado: building reliable agentic data platforms with MCP, Databricks, data contracts, governance and multi-agent workflows. Take the 4-question test and read Chapter 1 free.</p>
-        <p><a href="https://www.amazon.com/dp/B0F6569VCX"><em>Mastering the Model Context Protocol (MCP)</em></a>: for exposing a tool like <code>run_sql</code> to agents through MCP.</p>
-        <a style="display:inline-block;margin-top:6px;padding:10px 16px;border-radius:6px;background:var(--accent);color:#111;font-weight:700;text-decoration:none" href="https://www.amazon.com/dp/B0HHZXPJV1">Get the Databricks data agents book on Amazon</a>
+        <p><a href="/go/B0F6569VCX?src=data-engineering-duckdb-vs-pyspark-ai-data-agent"><em>Mastering the Model Context Protocol (MCP)</em></a>: for exposing a tool like <code>run_sql</code> to agents through MCP.</p>
+        <a style="display:inline-block;margin-top:6px;padding:10px 16px;border-radius:6px;background:var(--accent);color:#111;font-weight:700;text-decoration:none" href="/go/B0HHZXPJV1?src=data-engineering-duckdb-vs-pyspark-ai-data-agent">Get the Databricks data agents book on Amazon</a>
       </section>
 
 <!-- MailerLite: formulário "Site - Lab gratuito" -->

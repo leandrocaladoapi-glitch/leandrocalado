@@ -39,7 +39,7 @@ export interface AICrimeCase {
 export const AI_CRIME_BASE_PATH = "/ai-crime-files";
 export const AI_CRIME_LANGUAGES = ["en", "pt", "es", "fr", "it", "ja"] as const;
 export type AICrimeLanguage = (typeof AI_CRIME_LANGUAGES)[number];
-export const AI_CRIME_BOOK_URL = "https://www.amazon.com/dp/B0HHHDL9TB";
+export const AI_CRIME_BOOK_URL = "/go/B0HHHDL9TB?src=site";
 export const AI_CRIME_BOOK_COVER = "https://m.media-amazon.com/images/I/71LI6dsbecL._SY466_.jpg";
 
 export const aiCrimeCases: AICrimeCase[] = [

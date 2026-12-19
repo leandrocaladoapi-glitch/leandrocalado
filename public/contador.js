@@ -81,6 +81,7 @@
         hit("amazon-total");
         hit("amazon-dia-" + dia);
         hit(m ? "amazon-" + m[1] : "amazon-autor");
+        hit(m ? "amazon-dia-" + dia + "-" + m[1] : "amazon-dia-" + dia + "-autor");
         hit("amazon-pg-" + pagina);
         hit("amazon-src-" + canal);
         hit("amazon-loja-" + ((window.lcAmazonLoja && window.lcAmazonLoja.loja) || "com"));
