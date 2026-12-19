@@ -63,7 +63,7 @@ for (const lang of langs) {
   assert(read(`${prefix(lang)}/ai-crime-files`).includes(`href="${route(lang)}"`), `${lang}: hub link`);
   for (const corpus of ['llms.txt', 'llms-full.txt']) assert(fs.readFileSync(path.join(root, corpus), 'utf8').includes(site + route(lang)));
   assert(html.includes('/books/harness-engineering-ai-coding-agents'));
-  assert(html.includes('https://www.amazon.com/dp/B0HHHDL9TB'));
+  assert(html.includes('/go/B0HHHDL9TB?src='), 'tracked Amazon link');
 }
 
 console.log(`Validated ${langs.length} Meta Muse Sentinel explainers, hubs, hreflang, sitemap, schemas and WebP (${dimensions.join('x')}, ${bytes.length} bytes).`);
