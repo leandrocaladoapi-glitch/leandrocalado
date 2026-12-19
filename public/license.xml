@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsl xmlns="https://rslstandard.org/rsl">
+  <content url="/">
+    <license>
+      <permits type="usage">search ai-index</permits>
+      <payment type="free"/>
+    </license>
+    <license>
+      <permits type="usage">ai-input</permits>
+      <payment type="crawl">
+        <amount currency="USD">0.005</amount>
+      </payment>
+    </license>
+    <license>
+      <permits type="usage">ai-train</permits>
+      <payment type="crawl">
+        <amount currency="USD">0.005</amount>
+      </payment>
+    </license>
+  </content>
+</rsl>
