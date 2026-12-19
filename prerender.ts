@@ -350,10 +350,10 @@ const routes = [
 
           <h2 class="text-2xl font-serif italic mt-14 mb-4">Books on data engineering, LLMs and AI agents</h2>
           <ul class="list-disc pl-5 space-y-2 text-gray-400 text-sm leading-relaxed">
-            <li><a class="text-[#F27D26] underline" href="/books/harness-engineering-data-agents-databricks">Harness Engineering for Data Agents on Databricks</a>: agentic data platforms with MCP, data contracts and governance (<a class="underline" href="https://www.amazon.com/dp/B0HHZXPJV1" rel="noopener">Amazon</a>)</li>
-            <li><a class="text-[#F27D26] underline" href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a>: guardrails, tests and CI gates for Claude Code, Codex and Python agents (<a class="underline" href="https://www.amazon.com/dp/B0GYG3WG4Q" rel="noopener">Amazon</a>)</li>
-            <li><a class="text-[#F27D26] underline" href="/books/practical-llm-engineering-python">Practical LLM Engineering with Python</a>: AI agents, RAG pipelines and MCP servers (<a class="underline" href="https://www.amazon.com/dp/B0GZY8NM3L" rel="noopener">Amazon</a>)</li>
-            <li>Mastering the Model Context Protocol (MCP): practical projects to connect LLMs with data and tools (<a class="underline" href="https://www.amazon.com/dp/B0F6569VCX" rel="noopener">Amazon</a>)</li>
+            <li><a class="text-[#F27D26] underline" href="/books/harness-engineering-data-agents-databricks">Harness Engineering for Data Agents on Databricks</a>: agentic data platforms with MCP, data contracts and governance (<a class="underline" href="/go/B0HHZXPJV1?src=site" rel="noopener">Amazon</a>)</li>
+            <li><a class="text-[#F27D26] underline" href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a>: guardrails, tests and CI gates for Claude Code, Codex and Python agents (<a class="underline" href="/go/B0GYG3WG4Q?src=site" rel="noopener">Amazon</a>)</li>
+            <li><a class="text-[#F27D26] underline" href="/books/practical-llm-engineering-python">Practical LLM Engineering with Python</a>: AI agents, RAG pipelines and MCP servers (<a class="underline" href="/go/B0GZY8NM3L?src=site" rel="noopener">Amazon</a>)</li>
+            <li>Mastering the Model Context Protocol (MCP): practical projects to connect LLMs with data and tools (<a class="underline" href="/go/B0F6569VCX?src=site" rel="noopener">Amazon</a>)</li>
           </ul>
 
           <h2 class="text-2xl font-serif italic mt-14 mb-4">Background</h2>
@@ -622,7 +622,7 @@ const routes = [
         <p class="text-gray-300 text-lg leading-relaxed mb-4">For most teams, none. The rule lives in a Markdown file the agent reads at the start of a session, and the agent usually follows it. Usually is what you get from a prompt.</p>
         <p class="text-gray-300 text-lg leading-relaxed mb-8">Harness engineering treats a coding agent like a capable contractor with no context: you write the rules down, and you also build the checks that reject work that breaks them. <strong class="text-white">Harness Engineering for AI Coding Agents</strong> shows how to build that layer around Claude Code, Cursor and Codex.</p>
         <div class="flex flex-wrap gap-4">
-          <a href="https://www.amazon.com/dp/B0GYG3WG4Q" target="_blank" rel="noopener noreferrer" class="px-6 py-4 bg-[#F27D26] text-white text-xs font-mono uppercase tracking-widest font-bold hover:bg-[#d96613] transition-colors rounded-sm">Get the book on Amazon</a>
+          <a href="/go/B0GYG3WG4Q?src=site" target="_blank" rel="noopener noreferrer" class="px-6 py-4 bg-[#F27D26] text-white text-xs font-mono uppercase tracking-widest font-bold hover:bg-[#d96613] transition-colors rounded-sm">Get the book on Amazon</a>
           <a href="/harness-engineering/ai-agent-security-checklist" class="px-6 py-4 border border-[#F27D26]/50 text-[#F27D26] text-xs font-mono uppercase tracking-widest font-bold rounded-sm">Free AI Agent Security Checklist</a>
         </div>
       </section>
@@ -700,7 +700,7 @@ if __name__ == "__main__":
         </div>
       </section>
       <section class="py-12 border-t border-white/5 px-6 max-w-4xl mx-auto text-left">
-        <a href="https://www.amazon.com/dp/B0GYG3WG4Q" target="_blank" rel="noopener noreferrer" class="inline-block px-6 py-4 bg-[#F27D26] text-white text-xs font-mono uppercase tracking-widest font-bold rounded-sm">Get Harness Engineering for AI Coding Agents</a>
+        <a href="/go/B0GYG3WG4Q?src=site" target="_blank" rel="noopener noreferrer" class="inline-block px-6 py-4 bg-[#F27D26] text-white text-xs font-mono uppercase tracking-widest font-bold rounded-sm">Get Harness Engineering for AI Coding Agents</a>
         <p class="text-gray-500 text-xs mt-4">Free tools from the same author: <a href="https://huggingface.co/spaces/lcaladoferreira/ai-agent-security-scorecard" target="_blank" rel="noopener" class="underline">AI Agent Security Scorecard</a> and <a href="https://huggingface.co/spaces/lcaladoferreira/mcp-config-security-scan" target="_blank" rel="noopener" class="underline">MCP Config Security Scan</a> on Hugging Face.</p>
       </section>
     `

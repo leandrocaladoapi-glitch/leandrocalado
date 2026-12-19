@@ -11,7 +11,7 @@ export const booksData: Book[] = [
     description: "Build AI agents, RAG pipelines, MCP servers, and production AI applications with Python.",
     lang: "Inglês",
     coverEmoji: "🐍",
-    link: "https://www.amazon.com/dp/B0GZY8NM3L",
+    link: "/go/B0GZY8NM3L?src=catalogo",
     page: "/books/practical-llm-engineering-python"
   },
   {
@@ -22,7 +22,7 @@ export const booksData: Book[] = [
     description: "Turn ideas into 3 real apps in one weekend using AI, Cursor and ChatGPT, with no coding required.",
     lang: "Inglês",
     coverEmoji: "🚀",
-    link: "https://www.amazon.com/dp/B0GMDTZ36L"
+    link: "/go/B0GMDTZ36L?src=catalogo"
   },
   {
     id: "mastering-mcp",
@@ -32,7 +32,7 @@ export const booksData: Book[] = [
     description: "19+ practical projects to integrate LLMs with data and tools through MCP.",
     lang: "Inglês",
     coverEmoji: "🔌",
-    link: "https://www.amazon.com/dp/B0F6569VCX"
+    link: "/go/B0F6569VCX?src=catalogo"
   },
   {
     id: "pydantic-ai-production",
@@ -42,7 +42,7 @@ export const booksData: Book[] = [
     description: "Building robust LLM agents for enterprise with Pydantic AI.",
     lang: "Inglês",
     coverEmoji: "🧩",
-    link: "https://www.amazon.com/dp/B0FK3BZ7QJ"
+    link: "/go/B0FK3BZ7QJ?src=catalogo"
   },
   {
     id: "python-ai-newbies",
@@ -52,7 +52,7 @@ export const booksData: Book[] = [
     description: "A beginner-friendly first step into artificial intelligence with Python.",
     lang: "Inglês",
     coverEmoji: "🌱",
-    link: "https://www.amazon.com/dp/B0DZQXTPG5"
+    link: "/go/B0DZQXTPG5?src=catalogo"
   },
   {
     id: "vector-databases-genai",
@@ -62,7 +62,7 @@ export const booksData: Book[] = [
     description: "Build RAG apps in 48 hours with vector databases.",
     lang: "Inglês",
     coverEmoji: "🗂️",
-    link: "https://www.amazon.com/dp/B0FH35DYNJ"
+    link: "/go/B0FH35DYNJ?src=catalogo"
   },
   {
     id: "domine-o-dax",
@@ -72,7 +72,7 @@ export const booksData: Book[] = [
     description: "Guia completo da sintaxe de funções DAX no Power BI.",
     lang: "Português",
     coverEmoji: "📊",
-    link: "https://www.amazon.com.br/dp/B0DB8G6BCZ"
+    link: "/go/B0DB8G6BCZ?src=catalogo&loja=com.br"
   },
   {
     id: "estruturas-dados-algoritmos-python",
@@ -82,7 +82,7 @@ export const booksData: Book[] = [
     description: "Estruturas de dados e algoritmos explicados na prática com Python.",
     lang: "Português",
     coverEmoji: "🧮",
-    link: "https://www.amazon.com.br/dp/B0DXRS8V56"
+    link: "/go/B0DXRS8V56?src=catalogo&loja=com.br"
   },
   {
     id: "harness-engineering-ai-coding-agents",
@@ -112,7 +112,7 @@ export const booksData: Book[] = [
     description: "Explore o Model Context Protocol (MCP) para conectar modelos de linguagem a bancos de dados, APIs e arquivos de forma segura.",
     lang: "Português",
     coverEmoji: "🤖",
-    link: "https://www.amazon.com/dp/B0GQHTTRZX"
+    link: "/go/B0GQHTTRZX?src=catalogo"
   },
   {
     id: "agentic-ai",
@@ -123,7 +123,7 @@ export const booksData: Book[] = [
     description: "A comprehensive developer's guide to architecture and production-ready autonomous agent pipelines using cutting-edge models.",
     lang: "Inglês",
     coverEmoji: "🧠",
-    link: "https://www.amazon.com/dp/B0F4CQ2B2D"
+    link: "/go/B0F4CQ2B2D?src=catalogo"
   },
   {
     id: "ai-trading",
@@ -133,7 +133,7 @@ export const booksData: Book[] = [
     description: "Implementando agentes autônomos de decisão em tempo real para análises preditivas e execução estruturada em mercados de dados.",
     lang: "Inglês",
     coverEmoji: "📈",
-    link: "https://www.amazon.com/dp/B0DZQLZP3X"
+    link: "/go/B0DZQLZP3X?src=catalogo"
   },
   {
     id: "ai-agents-n8n",
@@ -143,7 +143,7 @@ export const booksData: Book[] = [
     description: "Construa agentes de Inteligência Artificial sem complexidade de código excessiva usando fluxos de trabalho visuais estruturados.",
     lang: "Inglês",
     coverEmoji: "⚡",
-    link: "https://www.amazon.com/dp/B0FLKKVY46"
+    link: "/go/B0FLKKVY46?src=catalogo"
   },
   {
     id: "n8n-automation-mastery",
@@ -153,7 +153,7 @@ export const booksData: Book[] = [
     description: "A practical guide to workflow automation and AI agents with n8n.",
     lang: "Inglês",
     coverEmoji: "⚙️",
-    link: "https://www.amazon.com/dp/B0FNYMXNKK"
+    link: "/go/B0FNYMXNKK?src=catalogo"
   },
   {
     id: "ai-employees",
@@ -163,7 +163,7 @@ export const booksData: Book[] = [
     description: "Discover how to replace repetitive administrative operations with lightweight autonomous agents powered by MCP standards.",
     lang: "Inglês",
     coverEmoji: "💼",
-    link: "https://www.amazon.com/dp/B0GND3TLJC"
+    link: "/go/B0GND3TLJC?src=catalogo"
   },
   {
     id: "ai-hacks",
@@ -173,7 +173,7 @@ export const booksData: Book[] = [
     description: "Atalhos avançados, truques de engenharia de prompt e arquiteturas de software ágeis para maximizar a produtividade diária.",
     lang: "Inglês",
     coverEmoji: "💡",
-    link: "https://www.amazon.com/dp/B0DZYP1H5H"
+    link: "/go/B0DZYP1H5H?src=catalogo"
   },
   {
     id: "ai-hustler",
@@ -183,7 +183,7 @@ export const booksData: Book[] = [
     description: "Estratégias pragmáticas de monetização e criação de soluções de software de rápida implantação orientadas a Inteligência Artificial.",
     lang: "Inglês",
     coverEmoji: "🚀",
-    link: "https://www.amazon.com/dp/B0F1DSPPQZ"
+    link: "/go/B0F1DSPPQZ?src=catalogo"
   },
   {
     id: "master-ai-agents",
@@ -193,7 +193,7 @@ export const booksData: Book[] = [
     description: "Dominando a engenharia de sistemas multi-agentes baseados em CrewAI, LangChain e padrões severos de governança corporativa.",
     lang: "Inglês",
     coverEmoji: "🛡️",
-    link: "https://www.amazon.com/dp/B0F22SPZB7"
+    link: "/go/B0F22SPZB7?src=catalogo"
   },
   {
     id: "automate-n8n-mcp",
@@ -203,7 +203,7 @@ export const booksData: Book[] = [
     description: "Aprofunde na orquestração de workflows visuais robustos integrados a servidores Model Context Protocol dedicados.",
     lang: "Inglês",
     coverEmoji: "🔌",
-    link: "https://www.amazon.com/dp/B0F3T4HVZC"
+    link: "/go/B0F3T4HVZC?src=catalogo"
   },
   {
     id: "gemini-cli-mcp",
@@ -213,7 +213,7 @@ export const booksData: Book[] = [
     description: "Interface de linha de comando baseada no SDK oficial da Google Cloud, estendida com servidores de contexto MCP locais.",
     lang: "Inglês",
     coverEmoji: "✨",
-    link: "https://www.amazon.com/dp/B0GN1F45X8"
+    link: "/go/B0GN1F45X8?src=catalogo"
   },
  
   // Engenharia de Dados & Cloud
@@ -225,7 +225,7 @@ export const booksData: Book[] = [
     description: "Um manual condensado com padrões de projeto, segurança e otimização de queries para acelerar sua aprovação na AWS.",
     lang: "Português",
     coverEmoji: "☁️",
-    link: "https://www.amazon.com.br/dp/B0DTN7W667"
+    link: "/go/B0DTN7W667?src=catalogo&loja=com.br"
   },
   {
     id: "aws-glue-python",
@@ -235,7 +235,7 @@ export const booksData: Book[] = [
     description: "Crie pipelines de ETL robustos, escaláveis e serverless aproveitando o poder do PySpark de forma pragmática e direta.",
     lang: "Português",
     coverEmoji: "🐍",
-    link: "https://www.amazon.com.br/dp/B0DPBTZ578"
+    link: "/go/B0DPBTZ578?src=catalogo&loja=com.br"
   },
   {
     id: "aws-sagemaker",
@@ -245,7 +245,7 @@ export const booksData: Book[] = [
     description: "Guia introdutório para treinar, validar e implantar modelos de Machine Learning robustos na infraestrutura de nuvem Amazon.",
     lang: "Inglês",
     coverEmoji: "📊",
-    link: "https://www.amazon.com/dp/B0D7WQ4Y45"
+    link: "/go/B0D7WQ4Y45?src=catalogo"
   },
   {
     id: "aws-data-handbook",
@@ -255,7 +255,7 @@ export const booksData: Book[] = [
     description: "Comprehensive reference manual detailing data lakes, serverless ingestion, and warehousing design patterns on AWS.",
     lang: "Inglês",
     coverEmoji: "📖",
-    link: "https://www.amazon.com/dp/B0F8YZ3WVM"
+    link: "/go/B0F8YZ3WVM?src=catalogo"
   },
   {
     id: "etl-databricks",
@@ -265,7 +265,7 @@ export const booksData: Book[] = [
     description: "Implementando Delta Lake, processamento paralelo sobre Apache Spark e arquiteturas escaláveis de ingestão de dados.",
     lang: "Português",
     coverEmoji: "❄️",
-    link: "https://www.amazon.com/dp/B0DDSXMDWS"
+    link: "/go/B0DDSXMDWS?src=catalogo"
   },
   {
     id: "databricks-cert-guide",
@@ -275,7 +275,7 @@ export const booksData: Book[] = [
     description: "Surgical study resources and complete baseline tests to master the Databricks Associate Data Engineer certification.",
     lang: "Inglês",
     coverEmoji: "🎯",
-    link: "https://www.amazon.com/dp/B0F2NZ6JYL"
+    link: "/go/B0F2NZ6JYL?src=catalogo"
   },
   {
     id: "azure-pipelines-databricks",
@@ -285,7 +285,7 @@ export const booksData: Book[] = [
     description: "Integração nativa de Data Factory e Databricks para construir orquestrações de Big Data estáveis e auditáveis em nível comercial.",
     lang: "Português",
     coverEmoji: "🚀",
-    link: "https://www.amazon.com.br/dp/B0CW18R5F5"
+    link: "/go/B0CW18R5F5?src=catalogo&loja=com.br"
   },
   {
     id: "data-mesh-kafka",
@@ -295,7 +295,7 @@ export const booksData: Book[] = [
     description: "Decentralized data architectures paired with Apache Kafka event streams for highly decoupled, domain-driven topologies.",
     lang: "Inglês",
     coverEmoji: "🌐",
-    link: "https://www.amazon.com/dp/B0F7V4YHZQ"
+    link: "/go/B0F7V4YHZQ?src=catalogo"
   },
   {
     id: "data-observability-aws",
@@ -305,7 +305,7 @@ export const booksData: Book[] = [
     description: "How to set up data quality guards, data drift monitoring, and lineage tracking on Athena, Glue, and CloudWatch structures.",
     lang: "Inglês",
     coverEmoji: "👁️",
-    link: "https://www.amazon.com/dp/B0FLC5QBTQ"
+    link: "/go/B0FLC5QBTQ?src=catalogo"
   },
  
   // Automação & Negócios Digitais
@@ -317,7 +317,7 @@ export const booksData: Book[] = [
     description: "Descubra como construir serviços escaláveis e automatizar faturamento unindo n8n, Stripe e APIs inteligentes.",
     lang: "Inglês",
     coverEmoji: "💸",
-    link: "https://www.amazon.com/dp/B0F4XZX5BQ"
+    link: "/go/B0F4XZX5BQ?src=catalogo"
   },
   {
     id: "amazon-seo",
@@ -327,7 +327,7 @@ export const booksData: Book[] = [
     description: "Como estruturar palavras-chave, metadados e indexação para dominar algoritmos do Kindle Direct Publishing (KDP).",
     lang: "Inglês",
     coverEmoji: "📈",
-    link: "https://www.amazon.com/dp/B0F54D1YV3"
+    link: "/go/B0F54D1YV3?src=catalogo"
   },
   {
     id: "personal-assistant-chatgpt",
@@ -337,7 +337,7 @@ export const booksData: Book[] = [
     description: "Projete e configure assistentes autônomos dedicados que otimizam sua rotina acadêmica e de negócios.",
     lang: "Inglês",
     coverEmoji: "🛎️",
-    link: "https://www.amazon.com/dp/B0F6MLW1WX"
+    link: "/go/B0F6MLW1WX?src=catalogo"
   },
   {
     id: "automate-anything-ai-agents",
@@ -347,7 +347,7 @@ export const booksData: Book[] = [
     description: "50 ready-to-adapt AI agent workflows for business growth.",
     lang: "Inglês",
     coverEmoji: "🔁",
-    link: "https://www.amazon.com/dp/B0DYGH9YYR"
+    link: "/go/B0DYGH9YYR?src=catalogo"
   },
   {
     id: "vector-dbs-es",
@@ -357,7 +357,7 @@ export const booksData: Book[] = [
     description: "Un recorrido práctico por Pinecone, Milvus y Qdrant enfocado en la construcción de sistemas de recuperación elásticos (RAG).",
     lang: "Espanhol",
     coverEmoji: "📚",
-    link: "https://www.amazon.com.br/dp/B0GXWLWDZP"
+    link: "/go/B0GXWLWDZP?src=catalogo&loja=com.br"
   },
   {
     id: "image-mastery",
@@ -367,7 +367,7 @@ export const booksData: Book[] = [
     description: "Guia definitivo de geração e controle avançado de imagens sintéticas para diretores de arte e builders de assets digitais.",
     lang: "Inglês",
     coverEmoji: "🎨",
-    link: "https://www.amazon.com/dp/B0F76CGSCM"
+    link: "/go/B0F76CGSCM?src=catalogo"
   },
  
   // Direito, Compliance & Aviação
@@ -379,7 +379,7 @@ export const booksData: Book[] = [
     description: "A regulatory handbook mapping prompt engineering safety guidelines, client privileges, and GDPR/LGPD hazards.",
     lang: "Inglês",
     coverEmoji: "🛡️",
-    link: "https://www.amazon.com/dp/B0FNVHDZ4N"
+    link: "/go/B0FNVHDZ4N?src=catalogo"
   },
   {
     id: "seguranca-publica",
@@ -389,7 +389,7 @@ export const booksData: Book[] = [
     description: "Análise federativa do papel institutional das guardas municipais e as políticas públicas de segurança e prevenção urbana.",
     lang: "Português",
     coverEmoji: "⚖️",
-    link: "https://www.amazon.com/dp/B0D9PZ2GRV"
+    link: "/go/B0D9PZ2GRV?src=catalogo"
   },
   {
     id: "aviacao-brasil",
@@ -399,7 +399,7 @@ export const booksData: Book[] = [
     description: "Uma análise estruturada sobre os gargalos regulatórios, de infraestrutura logística e dependência de tecnologia de transporte e defesa.",
     lang: "Português",
     coverEmoji: "✈️",
-    link: "https://www.amazon.com.br/dp/B0D9Q23HZX"
+    link: "/go/B0D9Q23HZX?src=catalogo&loja=com.br"
   }
 ];
 
