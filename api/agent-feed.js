@@ -5,7 +5,11 @@
 import { generateJwt } from '@coinbase/cdp-sdk/auth';
 const CDP_HOST = 'api.cdp.coinbase.com';
 const CDP_BASE = `https://${CDP_HOST}/platform/v2/x402`;
-const CDP_ON = Boolean(process.env.CDP_API_KEY_ID && process.env.CDP_API_KEY_SECRET);
+// Accept the names Coinbase has used over time (CDP_API_KEY_ID/SECRET, CDP_API_KEY_NAME/PRIVATE_KEY, COINBASE_*).
+const pick = (...names) => { for (const n of names) if (process.env[n]) return process.env[n]; return ''; };
+const CDP_ID = pick('CDP_API_KEY_ID','CDP_API_KEY_NAME','COINBASE_API_KEY_ID','COINBASE_API_KEY_NAME','CDP_KEY_ID','CDP_API_KEY');
+const CDP_SECRET = pick('CDP_API_KEY_SECRET','CDP_API_KEY_PRIVATE_KEY','COINBASE_API_KEY_SECRET','COINBASE_API_PRIVATE_KEY','CDP_KEY_SECRET','CDP_PRIVATE_KEY','CDP_SECRET');
+const CDP_ON = Boolean(CDP_ID && CDP_SECRET);
 const PAY_TO = process.env.X402_PAY_TO || '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7';
 const USDC_BASE = '0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913';
 const AMOUNT = process.env.X402_AMOUNT_ATOMIC || '5000';
@@ -14,7 +18,7 @@ const FACILITATORS = [...(CDP_ON ? [CDP_BASE] : []), ...(process.env.X402_FACILI
 async function headersFor(base, path) {
   const h = {'content-type':'application/json'};
   if (base === CDP_BASE) {
-    const jwt = await generateJwt({ apiKeyId: process.env.CDP_API_KEY_ID, apiKeySecret: process.env.CDP_API_KEY_SECRET.replace(/\\n/g, '\n'), requestMethod: 'POST', requestHost: CDP_HOST, requestPath: `/platform/v2/x402${path}`, expiresIn: 120 });
+    const jwt = await generateJwt({ apiKeyId: CDP_ID, apiKeySecret: CDP_SECRET.replace(/\\n/g, '\n'), requestMethod: 'POST', requestHost: CDP_HOST, requestPath: `/platform/v2/x402${path}`, expiresIn: 120 });
     h.authorization = `Bearer ${jwt}`;
   }
   return h;
@@ -42,12 +46,14 @@ async function health(res){
   let cdpAuthOk = null;
   if (CDP_ON) {
     try {
-      const jwt = await generateJwt({ apiKeyId: process.env.CDP_API_KEY_ID, apiKeySecret: process.env.CDP_API_KEY_SECRET.replace(/\\n/g, '\n'), requestMethod: 'GET', requestHost: CDP_HOST, requestPath: '/platform/v2/x402/supported', expiresIn: 120 });
+      const jwt = await generateJwt({ apiKeyId: CDP_ID, apiKeySecret: CDP_SECRET.replace(/\\n/g, '\n'), requestMethod: 'GET', requestHost: CDP_HOST, requestPath: '/platform/v2/x402/supported', expiresIn: 120 });
       const r = await fetch(`${CDP_BASE}/supported`, { headers: { authorization: `Bearer ${jwt}` } });
       cdpAuthOk = r.ok;
     } catch { cdpAuthOk = false; }
   }
-  res.status(200).json({ service:'agent-feed', payTo:PAY_TO, facilitators:FACILITATORS.map(u=>new URL(u).host), cdpConfigured:CDP_ON, cdpAuthOk });
+  // Names only (never values) of env vars that look like Coinbase/x402 settings, to diagnose naming mistakes.
+  const envNames = Object.keys(process.env).filter(k => /CDP|COINBASE|X402/i.test(k)).sort();
+  res.status(200).json({ service:'agent-feed', payTo:PAY_TO, facilitators:FACILITATORS.map(u=>new URL(u).host), cdpConfigured:CDP_ON, cdpAuthOk, envNames, vercelEnv: process.env.VERCEL_ENV || null });
 }
 export default async function handler(req,res){
   if (String(req.url||'').includes('health=1')) return health(res);
