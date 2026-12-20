@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "x402Version": 2,
+  "name": "Agent Signal Feed",
+  "tagline": "Daily cross-signal data for AI agents, pay per call",
+  "description": "Daily cross-signal data feed for AI agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages, arXiv agent papers, Hugging Face momentum, Trend Radar forecasts for 180+ topics. US$0.005 per call in USDC on Base via x402, no API key, no signup.",
+  "baseUrl": "https://leandrocaladoferreira.com",
+  "base_url": "https://leandrocaladoferreira.com",
+  "network": "eip155:8453",
+  "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+  "payments": {"x402": {"network": "eip155:8453", "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7", "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"}},
+  "openapi": "https://leandrocaladoferreira.com/openapi.json",
+  "openapiUrl": "https://leandrocaladoferreira.com/openapi.json",
+  "tools": [
+    {"name": "agent-feed", "method": "GET", "path": "/api/agent-feed", "url": "https://leandrocaladoferreira.com/api/agent-feed", "description": "Daily cross-signal data feed for AI agents: CISA KEV, OSV advisories for agent packages (langchain, transformers, mcp), arXiv agent papers, Hugging Face momentum and Trend Radar attention forecasts for 180+ topics. JSON, updated daily. US$0.005 per call in USDC on Base via x402. Free sample at https://leandrocaladoferreira.com/licensing/sample.json", "price": "0.005", "priceUsdc": "0.005", "currency": "USDC", "paid": true},
+    {"name": "attention-forecast", "method": "GET", "path": "/api/attention-forecast", "url": "https://leandrocaladoferreira.com/api/attention-forecast", "description": "Daily 28-day public-attention forecast for one topic: Wikipedia pageviews history, TimesFM forecast with 10-90% band, expected change and rising/falling signal, public backtest error. US$0.01 per call in USDC on Base via x402. Free topic list at ?list=1. Attention, not price; not financial advice.", "price": "0.01", "priceUsdc": "0.01", "currency": "USDC", "paid": true}
+  ],
+  "endpoints": [
+    {"name": "agent-feed", "method": "GET", "path": "/api/agent-feed", "url": "https://leandrocaladoferreira.com/api/agent-feed", "description": "Daily cross-signal data feed for AI agents: CISA KEV, OSV, arXiv, Hugging Face momentum, Trend Radar forecasts for 180+ topics. US$0.005 per call in USDC on Base via x402.", "price": "0.005", "priceUsdc": "0.005", "currency": "USDC"},
+    {"name": "attention-forecast", "method": "GET", "path": "/api/attention-forecast", "url": "https://leandrocaladoferreira.com/api/attention-forecast", "description": "28-day public-attention forecast per topic with TimesFM band and backtest error. US$0.01 per call in USDC on Base via x402.", "price": "0.01", "priceUsdc": "0.01", "currency": "USDC"}
+  ]
+}
