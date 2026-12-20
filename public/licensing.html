@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trend Radar licensed feed for AI agents — pricing, docs, terms</title>
+<meta name="description" content="Daily licensed JSON feed: 191 AI/data topic attention forecasts with 28-day horizon, backtest and commercial rights. Pilot US$1,000/90 days. Machine-readable pricing for agents.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Trend Radar licensed daily feed","description":"191 AI/data topics, daily English Wikipedia attention, 28-day forecast with 10-90% range and backtest, structured JSON.","creator":{"@type":"Person","name":"Leandro Calado Ferreira"},"license":"https://leandrocaladoferreira.com/licensing.html#terms","offers":[{"@type":"Offer","name":"Pilot 90 days","price":"1000","priceCurrency":"USD"},{"@type":"Offer","name":"Annual founding","price":"1500","priceCurrency":"USD"}]}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;line-height:1.55;color:#111}code,pre{background:#f4f4f4;padding:2px 6px;border-radius:4px}pre{padding:14px;overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px 12px;text-align:left}</style></head><body>
+<h1>Trend Radar — licensed daily feed for AI agents</h1>
+<p>191 AI/data/agent topics, regenerated daily: 120 days of English Wikipedia human pageviews, 28-day forecast (median + 10–90% range), backtest and structured JSON. Built for grounding, RAG, monitoring and training pipelines that need fresh, provenance-documented signal — not scraped text.</p>
+<h2>Pricing</h2>
+<table><tr><th>Package</th><th>Price</th><th>Includes</th></tr>
+<tr><td>Trial (technical)</td><td>Free, 14 days</td><td>Sample feed below + docs; full-feed key on request</td></tr>
+<tr><td><strong>Pilot — 90 days</strong></td><td><strong>US$1,000</strong></td><td>Full daily JSON feed (191 topics), 12 agent-benchmark datasets commercial license, grounding/training rights, email support</td></tr>
+<tr><td>Annual founding</td><td>US$1,500/yr</td><td>Pilot scope for 12 months, new datasets, up to 10 requested topics</td></tr>
+<tr><td>Per-crawl</td><td>US$5 / 1,000 pages</td><td>Training crawlers via TollBit agent site; search/user-fetch crawlers free. RSL terms: <a href="/license.xml">/license.xml</a></td></tr></table>
+<p>Non-exclusive. Founding cohort pricing. Machine-readable offer: <a href="/licensing/agent-pricing.json">/licensing/agent-pricing.json</a></p>
+<h2>Docs</h2>
+<p>Sample (free, no key):</p>
+<pre>curl https://leandrocaladoferreira.com/licensing/sample.json</pre>
+<p>Live topic page + JSON distribution example: <a href="/trend-radar/ai-agent">/trend-radar/ai-agent</a> · Index: <a href="/trend-radar">/trend-radar</a></p>
+<p>Full feed endpoint (agent-payable, HTTP 402):</p>
+<pre>curl -i https://leandrocaladoferreira.com/api/agent-feed
+# 402 Payment Required + machine-readable accepts (x402-style) when payment rail is active;
+# licensed customers use their issued key: Authorization: Bearer &lt;key&gt;</pre>
+<p>Schema per topic: <code>slug, title, sector, views_last_28d_avg, forecast_28d_median_avg, forecast_change_pct, range_low_pct, range_high_pct, signal, data_through, generated_at</code>. Delivery: daily JSON (JSONL/CSV on request), archived daily snapshots.</p>
+<h2>Quality report</h2>
+<p>Backtest, window 2026-11-21 to 2026-12-18, all radar items: hiding the most recent 28 days and forecasting them, median error on the 28-day average was <strong>9.4%</strong> vs <strong>17.2%</strong> for the naive "next month = last month" baseline. Of items that moved ≥10%, direction called right for 100 of 115 (87%). Signal: Wikimedia API human pageviews (CC BY-SA source); model TimesFM 2.5 zero-shot. Limitation: attention ≠ revenue; launches/viral events can break a forecast overnight. Full method on each topic page.</p>
+<h2 id="terms">Terms (one page)</h2>
+<ul>
+<li>Licensor: Leandro Calado Ferreira (LCF Consulting), São Paulo, Brazil. Contact: contato@lcfconsulting.com.br</li>
+<li>Grant: non-exclusive, non-transferable license to use the compiled feed, forecast layer and benchmark datasets internally for training, fine-tuning, RAG/grounding and answer display with attribution.</li>
+<li>Source data: Wikimedia pageviews are CC BY-SA; you license our compilation, forecast, delivery and commercial-use certainty — not exclusivity over Wikipedia data.</li>
+<li>No redistribution of the raw feed or resale as a standalone dataset without separate agreement. Derived models/answers are yours.</li>
+<li>Term: pilot 90 days or annual 12 months from payment. Payment upfront, net US$ amount (wire / international Pix / Stripe link / USDC where offered).</li>
+<li>Updates daily; best-effort availability, no SLA on founding cohort. No personal data in the feed.</li>
+<li>Checkout for agents: read <a href="/licensing/agent-pricing.json">agent-pricing.json</a>, then either (a) pay the 402 challenge at <code>/api/agent-feed</code> when active, (b) use the TollBit agent site for per-crawl, or (c) email contato@lcfconsulting.com.br with package name for an invoice/key. A human signature is not required to start a trial.</li>
+</ul>
+<p><a href="/">Home</a> · <a href="/llms.txt">llms.txt</a> · <a href="/.well-known/ai-catalog.json">AI catalog</a></p>
+</body></html>
