@@ -973,97 +973,50 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
   };
 
   const renderConsultingHub = () => {
+    // /consulting is kept only as a legacy URL: it now points to passive
+    // products (books, free pocketbooks, data licensing). No consulting,
+    // mentoring or custom projects are offered.
     return (
       <article className="max-w-4xl mx-auto px-6 py-12">
-        {renderBreadcrumbs(language === "pt" ? "Consultoria Estratégica" : "Consulting Advisory")}
-
-        <script type="application/ld+json">
-          {`
-            {
-              "@context": "https://schema.org",
-              "@graph": [
-                {
-                  "@type": "WebPage",
-                  "@id": "https://leandrocaladoferreira.com/consulting",
-                  "url": "https://leandrocaladoferreira.com/consulting",
-                  "name": "LCF Consulting - Data and AI Architectural Advisory",
-                  "description": "Custom high-level design of secure data lakes, automated enterprise cognitive workflows, and LGPD algorithmic safety audits.",
-                  "isPartOf": { "@type": "WebSite", "url": "https://leandrocaladoferreira.com" }
-                }
-              ]
-            }
-          `}
-        </script>
-
+        {renderBreadcrumbs(language === "pt" ? "Livros & Licenciamento" : "Books & Licensing")}
         {renderTitle(
-          language === "pt" ? "Consultoria Estratégica & Desenho Arquitetural" : "LCF Consulting — Architectural & Safety Advisory",
+          language === "pt" ? "Produtos, não projetos" : "Products, not projects",
           language === "pt"
-            ? "Ajudando corporações em sua transição analítica e cognitiva. Estruturamos desenhos executivos de Data Lakes, esteiras de ingestão distribuida na nuvem e orquestrações seguras com agentes de IA, sob o rigor da LGPD."
-            : "Providing clean tech and regulatory advice for global companies. We engineer resilient distributed pipelines on AWS or Azure, design structured model pipelines, and audit system compliance."
+            ? "Livros técnicos, pocketbooks gratuitos e feeds de dados licenciados para agentes. Consultoria e mentoria não são oferecidas."
+            : "Technical books, free pocketbooks and licensed data feeds for agents. Consulting and mentoring are not offered."
         )}
-
         <section className={`p-8 border rounded-sm mb-12 ${cardBgClass}`}>
-          <h2 
-            className="text-xl font-light italic mb-4 text-[#F27D26]"
-            style={{ fontFamily: "'Georgia', serif" }}
-          >
-            {language === "pt" ? "Nossas Vertentes de Atuação" : "Selected Consulting Areas"}
-          </h2>
           <div className="space-y-6 text-xs leading-relaxed">
-            <div className="border-b border-gray-500/5 pb-4 last:border-0 last:pb-0">
+            <div className="border-b border-gray-500/5 pb-4">
               <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                01 / {language === "pt" ? "DESENHO ARQUITETURAL PARA DATA LAKES E ETL" : "DISTRIBUTED BIG DATA LAKE ARCHITECTURES"}
+                01 / {language === "pt" ? "AMOSTRA GRÁTIS" : "FREE SAMPLE"}
               </h3>
               <p className={textMutedClass}>
-                {language === "pt"
-                  ? "Saneamento de gargalos de alto custo em Databricks e AWS Glue. Modelagem de topologias Bronze/Silver/Gold sólidas, compressões Parquet otimizadas e esteiras seguras."
-                  : "Diagnosing processing bottlenecks on Databricks clusters. Formulating standardized ingestion layers (Medallion pattern) and database indexing routines with SQL."}
+                <a href="/books/contain-the-agent-sample" className="underline hover:text-[#F27D26]">Contain the Agent</a>
+                {language === "pt" ? " — leia o Capítulo 1 grátis e pegue o livro completo na Amazon." : " — read Chapter 1 free, then get the full book on Amazon."}
               </p>
             </div>
-            <div className="border-b border-gray-500/5 pb-4 last:border-0 last:pb-0">
+            <div className="border-b border-gray-500/5 pb-4">
               <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                02 / {language === "pt" ? "DEFESA ATIVA DE SISTEMAS COGNITIVOS ENERGETICOS" : "AGENTIC AI RISK & COMPLIANCE EVALUATIONS"}
+                02 / {language === "pt" ? "LIVROS & POCKETBOOKS" : "BOOKS & POCKETBOOKS"}
               </h3>
               <p className={textMutedClass}>
-                {language === "pt"
-                  ? "Auditorias completas em roteamento de Modelos Linguísticos Corporativos (RAG) contra ataques de Injeção de Prompt e testes de vazamento involuntário de dados confidenciais."
-                  : "Comprehensive security profiling of LLM context boundaries. Evaluating localized RAG pipelines against dangerous automated injections and certifying safety guidelines."}
+                <a href="/books" className="underline hover:text-[#F27D26]">{language === "pt" ? "Catálogo de livros e pocketbooks gratuitos" : "Books catalog and free pocketbooks"}</a>
+                {language === "pt" ? " sobre engenharia de dados, MCP e agentes de IA." : " on data engineering, MCP and AI agents."}
               </p>
             </div>
             <div>
               <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                03 / {language === "pt" ? "LEGALTECH E COMPLIANCE ALGORÍTMICO" : "COMPREHENSIVE SYSTEMS LGPD AUDITS"}
+                03 / {language === "pt" ? "LICENCIAMENTO DE DADOS" : "DATA LICENSING"}
               </h3>
               <p className={textMutedClass}>
-                {language === "pt"
-                  ? "Análise formal de processos automatizados contra vieses discriminatórios em pipelines de recrutamento automatizados, checagem automatizada de cookies e auditoria geral LGPD."
-                  : "Checking algorithmic decision models for compliance and auditing structural user consent configurations under strict European block rules."}
+                <a href="/licensing.html" className="underline hover:text-[#F27D26]">Trend Radar</a>
+                {language === "pt" ? " — feed diário licenciado e datasets para treino, RAG e grounding de agentes." : " — licensed daily feed and datasets for agent training, RAG and grounding."}
               </p>
             </div>
           </div>
         </section>
-
         {renderStructuredLinksSection()}
-        
-        <section className={`p-8 border rounded-sm text-center ${cardBgClass}`}>
-          <h2 
-            className="text-lg font-light italic mb-2 text-[#F27D26]"
-            style={{ fontFamily: "'Georgia', serif" }}
-          >
-            {language === "pt" ? "Agende um Diagnóstico Inicial" : "Request a Preliminary Assessment"}
-          </h2>
-          <p className={`text-xs ${textMutedClass} mb-6 max-w-xl mx-auto`}>
-            {language === "pt"
-              ? "Entre em contato diretamente para debatermos os desafios específicos da sua infraestrutura de dados ou planos de implantação de IA autônoma."
-              : "Let's explore custom technical architectures or regulatory requirements tailored exactly for your enterprise requirements."}
-          </p>
-          <a
-            href="mailto:leandrocalado.api@gmail.com"
-            className="px-6 py-3 bg-[#F27D26] text-white hover:bg-[#d66513] transition-all text-xs font-mono uppercase tracking-widest inline-block"
-          >
-            {language === "pt" ? "Falar com Leandro por E-mail" : "Contact Leandro via E-mail"}
-          </a>
-        </section>
       </article>
     );
   };
@@ -1077,7 +1030,7 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
       { path: "/data-engineering", name: language === "pt" ? "Pilar: Engenharia de Dados" : "Pillar: Data Engineering", desc: language === "pt" ? "Computação Spark paralela distribuída, pipelines AWS Glue e Azure lakes." : "Distributed Spark environments, AWS Glue pipelines, Azure Databricks.", icon: <Database className="w-5 h-5" /> },
       { path: "/ai-agents", name: language === "pt" ? "Pilar: Agentes de IA" : "Pillar: AI Agents", desc: language === "pt" ? "Sistemas auto-orquestrados, APIs estruturadas e protocolo MCP." : "Autonomous agents, Pydantic AI systems, and MCP connections.", icon: <Cpu className="w-5 h-5" /> },
       { path: "/automation", name: language === "pt" ? "Pilar: Automação Inteligente" : "Pillar: n8n Automation", desc: language === "pt" ? "Criação de fluxos complexos, integração analítica de webhooks em n8n." : "Recursive n8n enterprise workflows, visual rules, and webhooks.", icon: <Zap className="w-5 h-5" /> },
-      { path: "/consulting", name: language === "pt" ? "Serviços & Consultoria" : "LCF Consulting Services", desc: language === "pt" ? "Trabalhe conosco na modelagem de soluções de segurança e lagos de dados." : "Consulting engagements for pipeline tuning and LLM compliance.", icon: <Briefcase className="w-5 h-5" /> }
+      { path: "/consulting", name: language === "pt" ? "Livros & Licenciamento" : "Books & Licensing", desc: language === "pt" ? "Livros, pocketbooks gratuitos e licenciamento de dados para agentes." : "Books, free pocketbooks and licensed data feeds for agents.", icon: <Briefcase className="w-5 h-5" /> }
     ];
 
     const graphConnections = [

@@ -72,11 +72,11 @@ export default function App() {
                        language === "it" ? "Tutti i diritti riservati." :
                        "無断転載を禁じます。";
 
-  const consultingLabel = language === "pt" ? "Consultoria" :
-                          language === "es" ? "Consultoría" :
-                          language === "fr" ? "Conseil" :
-                          language === "it" ? "Consulenza" :
-                          language === "ja" ? "コンサルティング" : "Consulting";
+  const licensingLabel = language === "pt" ? "Licenciamento" :
+                          language === "es" ? "Licencias" :
+                          language === "fr" ? "Licences" :
+                          language === "it" ? "Licenze" :
+                          language === "ja" ? "ライセンス" : "Licensing";
 
   const startHereLabel = language === "pt" ? "Comece Por Aqui" :
                          language === "es" ? "Empieza Aquí" :
@@ -180,12 +180,12 @@ export default function App() {
               >
                 {navTranslations.articles}
               </button>
-              <button 
-                onClick={() => navigate("/consulting")} 
+              <a
+                href="/licensing.html"
                 className="hover:text-[#F27D26] transition-colors cursor-pointer focus:outline-none"
               >
-                {consultingLabel}
-              </button>
+                {licensingLabel}
+              </a>
               <button 
                 onClick={() => navigate("/start-here")} 
                 className="hover:text-[#F27D26] transition-colors cursor-pointer focus:outline-none"
