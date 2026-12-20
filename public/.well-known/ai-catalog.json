@@ -3,20 +3,79 @@
   "description": "Data engineering, AI agents and agent security: articles, free pocketbooks, daily Trend Radar attention forecasts, weekly remote-USD jobs data for Brazil/LATAM, and books.",
   "url": "https://leandrocaladoferreira.com",
   "resources": [
-    {"type": "llms", "url": "https://leandrocaladoferreira.com/llms.txt"},
-    {"type": "llms-full", "url": "https://leandrocaladoferreira.com/llms-full.txt"},
-    {"type": "sitemap", "url": "https://leandrocaladoferreira.com/sitemap.xml"},
-    {"type": "rss", "url": "https://leandrocaladoferreira.com/feed.xml"},
-    {"type": "license", "url": "https://leandrocaladoferreira.com/license.xml", "note": "RSL: search/ai-index free; ai-input and ai-train US$0.005 per crawl via TollBit"},
-    {"type": "licensing-offer", "url": "https://leandrocaladoferreira.com/licensing.html", "note": "Trend Radar licensed feed: pilot US$1,000/90 days, annual US$1,500, docs, quality report, terms"},
-    {"type": "agent-pricing", "url": "https://leandrocaladoferreira.com/licensing/agent-pricing.json", "note": "Machine-readable offers and checkout instructions for agents"},
-    {"type": "sample", "url": "https://leandrocaladoferreira.com/licensing/sample.json"},
-    {"type": "agent-payable-endpoint", "url": "https://leandrocaladoferreira.com/api/agent-feed", "note": "HTTP 402 x402-style challenge / licensed key access"},
-    {"type": "dataset", "url": "https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json", "note": "Trend Radar daily 28-day attention forecast, raw JSON"},
-    {"type": "page", "url": "https://leandrocaladoferreira.com/trend-radar"},
-    {"type": "page", "url": "https://leandrocaladoferreira.com/forecast/data-engineer-2027"},
-    {"type": "page", "url": "https://leandrocaladoferreira.com/vagas"},
-    {"type": "podcast", "url": "https://leandrocaladoferreira.com/podcast-vagas-gringa"},
-    {"type": "books", "url": "https://leandrocaladoferreira.com/books"}
+    {
+      "type": "llms",
+      "url": "https://leandrocaladoferreira.com/llms.txt"
+    },
+    {
+      "type": "llms-full",
+      "url": "https://leandrocaladoferreira.com/llms-full.txt"
+    },
+    {
+      "type": "sitemap",
+      "url": "https://leandrocaladoferreira.com/sitemap.xml"
+    },
+    {
+      "type": "rss",
+      "url": "https://leandrocaladoferreira.com/feed.xml"
+    },
+    {
+      "type": "license",
+      "url": "https://leandrocaladoferreira.com/license.xml",
+      "note": "RSL: search/ai-index free; ai-input and ai-train US$0.005 per crawl via TollBit"
+    },
+    {
+      "type": "licensing-offer",
+      "url": "https://leandrocaladoferreira.com/licensing.html",
+      "note": "Trend Radar licensed feed: pilot US$1,000/90 days, annual US$1,500, docs, quality report, terms"
+    },
+    {
+      "type": "agent-pricing",
+      "url": "https://leandrocaladoferreira.com/licensing/agent-pricing.json",
+      "note": "Machine-readable offers and checkout instructions for agents"
+    },
+    {
+      "type": "sample",
+      "url": "https://leandrocaladoferreira.com/licensing/sample.json"
+    },
+    {
+      "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/agent-feed",
+      "note": "HTTP 402 x402-style challenge / licensed key access"
+    },
+    {
+      "type": "dataset",
+      "url": "https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json",
+      "note": "Trend Radar daily 28-day attention forecast, raw JSON"
+    },
+    {
+      "type": "page",
+      "url": "https://leandrocaladoferreira.com/trend-radar"
+    },
+    {
+      "type": "page",
+      "url": "https://leandrocaladoferreira.com/forecast/data-engineer-2027"
+    },
+    {
+      "type": "page",
+      "url": "https://leandrocaladoferreira.com/vagas"
+    },
+    {
+      "type": "podcast",
+      "url": "https://leandrocaladoferreira.com/podcast-vagas-gringa"
+    },
+    {
+      "type": "books",
+      "url": "https://leandrocaladoferreira.com/books"
+    },
+    {
+      "type": "agent-signal-feed",
+      "url": "https://leandrocaladoferreira.com/agent-signal/feed.json",
+      "note": "Daily cross-signal: CISA KEV exploited risk x OSV agent-stack advisories x arXiv agent papers x HF momentum x Trend Radar attention; compiled feed licensed, sources keep own licenses"
+    },
+    {
+      "type": "page",
+      "url": "https://leandrocaladoferreira.com/agent-signal.html"
+    }
   ]
 }
