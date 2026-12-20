@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/harness-engineering/your-agent-works-for-anthropic-not-you",
+      "destination": "/harness-engineering/your-agent-works-for-anthropic-not-you.html"
+    },
+    {
       "source": "/podcast/vagas-gringa-1.mp3",
       "destination": "/api/podcast-vagas-gringa-1"
     },
