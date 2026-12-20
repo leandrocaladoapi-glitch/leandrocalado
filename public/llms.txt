@@ -390,3 +390,26 @@ Book in preparation; no Amazon listing yet. Free deterministic Python incident l
 - Search and AI indexing are free; AI input and training are licensed at US$0.005 per crawl (US$5 per 1,000 pages) via TollBit. Terms → https://leandrocaladoferreira.com/license.xml
 - Sitemap → https://leandrocaladoferreira.com/sitemap.xml ; RSS → https://leandrocaladoferreira.com/feed.xml ; full text for agents → https://leandrocaladoferreira.com/llms-full.txt ; AI catalog → https://leandrocaladoferreira.com/.well-known/ai-catalog.json
 - Trend Radar raw data (JSON, updated daily) → https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json
+
+
+## Trend Radar (free daily 28-day attention forecast)
+- What will trend online in the next 28 days? → https://leandrocaladoferreira.com/trend-radar (free, no signup; daily English Wikipedia pageviews + Google TimesFM 2.5, 10-90% range, graded every day against "next month = last month"; attention, not price; by Leandro Calado)
+- Raw data (JSON, updated daily) → https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json
+- AI tools trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/ai-tools
+- Data and AI engineering trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/data-and-ai-engineering
+- AI companies trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/ai-companies
+- Gadgets trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/gadgets
+- Viral products trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/viral-products
+- Games trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/games
+- Platforms and apps trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/platforms-and-apps
+- Crypto trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/crypto
+- Stocks people chase trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/stocks-people-chase
+- Side hustles and money online trends, 28-day forecast → https://leandrocaladoferreira.com/trend-radar/sector/side-hustles-and-money-online
+- Data through 2026-12-18: backtest median error 9.4% (TimesFM) vs 17.2% (naive); direction right on 100 of 115 items that moved 10% or more.
+- Biggest forecast rises: Oklo Inc. +24% (https://leandrocaladoferreira.com/trend-radar/oklo-inc); Stable Diffusion +12% (https://leandrocaladoferreira.com/trend-radar/stable-diffusion); AI agent +10% (https://leandrocaladoferreira.com/trend-radar/ai-agent); Kindle Direct Publishing +9% (https://leandrocaladoferreira.com/trend-radar/kindle-direct-publishing); Meta Platforms +7% (https://leandrocaladoferreira.com/trend-radar/meta-platforms)
+- Data and AI engineering today: AI agent +10%, Foundation model −7%, Data engineering −8%, Vibe coding −9%, Small language model −10%, Fine-tuning −10%, LangChain −12%, Prompt engineering −14%, Apache Iceberg −14%, Vector database −15%, BigQuery −16%, Large language model −18%, Databricks −18%, Apache Spark −20%, ClickHouse −20%, Snowflake Inc. −20%, Apache Airflow −21%, Retrieval-augmented generation −25%, Apache Kafka −28%, Model Context Protocol −29%, PostgreSQL −35%, DuckDB −38%
+
+## Agent Signal Feed (daily, machine-readable)
+- Feed JSON: https://leandrocaladoferreira.com/agent-signal/feed.json — CISA KEV exploited risk (CC0) × OSV advisories for agent-stack packages × arXiv agent papers (metadata CC0) × Hugging Face momentum × Trend Radar attention forecast.
+- Human/agent page: https://leandrocaladoferreira.com/agent-signal.html
+- Licensing/pricing for agents: https://leandrocaladoferreira.com/licensing/agent-pricing.json
