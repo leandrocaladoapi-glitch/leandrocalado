@@ -76,6 +76,11 @@
     {
       "type": "page",
       "url": "https://leandrocaladoferreira.com/agent-signal.html"
+    },
+    {
+      "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/attention-forecast",
+      "note": "x402: US$0.01 per topic forecast in USDC on Base; free topic list at ?list=1"
     }
   ]
 }
