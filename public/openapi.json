@@ -1,121 +1,198 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "Agent Signal Feed",
-    "version": "1.0.0",
-    "description": "Daily cross-signal data feed for AI agents: CISA KEV, OSV advisories for agent packages, arXiv agent papers, Hugging Face momentum, Trend Radar forecasts for 180+ topics. Paid per call via x402 (USDC on Base).",
-    "contact": {
-      "name": "Leandro Calado Ferreira",
-      "email": "contato@lcfconsulting.com.br",
-      "url": "https://leandrocaladoferreira.com/licensing.html"
-    },
-    "x-logo": {
-      "url": "https://leandrocaladoferreira.com/favicon.svg",
-      "altText": "Agent Signal Feed"
-    },
-    "x-guidance": "Use GET /api/agent-feed to buy the daily Agent Signal feed for US$0.005 per call in USDC on Base via x402. No query parameters or request body are required. Call without payment first to receive the 402 challenge, then retry with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. Free sample: https://leandrocaladoferreira.com/licensing/sample.json. Pricing and rights: https://leandrocaladoferreira.com/licensing/agent-pricing.json."
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Agent Signal Feed",
+  "version": "1.0.0",
+  "description": "Daily cross-signal data feed for AI agents: CISA KEV, OSV advisories for agent packages, arXiv agent papers, Hugging Face momentum, Trend Radar forecasts for 180+ topics. Paid per call via x402 (USDC on Base).",
+  "contact": {
+   "name": "Leandro Calado Ferreira",
+   "email": "contato@lcfconsulting.com.br",
+   "url": "https://leandrocaladoferreira.com/licensing.html"
   },
-  "servers": [
-    {
-      "url": "https://leandrocaladoferreira.com"
-    }
-  ],
-  "paths": {
-    "/api/agent-feed": {
-      "get": {
-        "operationId": "getAgentFeed",
-        "summary": "Daily agent cross-signal feed (JSON)",
-        "description": "Returns the paid daily feed after x402 settlement. No input parameters are required; payment is carried in the PAYMENT-SIGNATURE header.",
-        "tags": [
-          "data",
-          "security",
-          "ai-agents"
-        ],
-        "parameters": [
-          {
-            "name": "PAYMENT-SIGNATURE",
-            "in": "header",
-            "required": false,
-            "description": "Base64-encoded x402 v2 payment payload. Omit on first call to receive the 402 challenge.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {},
-                "description": "No request body fields are required or used."
-              }
-            }
-          }
-        },
-        "x-payment-info": {
-          "price": {
-            "mode": "fixed",
-            "currency": "USD",
-            "amount": "0.005"
-          },
-          "protocols": [
-            {
-              "x402": {}
-            }
-          ],
-          "asset": "0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913",
-          "network": "eip155:8453",
-          "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
-        },
-        "responses": {
-          "200": {
-            "description": "Paid feed payload (JSON)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "paid": {
-                      "type": "boolean"
-                    },
-                    "settlement": {
-                      "type": [
-                        "object",
-                        "null"
-                      ]
-                    },
-                    "feed": {
-                      "type": [
-                        "object",
-                        "null"
-                      ]
-                    },
-                    "sample": {
-                      "type": "string"
-                    },
-                    "docs": {
-                      "type": "string"
-                    },
-                    "rights": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "paid",
-                    "feed"
-                  ]
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "Payment Required"
-          }
-        }
-      }
-    }
+  "x-logo": {
+   "url": "https://leandrocaladoferreira.com/favicon.svg",
+   "altText": "Agent Signal Feed"
+  },
+  "x-guidance": "Use GET /api/agent-feed to buy the daily Agent Signal feed for US$0.005 per call in USDC on Base via x402. No query parameters or request body are required. Call without payment first to receive the 402 challenge, then retry with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. Free sample: https://leandrocaladoferreira.com/licensing/sample.json. Pricing and rights: https://leandrocaladoferreira.com/licensing/agent-pricing.json."
+ },
+ "servers": [
+  {
+   "url": "https://leandrocaladoferreira.com"
   }
+ ],
+ "paths": {
+  "/api/agent-feed": {
+   "get": {
+    "operationId": "getAgentFeed",
+    "summary": "Daily agent cross-signal feed (JSON)",
+    "description": "Returns the paid daily feed after x402 settlement. No input parameters are required; payment is carried in the PAYMENT-SIGNATURE header.",
+    "tags": [
+     "data",
+     "security",
+     "ai-agents"
+    ],
+    "parameters": [
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "description": "Base64-encoded x402 v2 payment payload. Omit on first call to receive the 402 challenge.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "description": "No request body fields are required or used."
+       }
+      }
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.005"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "responses": {
+     "200": {
+      "description": "Paid feed payload (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "settlement": {
+           "type": [
+            "object",
+            "null"
+           ]
+          },
+          "feed": {
+           "type": [
+            "object",
+            "null"
+           ]
+          },
+          "sample": {
+           "type": "string"
+          },
+          "docs": {
+           "type": "string"
+          },
+          "rights": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "paid",
+          "feed"
+         ]
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Payment Required"
+     }
+    }
+   }
+  },
+  "/api/attention-forecast": {
+   "get": {
+    "operationId": "getAttentionForecast",
+    "summary": "28-day public-attention forecast for one topic (JSON)",
+    "description": "Pay per call with x402 (USDC on Base). Call ?list=1 first (free) to get topic slugs. Attention, not price; not financial advice.",
+    "tags": [
+     "data",
+     "forecast",
+     "trends"
+    ],
+    "parameters": [
+     {
+      "name": "item",
+      "in": "query",
+      "required": false,
+      "description": "Topic slug from ?list=1, e.g. chatgpt",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "list",
+      "in": "query",
+      "required": false,
+      "description": "Set to 1 for the free list of topic slugs",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "1"
+       ]
+      }
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "description": "Base64-encoded x402 v2 payment payload. Omit on first call to receive the 402 challenge.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.01"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "responses": {
+     "200": {
+      "description": "Forecast for the topic (paid) or the free topic list",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Payment required (x402 v2 terms in body and PAYMENT-REQUIRED header)"
+     },
+     "404": {
+      "description": "Unknown topic; nothing charged"
+     }
+    }
+   }
+  }
+ }
 }

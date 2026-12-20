@@ -413,3 +413,8 @@ Book in preparation; no Amazon listing yet. Free deterministic Python incident l
 - Feed JSON: https://leandrocaladoferreira.com/agent-signal/feed.json — CISA KEV exploited risk (CC0) × OSV advisories for agent-stack packages × arXiv agent papers (metadata CC0) × Hugging Face momentum × Trend Radar attention forecast.
 - Human/agent page: https://leandrocaladoferreira.com/agent-signal.html
 - Licensing/pricing for agents: https://leandrocaladoferreira.com/licensing/agent-pricing.json
+
+## Paid agent APIs (x402, USDC on Base, no account or API key)
+- Attention Forecast API: https://leandrocaladoferreira.com/api/attention-forecast?item=<slug> — 28-day public-attention forecast (Wikipedia pageviews, TimesFM 2.5, 10-90% band, backtest error) for 179 topics: AI tools, data tools, coins, stocks, apps, games. US$0.01 per call. Free topic list: https://leandrocaladoferreira.com/api/attention-forecast?list=1. Attention, not price; not financial advice.
+- Agent Signal Feed API: https://leandrocaladoferreira.com/api/agent-feed — US$0.005 per call.
+- Machine-readable terms: https://leandrocaladoferreira.com/.well-known/x402 and https://leandrocaladoferreira.com/openapi.json
