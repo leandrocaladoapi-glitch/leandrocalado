@@ -48,6 +48,8 @@ function resolve(rota) {
   if (limpa === '/') return existe('index.html');
   const rel = limpa.slice(1);
   if (existe(rel) || existe(`${rel}/index.html`)) return true;
+  // Função serverless direta da Vercel: /api/x é servido por api/x.js na raiz, sem rewrite.
+  if (/^\/api\/[\w-]+$/.test(limpa) && ['.js', '.mjs', '.ts'].some((ext) => fs.existsSync(rel + ext))) return true;
   for (const r of rewrites) {
     const m = limpa.match(r.re);
     if (!m) continue;
