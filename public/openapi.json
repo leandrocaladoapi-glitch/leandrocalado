@@ -193,6 +193,47 @@
      }
     }
    }
+  },
+  "/api/agent-search": {
+   "get": {
+    "operationId": "agentSearch",
+    "summary": "Search tracked topics + forecasts (JSON)",
+    "description": "Ranked search over 180+ topics. q required; missing q = 400 free, never charged. Pay US$0.005 x402 USDC Base.",
+    "tags": [
+     "search",
+     "data"
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search query, e.g. ai agent"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Ranked results"
+     },
+     "400": {
+      "description": "Missing q, no charge"
+     },
+     "402": {
+      "description": "Payment required"
+     }
+    }
+   }
   }
  }
 }
