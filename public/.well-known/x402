@@ -5,7 +5,7 @@
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
-    "asset": "0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     "network": "eip155:8453",
     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
     "protocol": "x402"
@@ -16,7 +16,7 @@
    },
    "tags": [
     "search",
-    "web-search",
+    "topic-search",
     "data",
     "forecast",
     "trends",
@@ -29,7 +29,7 @@
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
-    "asset": "0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     "network": "eip155:8453",
     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
     "protocol": "x402"
@@ -56,7 +56,7 @@
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
-    "asset": "0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     "network": "eip155:8453",
     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
     "protocol": "x402"

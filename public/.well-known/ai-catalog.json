@@ -81,6 +81,11 @@
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/attention-forecast",
       "note": "x402: US$0.01 per topic forecast in USDC on Base; free topic list at ?list=1"
+    },
+    {
+      "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/agent-search",
+      "note": "Topic search for AI agents over 179 tracked topics (AI tools, data tools, coins, stocks, apps, games): ranked JSON matches with a link to each 28-day attention forecast. Searches this catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge. Free usage note: ?list=1."
     }
   ]
 }

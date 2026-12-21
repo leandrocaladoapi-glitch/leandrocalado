@@ -1,15 +1,13 @@
 // x402 v2 agent-payable feed. Public payTo only; no private key/seed on seller side.
 // Price: US$0.005/request (5000 USDC atomic, 6dp) = published US$5/1000 toll.
-// Facilitator: PayAI first (account-less, Base mainnet; its /discovery/resources catalog indexes settled payments), 0xGasless as fallback.
 // 20/12 canary hardening: a facilitator's decided refusal (HTTP 200 with isValid:false /
 // success:false) now falls through to the next facilitator instead of returning 402 to a
 // paying robot; each facilitator call has a timeout; the feed is fetched before settlement;
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
-const PAY_TO = process.env.X402_PAY_TO || '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7';
-const USDC_BASE = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health } from './_x402.js';
+// Facilitator order, timeouts and fallback live in _x402.js.
 const AMOUNT = process.env.X402_AMOUNT_ATOMIC || '5000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/agent-feed';
-const FACILITATORS = (process.env.X402_FACILITATOR_URLS || 'https://facilitator.payai.network,https://x402.0xgasless.com').split(',').map(s=>s.trim()).filter(Boolean);
 const requirement = () => ({ scheme:'exact', network:'eip155:8453', asset:USDC_BASE, amount:AMOUNT, payTo:PAY_TO, maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
 const requirementV1 = () => ({ scheme:'exact', network:'base', maxAmountRequired:AMOUNT, asset:USDC_BASE, payTo:PAY_TO, resource:RESOURCE, description:'Daily cross-signal data feed for AI agents. JSON, updated daily, US$0.005 per call in USDC on Base.', mimeType:'application/json', maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
 function challenge(res, error='Payment Required') {
@@ -17,22 +15,8 @@ function challenge(res, error='Payment Required') {
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
 }
-// ok(result) decides whether a facilitator's answer is final-success; a decided refusal
-// (200 + isValid:false/success:false) is NOT final: try the next facilitator, because the
-// signed authorization is portable and a paying robot may only attempt once per day.
-async function facilitator(path, payload, reqs, version, ok) {
-  let last;
-  for (const base of FACILITATORS) {
-    try {
-      const r = await fetch(base+path, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({x402Version:version, paymentPayload:payload, paymentRequirements:reqs}), signal:AbortSignal.timeout(8000)});
-      const j = await r.json().catch(()=>({}));
-      if (r.ok && ok(j)) return {base, ...j};
-      last = {base, status:r.status, ...j};
-    } catch(e){ last={base,error:String(e)}; }
-  }
-  return last || {error:'no facilitator'};
-}
 export default async function handler(req,res){
+  if (/[?&]health=1(&|$)/.test(String(req.url||''))) return health(res,'agent-feed');
   const keys=(process.env.AGENT_FEED_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean);
   const auth=req.headers.authorization||'';
   const licensed = keys.length && keys.some(k=>auth===`Bearer ${k}`);
@@ -53,13 +37,14 @@ export default async function handler(req,res){
       const az=(payload.payload||{}).authorization||{};
       if (payload.scheme!=='exact' || payload.network!=='base' || String(az.to||'').toLowerCase()!==PAY_TO.toLowerCase() || String(az.value)!==AMOUNT) return challenge(res,'Payment terms do not match current requirements');
     }
-    const verify=await facilitator('/verify',payload,reqs,version,j=>j.isValid===true);
+    const verify=await verifyPayment(payload,reqs,version);
     if (!verify.isValid) return challenge(res, verify.invalidReason||verify.errorReason||verify.error||'Payment verification failed');
     // Run the resource before settling (x402 authorization flow): never take the money
     // and then fail to deliver the product in the same response.
     let feed=null;
     try { const r=await fetch('https://leandrocaladoferreira.com/agent-signal/feed.json',{signal:AbortSignal.timeout(8000)}); if(r.ok) feed=await r.json(); } catch {}
-    settlement=await facilitator('/settle',payload,reqs,version,j=>j.success===true);
+    if (!feed) { res.status(503).json({error:'Feed temporarily unavailable. Nothing was charged.'}); return; }
+    settlement=await settlePayment(payload,reqs,version,verify.base);
     if (!settlement.success) return challenge(res, settlement.errorReason||settlement.invalidReason||settlement.error||'Payment settlement failed');
     const receipt={success:true,transaction:settlement.transaction||settlement.txHash||null,network:settlement.network||reqs.network,payer:settlement.payer||null,amount:AMOUNT,asset:USDC_BASE,payTo:PAY_TO};
     res.setHeader(version===1?'X-PAYMENT-RESPONSE':'PAYMENT-RESPONSE', Buffer.from(JSON.stringify(receipt)).toString('base64'));

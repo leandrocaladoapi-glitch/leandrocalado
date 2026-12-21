@@ -2,20 +2,12 @@
 // Source: Trend Radar (Wikipedia pageviews + Google TimesFM 2.5), refreshed daily. Price: US$0.01 per call (10000 USDC atomic, 6dp).
 // Free: GET ?list=1 returns the topic slugs. Paid: GET ?item=<slug>.
 // Facilitators: Coinbase CDP first when its keys exist (Bazaar / Agentic.Market indexing), then PayAI, then 0xGasless.
-// Settle always goes to the facilitator that verified. Public payTo only; no private key or seed here.
-import { generateJwt } from '@coinbase/cdp-sdk/auth';
+// Settle starts with the facilitator that verified (see _x402.js). Public payTo only; no private key or seed here.
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment } from './_x402.js';
 
-const PAY_TO = process.env.X402_PAY_TO || '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7';
-const USDC_BASE = '0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913';
 const AMOUNT = '10000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/attention-forecast';
 const DATA = 'https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json';
-const pick = (...n) => { for (const k of n) if (process.env[k]) return process.env[k]; return ''; };
-const CDP_ID = pick('CDP_API_KEY_ID', 'CDP_API_KEY_NAME', 'COINBASE_API_KEY_ID');
-const CDP_SECRET = pick('CDP_API_KEY_SECRET', 'CDP_API_KEY_PRIVATE_KEY', 'COINBASE_API_KEY_SECRET');
-const CDP_HOST = 'api.cdp.coinbase.com';
-const CDP_BASE = `https://${CDP_HOST}/platform/v2/x402`;
-const FACILITATORS = [...(CDP_ID && CDP_SECRET ? [CDP_BASE] : []), 'https://facilitator.payai.network', 'https://x402.0xgasless.com'];
 const DESCRIPTION = 'Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, rising/falling signal and the public backtest error. Attention, not price: not financial advice. US$0.01 per call in USDC on Base. Free topic list: ?list=1.';
 
 const slug = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -44,27 +36,6 @@ function challenge(res, item, error = 'Payment Required') {
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
 }
-async function headersFor(base, path) {
-  const h = { 'content-type': 'application/json' };
-  if (base === CDP_BASE) {
-    const jwt = await generateJwt({ apiKeyId: CDP_ID, apiKeySecret: CDP_SECRET.replace(/\\n/g, '\n'), requestMethod: 'POST', requestHost: CDP_HOST, requestPath: `/platform/v2/x402${path}`, expiresIn: 120 });
-    h.authorization = `Bearer ${jwt}`;
-  }
-  return h;
-}
-async function facilitator(path, payload, reqs, only) {
-  let last;
-  for (const base of (only ? [only] : FACILITATORS)) {
-    try {
-      const r = await fetch(base + path, { method: 'POST', headers: await headersFor(base, path), body: JSON.stringify({ x402Version: 2, paymentPayload: payload, paymentRequirements: reqs }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok) return { base, ...j };
-      last = { base, status: r.status, ...j };
-    } catch (e) { last = { base, error: String(e) }; }
-  }
-  return last || { error: 'no facilitator' };
-}
-
 export default async function handler(req, res) {
   const url = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   let data;
@@ -87,9 +58,9 @@ export default async function handler(req, res) {
   const reqs = requirement();
   const a = payload.accepted || {};
   if (payload.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, want, 'Payment terms do not match current requirements');
-  const verify = await facilitator('/verify', payload, reqs);
+  const verify = await verifyPayment(payload, reqs);
   if (!verify.isValid) return challenge(res, want, verify.invalidReason || verify.errorReason || 'Payment verification failed');
-  const settlement = await facilitator('/settle', payload, reqs, verify.base);
+  const settlement = await settlePayment(payload, reqs, 2, verify.base);
   if (!settlement.success) return challenge(res, want, settlement.errorReason || settlement.invalidReason || 'Payment settlement failed');
   res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(settlement)).toString('base64'));
   const { history, ...rest } = hit;

@@ -66,7 +66,7 @@
        "x402": {}
       }
      ],
-     "asset": "0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "network": "eip155:8453",
      "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
     },
@@ -113,6 +113,9 @@
      },
      "402": {
       "description": "Payment Required"
+     },
+     "503": {
+      "description": "Feed temporarily unavailable; nothing charged"
      }
     }
    }
@@ -170,7 +173,7 @@
        "x402": {}
       }
      ],
-     "asset": "0x833589fCD6eDb6E08f4c7c32d4f71b54bdA02913",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "network": "eip155:8453",
      "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
     },
@@ -198,7 +201,7 @@
    "get": {
     "operationId": "agentSearch",
     "summary": "Search tracked topics + forecasts (JSON)",
-    "description": "Ranked search over 180+ topics. q required; missing q = 400 free, never charged. Pay US$0.005 x402 USDC Base.",
+    "description": "Ranked search over about 180 tracked topics (this catalog only, not the open web). US$0.005 per call via x402 (USDC on Base). Not charged: missing q (400), no results (200 with charged:false), index unavailable (503).",
     "tags": [
      "search",
      "data"
@@ -224,14 +227,32 @@
     ],
     "responses": {
      "200": {
-      "description": "Ranked results"
+      "description": "Ranked results (paid), or charged:false when nothing matched"
      },
      "400": {
       "description": "Missing q, no charge"
      },
      "402": {
       "description": "Payment required"
+     },
+     "503": {
+      "description": "Index temporarily unavailable; nothing charged"
      }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.005"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
     }
    }
   }
