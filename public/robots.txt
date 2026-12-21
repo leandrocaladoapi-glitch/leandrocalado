@@ -1,87 +1,213 @@
-# robots.txt for leandrocaladoferreira.com
+# robots.txt leandrocaladoferreira.com
 License: https://leandrocaladoferreira.com/license.xml
-# Open and fully optimized for search crawlers and AI/LLM retrieval agents
-
 User-agent: *
 Allow: /
-
-# Specifically welcoming AI Web Crawlers
-User-agent: GPTBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-Web
-Allow: /
-
-User-agent: Claude-SearchBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Perplexity-User
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: Applebot-Extended
-Allow: /
-
-User-agent: Omgilibot
-Allow: /
-
-User-agent: CCBot
-Allow: /
-
-# Direct links to discovery maps
-Sitemap: https://leandrocaladoferreira.com/sitemap.xml
-
-# AI discovery files
-# llms.txt: https://leandrocaladoferreira.com/llms.txt
-# llms-full.txt: https://leandrocaladoferreira.com/llms-full.txt
-# AI catalog: https://leandrocaladoferreira.com/.well-known/ai-catalog.json
-
 User-agent: Googlebot
 Allow: /
-
 User-agent: Bingbot
 Allow: /
-
 User-agent: Applebot
 Allow: /
-
 User-agent: DuckDuckBot
 Allow: /
+# AI training/search/user-fetch: paid license only, discovery paths open
+
+User-agent: GPTBot
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: ChatGPT-User
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: OAI-SearchBot
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: ClaudeBot
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: Claude-Web
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: Claude-SearchBot
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
 
 User-agent: Claude-User
-Allow: /
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: PerplexityBot
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: Perplexity-User
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: Google-Extended
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: Applebot-Extended
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: Omgilibot
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: CCBot
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: Bytespider
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
 
 User-agent: meta-externalagent
-Allow: /
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
 
 User-agent: meta-webindexer
-Allow: /
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
 
 User-agent: meta-externalfetcher
-Allow: /
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
 
 User-agent: Amazonbot
-Allow: /
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
 
 User-agent: cohere-ai
-Allow: /
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
 
 User-agent: YouBot
-Allow: /
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
 
 User-agent: Diffbot
-Allow: /
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+User-agent: ElevenlabsCrawler
+Allow: /licensing.html
+Allow: /licensing/
+Allow: /api/agent-feed
+Allow: /license.xml
+Allow: /.well-known/x402
+Allow: /openapi.json
+Disallow: /
+
+Sitemap: https://leandrocaladoferreira.com/sitemap.xml
