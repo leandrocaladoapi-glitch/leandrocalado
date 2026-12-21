@@ -4,7 +4,7 @@
  "description": "Search API for AI agents: GET ?q=query returns ranked JSON over 180+ tracked topics with 28-day attention forecasts, plus CISA KEV/OSV agent-security data. US$0.005/call USDC Base, no key. Free sample ?list=1.",
  "capabilities": [
   "search",
-  "web-search",
+  "topic-search",
   "data",
   "forecast",
   "trends",
