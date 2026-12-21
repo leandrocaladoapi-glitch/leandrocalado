@@ -10,8 +10,39 @@ User-agent: Applebot
 Allow: /
 User-agent: DuckDuckBot
 Allow: /
-# AI training/search/user-fetch: paid license only, discovery paths open
 
+# AI search / user-fetch: free, for ranking, citation and referral traffic
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: meta-webindexer
+Allow: /
+
+User-agent: meta-externalfetcher
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+# AI training: paid license only, discovery paths open
 User-agent: GPTBot
 Allow: /licensing.html
 Allow: /licensing/
@@ -21,70 +52,7 @@ Allow: /.well-known/x402
 Allow: /openapi.json
 Disallow: /
 
-User-agent: ChatGPT-User
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
-User-agent: OAI-SearchBot
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
 User-agent: ClaudeBot
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
-User-agent: Claude-Web
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
-User-agent: Claude-SearchBot
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
-User-agent: Claude-User
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
-User-agent: PerplexityBot
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
-User-agent: Perplexity-User
 Allow: /licensing.html
 Allow: /licensing/
 Allow: /api/agent-feed
@@ -147,24 +115,6 @@ Allow: /.well-known/x402
 Allow: /openapi.json
 Disallow: /
 
-User-agent: meta-webindexer
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
-User-agent: meta-externalfetcher
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
 User-agent: Amazonbot
 Allow: /licensing.html
 Allow: /licensing/
@@ -175,15 +125,6 @@ Allow: /openapi.json
 Disallow: /
 
 User-agent: cohere-ai
-Allow: /licensing.html
-Allow: /licensing/
-Allow: /api/agent-feed
-Allow: /license.xml
-Allow: /.well-known/x402
-Allow: /openapi.json
-Disallow: /
-
-User-agent: YouBot
 Allow: /licensing.html
 Allow: /licensing/
 Allow: /api/agent-feed
