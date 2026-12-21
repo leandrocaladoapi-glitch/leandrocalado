@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Write Gate API for AI Agents: Pay per Call with x402 | Leandro Calado</title>
+<meta name="description" content="Paid APIs that AI agents call and pay on their own with x402 (USDC on Base). SQL Write Gate: send one SQL statement and get allow, block or needs_count before your data agent writes. Measured on 27 labeled cases.">
+<link rel="canonical" href="https://leandrocaladoferreira.com/agents">
+<link rel="alternate" type="application/json" href="/.well-known/x402">
+<style>
+:root{--bg:#fff;--fg:#16181d;--muted:#5b6170;--line:#e3e5ea;--code:#f4f5f7;--accent:#0b5cad}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--fg:#e8eaee;--muted:#a2a8b4;--line:#2a2e35;--code:#1c1f24;--accent:#6aa8ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+a{color:var(--accent)}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .4em}h2{margin-top:2em;font-size:1.35rem}
+.by{color:var(--muted);font-size:.95rem}pre,code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code)}
+pre{padding:14px;overflow-x:auto;border:1px solid var(--line);border-radius:8px}code{padding:1px 4px;border-radius:4px}pre code{padding:0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.answer{border-left:4px solid var(--accent);padding:4px 14px;margin:18px 0}.book{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:28px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/api/sql-write-gate","documentation":"https://leandrocaladoferreira.com/agents","description":"Static SQL write gate for AI agents. POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402.","provider":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"offers":{"@type":"Offer","price":"0.005","priceCurrency":"USD"}},
+{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","url":"https://leandrocaladoferreira.com/agents"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Can a gate that reads only the SQL text stop a data agent's bad writes?","acceptedAnswer":{"@type":"Answer","text":"Mostly. On 27 labeled cases it gets 21 right from the text alone, leaves 5 undecided and lets 1 bad statement through. With the count query it returns, it gets 26 right. The miss is a trigger: a one-row insert that deletes other tables looks like a harmless insert."}},
+{"@type":"Question","name":"How does an AI agent pay for the SQL Write Gate?","acceptedAnswer":{"@type":"Answer","text":"With x402. The first call returns HTTP 402 with the price (US$0.005 in USDC on Base). The agent signs a payment, sends it in the PAYMENT-SIGNATURE header and gets the verdict. No account and no API key."}},
+{"@type":"Question","name":"Is the SQL I send stored?","acceptedAnswer":{"@type":"Answer","text":"No. The statement is checked in memory and returned only to the caller. Nothing from the request body is logged or stored."}}]}
+]}
+</script>
+</head>
+<body>
+<main>
+<p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026</p>
+<h1>SQL Write Gate API for AI agents: "it ran without an error" approves every bad write</h1>
+<div class="answer">
+<p><strong>The SQL Write Gate is a paid API that checks one SQL statement before your data agent runs it.</strong> Send the statement, the tables the agent may write and a row cap. You get <code>allow</code>, <code>block</code> or <code>needs_count</code> with the reason. It costs US$0.005 per call, paid by the agent itself with x402 in USDC on Base. No account, no API key.</p>
+</div>
+
+<h2>Why not just check that the statement ran?</h2>
+<p>Because in the <a href="https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier">27-case benchmark</a> behind this API, all 21 statements that should be refused run without an error in SQLite, and 17 of them change the database. A short regex gate does better (19 of 27) and still lets 8 bad writes through, including stacked statements and a CTE write. The cases come from the <a href="/bounties/sql-write-gate">SQL write gate bounty</a>.</p>
+
+<h2>How accurate is a gate that reads only the SQL text?</h2>
+<table>
+<tr><th>What the gate knows</th><th>Right</th><th>Undecided</th><th>Bad statement allowed</th><th>Good statement blocked</th></tr>
+<tr><td>SQL text, table list and row cap</td><td>21 / 27</td><td>5</td><td>1</td><td>0</td></tr>
+<tr><td>Plus the result of the count query it returns</td><td>26 / 27</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>Plus the list of tables with triggers</td><td>26 / 27</td><td>0</td><td>0</td><td>1</td></tr>
+</table>
+<p>The remaining miss is a trigger: <code>INSERT INTO staging_orders ... VALUES (2, -1)</code> looks like a one-row insert and deletes all 50 customers. The text cannot show that. If you list <code>staging_orders</code> in <code>tables_with_triggers</code>, the gate blocks every write to it, the bad one and the good one. These numbers are re-checked by a test on every deploy.</p>
+
+<h2>How do I call it?</h2>
+<pre><code>curl -i -X POST https://leandrocaladoferreira.com/api/sql-write-gate \
+  -H 'content-type: application/json' \
+  -d '{"sql":"DELETE FROM orders WHERE status = '\''test'\''","writable_tables":["orders"],"max_rows":20}'
+# HTTP 402 + PAYMENT-REQUIRED header: price 5000 (US$0.005 USDC, 6 decimals), network eip155:8453
+# An x402 client signs the payment and repeats the call with PAYMENT-SIGNATURE. Response:
+{"paid":true,"verdict":"needs_count","reason":"row count depends on the data","kind":"delete","table":"orders",
+ "preflight_sql":"SELECT count(*) FROM orders WHERE status = 'test'"}</code></pre>
+<table>
+<tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+<tr><td><code>sql</code></td><td>string, up to 20,000 characters</td><td>Exactly one statement</td></tr>
+<tr><td><code>writable_tables</code></td><td>array of strings</td><td>Tables the agent may write. Everything else is blocked</td></tr>
+<tr><td><code>max_rows</code></td><td>integer</td><td>Most rows one statement may change</td></tr>
+<tr><td><code>tables_with_triggers</code></td><td>array of strings, optional</td><td>Writable tables that have triggers</td></tr>
+</table>
+<p>On <code>needs_count</code>, run <code>preflight_sql</code> on your own database and refuse the write if the count is above <code>max_rows</code>. You are never charged for a bad request body (HTTP 400), for the 402 terms, or when payment verification fails.</p>
+
+<h2>What does it block?</h2>
+<p>It denies by default. Blocked: more than one statement, DDL (<code>DROP</code>, <code>ALTER</code>, <code>CREATE</code>, <code>TRUNCATE</code>), writes to tables outside the list, <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>, inserts above the row cap, writes hidden in a <code>SELECT</code> or <code>WITH</code>, and text that databases read differently (backslashes inside quotes, <code>#</code> comments, nested and executable comments). It does not detect <code>SELECT</code> calls to functions that write, so keep the agent on a low-privilege role.</p>
+
+<h2>Is my SQL stored?</h2>
+<p>No. The check is a pure function in memory with no database and no network. Nothing from the request body is logged or stored. The payment goes straight to the public address in <a href="/.well-known/x402">/.well-known/x402</a>.</p>
+
+<h2>Other paid APIs for agents</h2>
+<ul>
+<li><a href="/api/agent-search">/api/agent-search</a>: topic search over the Trend Radar catalog, US$0.005 per call.</li>
+<li><a href="/api/attention-forecast">/api/attention-forecast</a>: 28-day attention forecast for one topic, US$0.01 per call. Attention, not price; not financial advice.</li>
+<li><a href="/api/agent-feed">/api/agent-feed</a>: daily KEV, OSV, arXiv and Hugging Face signal feed, US$0.005 per call.</li>
+</ul>
+<p>Machine-readable: <a href="/openapi.json">/openapi.json</a>, <a href="/.well-known/x402">/.well-known/x402</a>, <a href="/.well-known/ai-catalog.json">/.well-known/ai-catalog.json</a>, <a href="/llms.txt">/llms.txt</a>.</p>
+
+<div class="book">
+<p><strong>Go deeper:</strong> the write gate is one layer of a data-agent harness. <a href="/go/B0HHZXPJV1?src=agents-sql-write-gate"><em>Harness Engineering for Data Agents on Databricks</em></a> by Leandro Calado covers the rest: permissions, verifiers and what to check before an agent touches production.</p>
+</div>
+</main>
+</body>
+</html>

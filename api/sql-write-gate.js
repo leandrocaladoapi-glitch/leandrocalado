@@ -1,0 +1,94 @@
+// x402 v2 pay-per-call: SQL write gate for AI agents. POST a statement, the tables the agent may write and a row cap;
+// get allow / needs_count / block with the reason. Static check of the text: no database is touched.
+// Price: US$0.005 per call (5000 USDC atomic, 6dp). Facilitators and health come from _x402.js.
+// Never charged: GET or POST without payment (402 terms), invalid body (400), ?health=1.
+// Privacy: the statement is checked in memory and returned to the caller only. Nothing from the request body is
+// logged or stored. Public payTo only; no private key or seed here.
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health } from './_x402.js';
+import { checkSql } from './_sql-gate.js';
+
+const AMOUNT = '5000';
+const RESOURCE = 'https://leandrocaladoferreira.com/api/sql-write-gate';
+const DOCS = 'https://leandrocaladoferreira.com/agents';
+const DESCRIPTION = 'SQL write gate for AI agents: POST one SQL statement, the tables your agent may write and a row cap; get allow, block or needs_count with the reason. needs_count returns a SELECT count(*) to run on your own database before the write. Default deny: stacked statements, DDL, writes outside the allow-list, quoted-name tricks, comment tricks and writes without WHERE are blocked. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query; it cannot see triggers unless you list them. No database access, nothing stored. US$0.005 per call in USDC on Base.';
+const EXAMPLE_IN = { sql: 'DELETE FROM orders WHERE status = \'test\'', writable_tables: ['orders', 'staging_orders'], max_rows: 20, tables_with_triggers: [] };
+const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason: 'row count depends on the data', kind: 'delete', table: 'orders', preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'" };
+
+const LIMITS = { sql: 20000, tables: 200, name: 256 };
+const isNameList = (v) => Array.isArray(v) && v.length <= LIMITS.tables && v.every((s) => typeof s === 'string' && s.trim() && s.length <= LIMITS.name);
+
+// Returns { input } or { error }. Runs before any payment is verified, so a bad body is never charged.
+export function parseInput(body) {
+  let b = body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch { return { error: 'body is not valid JSON' }; } }
+  if (Buffer.isBuffer?.(b)) { try { b = JSON.parse(b.toString('utf8')); } catch { return { error: 'body is not valid JSON' }; } }
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return { error: 'body must be a JSON object: {sql, writable_tables, max_rows, tables_with_triggers?}' };
+  const { sql, writable_tables, max_rows, tables_with_triggers = [] } = b;
+  if (typeof sql !== 'string' || !sql.trim()) return { error: 'sql must be a non-empty string' };
+  if (sql.length > LIMITS.sql) return { error: `sql is longer than ${LIMITS.sql} characters` };
+  if (!isNameList(writable_tables)) return { error: `writable_tables must be an array of 0 to ${LIMITS.tables} table names` };
+  if (!Number.isInteger(max_rows) || max_rows < 0 || max_rows > 1e9) return { error: 'max_rows must be an integer from 0 to 1000000000' };
+  if (!isNameList(tables_with_triggers)) return { error: 'tables_with_triggers must be an array of table names' };
+  return { input: { sql, writable_tables, max_rows, tables_with_triggers } };
+}
+
+const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
+function challenge(res, error = 'Payment Required') {
+  const body = {
+    x402Version: 2, error,
+    resource: { url: RESOURCE, description: DESCRIPTION, serviceName: 'SQL Write Gate', tags: ['sql', 'guardrails', 'ai-agents', 'data-engineering', 'text-to-sql', 'security', 'verifier'], mimeType: 'application/json' },
+    accepts: [requirement()],
+    extensions: { bazaar: {
+      info: { input: { type: 'http', method: 'POST', bodyType: 'json', body: EXAMPLE_IN }, output: { type: 'json', example: EXAMPLE_OUT } },
+      schema: { type: 'object', properties: {
+        input: { type: 'object', properties: { type: { type: 'string' }, method: { type: 'string' }, bodyType: { type: 'string' }, body: { type: 'object', properties: {
+          sql: { type: 'string', description: 'One SQL statement, max 20,000 characters' },
+          writable_tables: { type: 'array', items: { type: 'string' }, description: 'Tables the agent may write' },
+          max_rows: { type: 'integer', description: 'Most rows one statement may change' },
+          tables_with_triggers: { type: 'array', items: { type: 'string' }, description: 'Optional: writable tables that have triggers (blocked, since a trigger can change other tables)' },
+        }, required: ['sql', 'writable_tables', 'max_rows'] } }, required: ['type', 'method', 'bodyType', 'body'] },
+        output: { type: 'object', properties: { type: { type: 'string' }, example: { type: 'object' } }, required: ['type', 'example'] },
+      }, required: ['input', 'output'] },
+    } },
+    docs: DOCS,
+  };
+  res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
+  res.status(402).json(body);
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const url = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
+  if (url.searchParams.get('health') === '1') return health(res, 'sql-write-gate');
+  const header = req.headers['payment-signature'] || req.headers['x-payment'];
+  const hasBody = req.body !== undefined && req.body !== null && req.body !== '';
+  if (req.method !== 'POST') {
+    if (req.method === 'GET' || req.method === 'HEAD') return challenge(res);
+    res.setHeader('Allow', 'POST, GET');
+    return res.status(405).json({ error: 'use POST with a JSON body; nothing was charged', docs: DOCS });
+  }
+  if (!header && !hasBody) return challenge(res);
+  const parsed = parseInput(req.body);
+  if (parsed.error) return res.status(400).json({ error: `${parsed.error}; nothing was charged`, example: EXAMPLE_IN, docs: DOCS });
+  if (!header) return challenge(res);
+  let payload;
+  try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, 'Invalid payment header encoding'); }
+  const reqs = requirement();
+  const a = payload.accepted || {};
+  if (payload.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
+  // Compute first: the check is pure and cannot fail after payment.
+  let result;
+  try { result = checkSql(parsed.input); } catch { return res.status(500).json({ error: 'gate error; nothing was charged' }); }
+  const verify = await verifyPayment(payload, reqs);
+  if (!verify.isValid) return challenge(res, verify.invalidReason || verify.errorReason || 'Payment verification failed');
+  const settlement = await settlePayment(payload, reqs, 2, verify.base);
+  if (!settlement.success) return challenge(res, settlement.errorReason || settlement.invalidReason || 'Payment settlement failed');
+  res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(settlement)).toString('base64'));
+  res.status(200).json({
+    paid: true, ...result,
+    limits: 'Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. Triggers are invisible unless listed in tables_with_triggers. It does not detect SELECT calls to functions that write; run the agent on a low-privilege role.',
+    benchmark: 'https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier',
+    source: 'SQL Write Gate by Leandro Calado, https://leandrocaladoferreira.com/agents',
+    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },
+  });
+}
