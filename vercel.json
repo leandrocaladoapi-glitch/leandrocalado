@@ -29,6 +29,10 @@
       "destination": "/api/podcast-vagas-gringa-1"
     },
     {
+      "source": "/podcast/vagas-gringa-2.mp3",
+      "destination": "/api/podcast-vagas-gringa-2"
+    },
+    {
       "source": "/forecast/data-engineer-2027",
       "destination": "/forecast/data-engineer-2027.html"
     },
