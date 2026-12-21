@@ -17,6 +17,10 @@
   ],
   "rewrites": [
     {
+      "source": "/harness-engineering/your-event-stream-is-public",
+      "destination": "/harness-engineering/your-event-stream-is-public.html"
+    },
+    {
       "source": "/harness-engineering/your-agent-works-for-anthropic-not-you",
       "destination": "/harness-engineering/your-agent-works-for-anthropic-not-you.html"
     },
