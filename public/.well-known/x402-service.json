@@ -1,0 +1,26 @@
+{
+ "x402": "1.0",
+ "name": "Agent Search — topics, forecasts, agent security",
+ "description": "Search API for AI agents: GET ?q=query returns ranked JSON over 180+ tracked topics with 28-day attention forecasts, plus CISA KEV/OSV agent-security data. US$0.005/call USDC Base, no key. Free sample ?list=1.",
+ "capabilities": [
+  "search",
+  "web-search",
+  "data",
+  "forecast",
+  "trends",
+  "security",
+  "ai-agents",
+  "mcp"
+ ],
+ "pricing": {
+  "currency": "USDC",
+  "base": "0.005",
+  "unit": "request"
+ },
+ "payment": {
+  "address": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+  "chain": "base-mainnet",
+  "facilitator": "https://x402.0xgasless.com"
+ },
+ "endpoint": "https://leandrocaladoferreira.com/api/agent-search"
+}
