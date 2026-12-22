@@ -470,30 +470,40 @@ const routes = [
   },
   {
     path: "/consulting",
-    title: "Books, Free Pocketbooks and Data Licensing — Leandro Calado",
-    description: "Passive products only: technical books and free pocketbooks on data engineering and AI agents, plus licensed Trend Radar data feeds and datasets for agents. No consulting or mentoring.",
-    canonical: "https://leandrocaladoferreira.com/licensing.html",
-    schemaType: "Licensing",
+    title: "Technology and Data Engineering Consulting — Leandro Calado",
+    description: "Consulting covering cloud data engineering, AI-enabled workflows, automation and regulatory data practices, with attention to Brazilian data protection law.",
+    canonical: "https://leandrocaladoferreira.com/consulting",
+    schemaType: "Consulting",
     htmlContent: `
       <section class="py-24 px-6 text-[#F5F5F0]">
         <div class="max-w-3xl mx-auto">
           <div class="text-center mb-16">
-            <span class="text-[#F27D26] uppercase font-bold text-[10px] tracking-widest">Books &amp; Data Licensing</span>
-            <h1 class="text-4xl font-light italic mt-3 mb-4 font-serif">Products, not projects</h1>
-            <p class="text-gray-400 text-sm max-w-xl mx-auto leading-relaxed">Leandro Calado Ferreira (LCF Consulting) publishes technical books, free pocketbooks and licensed data feeds. Consulting and mentoring are not offered.</p>
+            <span class="text-[#F27D26] uppercase font-bold text-[10px] tracking-widest">Technology Consulting</span>
+            <h1 class="text-4xl font-light italic mt-3 mb-4 font-serif">LCF Consulting</h1>
+            <p class="text-gray-400 text-sm max-w-xl mx-auto leading-relaxed">Helping organizations design reliable data engineering and AI-enabled systems.</p>
           </div>
           <div class="grid grid-cols-1 gap-8 mb-16">
             <div class="p-8 bg-[#0F0F0F] border border-[#2A2A2A] rounded-sm">
-              <h3 class="text-xl italic font-serif text-[#F27D26] mb-3">Start free</h3>
+              <h3 class="text-xl italic font-serif text-[#F27D26] mb-3">Areas of Practice</h3>
               <ul class="space-y-4 text-xs text-gray-300">
-                <li><a href="/books/contain-the-agent-sample" class="underline hover:text-[#F27D26]">Contain the Agent — read Chapter 1 free</a>, then get the full book on Amazon.</li>
-                <li><a href="/books" class="underline hover:text-[#F27D26]">Books catalog and free pocketbooks</a> on data engineering, MCP and AI agents.</li>
-                <li><a href="/licensing.html" class="underline hover:text-[#F27D26]">Trend Radar data licensing</a> — daily feed and datasets for training, RAG and grounding.</li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#F27D26] font-bold">&bull;</span>
+                  <span><strong>Data Lakes & Data mesh:</strong> Financial data processing, query optimization and Delta Lake modeling using Azure Databricks and AWS Glue.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#F27D26] font-bold">&bull;</span>
+                  <span><strong>AI Systems Alignment:</strong> Agent architectures using Model Context Protocol (MCP), with controls against prompt-injection risks.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#F27D26] font-bold">&bull;</span>
+                  <span><strong>Regulatory controls by design:</strong> Corporate data lifecycle mapping in alignment with applicable LGPD requirements.</span>
+                </li>
               </ul>
             </div>
           </div>
           <div class="text-center">
-            <a href="/licensing.html" class="px-8 py-4 bg-[#F27D26] text-white text-[11px] uppercase font-mono tracking-widest font-bold rounded-sm border border-[#F27D26] hover:bg-transparent hover:text-[#F27D26] transition-colors">See data licensing</a>
+            <p class="text-sm text-gray-400 mb-6 font-mono">Discuss a Technical Project</p>
+            <a href="mailto:leandrocalado.api@gmail.com" class="px-8 py-4 bg-[#F27D26] text-white text-[11px] uppercase font-mono tracking-widest font-bold rounded-sm border border-[#F27D26] hover:bg-transparent hover:text-[#F27D26] transition-colors">Request a Proposal</a>
           </div>
         </div>
       </section>
@@ -1229,10 +1239,10 @@ function run() {
             <a href="/books" class="text-[10px] tracking-[0.2em] uppercase text-gray-400 hover:text-white font-medium">BOOKS</a>
             <a href="/ai-crime-files" class="text-[10px] tracking-[0.2em] uppercase text-red-400 hover:text-red-300 font-medium">AI CRIME FILES</a>
             <a href="/articles" class="text-[10px] tracking-[0.2em] uppercase text-gray-400 hover:text-white font-medium">ARTICLES</a>
-            <a href="/licensing.html" class="text-[10px] tracking-[0.2em] uppercase text-gray-400 hover:text-white font-medium">LICENSING</a>
+            <a href="/consulting" class="text-[10px] tracking-[0.2em] uppercase text-gray-400 hover:text-white font-medium">CONSULTING</a>
           </nav>
           <div class="flex items-center gap-3">
-            <a href="/licensing.html" class="px-5 py-2.5 text-[10px] tracking-widest uppercase border border-[#F5F5F0] text-[#F5F5F0] rounded font-semibold hover:bg-white hover:text-black transition-all">Licensing</a>
+            <a href="/consulting" class="px-5 py-2.5 text-[10px] tracking-widest uppercase border border-[#F5F5F0] text-[#F5F5F0] rounded font-semibold hover:bg-white hover:text-black transition-all">Consulting</a>
           </div>
         </div>
       </header>
@@ -1252,7 +1262,7 @@ function run() {
               <a href="/books" class="hover:text-white">BOOKS</a>
               <a href="/ai-crime-files" class="hover:text-red-400">AI CRIME FILES</a>
               <a href="/articles" class="hover:text-white">ARTICLES</a>
-              <a href="/licensing.html" class="hover:text-white">LICENSING</a>
+              <a href="/consulting" class="hover:text-white">CONSULTING</a>
               <a href="/start-here" class="hover:text-white">START HERE</a>
             </nav>
           </div>

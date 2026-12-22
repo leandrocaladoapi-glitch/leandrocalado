@@ -3,18 +3,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
-  "redirects": [
-    {
-      "source": "/consulting",
-      "destination": "/licensing.html",
-      "permanent": true
-    },
-    {
-      "source": "/consulting/",
-      "destination": "/licensing.html",
-      "permanent": true
-    }
-  ],
   "rewrites": [
     {
       "source": "/harness-engineering/your-event-stream-is-public",
