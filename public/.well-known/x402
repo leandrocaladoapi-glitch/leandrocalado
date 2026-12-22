@@ -26,7 +26,7 @@
    "url": "https://leandrocaladoferreira.com/api/sql-write-gate"
   },
   {
-   "description": "Search API for AI agents: ranked JSON search over 180+ tracked topics with 28-day attention forecast signal plus agent-security data. GET ?q=query, no account/key.",
+   "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -41,11 +41,10 @@
    },
    "tags": [
     "search",
-    "topic-search",
-    "data",
-    "forecast",
+    "ai-agents",
     "trends",
-    "ai-agents"
+    "forecast",
+    "ai-tools"
    ],
    "url": "https://leandrocaladoferreira.com/api/agent-search"
   },

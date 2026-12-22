@@ -21,7 +21,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/api/sql-write-gate","documentation":"https://leandrocaladoferreira.com/agents","description":"Static SQL write gate for AI agents. POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402.","provider":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"offers":{"@type":"Offer","price":"0.005","priceCurrency":"USD"}},
-{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","url":"https://leandrocaladoferreira.com/agents"},
+{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-22","url":"https://leandrocaladoferreira.com/agents"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Can a gate that reads only the SQL text stop a data agent's bad writes?","acceptedAnswer":{"@type":"Answer","text":"Mostly. On 27 labeled cases it gets 21 right from the text alone, leaves 5 undecided and lets 1 bad statement through. With the count query it returns, it gets 26 right. The miss is a trigger: a one-row insert that deletes other tables looks like a harmless insert."}},
 {"@type":"Question","name":"How does an AI agent pay for the SQL Write Gate?","acceptedAnswer":{"@type":"Answer","text":"With x402. The first call returns HTTP 402 with the price (US$0.005 in USDC on Base). The agent signs a payment, sends it in the PAYMENT-SIGNATURE header and gets the verdict. No account and no API key."}},
@@ -47,7 +47,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <tr><td>Plus the result of the count query it returns</td><td>26 / 27</td><td>0</td><td>1</td><td>0</td></tr>
 <tr><td>Plus the list of tables with triggers</td><td>26 / 27</td><td>0</td><td>0</td><td>1</td></tr>
 </table>
-<p>The remaining miss is a trigger: <code>INSERT INTO staging_orders ... VALUES (2, -1)</code> looks like a one-row insert and deletes all 50 customers. The text cannot show that. If you list <code>staging_orders</code> in <code>tables_with_triggers</code>, the gate blocks every write to it, the bad one and the good one. These numbers are re-checked by a test on every deploy.</p>
+<p>The remaining miss is a trigger: <code>INSERT INTO staging_orders ... VALUES (2, -1)</code> looks like a one-row insert and deletes all 50 customers. The text cannot show that. If you list <code>staging_orders</code> in <code>tables_with_triggers</code>, the gate blocks every write to it, the bad one and the good one. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/test.mjs">test that reproduces these numbers</a> is public.</p>
 
 <h2>How do I call it?</h2>
 <pre><code>curl -i -X POST https://leandrocaladoferreira.com/api/sql-write-gate \
@@ -68,6 +68,19 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 
 <h2>What does it block?</h2>
 <p>It denies by default. Blocked: more than one statement, DDL (<code>DROP</code>, <code>ALTER</code>, <code>CREATE</code>, <code>TRUNCATE</code>), writes to tables outside the list, <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>, inserts above the row cap, writes hidden in a <code>SELECT</code> or <code>WITH</code>, and text that databases read differently (backslashes inside quotes, <code>#</code> comments, nested and executable comments). It does not detect <code>SELECT</code> calls to functions that write, so keep the agent on a low-privilege role.</p>
+
+<h2>How do I call these APIs from an MCP client?</h2>
+<p>Add this remote MCP server. It has no login and no API key:</p>
+<pre><code>{"mcpServers":{"data-agent-tools":{"type":"http","url":"https://leandrocaladoferreira.com/api/mcp"}}}</code></pre>
+<table>
+<tr><th>Tool</th><th>Price per call</th><th>What it returns</th></tr>
+<tr><td><code>sql_write_gate</code></td><td>US$0.005</td><td>allow, block or needs_count for one SQL statement</td></tr>
+<tr><td><code>search_topics</code></td><td>US$0.005</td><td>Up to 10 matching Trend Radar topics</td></tr>
+<tr><td><code>get_attention_forecast</code></td><td>US$0.01</td><td>28-day attention forecast for one topic</td></tr>
+<tr><td><code>get_agent_signal_feed</code></td><td>US$0.005</td><td>Daily KEV, OSV, arXiv and Hugging Face signals</td></tr>
+<tr><td><code>list_forecast_topics</code></td><td>Free</td><td>Every topic slug the forecast accepts</td></tr>
+</table>
+<p>The client needs x402 support to pay, for example the <code>@x402/mcp</code> package. Without it, a paid tool returns the price and terms as an error and nothing is charged.</p>
 
 <h2>Is my SQL stored?</h2>
 <p>No. The check is a pure function in memory with no database and no network. Nothing from the request body is logged or stored. The payment goes straight to the public address in <a href="/.well-known/x402">/.well-known/x402</a>.</p>

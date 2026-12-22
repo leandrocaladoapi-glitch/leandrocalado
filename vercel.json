@@ -3,7 +3,30 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/.well-known/x402",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        }
+      ]
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/.well-known/x402.json",
+      "destination": "/.well-known/x402"
+    },
+    {
+      "source": "/openapi/agents.json",
+      "destination": "/openapi.json"
+    },
+    {
+      "source": "/ai-catalog.json",
+      "destination": "/.well-known/ai-catalog.json"
+    },
     {
       "source": "/harness-engineering/pi-roam-multiplayer-agents-no-sandbox",
       "destination": "/harness-engineering/pi-roam-multiplayer-agents-no-sandbox.html"

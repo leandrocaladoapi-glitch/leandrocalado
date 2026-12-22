@@ -24,7 +24,7 @@ const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USD
 function challenge(res, item, error = 'Payment Required') {
   const body = {
     x402Version: 2, error,
-    resource: { url: item ? `${RESOURCE}?item=${encodeURIComponent(item)}` : RESOURCE, description: DESCRIPTION, serviceName: 'Attention Forecast API', tags: ['data', 'forecast', 'trends', 'ai-tools', 'crypto', 'stocks', 'time-series', 'timesfm'], mimeType: 'application/json' },
+    resource: { url: item ? `${RESOURCE}?item=${encodeURIComponent(item)}` : RESOURCE, description: DESCRIPTION, serviceName: 'Attention Forecast API', tags: ['forecast', 'trends', 'time-series', 'ai-tools', 'crypto'], mimeType: 'application/json' },
     accepts: [requirement()],
     extensions: { bazaar: {
       info: { input: { type: 'http', method: 'GET', queryParams: { item: 'chatgpt' } },

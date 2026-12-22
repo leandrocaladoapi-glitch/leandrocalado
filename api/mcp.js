@@ -1,0 +1,114 @@
+// MCP server (Streamable HTTP, stateless, JSON responses) over the four paid x402 APIs of this site.
+// Payment follows the x402 MCP transport: a paid tool called without payment returns isError:true with the
+// PaymentRequired terms in structuredContent and content[0].text; the client repeats the call with
+// _meta["x402/payment"] and gets the result plus _meta["x402/payment-response"].
+// Every tool runs the same HTTP handler as the REST endpoint, so price, checks and "never charged" rules are identical.
+// Free: initialize, tools/list and list_forecast_topics. Nothing from the arguments is logged or stored.
+import sqlWriteGate from './sql-write-gate.js';
+import agentSearch from './agent-search.js';
+import attentionForecast from './attention-forecast.js';
+import agentFeed from './agent-feed.js';
+
+const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
+const SITE = 'https://leandrocaladoferreira.com';
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.0.0', websiteUrl: `${SITE}/agents` };
+const PAY = 'in USDC on Base (eip155:8453) via x402';
+const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
+const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
+const names = (description) => ({ type: 'array', items: { type: 'string' }, maxItems: 200, description });
+
+export const TOOLS = [
+  { name: 'sql_write_gate', title: 'SQL Write Gate', handler: sqlWriteGate, method: 'POST', path: '/api/sql-write-gate',
+    description: `Check one SQL statement before an agent runs it. Returns allow, block or needs_count with the reason; needs_count includes a SELECT count(*) to run on your own database first. Default deny. Static check of the text, no database access: on 27 labeled cases, 21 right from the text alone and 26 with the count query. Triggers are invisible unless listed. Costs US$0.005 per call ${PAY}. An invalid body is not charged.`,
+    inputSchema: obj({ sql: str('Exactly one SQL statement', 20000), writable_tables: names('Tables the agent may write; everything else is blocked'), max_rows: { type: 'integer', minimum: 0, maximum: 1000000000, description: 'Most rows one statement may change' }, tables_with_triggers: names('Optional: writable tables that have triggers; writes to them are blocked') }, ['sql', 'writable_tables', 'max_rows']) },
+  { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
+    description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
+    inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },
+  { name: 'get_attention_forecast', title: 'Attention Forecast', handler: attentionForecast, method: 'GET', path: '/api/attention-forecast',
+    description: `28-day public-attention forecast for one topic: last 28 days of English Wikipedia pageviews, TimesFM 2.5 forecast with a 10-90% band, expected change, signal and public backtest error. Attention, not price; not financial advice. Costs US$0.01 per call ${PAY}. Get the slug from list_forecast_topics (free). An unknown slug is not charged.`,
+    inputSchema: obj({ item: str('Topic slug from list_forecast_topics, e.g. chatgpt', 100) }, ['item']) },
+  { name: 'get_agent_signal_feed', title: 'Agent Signal Feed', handler: agentFeed, method: 'GET', path: '/api/agent-feed',
+    description: `Daily JSON feed for agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages, arXiv agent papers, Hugging Face momentum and Trend Radar forecasts. A failed OSV lookup is null, not 0. Costs US$0.005 per call ${PAY}. If the feed is unavailable, nothing is charged.`,
+    inputSchema: obj({}) },
+  { name: 'list_forecast_topics', title: 'List forecast topics (free)', handler: attentionForecast, method: 'GET', path: '/api/attention-forecast', query: { list: '1' },
+    description: 'Free. Lists every topic slug, name and category that get_attention_forecast accepts, with the date the data goes through.',
+    inputSchema: obj({}) },
+];
+
+// Runs a REST handler in memory and returns { status, headers, json }.
+async function run(tool, args, payment) {
+  const query = tool.method === 'GET' ? { ...args, ...(tool.query || {}) } : {};
+  const qs = new URLSearchParams(query).toString();
+  const headers = payment ? { 'payment-signature': Buffer.from(JSON.stringify(payment)).toString('base64') } : {};
+  const out = { status: 200, headers: {}, json: null };
+  const res = {
+    setHeader(k, v) { out.headers[k.toLowerCase()] = v; return res; },
+    status(c) { out.status = c; return res; },
+    json(j) { out.json = j; return res; },
+  };
+  await tool.handler({ method: tool.method, url: tool.path + (qs ? `?${qs}` : ''), query, headers, body: tool.method === 'POST' ? args : undefined }, res);
+  return out;
+}
+const text = (j) => [{ type: 'text', text: JSON.stringify(j) }];
+const refuse = (error) => ({ isError: true, content: text({ error, charged: false }) });
+
+// Checked before any payment is read, so a bad call is never charged.
+function badArgs(tool, args) {
+  if (!args || typeof args !== 'object' || Array.isArray(args)) return 'arguments must be an object';
+  const { properties, required = [] } = tool.inputSchema;
+  for (const k of required) if (args[k] === undefined) return `missing argument: ${k}`;
+  for (const [k, v] of Object.entries(args)) {
+    const p = properties[k];
+    if (!p) return `unknown argument: ${k}`;
+    if (p.type === 'string' && (typeof v !== 'string' || !v.trim() || v.length > p.maxLength)) return `${k} must be a non-empty string of up to ${p.maxLength} characters`;
+  }
+  return null;
+}
+
+async function callTool(params) {
+  const tool = TOOLS.find((t) => t.name === params?.name);
+  if (!tool) return null;
+  const args = params.arguments ?? {};
+  const bad = badArgs(tool, args);
+  if (bad) return refuse(bad);
+  const payment = params._meta?.['x402/payment'];
+  const r = await run(tool, args, payment);
+  if (r.status === 402) {
+    // An unknown topic must not trigger an automatic payment.
+    if (String(r.json.error).startsWith('Unknown item')) return refuse('unknown item; call list_forecast_topics (free) for valid slugs');
+    return { isError: true, structuredContent: r.json, content: text(r.json) };
+  }
+  if (r.status !== 200) return { isError: true, content: text(r.json) };
+  const receipt = r.headers['payment-response'];
+  return { content: text(r.json), structuredContent: r.json, ...(receipt ? { _meta: { 'x402/payment-response': JSON.parse(Buffer.from(receipt, 'base64').toString('utf8')) } } : {}) };
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const fail = (code, message, id = null, status = 200) => res.status(status).json({ jsonrpc: '2.0', id, error: { code, message } });
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return fail(-32000, `Stateless MCP server: send JSON-RPC with POST. Docs: ${SITE}/agents`, null, 405);
+  }
+  let m;
+  try { m = req.body; if (typeof m === 'string' || Buffer.isBuffer(m)) m = JSON.parse(m.toString()); } catch { return fail(-32700, 'Parse error', null, 400); }
+  if (!m || typeof m !== 'object' || Array.isArray(m) || m.jsonrpc !== '2.0') return fail(-32600, 'Send one JSON-RPC 2.0 message per request', null, 400);
+  if (m.id === undefined || m.id === null || typeof m.method !== 'string') return res.status(202).end(); // notification or client response
+  const ok = (result) => res.status(200).json({ jsonrpc: '2.0', id: m.id, result });
+  try {
+    switch (m.method) {
+      case 'initialize': return ok({
+        protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0],
+        capabilities: { tools: {} }, serverInfo: SERVER,
+        instructions: 'Paid tools answer the first call with x402 payment terms (isError with PaymentRequired). Repeat the call with _meta["x402/payment"] to get the result. No account or API key. list_forecast_topics is free.',
+      });
+      case 'ping': return ok({});
+      case 'tools/list': return ok({ tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema, annotations: { title, readOnlyHint: true, openWorldHint: false } })) });
+      case 'tools/call': {
+        const r = await callTool(m.params);
+        return r ? ok(r) : fail(-32602, 'Unknown tool', m.id);
+      }
+      default: return fail(-32601, 'Method not found', m.id);
+    }
+  } catch { return fail(-32603, 'Internal error', m.id); }
+}

@@ -1,0 +1,81 @@
+// node scripts/mcp/test.mjs
+// The MCP server over the paid x402 APIs, with facilitator and data mocked: free tools, 402 terms, paid call,
+// bad calls that must never reach a facilitator, and every public catalog agreeing with the price in the 402.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import handler, { TOOLS } from '../../api/mcp.js';
+
+let facilitator = 0, settle = true;
+globalThis.fetch = async (url) => {
+  const j = (o) => ({ ok: true, status: 200, json: async () => o });
+  if (/\/verify$/.test(url)) { facilitator++; return j({ isValid: true, payer: '0xabc' }); }
+  if (/\/settle$/.test(url)) { facilitator++; return j(settle ? { success: true, transaction: '0xtx', network: 'eip155:8453', payer: '0xabc' } : { success: false, errorReason: 'insufficient_funds' }); }
+  if (/radar\.json$/.test(url)) return j({ data_through: '2026-12-21', items: [{ name: 'ChatGPT', category: 'AI tools', history: [1, 2] }] });
+  if (/list=1$/.test(url)) return j({ items: [{ item: 'chatgpt', name: 'ChatGPT', category: 'AI tools' }] });
+  if (/feed\.json$/.test(url)) return j({ feed: 'agent-signal-feed', risk: { kev_total: 1 } });
+  throw new Error(`unexpected fetch ${url}`);
+};
+async function send(body, method = 'POST') {
+  const out = { status: 200, headers: {} };
+  const res = { setHeader(k, v) { out.headers[k] = v; return res; }, status(c) { out.status = c; return res; }, json(j) { out.json = j; return res; }, end() { return res; } };
+  await handler({ method, headers: {}, body }, res);
+  return out;
+}
+const rpc = async (method, params) => (await send({ jsonrpc: '2.0', id: 1, method, params })).json;
+const call = async (name, args, payment) => (await rpc('tools/call', { name, arguments: args, ...(payment ? { _meta: { 'x402/payment': payment } } : {}) })).result;
+
+assert.equal((await rpc('initialize', { protocolVersion: '2025-06-18' })).result.protocolVersion, '2025-06-18');
+assert.equal((await rpc('initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-11-25');
+assert.equal((await rpc('tools/list')).result.tools.length, 5);
+assert.equal((await rpc('nope')).error.code, -32601);
+assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
+assert.equal((await send(undefined, 'GET')).status, 405);
+assert.equal((await send('{')).status, 400);
+assert.equal((await send({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
+assert.equal((await call('list_forecast_topics', {})).structuredContent.count, 1);
+
+const ARGS = { sql_write_gate: { sql: "DELETE FROM orders WHERE status = 'test'", writable_tables: ['orders'], max_rows: 20 }, search_topics: { q: 'chatgpt' }, get_attention_forecast: { item: 'chatgpt' }, get_agent_signal_feed: {} };
+const read = (p) => JSON.parse(fs.readFileSync(new URL(`../../public/${p}`, import.meta.url)));
+const x402 = read('.well-known/x402'), openapi = read('openapi.json'), market = read('x402market-manifest.json');
+for (const [name, args] of Object.entries(ARGS)) {
+  const t = TOOLS.find((x) => x.name === name);
+  facilitator = 0;
+  const due = await call(name, args);
+  assert.equal(due.isError, true);
+  assert.deepEqual(JSON.parse(due.content[0].text), due.structuredContent);
+  const a = due.structuredContent.accepts[0], usd = Number(a.amount) / 1e6;
+  assert.equal(facilitator, 0, 'terms never call a facilitator');
+  // Bazaar rules: service name up to 32 ASCII characters, at most 5 tags kept.
+  const { serviceName, tags } = due.structuredContent.resource;
+  assert.match(serviceName, /^[\x20-\x7e]{1,32}$/);
+  if (name !== 'sql_write_gate') assert.ok(tags.length <= 5);
+  // Same price everywhere.
+  const url = `https://leandrocaladoferreira.com${t.path}`;
+  assert.equal(Number(x402.resources.find((r) => r.url === url).price.amount), usd);
+  assert.equal(Number(openapi.paths[t.path][t.method.toLowerCase()]['x-payment-info'].price.amount), usd);
+  assert.equal(Number(market.tools.find((r) => r.url === url).price), usd);
+  assert.ok(t.description.includes(`US$${usd} per call`), name);
+
+  const payment = { x402Version: 2, resource: due.structuredContent.resource, accepted: a, payload: {} };
+  settle = true;
+  const paid = await call(name, args, payment);
+  assert.ok(!paid.isError, `${name}: ${paid.content[0].text}`);
+  assert.equal(paid.structuredContent.paid, true);
+  assert.equal(paid._meta['x402/payment-response'].transaction, '0xtx');
+  settle = false;
+  const failed = await call(name, args, payment);
+  assert.equal(failed.isError, true);
+  assert.equal(failed.structuredContent.accepts[0].amount, a.amount, 'failed settlement returns terms, not the product');
+}
+
+facilitator = 0; settle = true;
+const pay = { x402Version: 2, accepted: {}, payload: {} };
+for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate', { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }], ['search_topics', {}], ['search_topics', { q: ' ' }], ['search_topics', { q: 'x', list: '1' }], ['get_attention_forecast', { item: 'no-such-topic' }], ['get_attention_forecast', []]]) {
+  for (const p of [undefined, pay]) {
+    const r = await call(n, a, p);
+    assert.equal(r.isError, true);
+    assert.equal(r.structuredContent, undefined, 'a bad call must not ask for payment');
+  }
+}
+assert.equal(facilitator, 0);
+console.log('mcp: ok');
