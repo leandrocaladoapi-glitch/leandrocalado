@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/harness-engineering/pi-roam-multiplayer-agents-no-sandbox",
+      "destination": "/harness-engineering/pi-roam-multiplayer-agents-no-sandbox.html"
+    },
+    {
       "source": "/harness-engineering/your-event-stream-is-public",
       "destination": "/harness-engineering/your-event-stream-is-public.html"
     },
