@@ -15,14 +15,14 @@ export default function Contact({ isDark, language }: ContactProps) {
       desc: t.b2bDesc,
       icon: Sparkles,
       actionText: t.b2bCta,
-      href: "/licensing.html",
+      href: "https://www.lcfconsulting.com.br",
     },
     {
       title: t.workshopsTitle,
       desc: t.workshopsDesc,
       icon: BookOpen,
       actionText: t.workshopsCta,
-      href: "/books/contain-the-agent-sample",
+      href: "mailto:leandrocalado.api@gmail.com",
     },
   ];
 

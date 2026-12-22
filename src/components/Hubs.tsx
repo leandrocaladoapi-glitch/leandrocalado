@@ -973,50 +973,87 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
   };
 
   const renderConsultingHub = () => {
-    // /consulting is kept only as a legacy URL: it now points to passive
-    // products (books, free pocketbooks, data licensing). No consulting,
-    // mentoring or custom projects are offered.
     return (
       <article className="max-w-4xl mx-auto px-6 py-12">
-        {renderBreadcrumbs(language === "pt" ? "Livros & Licenciamento" : "Books & Licensing")}
+        {renderBreadcrumbs(language === "pt" ? "Consultoria em Dados e IA" : "Data & AI Consulting")}
+
+        <script type="application/ld+json">
+          {`
+            {
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "WebPage",
+                  "@id": "https://leandrocaladoferreira.com/consulting",
+                  "url": "https://leandrocaladoferreira.com/consulting",
+                  "name": "Data & AI Consulting - Leandro Calado",
+                  "description": "Data and AI consulting for companies, and building a company's data function with AI, with Leandro Calado.",
+                  "isPartOf": { "@type": "WebSite", "url": "https://leandrocaladoferreira.com" }
+                }
+              ]
+            }
+          `}
+        </script>
+
         {renderTitle(
-          language === "pt" ? "Produtos, não projetos" : "Products, not projects",
+          language === "pt" ? "Consultoria em Dados e IA" : "Data & AI Consulting",
           language === "pt"
-            ? "Livros técnicos, pocketbooks gratuitos e feeds de dados licenciados para agentes. Consultoria e mentoria não são oferecidas."
-            : "Technical books, free pocketbooks and licensed data feeds for agents. Consulting and mentoring are not offered."
+            ? "Consultoria direta para empresas, com o Leandro Calado: arquitetura de dados, IA e agentes de IA em produção, e a implantação da área de dados da empresa usando IA."
+            : "Direct consulting for companies with Leandro Calado: data architecture, AI and AI agents in production, and building your company's data function with AI."
         )}
+
         <section className={`p-8 border rounded-sm mb-12 ${cardBgClass}`}>
+          <h2 
+            className="text-xl font-light italic mb-4 text-[#F27D26]"
+            style={{ fontFamily: "'Georgia', serif" }}
+          >
+            {language === "pt" ? "Frentes de atuação" : "What I work on"}
+          </h2>
           <div className="space-y-6 text-xs leading-relaxed">
-            <div className="border-b border-gray-500/5 pb-4">
+            <div className="border-b border-gray-500/5 pb-4 last:border-0 last:pb-0">
               <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                01 / {language === "pt" ? "AMOSTRA GRÁTIS" : "FREE SAMPLE"}
+                01 / {language === "pt" ? "CONSULTORIA EM DADOS E IA" : "DATA & AI CONSULTING"}
               </h3>
               <p className={textMutedClass}>
-                <a href="/books/contain-the-agent-sample" className="underline hover:text-[#F27D26]">Contain the Agent</a>
-                {language === "pt" ? " — leia o Capítulo 1 grátis e pegue o livro completo na Amazon." : " — read Chapter 1 free, then get the full book on Amazon."}
-              </p>
-            </div>
-            <div className="border-b border-gray-500/5 pb-4">
-              <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                02 / {language === "pt" ? "LIVROS & POCKETBOOKS" : "BOOKS & POCKETBOOKS"}
-              </h3>
-              <p className={textMutedClass}>
-                <a href="/books" className="underline hover:text-[#F27D26]">{language === "pt" ? "Catálogo de livros e pocketbooks gratuitos" : "Books catalog and free pocketbooks"}</a>
-                {language === "pt" ? " sobre engenharia de dados, MCP e agentes de IA." : " on data engineering, MCP and AI agents."}
+                {language === "pt"
+                  ? "Arquitetura de dados (lakehouse, camadas Bronze/Silver/Gold, pipelines em Databricks, Microsoft Fabric, AWS e Azure), uso de LLMs e agentes de IA sobre os dados da empresa, e segurança e LGPD desses sistemas."
+                  : "Data architecture (lakehouse, Bronze/Silver/Gold layers, pipelines on Databricks, Microsoft Fabric, AWS and Azure), LLMs and AI agents running on company data, and the security and compliance of those systems."}
               </p>
             </div>
             <div>
               <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                03 / {language === "pt" ? "LICENCIAMENTO DE DADOS" : "DATA LICENSING"}
+                02 / {language === "pt" ? "IMPLANTAÇÃO DA ÁREA DE DADOS COM IA" : "BUILDING YOUR DATA FUNCTION WITH AI"}
               </h3>
               <p className={textMutedClass}>
-                <a href="/licensing.html" className="underline hover:text-[#F27D26]">Trend Radar</a>
-                {language === "pt" ? " — feed diário licenciado e datasets para treino, RAG e grounding de agentes." : " — licensed daily feed and datasets for agent training, RAG and grounding."}
+                {language === "pt"
+                  ? "Para empresas que ainda não têm uma área de dados, ou têm uma área pequena: desenho da plataforma, das primeiras fontes, pipelines e indicadores, com IA e agentes fazendo parte do trabalho desde o início."
+                  : "For companies with no data team yet, or a small one: designing the platform, the first sources, pipelines and metrics, with AI and agents doing part of the work from day one."}
               </p>
             </div>
           </div>
         </section>
+
         {renderStructuredLinksSection()}
+        
+        <section className={`p-8 border rounded-sm text-center ${cardBgClass}`}>
+          <h2 
+            className="text-lg font-light italic mb-2 text-[#F27D26]"
+            style={{ fontFamily: "'Georgia', serif" }}
+          >
+            {language === "pt" ? "Agende um Diagnóstico Inicial" : "Request a Preliminary Assessment"}
+          </h2>
+          <p className={`text-xs ${textMutedClass} mb-6 max-w-xl mx-auto`}>
+            {language === "pt"
+              ? "Entre em contato diretamente para debatermos os desafios específicos da sua infraestrutura de dados ou planos de implantação de IA autônoma."
+              : "Let's explore custom technical architectures or regulatory requirements tailored exactly for your enterprise requirements."}
+          </p>
+          <a
+            href="mailto:leandrocalado.api@gmail.com"
+            className="px-6 py-3 bg-[#F27D26] text-white hover:bg-[#d66513] transition-all text-xs font-mono uppercase tracking-widest inline-block"
+          >
+            {language === "pt" ? "Falar com Leandro por E-mail" : "Contact Leandro via E-mail"}
+          </a>
+        </section>
       </article>
     );
   };
@@ -1030,7 +1067,7 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
       { path: "/data-engineering", name: language === "pt" ? "Pilar: Engenharia de Dados" : "Pillar: Data Engineering", desc: language === "pt" ? "Computação Spark paralela distribuída, pipelines AWS Glue e Azure lakes." : "Distributed Spark environments, AWS Glue pipelines, Azure Databricks.", icon: <Database className="w-5 h-5" /> },
       { path: "/ai-agents", name: language === "pt" ? "Pilar: Agentes de IA" : "Pillar: AI Agents", desc: language === "pt" ? "Sistemas auto-orquestrados, APIs estruturadas e protocolo MCP." : "Autonomous agents, Pydantic AI systems, and MCP connections.", icon: <Cpu className="w-5 h-5" /> },
       { path: "/automation", name: language === "pt" ? "Pilar: Automação Inteligente" : "Pillar: n8n Automation", desc: language === "pt" ? "Criação de fluxos complexos, integração analítica de webhooks em n8n." : "Recursive n8n enterprise workflows, visual rules, and webhooks.", icon: <Zap className="w-5 h-5" /> },
-      { path: "/consulting", name: language === "pt" ? "Livros & Licenciamento" : "Books & Licensing", desc: language === "pt" ? "Livros, pocketbooks gratuitos e licenciamento de dados para agentes." : "Books, free pocketbooks and licensed data feeds for agents.", icon: <Briefcase className="w-5 h-5" /> }
+      { path: "/consulting", name: language === "pt" ? "Consultoria em Dados e IA" : "Data & AI Consulting", desc: language === "pt" ? "Consultoria em dados e IA e implantação da área de dados da empresa usando IA." : "Data & AI consulting and building your company's data function with AI.", icon: <Briefcase className="w-5 h-5" /> }
     ];
 
     const graphConnections = [

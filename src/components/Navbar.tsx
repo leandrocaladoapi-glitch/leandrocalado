@@ -26,11 +26,11 @@ export default function Navbar({ isDark, toggleTheme, language, setLanguage, cur
   }, []);
 
   const t = translations[language].navbar;
-  const licensingLabel = language === "pt" ? "Licenciamento" :
-                          language === "es" ? "Licencias" :
-                          language === "fr" ? "Licences" :
-                          language === "it" ? "Licenze" :
-                          language === "ja" ? "ライセンス" : "Licensing";
+  const consultingLabel = language === "pt" ? "Consultoria" :
+                          language === "es" ? "Consultoría" :
+                          language === "fr" ? "Conseil" :
+                          language === "it" ? "Consulenza" :
+                          language === "ja" ? "コンサルティング" : "Consulting";
 
   const navLinks = [
     { label: t.about, href: "/about", path: "/about" },
@@ -38,6 +38,7 @@ export default function Navbar({ isDark, toggleTheme, language, setLanguage, cur
     { label: t.books, href: "/books", path: "/books" },
     { label: aiCrimeUi[language].seriesLabel, href: getLocalizedAICrimePath(AI_CRIME_BASE_PATH, language), path: getLocalizedAICrimePath(AI_CRIME_BASE_PATH, language) },
     { label: t.articles, href: "/articles", path: "/articles" },
+    { label: consultingLabel, href: "/consulting", path: "/consulting" },
   ];
 
   return (
@@ -158,15 +159,19 @@ export default function Navbar({ isDark, toggleTheme, language, setLanguage, cur
           </a>
 
           <a
-            href="/licensing.html"
-            id="nav-licensing-cta"
+            href="/consulting"
+            id="nav-consult-cta"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("/consulting");
+            }}
             className={`px-5 py-2.5 text-[10px] tracking-widest uppercase transition-all duration-300 rounded font-semibold border ${
               isDark
                 ? "border-[#F5F5F0] text-[#F5F5F0] hover:bg-white hover:text-black"
                 : "border-[#0A0A0A] text-[#0A0A0A] hover:bg-black hover:text-white"
             }`}
           >
-            {licensingLabel}
+            {consultingLabel}
           </a>
         </div>
       </div>
