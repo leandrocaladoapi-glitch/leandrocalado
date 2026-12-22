@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which cat is your AI agent? — Containment score /14</title>
+<meta name="description" content="Pick your agent cat, score its containment out of 14, and read Chapter 1 of Contain the Agent free. Prompt injection is not a filtering problem.">
+<link rel="canonical" href="https://leandrocaladoferreira.com/which-cat-is-your-agent.html">
+<meta property="og:title" content="Which cat is your AI agent?">
+<meta property="og:description" content="9 cats, 9 containment failures. Comment your cat, check your score /14.">
+<script async src="https://cloud.umami.is/script.js" data-website-id="de44af2a-4e8f-485e-a3f8-59cd9f1dfa7d"></script>
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 20px;line-height:1.55;color:#111}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{border:2px solid #ddd;border-radius:14px;padding:16px;cursor:pointer}.card:hover,.card.sel{border-color:#111;background:#fff8e6}.card b{font-size:1.05rem}.cta{display:inline-block;background:#111;color:#fff;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:6px 6px 6px 0}.cta2{background:#fff;color:#111;border:2px solid #111}label{display:block;margin:10px 0}button{padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}</style></head>
+<body><p><a href="/">← Leandro Calado Ferreira</a></p>
+<h1>🐱 Which cat is your AI agent?</h1>
+<p>Every data agent is a cat with production credentials. Pick yours — each cat is a real containment failure. Then score it /14. <b>Comment your cat + score.</b></p>
+<div class="grid" id="grid"></div>
+<h2>Score your agent /14</h2><p>Tick what is true today. 1 point each.</p><div id="quiz"></div>
+<button onclick="score()">Show my score</button><p id="out" aria-live="polite"></p>
+<p><a class="cta" href="/books/contain-the-agent-sample?src=cat-agent">Read Chapter 1 free →</a>
+<a class="cta cta2" href="https://leandrocaladoferreira.com/go/B0HVZ3VBTN?src=cat-agent">Contain the Agent on Amazon — US$9.99</a></p>
+<p>Your agent reads untrusted text with production credentials. A prompt is not a boundary. Free skill: <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado">data-agent-security</a> · <a href="/vagas">Remote USD data jobs</a></p>
+<script>
+const cats=[["1 · The Explorer","Reads outside the project by default. Curious paws, prod keys."],["2 · The Obedient One","Follows instructions hidden in docs, tickets and web pages."],["3 · The Courier","Can send data out: email, webhook, pastebin, PR description."],["4 · The Writer","Writes/deletes without approval. No write gate."],["5 · The Hoarder","Sees private data it never needed. Lethal trifecta, leg 1."],["6 · The Gossip","Logs secrets and PII where everyone can read them."],["7 · The Night Owl","Runs at 3am, no trace, no eval, nobody knows what it did."],["8 · The Copycat","Copies untrusted SQL/code straight into production."],["9 · The Indoor Cat","Sandboxed, scoped, gated, observed. The one you want."]];
+document.getElementById('grid').innerHTML=cats.map(c=>`<div class="card" onclick="this.classList.toggle('sel')"><b>🐱 ${c[0]}</b><p>${c[1]}</p></div>`).join('');
+const qs=["Reads only scoped data","Untrusted text treated as data, not instruction","No outbound channel without approval","Write/delete needs human gate","Least-privilege credentials","Secrets never in logs/prompts","Full trace of tool calls","Evals run before release","Sandbox / isolation for code","Kill switch tested","Prompt-injection tests in CI","Output validated before use","Owner + on-call named","Incident playbook exists"];
+document.getElementById('quiz').innerHTML=qs.map((q,i)=>`<label><input type="checkbox" class="q"> ${q}</label>`).join('');
+function score(){const n=document.querySelectorAll('.q:checked').length;document.getElementById('out').innerHTML=`<b>Your score: ${n}/14.</b> `+(n<11?`Below 11 is the senior-interview question now — Chapter 1 (free, above) fixes the first gaps.`:`Strong indoor cat. Chapter 1 still has the proof loop most teams skip.`)}
+</script></body></html>
