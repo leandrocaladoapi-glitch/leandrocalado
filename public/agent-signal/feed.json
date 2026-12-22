@@ -1,7 +1,7 @@
 {
  "feed": "agent-signal-feed",
  "version": "1.0",
- "generated_at": "2026-12-21T11:55:04.924670+00:00",
+ "generated_at": "2026-12-22T11:55:38.593709+00:00",
  "license": "Compiled cross-signal licensed via https://leandrocaladoferreira.com/licensing.html ; source fields keep their own licenses below.",
  "sources": {
   "kev": "CISA Known Exploited Vulnerabilities, CC0",
@@ -150,19 +150,60 @@
     "ransomware": "Unknown"
    }
   ],
-  "osv_error": "IncompleteRead(9600 bytes read, 1579 more expected)",
   "agent_packages_osv": [
    {
     "ecosystem": "PyPI",
     "package": "langchain",
-    "advisory_count": 0,
-    "advisory_ids": []
+    "advisory_count": 45,
+    "advisory_ids": [
+     "GHSA-2qmj-7962-cjq8",
+     "GHSA-3644-q5cj-c5c7",
+     "GHSA-3hjh-jh2h-vrg6",
+     "GHSA-45pg-36p6-83v9",
+     "GHSA-57fc-8q82-gfp3",
+     "GHSA-655w-fm8m-m478",
+     "GHSA-6643-h7h5-x9wh",
+     "GHSA-6h8p-4hx9-w66c",
+     "GHSA-7gfq-f96f-g85j",
+     "GHSA-7q94-qpjr-xpgm",
+     "GHSA-8h5w-f6q9-wg35",
+     "GHSA-92j5-3459-qgp4",
+     "GHSA-f73w-4m7g-ch9x",
+     "GHSA-fj32-q626-pjjc",
+     "GHSA-fprp-p869-w6q2",
+     "GHSA-gr75-jv2w-4656",
+     "GHSA-gwqq-6vq7-5j86",
+     "GHSA-h59x-p739-982c",
+     "GHSA-h9j7-5xvc-qhg5",
+     "GHSA-prgp-w7vf-ch62"
+    ]
    },
    {
     "ecosystem": "PyPI",
     "package": "llama-index",
-    "advisory_count": 0,
-    "advisory_ids": []
+    "advisory_count": 31,
+    "advisory_ids": [
+     "GHSA-2jxw-4hm4-6w87",
+     "GHSA-2xxc-73fv-36f7",
+     "GHSA-5hq9-5r78-2gjh",
+     "GHSA-7c85-87cp-mr6g",
+     "GHSA-jmgm-gx32-vp4w",
+     "GHSA-jvpf-xf32-2w4q",
+     "GHSA-pw38-xv9x-h8ch",
+     "GHSA-rg9h-vx28-xxp5",
+     "GHSA-v3c8-3pr6-gr7p",
+     "PYSEC-2023-148",
+     "PYSEC-2024-12",
+     "PYSEC-2024-192",
+     "PYSEC-2024-324",
+     "PYSEC-2025-11",
+     "PYSEC-2025-244",
+     "PYSEC-2025-245",
+     "PYSEC-2025-246",
+     "PYSEC-2025-247",
+     "PYSEC-2025-248",
+     "PYSEC-2025-249"
+    ]
    },
    {
     "ecosystem": "PyPI",
@@ -173,88 +214,145 @@
    {
     "ecosystem": "PyPI",
     "package": "anthropic",
-    "advisory_count": 0,
-    "advisory_ids": []
+    "advisory_count": 4,
+    "advisory_ids": [
+     "GHSA-q5f5-3gjm-7mfm",
+     "GHSA-w828-4qhx-vxx3",
+     "PYSEC-2026-2114",
+     "PYSEC-2026-2115"
+    ]
    },
    {
     "ecosystem": "PyPI",
     "package": "mcp",
-    "advisory_count": 0,
-    "advisory_ids": []
+    "advisory_count": 17,
+    "advisory_ids": [
+     "GHSA-3qhf-m339-9g5v",
+     "GHSA-5h93-6whr-6q8j",
+     "GHSA-84m7-p3x7-pcfv",
+     "GHSA-9h52-p55h-vw2f",
+     "GHSA-hvrp-rf83-w775",
+     "GHSA-j975-95f5-7wqh",
+     "GHSA-jpw9-pfvf-9f58",
+     "GHSA-qx49-fqc8-xw99",
+     "GHSA-rwrf-2pqf-9j8j",
+     "GHSA-vj7q-gjh5-988w",
+     "GHSA-w4fh-qvv9-3v23",
+     "PYSEC-2026-1616",
+     "PYSEC-2026-1617",
+     "PYSEC-2026-1618",
+     "PYSEC-2026-3481",
+     "PYSEC-2026-3482",
+     "PYSEC-2026-3483"
+    ]
    },
    {
     "ecosystem": "PyPI",
     "package": "transformers",
-    "advisory_count": 0,
-    "advisory_ids": []
+    "advisory_count": 57,
+    "advisory_ids": [
+     "GHSA-282v-666c-3fvg",
+     "GHSA-29pf-2h5f-8g72",
+     "GHSA-37mw-44qp-f5jm",
+     "GHSA-37q5-v5qm-c9v8",
+     "GHSA-3863-2447-669p",
+     "GHSA-489j-g2vx-39wf",
+     "GHSA-4w7r-h757-3r74",
+     "GHSA-59p9-h35m-wg4g",
+     "GHSA-69w3-r845-3855",
+     "GHSA-6rvg-6v2m-4j46",
+     "GHSA-9356-575x-2w9m",
+     "GHSA-fgcw-684q-jj6r",
+     "GHSA-fpwr-67px-3qhx",
+     "GHSA-hxxf-235m-72v3",
+     "GHSA-jjph-296x-mrcr",
+     "GHSA-p9cj-vqc4-6qf6",
+     "GHSA-phhr-52qp-3mj4",
+     "GHSA-q2wp-rjmx-x6x9",
+     "GHSA-qq3j-4f4f-9583",
+     "GHSA-qxrp-vhvm-j765"
+    ]
    },
    {
     "ecosystem": "npm",
     "package": "@modelcontextprotocol/sdk",
-    "advisory_count": 0,
-    "advisory_ids": []
+    "advisory_count": 9,
+    "advisory_ids": [
+     "GHSA-22jm-h49p-29qw",
+     "GHSA-345p-7cg4-v4c7",
+     "GHSA-46jr-4wx8-v453",
+     "GHSA-6prh-2h8m-c8cw",
+     "GHSA-6qxp-vccf-f47h",
+     "GHSA-8r9q-7v3j-jr4g",
+     "GHSA-f897-62hf-6gxq",
+     "GHSA-rvq5-wwqv-78pq",
+     "GHSA-w48q-cv73-mx4w"
+    ]
    },
    {
     "ecosystem": "npm",
     "package": "langchain",
-    "advisory_count": 0,
-    "advisory_ids": []
+    "advisory_count": 2,
+    "advisory_ids": [
+     "GHSA-hc5w-c9f8-9cc4",
+     "GHSA-r399-636x-v7f6"
+    ]
    }
   ]
  },
  "research": {
-  "arxiv_agent_papers_total_matches": 11746,
+  "arxiv_agent_papers_total_matches": 11845,
   "arxiv_agent_papers_last_7d_in_top20": 20,
   "arxiv_recent": [
    {
-    "title": "SOLO: Self-Supervised On-Policy RL from Offline Agent Interactions",
-    "id": "http://arxiv.org/abs/2612.31328v1",
-    "published": "2026-12-18T18:47:47Z"
+    "title": "Agentic Nanoindentation",
+    "id": "http://arxiv.org/abs/2612.35516v1",
+    "published": "2026-12-21T18:59:20Z"
    },
    {
-    "title": "Can Misalignment Spiral out of Control in AI Agent Teams?",
-    "id": "http://arxiv.org/abs/2612.31309v1",
-    "published": "2026-12-18T18:38:11Z"
+    "title": "LLM Agents Can Beat Commercial EDA Tool from Scratch",
+    "id": "http://arxiv.org/abs/2612.35488v1",
+    "published": "2026-12-21T18:53:11Z"
    },
    {
-    "title": "From Vague to Precise: Natural Language Policy Disambiguation via Schema-Grounded Exploration",
-    "id": "http://arxiv.org/abs/2612.31243v1",
-    "published": "2026-12-18T18:04:46Z"
+    "title": "Multi-Agent Negotiation: Disentangling Role-Based Social Biases from Incentives in LLMs",
+    "id": "http://arxiv.org/abs/2612.35473v1",
+    "published": "2026-12-21T18:49:04Z"
    },
    {
-    "title": "LLM as a Privacy Agent: Investigating Interdependent Privacy Decisions",
-    "id": "http://arxiv.org/abs/2612.31206v1",
-    "published": "2026-12-18T17:39:25Z"
+    "title": "RAG over Compiled LLM-Wikis vs. Raw Documents: Per-Stage Failure Attribution and Cost-Scaling",
+    "id": "http://arxiv.org/abs/2612.35420v1",
+    "published": "2026-12-21T18:29:26Z"
    },
    {
-    "title": "Paper2ALE: Synthesizing Verifiable Long-Horizon Agents' Last Exam-Style Tasks from Research Papers",
-    "id": "http://arxiv.org/abs/2612.31191v1",
-    "published": "2026-12-18T17:23:03Z"
+    "title": "BeyondDRC: Stress-Testing LLM Agents Against Human Experts in Analog IC Layout",
+    "id": "http://arxiv.org/abs/2612.35410v1",
+    "published": "2026-12-21T18:23:37Z"
    },
    {
-    "title": "Reveal Only What Is Needed: A Consent Gateway for Sharing Financial Data with AI Agents in Open Finance",
-    "id": "http://arxiv.org/abs/2612.31188v1",
-    "published": "2026-12-18T17:22:49Z"
+    "title": "Can LLM Agents Add Forecast Skill by Editing Network Weights? Lessons from a Thunderstorm-Nowcasting Experiment",
+    "id": "http://arxiv.org/abs/2612.35333v1",
+    "published": "2026-12-21T17:48:29Z"
    },
    {
-    "title": "Converging Evidence for AI's Role in Reshaping Empirical Research Practices",
-    "id": "http://arxiv.org/abs/2612.31175v1",
-    "published": "2026-12-18T17:16:15Z"
+    "title": "CloudOpsBench: Evaluating AI Agents on Real-World Cloud Operations Tasks",
+    "id": "http://arxiv.org/abs/2612.35297v1",
+    "published": "2026-12-21T17:32:37Z"
    },
    {
-    "title": "Evidence-Guided Scientific Agents for Molecular Photophysics",
-    "id": "http://arxiv.org/abs/2612.31142v1",
-    "published": "2026-12-18T16:50:59Z"
+    "title": "NetPilot: A Tool-Augmented LLM Agent for Gate-Level Netlist Analysis and Transformation",
+    "id": "http://arxiv.org/abs/2612.35246v1",
+    "published": "2026-12-21T17:15:12Z"
    },
    {
-    "title": "POUNCE: a pure-Rust solver for nonlinear, linear, quadratic and complementarity-constrained optimization",
-    "id": "http://arxiv.org/abs/2612.31070v1",
-    "published": "2026-12-18T16:14:27Z"
+    "title": "AgentENV: Scaling Execution Environments for AI Agents",
+    "id": "http://arxiv.org/abs/2612.35218v1",
+    "published": "2026-12-21T16:59:35Z"
    },
    {
-    "title": "ExecWorld: Sim-Ready World Modeling from Embodied Videos via Task-Execution Feedback",
-    "id": "http://arxiv.org/abs/2612.31059v1",
-    "published": "2026-12-18T16:07:50Z"
+    "title": "Embodied Agents of Chaos: Characterizing Interaction Vulnerabilities in Foundation-Model-Driven Robots through Situated Red Teaming",
+    "id": "http://arxiv.org/abs/2612.35217v1",
+    "published": "2026-12-21T16:59:23Z"
    }
   ],
   "hf_own_datasets": 13,
