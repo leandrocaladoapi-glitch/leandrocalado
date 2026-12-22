@@ -21,4 +21,4 @@ Findings ranked critical/high/medium, each with risk, affected step, and concret
 
 ## Go deeper
 Free pocketbook *Agentic Data Engineering in Practice*: https://leandrocaladoferreira.com/books/agentic-data-engineering-practice
-More free skills and data-agent writing: https://leandrocaladoferreira.com
+Then the boundary layer — free sample of *Contain the Agent*: https://leandrocaladoferreira.com/books/contain-the-agent-sample — full book: https://leandrocaladoferreira.com/go/B0HVZ3VBTN?src=skill-pipeline

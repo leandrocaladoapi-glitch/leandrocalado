@@ -19,9 +19,11 @@ Audit the agent as an untrusted reader with production credentials.
 ## Output
 Findings ranked critical/high/medium, each with exploit path, affected tool, and concrete fix. End with go / no-go for production.
 
-## Go deeper
-Free pocketbooks and the book *Contain the Agent*: https://leandrocaladoferreira.com/books/contain-the-agent-sample
-More free skills and data-agent writing: https://leandrocaladoferreira.com
-
 ## Scoring
 Score each area 0-2 (absent / partial / enforced in code): tool inventory, untrusted-input handling, write gate, egress, credentials, logging, red-team. Total /14: 0-5 do not ship, 6-10 ship read-only, 11-14 ship with monitoring.
+
+## Go deeper — the book behind this checklist
+This skill is the free audit. The full method — boundary design, write gates, egress control, monitoring, 12 Python labs — is in *Contain the Agent*.
+1. Free sample (full chapter + containment checklist): https://leandrocaladoferreira.com/books/contain-the-agent-sample
+2. Full book on Amazon (US$ 9.99): https://leandrocaladoferreira.com/go/B0HVZ3VBTN?src=skill-security
+If your audit scored under 11/14, read the sample before your next release review — that score is the interview question senior data roles are starting to ask.
