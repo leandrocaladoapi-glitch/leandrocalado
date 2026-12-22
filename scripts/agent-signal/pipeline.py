@@ -37,17 +37,32 @@ def main():
         "name":v.get("vulnerabilityName"),"date_added":v.get("dateAdded"),"due":v.get("dueDate"),
         "ransomware":v.get("knownRansomwareCampaignUse")} for v in recent]
 
-    # OSV: advisories for agent-stack packages
-    queries = [{"package":{"ecosystem":e,"name":n}} for e,n in AGENT_PKGS]
-    try:
-        osv = json.loads(get("https://api.osv.dev/v1/querybatch",
-            data=json.dumps({"queries":queries}).encode(), ctype="application/json"))
-    except Exception as ex:
-        osv = {"results":[{} for _ in queries]}; feed["risk"]["osv_error"]=str(ex)
-    pkgs = []
-    for (eco,name), res in zip(AGENT_PKGS, osv.get("results",[])):
-        ids = [v["id"] for v in res.get("vulns",[])]
-        pkgs.append({"ecosystem":eco,"package":name,"advisory_count":len(ids),"advisory_ids":ids[:20]})
+    # OSV: advisories for agent-stack packages.
+    # One query per package (the 8-package batch broke mid-response on 21/12 and the
+    # error became "0 advisories" for every package). A failed lookup is null, never 0.
+    pkgs = []; errors = []
+    for eco, name in AGENT_PKGS:
+        ids = None
+        for attempt in range(3):
+            try:
+                body = {"package": {"ecosystem": eco, "name": name}}
+                found = []; token = None
+                while True:
+                    if token: body["page_token"] = token
+                    res = json.loads(get("https://api.osv.dev/v1/query",
+                        data=json.dumps(body).encode(), ctype="application/json"))
+                    found += [v["id"] for v in res.get("vulns", [])]
+                    token = res.get("next_page_token")
+                    if not token: break
+                ids = found; break
+            except Exception as ex:
+                err = f"{eco}/{name}: {ex}"
+        if ids is None: errors.append(err)
+        pkgs.append({"ecosystem":eco,"package":name,
+                     "advisory_count":None if ids is None else len(ids),
+                     "advisory_ids":[] if ids is None else ids[:20],
+                     "lookup_ok": ids is not None})
+    if errors: feed["risk"]["osv_error"] = "; ".join(errors)
     feed["risk"]["agent_packages_osv"] = pkgs
 
     # arXiv: agent papers last 7 days (metadata only)
@@ -96,7 +111,7 @@ def main():
     # HTML index page (crawler-readable, links pricing/sample/trend-radar)
     esc = html.escape
     kev_rows = "".join(f"<li><b>{esc(v['cve'])}</b> {esc(v['vendor'] or '')} {esc(v['product'] or '')} — {esc(v['name'] or '')} (added {esc(v['date_added'] or '')})</li>" for v in feed["risk"]["kev_recent"])
-    pkg_rows = "".join(f"<li>{esc(p['ecosystem'])}/{esc(p['package'])}: {p['advisory_count']} OSV advisories</li>" for p in pkgs)
+    pkg_rows = "".join(f"<li>{esc(p['ecosystem'])}/{esc(p['package'])}: " + (f"{p['advisory_count']} OSV advisories" if p['lookup_ok'] else "lookup failed today") + "</li>" for p in pkgs)
     paper_rows = "".join(f"<li><a href=\"{esc(p['id'])}\">{esc(p['title'])}</a> ({esc(p['published'][:10])})</li>" for p in feed["research"]["arxiv_recent"])
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>Agent Signal Feed — exploited risk × agent papers × attention</title>
