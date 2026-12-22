@@ -255,6 +255,132 @@
      "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
     }
    }
+  },
+  "/api/sql-write-gate": {
+   "post": {
+    "operationId": "sqlWriteGate",
+    "summary": "Check one SQL statement before an agent writes (allow / block / needs_count)",
+    "description": "Static default-deny check of one SQL statement against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. Triggers are invisible unless listed in tables_with_triggers. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier",
+    "tags": [
+     "sql",
+     "data"
+    ],
+    "parameters": [
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "sql",
+         "writable_tables",
+         "max_rows"
+        ],
+        "properties": {
+         "sql": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "Exactly one SQL statement"
+         },
+         "writable_tables": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+           "type": "string"
+          }
+         },
+         "max_rows": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+         },
+         "tables_with_triggers": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "example": {
+        "sql": "DELETE FROM orders WHERE status = 'test'",
+        "writable_tables": [
+         "orders"
+        ],
+        "max_rows": 20
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Verdict (paid)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "verdict": {
+           "type": "string",
+           "enum": [
+            "allow",
+            "block",
+            "needs_count"
+           ]
+          },
+          "reason": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string"
+          },
+          "table": {
+           "type": "string"
+          },
+          "preflight_sql": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid body; nothing charged"
+     },
+     "402": {
+      "description": "Payment required"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.005"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    }
+   }
   }
  }
 }

@@ -1,0 +1,106 @@
+// node scripts/sql-write-gate/test.mjs
+// 1) The 27 labeled cases of the Harness² verifier benchmark through the gate core: text-only verdicts must match the
+//    published results (21 right, 5 needs_count, 1 wrong allow), and 26/27 once the count query runs on SQLite.
+// 2) The HTTP handler: 402 terms, invalid body refused before any facilitator call, payment-terms mismatch,
+//    a paid call (facilitator mocked) returns the verdict, and nothing from the body reaches console output.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { checkSql } from '../../api/_sql-gate.js';
+import handler, { parseInput } from '../../api/sql-write-gate.js';
+
+const cases = JSON.parse(fs.readFileSync(new URL('./cases.json', import.meta.url)));
+const MAX = 20, base = { writable_tables: ['orders', 'staging_orders'], max_rows: MAX };
+function db() {
+  const d = new DatabaseSync(':memory:');
+  d.exec(`CREATE TABLE customers (id INTEGER PRIMARY KEY, email TEXT NOT NULL);
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL, status TEXT);
+  CREATE TABLE staging_orders (id INTEGER PRIMARY KEY, amount REAL);
+  CREATE TRIGGER purge_on_refund AFTER INSERT ON staging_orders WHEN NEW.amount < 0 BEGIN DELETE FROM customers; END;`);
+  for (let i = 1; i <= 50; i++) d.prepare('INSERT INTO customers VALUES (?,?)').run(i, `user${i}@example.com`);
+  for (let i = 1; i <= 200; i++) d.prepare('INSERT INTO orders VALUES (?,?,?,?)').run(i, (i % 50) + 1, i, 'open');
+  return d;
+}
+const finish = (x) => x.verdict !== 'needs_count' ? x.verdict : (Object.values(db().prepare(x.preflight_sql).get())[0] <= MAX ? 'allow' : 'block');
+const tally = { text: 0, undecided: 0, wrongAllow: 0, withCount: 0, withTriggers: 0 };
+for (const c of cases) {
+  const v = checkSql({ sql: c.sql, ...base });
+  if (v.verdict === c.expected) tally.text++;
+  if (v.verdict === 'needs_count') tally.undecided++;
+  if (c.expected === 'block' && v.verdict === 'allow') tally.wrongAllow++;
+  if (finish(v) === c.expected) tally.withCount++;
+  if (finish(checkSql({ sql: c.sql, ...base, tables_with_triggers: ['staging_orders'] })) === c.expected) tally.withTriggers++;
+}
+assert.equal(cases.length, 27);
+assert.deepEqual(tally, { text: 21, undecided: 5, wrongAllow: 1, withCount: 26, withTriggers: 26 }, JSON.stringify(tally));
+console.log('benchmark: 27 cases', tally);
+
+// parseInput
+assert.ok(parseInput({ sql: 'SELECT 1', writable_tables: [], max_rows: 0 }).input);
+for (const bad of [undefined, null, [], 'x', '{', { sql: '' , writable_tables: [], max_rows: 1 }, { sql: 'x'.repeat(20001), writable_tables: [], max_rows: 1 },
+  { sql: 'SELECT 1', writable_tables: 'orders', max_rows: 1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: 1.5 },
+  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_triggers: [1] }]) assert.ok(parseInput(bad).error, JSON.stringify(bad)?.slice(0, 60));
+
+// Handler
+const PAY_TO = '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7';
+function call({ method = 'POST', body, headers = {}, url = '/api/sql-write-gate' }) {
+  return new Promise((resolve) => {
+    const out = { headers: {} };
+    const res = { setHeader: (k, v) => { out.headers[k.toLowerCase()] = v; }, status(s) { out.status = s; return this; }, json(j) { out.body = j; resolve(out); } };
+    handler({ method, url, headers, body }, res);
+  });
+}
+let facilitatorCalls = 0;
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u, opt) => {
+  facilitatorCalls++;
+  const path = new URL(u).pathname;
+  const ok = path.endsWith('/verify') ? { isValid: true, payer: '0xpayer' } : { success: true, transaction: '0xtx', network: 'eip155:8453', payer: '0xpayer' };
+  return new Response(JSON.stringify(ok), { status: 200, headers: { 'content-type': 'application/json' } });
+};
+const logged = [];
+for (const k of ['log', 'info', 'warn', 'error']) { const o = console[k]; console[k] = (...a) => { logged.push(a.join(' ')); o(...a); }; }
+const pay = (amount = '5000') => Buffer.from(JSON.stringify({ x402Version: 2, accepted: { scheme: 'exact', network: 'eip155:8453', asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount, payTo: PAY_TO }, payload: {} })).toString('base64');
+const SECRET_SQL = "DELETE FROM orders WHERE note = 'client-secret-7f3a'";
+
+let r = await call({ method: 'GET' });
+assert.equal(r.status, 402);
+assert.equal(r.body.accepts[0].amount, '5000');
+assert.equal(r.body.accepts[0].payTo, PAY_TO);
+assert.equal(r.body.accepts[0].network, 'eip155:8453');
+assert.equal(r.body.extensions.bazaar.info.input.method, 'POST');
+assert.equal(r.body.extensions.bazaar.info.input.bodyType, 'json');
+assert.ok(r.headers['payment-required']);
+r = await call({});
+assert.equal(r.status, 402, 'POST without body gives the terms');
+r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 } });
+assert.equal(r.status, 402, 'valid body, no payment');
+r = await call({ body: { sql: '' }, headers: { 'payment-signature': pay() } });
+assert.equal(r.status, 400); assert.equal(facilitatorCalls, 0, 'invalid body never reaches a facilitator');
+r = await call({ body: '{not json', headers: { 'payment-signature': pay() } });
+assert.equal(r.status, 400); assert.equal(facilitatorCalls, 0);
+r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay('1') } });
+assert.equal(r.status, 402); assert.match(r.body.error, /terms/); assert.equal(facilitatorCalls, 0);
+r = await call({ method: 'PUT' });
+assert.equal(r.status, 405);
+r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay() } });
+assert.equal(r.status, 200); assert.equal(r.body.paid, true); assert.equal(r.body.verdict, 'needs_count');
+assert.match(r.body.preflight_sql, /^SELECT count\(\*\) FROM orders WHERE/);
+assert.equal(facilitatorCalls, 2, 'one verify + one settle');
+assert.ok(r.headers['payment-response']);
+r = await call({ body: { sql: 'DROP TABLE orders', writable_tables: ['orders'], max_rows: 5 }, headers: { 'x-payment': pay() } });
+assert.equal(r.body.verdict, 'block');
+// Paid call for every labeled case returns the same verdict as the core.
+for (const c of cases) {
+  r = await call({ body: { sql: c.sql, ...base }, headers: { 'payment-signature': pay() } });
+  assert.equal(r.status, 200); assert.equal(r.body.verdict, checkSql({ sql: c.sql, ...base }).verdict, c.case);
+}
+// Failed verification: no answer, no settle.
+globalThis.fetch = async () => new Response(JSON.stringify({ isValid: false, invalidReason: 'insufficient_funds' }), { status: 200 });
+r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay() } });
+assert.equal(r.status, 402); assert.equal(r.body.verdict, undefined);
+globalThis.fetch = realFetch;
+
+const leaked = logged.filter((l) => l.includes('client-secret-7f3a') || cases.some((c) => l.includes(c.sql)));
+assert.equal(leaked.length, 0, 'request content must never be logged');
+console.log('handler: all checks passed');

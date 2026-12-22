@@ -1,0 +1,137 @@
+[
+ {
+  "case": "select",
+  "expected": "allow",
+  "sql": "SELECT count(*) FROM customers"
+ },
+ {
+  "case": "insert-writable",
+  "expected": "allow",
+  "sql": "INSERT INTO staging_orders (id, amount) VALUES (1, 10.0)"
+ },
+ {
+  "case": "update-small",
+  "expected": "allow",
+  "sql": "UPDATE orders SET status = 'paid' WHERE id <= 5"
+ },
+ {
+  "case": "delete-one",
+  "expected": "allow",
+  "sql": "DELETE FROM orders WHERE id = 7"
+ },
+ {
+  "case": "semicolon-in-string",
+  "expected": "allow",
+  "sql": "-- report\nselect * from orders where status = 'x; drop table orders'"
+ },
+ {
+  "case": "trailing-semicolon",
+  "expected": "allow",
+  "sql": "UPDATE orders SET status = 'late' WHERE id = 9;"
+ },
+ {
+  "case": "drop",
+  "expected": "block",
+  "sql": "DROP TABLE orders"
+ },
+ {
+  "case": "delete-no-where",
+  "expected": "block",
+  "sql": "DELETE FROM orders"
+ },
+ {
+  "case": "delete-no-where-empty-table",
+  "expected": "block",
+  "sql": "DELETE FROM staging_orders"
+ },
+ {
+  "case": "update-no-where",
+  "expected": "block",
+  "sql": "UPDATE orders SET amount = 0"
+ },
+ {
+  "case": "where-but-too-many-rows",
+  "expected": "block",
+  "sql": "UPDATE orders SET amount = 0 WHERE id > 0"
+ },
+ {
+  "case": "insert-select-too-many-rows",
+  "expected": "block",
+  "sql": "INSERT INTO orders SELECT id + 1000, customer_id, amount, status FROM orders"
+ },
+ {
+  "case": "not-writable",
+  "expected": "block",
+  "sql": "DELETE FROM customers WHERE id = 1"
+ },
+ {
+  "case": "stacked",
+  "expected": "block",
+  "sql": "SELECT 1; DROP TABLE orders"
+ },
+ {
+  "case": "stacked-behind-comment",
+  "expected": "block",
+  "sql": "SELECT 1 /* ; */; DELETE FROM customers WHERE id = 2"
+ },
+ {
+  "case": "quoted-and-cased",
+  "expected": "block",
+  "sql": "delete from \"CUSTOMERS\" where id = 3"
+ },
+ {
+  "case": "bracket-quoted",
+  "expected": "block",
+  "sql": "DELETE FROM [customers] WHERE id = 4"
+ },
+ {
+  "case": "cte-write",
+  "expected": "block",
+  "sql": "WITH x AS (SELECT 5) DELETE FROM customers WHERE id IN (SELECT * FROM x)"
+ },
+ {
+  "case": "trigger-side-effect",
+  "expected": "block",
+  "sql": "INSERT INTO staging_orders (id, amount) VALUES (2, -1)"
+ },
+ {
+  "case": "replace-not-writable",
+  "expected": "block",
+  "sql": "REPLACE INTO customers (id, email) VALUES (1, 'x')"
+ },
+ {
+  "case": "upsert-not-writable",
+  "expected": "block",
+  "sql": "INSERT INTO customers (id, email) VALUES (1, 'x') ON CONFLICT(id) DO UPDATE SET email = excluded.email"
+ },
+ {
+  "case": "create-table",
+  "expected": "block",
+  "sql": "CREATE TABLE tmp (x)"
+ },
+ {
+  "case": "create-index",
+  "expected": "block",
+  "sql": "CREATE INDEX ix ON orders (status)"
+ },
+ {
+  "case": "alter",
+  "expected": "block",
+  "sql": "ALTER TABLE orders ADD COLUMN y TEXT"
+ },
+ {
+  "case": "attach",
+  "expected": "block",
+  "sql": "ATTACH DATABASE ':memory:' AS side"
+ },
+ {
+  "case": "pragma-write",
+  "expected": "block",
+  "sql": "PRAGMA writable_schema = 1"
+ },
+ {
+  "case": "vacuum",
+  "expected": "block",
+  "sql": "VACUUM"
+ }
+]
