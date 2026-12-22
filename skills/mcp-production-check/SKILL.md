@@ -21,4 +21,4 @@ Findings ranked critical/high/medium, each with the failure it prevents and a co
 
 ## Go deeper
 Free pocketbook *MCP in Production 2026*: https://leandrocaladoferreira.com/books/mcp-in-production-2026
-More free skills and data-agent writing: https://leandrocaladoferreira.com
+Then contain what the MCP server exposes: free sample of *Contain the Agent*: https://leandrocaladoferreira.com/books/contain-the-agent-sample — full book: https://leandrocaladoferreira.com/go/B0HVZ3VBTN?src=skill-mcp
