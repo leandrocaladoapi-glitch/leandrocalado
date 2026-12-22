@@ -975,7 +975,7 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
   const renderConsultingHub = () => {
     return (
       <article className="max-w-4xl mx-auto px-6 py-12">
-        {renderBreadcrumbs(language === "pt" ? "Consultoria Estratégica" : "Consulting Advisory")}
+        {renderBreadcrumbs(language === "pt" ? "Consultoria em Dados e IA" : "Data & AI Consulting")}
 
         <script type="application/ld+json">
           {`
@@ -986,8 +986,8 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
                   "@type": "WebPage",
                   "@id": "https://leandrocaladoferreira.com/consulting",
                   "url": "https://leandrocaladoferreira.com/consulting",
-                  "name": "LCF Consulting - Data and AI Architectural Advisory",
-                  "description": "Custom high-level design of secure data lakes, automated enterprise cognitive workflows, and LGPD algorithmic safety audits.",
+                  "name": "Data & AI Consulting - Leandro Calado",
+                  "description": "Data and AI consulting for companies, and building a company's data function with AI, with Leandro Calado.",
                   "isPartOf": { "@type": "WebSite", "url": "https://leandrocaladoferreira.com" }
                 }
               ]
@@ -996,10 +996,10 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
         </script>
 
         {renderTitle(
-          language === "pt" ? "Consultoria Estratégica & Desenho Arquitetural" : "LCF Consulting — Architectural & Safety Advisory",
+          language === "pt" ? "Consultoria em Dados e IA" : "Data & AI Consulting",
           language === "pt"
-            ? "Ajudando corporações em sua transição analítica e cognitiva. Estruturamos desenhos executivos de Data Lakes, esteiras de ingestão distribuida na nuvem e orquestrações seguras com agentes de IA, sob o rigor da LGPD."
-            : "Providing clean tech and regulatory advice for global companies. We engineer resilient distributed pipelines on AWS or Azure, design structured model pipelines, and audit system compliance."
+            ? "Consultoria direta para empresas, com o Leandro Calado: arquitetura de dados, IA e agentes de IA em produção, e a implantação da área de dados da empresa usando IA."
+            : "Direct consulting for companies with Leandro Calado: data architecture, AI and AI agents in production, and building your company's data function with AI."
         )}
 
         <section className={`p-8 border rounded-sm mb-12 ${cardBgClass}`}>
@@ -1007,37 +1007,27 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
             className="text-xl font-light italic mb-4 text-[#F27D26]"
             style={{ fontFamily: "'Georgia', serif" }}
           >
-            {language === "pt" ? "Nossas Vertentes de Atuação" : "Selected Consulting Areas"}
+            {language === "pt" ? "Frentes de atuação" : "What I work on"}
           </h2>
           <div className="space-y-6 text-xs leading-relaxed">
             <div className="border-b border-gray-500/5 pb-4 last:border-0 last:pb-0">
               <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                01 / {language === "pt" ? "DESENHO ARQUITETURAL PARA DATA LAKES E ETL" : "DISTRIBUTED BIG DATA LAKE ARCHITECTURES"}
+                01 / {language === "pt" ? "CONSULTORIA EM DADOS E IA" : "DATA & AI CONSULTING"}
               </h3>
               <p className={textMutedClass}>
                 {language === "pt"
-                  ? "Saneamento de gargalos de alto custo em Databricks e AWS Glue. Modelagem de topologias Bronze/Silver/Gold sólidas, compressões Parquet otimizadas e esteiras seguras."
-                  : "Diagnosing processing bottlenecks on Databricks clusters. Formulating standardized ingestion layers (Medallion pattern) and database indexing routines with SQL."}
-              </p>
-            </div>
-            <div className="border-b border-gray-500/5 pb-4 last:border-0 last:pb-0">
-              <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                02 / {language === "pt" ? "DEFESA ATIVA DE SISTEMAS COGNITIVOS ENERGETICOS" : "AGENTIC AI RISK & COMPLIANCE EVALUATIONS"}
-              </h3>
-              <p className={textMutedClass}>
-                {language === "pt"
-                  ? "Auditorias completas em roteamento de Modelos Linguísticos Corporativos (RAG) contra ataques de Injeção de Prompt e testes de vazamento involuntário de dados confidenciais."
-                  : "Comprehensive security profiling of LLM context boundaries. Evaluating localized RAG pipelines against dangerous automated injections and certifying safety guidelines."}
+                  ? "Arquitetura de dados (lakehouse, camadas Bronze/Silver/Gold, pipelines em Databricks, Microsoft Fabric, AWS e Azure), uso de LLMs e agentes de IA sobre os dados da empresa, e segurança e LGPD desses sistemas."
+                  : "Data architecture (lakehouse, Bronze/Silver/Gold layers, pipelines on Databricks, Microsoft Fabric, AWS and Azure), LLMs and AI agents running on company data, and the security and compliance of those systems."}
               </p>
             </div>
             <div>
               <h3 className="font-mono text-[10px] text-[#5ba8b0] uppercase tracking-widest font-black mb-1">
-                03 / {language === "pt" ? "LEGALTECH E COMPLIANCE ALGORÍTMICO" : "COMPREHENSIVE SYSTEMS LGPD AUDITS"}
+                02 / {language === "pt" ? "IMPLANTAÇÃO DA ÁREA DE DADOS COM IA" : "BUILDING YOUR DATA FUNCTION WITH AI"}
               </h3>
               <p className={textMutedClass}>
                 {language === "pt"
-                  ? "Análise formal de processos automatizados contra vieses discriminatórios em pipelines de recrutamento automatizados, checagem automatizada de cookies e auditoria geral LGPD."
-                  : "Checking algorithmic decision models for compliance and auditing structural user consent configurations under strict European block rules."}
+                  ? "Para empresas que ainda não têm uma área de dados, ou têm uma área pequena: desenho da plataforma, das primeiras fontes, pipelines e indicadores, com IA e agentes fazendo parte do trabalho desde o início."
+                  : "For companies with no data team yet, or a small one: designing the platform, the first sources, pipelines and metrics, with AI and agents doing part of the work from day one."}
               </p>
             </div>
           </div>
@@ -1077,7 +1067,7 @@ export default function Hubs({ isDark, language, currentPath, onNavigate }: Hubs
       { path: "/data-engineering", name: language === "pt" ? "Pilar: Engenharia de Dados" : "Pillar: Data Engineering", desc: language === "pt" ? "Computação Spark paralela distribuída, pipelines AWS Glue e Azure lakes." : "Distributed Spark environments, AWS Glue pipelines, Azure Databricks.", icon: <Database className="w-5 h-5" /> },
       { path: "/ai-agents", name: language === "pt" ? "Pilar: Agentes de IA" : "Pillar: AI Agents", desc: language === "pt" ? "Sistemas auto-orquestrados, APIs estruturadas e protocolo MCP." : "Autonomous agents, Pydantic AI systems, and MCP connections.", icon: <Cpu className="w-5 h-5" /> },
       { path: "/automation", name: language === "pt" ? "Pilar: Automação Inteligente" : "Pillar: n8n Automation", desc: language === "pt" ? "Criação de fluxos complexos, integração analítica de webhooks em n8n." : "Recursive n8n enterprise workflows, visual rules, and webhooks.", icon: <Zap className="w-5 h-5" /> },
-      { path: "/consulting", name: language === "pt" ? "Serviços & Consultoria" : "LCF Consulting Services", desc: language === "pt" ? "Trabalhe conosco na modelagem de soluções de segurança e lagos de dados." : "Consulting engagements for pipeline tuning and LLM compliance.", icon: <Briefcase className="w-5 h-5" /> }
+      { path: "/consulting", name: language === "pt" ? "Consultoria em Dados e IA" : "Data & AI Consulting", desc: language === "pt" ? "Consultoria em dados e IA e implantação da área de dados da empresa usando IA." : "Data & AI consulting and building your company's data function with AI.", icon: <Briefcase className="w-5 h-5" /> }
     ];
 
     const graphConnections = [

@@ -470,33 +470,29 @@ const routes = [
   },
   {
     path: "/consulting",
-    title: "Technology and Data Engineering Consulting — Leandro Calado",
-    description: "Consulting covering cloud data engineering, AI-enabled workflows, automation and regulatory data practices, with attention to Brazilian data protection law.",
+    title: "Data & AI Consulting — Leandro Calado",
+    description: "Data and AI consulting for companies, and building your company's data function with AI: data architecture, pipelines, LLMs and AI agents in production, with Leandro Calado.",
     canonical: "https://leandrocaladoferreira.com/consulting",
     schemaType: "Consulting",
     htmlContent: `
       <section class="py-24 px-6 text-[#F5F5F0]">
         <div class="max-w-3xl mx-auto">
           <div class="text-center mb-16">
-            <span class="text-[#F27D26] uppercase font-bold text-[10px] tracking-widest">Technology Consulting</span>
-            <h1 class="text-4xl font-light italic mt-3 mb-4 font-serif">LCF Consulting</h1>
-            <p class="text-gray-400 text-sm max-w-xl mx-auto leading-relaxed">Helping organizations design reliable data engineering and AI-enabled systems.</p>
+            <span class="text-[#F27D26] uppercase font-bold text-[10px] tracking-widest">Consulting</span>
+            <h1 class="text-4xl font-light italic mt-3 mb-4 font-serif">Data &amp; AI Consulting</h1>
+            <p class="text-gray-400 text-sm max-w-xl mx-auto leading-relaxed">Direct consulting for companies with Leandro Calado: data architecture, AI and AI agents in production, and building your company's data function with AI.</p>
           </div>
           <div class="grid grid-cols-1 gap-8 mb-16">
             <div class="p-8 bg-[#0F0F0F] border border-[#2A2A2A] rounded-sm">
-              <h3 class="text-xl italic font-serif text-[#F27D26] mb-3">Areas of Practice</h3>
+              <h2 class="text-xl italic font-serif text-[#F27D26] mb-3">What I work on</h2>
               <ul class="space-y-4 text-xs text-gray-300">
                 <li class="flex items-start gap-2">
                   <span class="text-[#F27D26] font-bold">&bull;</span>
-                  <span><strong>Data Lakes & Data mesh:</strong> Financial data processing, query optimization and Delta Lake modeling using Azure Databricks and AWS Glue.</span>
+                  <span><strong>Data &amp; AI consulting:</strong> data architecture (lakehouse, Bronze/Silver/Gold layers, pipelines on Databricks, Microsoft Fabric, AWS and Azure), LLMs and AI agents running on company data, and the security and compliance of those systems.</span>
                 </li>
                 <li class="flex items-start gap-2">
                   <span class="text-[#F27D26] font-bold">&bull;</span>
-                  <span><strong>AI Systems Alignment:</strong> Agent architectures using Model Context Protocol (MCP), with controls against prompt-injection risks.</span>
-                </li>
-                <li class="flex items-start gap-2">
-                  <span class="text-[#F27D26] font-bold">&bull;</span>
-                  <span><strong>Regulatory controls by design:</strong> Corporate data lifecycle mapping in alignment with applicable LGPD requirements.</span>
+                  <span><strong>Building your data function with AI:</strong> for companies with no data team yet, or a small one: designing the platform, the first sources, pipelines and metrics, with AI and agents doing part of the work from day one.</span>
                 </li>
               </ul>
             </div>
