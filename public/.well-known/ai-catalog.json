@@ -39,9 +39,19 @@
       "url": "https://leandrocaladoferreira.com/licensing/sample.json"
     },
     {
+      "type": "openapi",
+      "url": "https://leandrocaladoferreira.com/openapi.json",
+      "note": "OpenAPI 3.1 contract of the four paid x402 endpoints"
+    },
+    {
+      "type": "mcp-server",
+      "url": "https://leandrocaladoferreira.com/api/mcp",
+      "note": "MCP server (Streamable HTTP, no account) with the same four paid APIs as tools: sql_write_gate, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
+    },
+    {
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/agent-feed",
-      "note": "HTTP 402 x402-style challenge / licensed key access"
+      "note": "x402: US$0.005 per call in USDC on Base for the daily agent signal JSON (CISA KEV, OSV agent packages, arXiv, Hugging Face momentum, Trend Radar)"
     },
     {
       "type": "dataset",
@@ -85,7 +95,7 @@
     {
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/agent-search",
-      "note": "Topic search for AI agents over 179 tracked topics (AI tools, data tools, coins, stocks, apps, games): ranked JSON matches with a link to each 28-day attention forecast. Searches this catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge. Free usage note: ?list=1."
+      "note": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge."
     },
     {
       "type": "agent-payable-endpoint",

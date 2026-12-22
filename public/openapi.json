@@ -1,9 +1,9 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "Agent Signal Feed",
-  "version": "1.0.0",
-  "description": "Daily cross-signal data feed for AI agents: CISA KEV, OSV advisories for agent packages, arXiv agent papers, Hugging Face momentum, Trend Radar forecasts for 180+ topics. Paid per call via x402 (USDC on Base).",
+  "title": "Paid data APIs for AI agents (x402)",
+  "version": "1.1.0",
+  "description": "Four pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: SQL Write Gate (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Use GET /api/agent-feed to buy the daily Agent Signal feed for US$0.005 per call in USDC on Base via x402. No query parameters or request body are required. Call without payment first to receive the 402 challenge, then retry with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. Free sample: https://leandrocaladoferreira.com/licensing/sample.json. Pricing and rights: https://leandrocaladoferreira.com/licensing/agent-pricing.json."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. POST /api/sql-write-gate checks one SQL statement before a write (JSON body: sql, writable_tables, max_rows). GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -201,7 +201,7 @@
    "get": {
     "operationId": "agentSearch",
     "summary": "Search tracked topics + forecasts (JSON)",
-    "description": "Ranked search over about 180 tracked topics (this catalog only, not the open web). US$0.005 per call via x402 (USDC on Base). Not charged: missing q (400), no results (200 with charged:false), index unavailable (503).",
+    "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge. Not charged: missing q (400), no results (200 with charged:false), index unavailable (503).",
     "tags": [
      "search",
      "data"
