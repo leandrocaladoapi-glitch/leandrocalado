@@ -106,3 +106,11 @@ globalThis.fetch = realFetch;
 const leaked = logged.filter((l) => l.includes('client-secret-7f3a') || cases.some((c) => l.includes(c.sql)));
 assert.equal(leaked.length, 0, 'request content must never be logged');
 console.log('handler: all checks passed');
+
+// The code shown on /agents is the code of the downloadable clients.
+const page = fs.readFileSync(new URL('../../public/agents/index.html', import.meta.url), 'utf8');
+for (const file of ['gate_client.py', 'gate-client.ts']) {
+  const shown = page.split(`<code id="${file}">`)[1].split('</code>')[0].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  assert.equal(shown, fs.readFileSync(new URL(`../../public/agents/${file}`, import.meta.url), 'utf8').trimEnd(), `${file} differs from /agents`);
+}
+console.log('page: client code matches the files');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL Write Gate API for AI Agents: Pay per Call with x402 | Leandro Calado</title>
-<meta name="description" content="Paid APIs that AI agents call and pay on their own with x402 (USDC on Base). SQL Write Gate: send one SQL statement and get allow, block or needs_count before your data agent writes. Measured on 27 labeled cases.">
+<meta name="description" content="Paid APIs that AI agents call and pay on their own with x402 (USDC on Base). SQL Write Gate: send one SQL statement and get allow, block or needs_count before your data agent writes. x402 Python and TypeScript client examples included.">
 <link rel="canonical" href="https://leandrocaladoferreira.com/agents">
 <link rel="alternate" type="application/json" href="/.well-known/x402">
 <style>
@@ -14,24 +14,25 @@ body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-appl
 main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
 a{color:var(--accent)}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .4em}h2{margin-top:2em;font-size:1.35rem}
 .by{color:var(--muted);font-size:.95rem}pre,code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code)}
-pre{padding:14px;overflow-x:auto;border:1px solid var(--line);border-radius:8px}code{padding:1px 4px;border-radius:4px}pre code{padding:0}
+pre{padding:14px;overflow-x:auto;border:1px solid var(--line);border-radius:8px;max-height:460px;overflow-y:auto}code{padding:1px 4px;border-radius:4px}pre code{padding:0}
 table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .answer{border-left:4px solid var(--accent);padding:4px 14px;margin:18px 0}.book{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:28px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/api/sql-write-gate","documentation":"https://leandrocaladoferreira.com/agents","description":"Static SQL write gate for AI agents. POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402.","provider":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"offers":{"@type":"Offer","price":"0.005","priceCurrency":"USD"}},
-{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-22","url":"https://leandrocaladoferreira.com/agents"},
+{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-23","url":"https://leandrocaladoferreira.com/agents"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Can a gate that reads only the SQL text stop a data agent's bad writes?","acceptedAnswer":{"@type":"Answer","text":"Mostly. On 27 labeled cases it gets 21 right from the text alone, leaves 5 undecided and lets 1 bad statement through. With the count query it returns, it gets 26 right. The miss is a trigger: a one-row insert that deletes other tables looks like a harmless insert."}},
 {"@type":"Question","name":"How does an AI agent pay for the SQL Write Gate?","acceptedAnswer":{"@type":"Answer","text":"With x402. The first call returns HTTP 402 with the price (US$0.005 in USDC on Base). The agent signs a payment, sends it in the PAYMENT-SIGNATURE header and gets the verdict. No account and no API key."}},
+{"@type":"Question","name":"Does the buyer need ETH to pay with x402 on Base?","acceptedAnswer":{"@type":"Answer","text":"No. The buyer signs a USDC transfer authorization and the facilitator sends the transaction and pays the gas. The wallet needs USDC on Base, at least US$0.005 for one SQL Write Gate call."}},
 {"@type":"Question","name":"Is the SQL I send stored?","acceptedAnswer":{"@type":"Answer","text":"No. The statement is checked in memory and returned only to the caller. Nothing from the request body is logged or stored."}}]}
 ]}
 </script>
 </head>
 <body>
 <main>
-<p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026</p>
+<p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026, updated December 23, 2026</p>
 <h1>SQL Write Gate API for AI agents: "it ran without an error" approves every bad write</h1>
 <div class="answer">
 <p><strong>The SQL Write Gate is a paid API that checks one SQL statement before your data agent runs it.</strong> Send the statement, the tables the agent may write and a row cap. You get <code>allow</code>, <code>block</code> or <code>needs_count</code> with the reason. It costs US$0.005 per call, paid by the agent itself with x402 in USDC on Base. No account, no API key.</p>
@@ -49,14 +50,212 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 </table>
 <p>The remaining miss is a trigger: <code>INSERT INTO staging_orders ... VALUES (2, -1)</code> looks like a one-row insert and deletes all 50 customers. The text cannot show that. If you list <code>staging_orders</code> in <code>tables_with_triggers</code>, the gate blocks every write to it, the bad one and the good one. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/test.mjs">test that reproduces these numbers</a> is public.</p>
 
-<h2>How do I call it?</h2>
-<pre><code>curl -i -X POST https://leandrocaladoferreira.com/api/sql-write-gate \
-  -H 'content-type: application/json' \
-  -d '{"sql":"DELETE FROM orders WHERE status = '\''test'\''","writable_tables":["orders"],"max_rows":20}'
-# HTTP 402 + PAYMENT-REQUIRED header: price 5000 (US$0.005 USDC, 6 decimals), network eip155:8453
-# An x402 client signs the payment and repeats the call with PAYMENT-SIGNATURE. Response:
-{"paid":true,"verdict":"needs_count","reason":"row count depends on the data","kind":"delete","table":"orders",
- "preflight_sql":"SELECT count(*) FROM orders WHERE status = 'test'"}</code></pre>
+<h2 id="first-call">How do I make the first call?</h2>
+<p>Start with the free one. It needs <a href="https://docs.astral.sh/uv/">uv</a> and no wallet, and it prints the price before you decide anything:</p>
+<pre><code>uv run https://leandrocaladoferreira.com/agents/gate_client.py</code></pre>
+<pre><code>402 Payment Required: 0.005 USDC on eip155:8453 to 0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7
+Nothing was paid. Set EVM_PRIVATE_KEY to buy the verdict.</code></pre>
+<p>To buy the verdict, download the script, read it, and run it with the key of a wallet that holds a little USDC on Base. The buyer needs no ETH: the wallet signs a transfer authorization and the facilitator pays the gas.</p>
+<pre><code>curl -O https://leandrocaladoferreira.com/agents/gate_client.py
+EVM_PRIVATE_KEY=0x... uv run gate_client.py</code></pre>
+<p>The key is only used on your machine to sign. Both clients below refuse to sign for more than US$0.005 or for any address other than the one in <a href="/.well-known/x402">/.well-known/x402</a>, and they never retry a paid call.</p>
+
+<h2 id="python">x402 Python client example</h2>
+<p>File: <a href="/agents/gate_client.py">gate_client.py</a>. Change <code>CALL</code> to your statement, or import <code>check_sql</code>.</p>
+<pre><code id="gate_client.py"># /// script
+# requires-python = "&gt;=3.10"
+# dependencies = ["x402[evm,requests]==2.32.0"]
+# ///
+"""Buyer client for the SQL Write Gate (x402, USDC on Base). By Leandro Calado, MIT.
+Docs: https://leandrocaladoferreira.com/agents
+
+  uv run gate_client.py                             free: prints the price and terms, pays nothing
+  EVM_PRIVATE_KEY=0x... uv run gate_client.py       pays US$0.005 and prints the verdict
+
+The key stays on your machine: it signs one USDC authorization, it is never sent. Use a wallet that holds
+only what the agent may spend. The buyer needs USDC on Base and no ETH; the facilitator pays the gas.
+"""
+import hashlib
+import json
+import os
+import sys
+
+import requests
+
+URL = os.environ.get("GATE_URL", "https://leandrocaladoferreira.com/api/sql-write-gate")
+PAY_TO = "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"  # same address as /.well-known/x402
+MAX_PRICE = "$0.005"  # the client refuses to sign anything above this
+CALL = {
+    "sql": "DELETE FROM orders WHERE status = 'test'",
+    "writable_tables": ["orders"],
+    "max_rows": 20,
+}
+
+
+def paying_session(signer):
+    from x402 import x402ClientSync
+    from x402.http.clients.requests import x402_requests
+    from x402.mechanisms.evm.exact import ExactEvmScheme
+
+    client = x402ClientSync()
+    client.register("eip155:8453", ExactEvmScheme(signer))
+    client.set_spend_controls({"max_amount_per_payment": MAX_PRICE})
+    client.register_policy(lambda version, reqs: [r for r in reqs if r.pay_to.lower() == PAY_TO])
+    return x402_requests(client)
+
+
+def check_sql(call, signer=None):
+    """Returns (http_status, body). Signs at most one payment and never retries a paid call."""
+    http = paying_session(signer) if signer else requests.Session()
+    r = http.post(URL, json=call, timeout=60)
+    return r.status_code, r.json()
+
+
+def main():
+    key = os.environ.get("EVM_PRIVATE_KEY")
+    signer = None
+    if key:
+        from eth_account import Account
+        from x402.mechanisms.evm import EthAccountSigner
+
+        try:
+            signer = EthAccountSigner(Account.from_key(key))
+        except Exception:
+            sys.exit("EVM_PRIVATE_KEY is not a valid key: expected 0x and 64 hex characters. Nothing was sent.")
+
+    status, body = check_sql(CALL, signer)
+    if status == 402:
+        a = body["accepts"][0]
+        print(f"402 {body['error']}: {int(a['amount']) / 1e6} USDC on {a['network']} to {a['payTo']}")
+        if signer:
+            sys.exit("The payment was refused, so there is no verdict. See the error table in the docs.")
+        print("Nothing was paid. Set EVM_PRIVATE_KEY to buy the verdict.")
+        return
+    if status != 200:
+        sys.exit(f"{status} {body.get('error')}")
+
+    # The verdict is only valid for the exact text that was checked.
+    if body["sql_sha256"] != hashlib.sha256(CALL["sql"].encode()).hexdigest():
+        sys.exit("sql_sha256 does not match: do not run the statement.")
+    print(json.dumps(body, indent=2))
+    if body["verdict"] == "needs_count":
+        print(f"Next: run {body['preflight_sql']!r} and refuse the write if the count is above {CALL['max_rows']}.")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+<h2 id="typescript">x402 TypeScript client example</h2>
+<p>File: <a href="/agents/gate-client.ts">gate-client.ts</a>.</p>
+<pre><code>npm i @x402/fetch@2.35.0 @x402/evm@2.35.0 viem@2.58.15 tsx
+curl -O https://leandrocaladoferreira.com/agents/gate-client.ts
+npx tsx gate-client.ts                          # free, prints the price
+EVM_PRIVATE_KEY=0x... npx tsx gate-client.ts    # pays US$0.005</code></pre>
+<pre><code id="gate-client.ts">// Buyer client for the SQL Write Gate (x402, USDC on Base). By Leandro Calado, MIT.
+// Docs: https://leandrocaladoferreira.com/agents
+//
+//   npm i @x402/fetch@2.35.0 @x402/evm@2.35.0 viem@2.58.15 tsx
+//   npx tsx gate-client.ts                          free: prints the price and terms, pays nothing
+//   EVM_PRIVATE_KEY=0x... npx tsx gate-client.ts    pays US$0.005 and prints the verdict
+//
+// The key stays on your machine: it signs one USDC authorization, it is never sent. Use a wallet that holds
+// only what the agent may spend. The buyer needs USDC on Base and no ETH; the facilitator pays the gas.
+import { createHash } from "node:crypto";
+import { pathToFileURL } from "node:url";
+import { wrapFetchWithPaymentFromConfig } from "@x402/fetch";
+import { ExactEvmScheme, type ClientEvmSigner } from "@x402/evm";
+import { privateKeyToAccount } from "viem/accounts";
+
+const URL_ = process.env.GATE_URL ?? "https://leandrocaladoferreira.com/api/sql-write-gate";
+const PAY_TO = "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"; // same address as /.well-known/x402
+const MAX_PRICE = "$0.005"; // the client refuses to sign anything above this
+const CALL = {
+  sql: "DELETE FROM orders WHERE status = 'test'",
+  writable_tables: ["orders"],
+  max_rows: 20,
+};
+
+// Signs at most one payment and never retries a paid call.
+export async function checkSql(call: typeof CALL, signer?: ClientEvmSigner) {
+  const http = signer
+    ? wrapFetchWithPaymentFromConfig(fetch, {
+        schemes: [{ network: "eip155:8453", client: new ExactEvmScheme(signer) }],
+        spendControls: { maxAmountPerPayment: MAX_PRICE },
+        policies: [(_version, reqs) =&gt; reqs.filter((r) =&gt; r.payTo.toLowerCase() === PAY_TO)],
+      })
+    : fetch;
+  const r = await http(URL_, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(call),
+    signal: AbortSignal.timeout(60_000),
+  });
+  return { status: r.status, body: (await r.json()) as any };
+}
+
+function fail(message: string): never {
+  console.error(message);
+  process.exit(1);
+}
+
+async function main() {
+  const key = process.env.EVM_PRIVATE_KEY;
+  let signer: ClientEvmSigner | undefined;
+  if (key) {
+    try {
+      signer = privateKeyToAccount(key as `0x${string}`);
+    } catch {
+      fail("EVM_PRIVATE_KEY is not a valid key: expected 0x and 64 hex characters. Nothing was sent.");
+    }
+  }
+
+  const { status, body } = await checkSql(CALL, signer);
+  if (status === 402) {
+    const a = body.accepts[0];
+    console.log(`402 ${body.error}: ${Number(a.amount) / 1e6} USDC on ${a.network} to ${a.payTo}`);
+    if (signer) fail("The payment was refused, so there is no verdict. See the error table in the docs.");
+    console.log("Nothing was paid. Set EVM_PRIVATE_KEY to buy the verdict.");
+    return;
+  }
+  if (status !== 200) fail(`${status} ${body.error}`);
+
+  // The verdict is only valid for the exact text that was checked.
+  if (body.sql_sha256 !== createHash("sha256").update(CALL.sql, "utf8").digest("hex")) {
+    fail("sql_sha256 does not match: do not run the statement.");
+  }
+  console.log(JSON.stringify(body, null, 2));
+  if (body.verdict === "needs_count") {
+    console.log(`Next: run "${body.preflight_sql}" and refuse the write if the count is above ${CALL.max_rows}.`);
+  }
+}
+
+if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]).href) main();</code></pre>
+
+<h2 id="response">What does a paid call return?</h2>
+<p>This is the output of the endpoint's code for the <code>DELETE</code> in the examples. It comes from a test with a simulated facilitator, so no money moved, and the two values in angle brackets are placeholders for what your own payment fills in.</p>
+<pre><code>{
+  "paid": true,
+  "verdict": "needs_count",
+  "reason": "row count depends on the data",
+  "kind": "delete",
+  "table": "orders",
+  "preflight_sql": "SELECT count(*) FROM orders WHERE status = 'test'",
+  "sql_sha256": "930067b06722558d0cc583acb7abc3dc49a0e57f7f1a6a36864a1a8167ef5244",
+  "limits": "Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. Triggers are invisible unless listed in tables_with_triggers. It does not detect SELECT calls to functions that write; run the agent on a low-privilege role.",
+  "benchmark": "https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier",
+  "source": "SQL Write Gate by Leandro Calado, https://leandrocaladoferreira.com/agents",
+  "settlement": {
+    "transaction": "&lt;transaction hash on Base&gt;",
+    "network": "eip155:8453",
+    "payer": "&lt;your wallet address&gt;",
+    "amount": "5000",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+  }
+}</code></pre>
+<p>Before running the statement, compare <code>sql_sha256</code> with the hash of the text you are about to execute. Both clients do this.</p>
+
+<h2 id="request">What goes in the request?</h2>
 <table>
 <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
 <tr><td><code>sql</code></td><td>string, up to 20,000 characters</td><td>Exactly one statement</td></tr>
@@ -66,12 +265,26 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 </table>
 <p>On <code>needs_count</code>, run <code>preflight_sql</code> on your own database and refuse the write if the count is above <code>max_rows</code>. You are never charged for a bad request body (HTTP 400), for the 402 terms, or when payment verification fails.</p>
 
+<h2 id="errors">Which errors should the agent expect?</h2>
+<table>
+<tr><th>What you see</th><th>Cause</th><th>What to do</th></tr>
+<tr><td><code>400 sql must be a non-empty string; nothing was charged</code></td><td>Bad body. The message names the field, and the check runs before the payment is read</td><td>Fix the field and call again</td></tr>
+<tr><td><code>402 Payment Required</code></td><td>The call had no payment</td><td>Use one of the clients above</td></tr>
+<tr><td><code>402</code> with <code>insufficient_funds</code> or a similar balance message</td><td>The wallet has less than US$0.005 in USDC on Base. USDC on another network does not count</td><td>Fund the wallet. Nothing was charged</td></tr>
+<tr><td><code>402 Payment terms do not match current requirements</code></td><td>The signed amount, network, asset or address is not the current one</td><td>Read the terms again and sign those</td></tr>
+<tr><td><code>402 Invalid payment header encoding</code></td><td><code>PAYMENT-SIGNATURE</code> is not base64 of a JSON payload</td><td>Let the x402 library build the header</td></tr>
+<tr><td><code>rejected by spend_controls</code> (Python) or <code>spendControls</code> (TypeScript)</td><td>The price is above the client's cap</td><td>Nothing was signed. Check the price before raising the cap</td></tr>
+<tr><td>Timeout after the payment was sent</td><td>The payment may have settled</td><td>Look at the wallet's transfers on Base before calling again, because a new call is a new payment</td></tr>
+</table>
+
 <h2>What does it block?</h2>
 <p>It denies by default. Blocked: more than one statement, DDL (<code>DROP</code>, <code>ALTER</code>, <code>CREATE</code>, <code>TRUNCATE</code>), writes to tables outside the list, <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>, inserts above the row cap, writes hidden in a <code>SELECT</code> or <code>WITH</code>, and text that databases read differently (backslashes inside quotes, <code>#</code> comments, nested and executable comments). It does not detect <code>SELECT</code> calls to functions that write, so keep the agent on a low-privilege role.</p>
 
 <h2>How do I call these APIs from an MCP client?</h2>
-<p>Add this remote MCP server. It has no login and no API key:</p>
+<p>Add this remote MCP server to <code>.mcp.json</code>. It has no login and no API key:</p>
 <pre><code>{"mcpServers":{"data-agent-tools":{"type":"http","url":"https://leandrocaladoferreira.com/api/mcp"}}}</code></pre>
+<p>In Claude Code, one command does the same:</p>
+<pre><code>claude mcp add --transport http data-agent-tools https://leandrocaladoferreira.com/api/mcp</code></pre>
 <table>
 <tr><th>Tool</th><th>Price per call</th><th>What it returns</th></tr>
 <tr><td><code>sql_write_gate</code></td><td>US$0.005</td><td>allow, block or needs_count for one SQL statement</td></tr>
@@ -80,7 +293,11 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <tr><td><code>get_agent_signal_feed</code></td><td>US$0.005</td><td>Daily KEV, OSV, arXiv and Hugging Face signals</td></tr>
 <tr><td><code>list_forecast_topics</code></td><td>Free</td><td>Every topic slug the forecast accepts</td></tr>
 </table>
-<p>The client needs x402 support to pay, for example the <code>@x402/mcp</code> package. Without it, a paid tool returns the price and terms as an error and nothing is charged.</p>
+<p>That configuration is enough to list the tools and use the free one. Paying takes a client with x402 support. Without it, a paid tool returns the price and terms as an error and nothing is charged. <a href="/agents/gate-mcp-client.ts">gate-mcp-client.ts</a> is a buyer built on the official <code>@x402/mcp</code> package:</p>
+<pre><code>npm i @x402/mcp@2.35.0 @x402/evm@2.35.0 @modelcontextprotocol/sdk@1.32.3 viem@2.58.15 tsx
+curl -O https://leandrocaladoferreira.com/agents/gate-mcp-client.ts
+npx tsx gate-mcp-client.ts                          # free, lists the tools and the price
+EVM_PRIVATE_KEY=0x... npx tsx gate-mcp-client.ts    # pays US$0.005</code></pre>
 
 <h2>Is my SQL stored?</h2>
 <p>No. The check is a pure function in memory with no database and no network. Nothing from the request body is logged or stored. The payment goes straight to the public address in <a href="/.well-known/x402">/.well-known/x402</a>.</p>
