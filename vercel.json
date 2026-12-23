@@ -25,6 +25,10 @@
   ],
   "rewrites": [
     {
+      "source": "/harness-engineering/verified-zero-data-retention-audits-the-logs",
+      "destination": "/harness-engineering/verified-zero-data-retention-audits-the-logs.html"
+    },
+    {
       "source": "/.well-known/x402.json",
       "destination": "/.well-known/x402"
     },
