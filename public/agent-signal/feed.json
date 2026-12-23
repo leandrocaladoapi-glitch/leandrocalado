@@ -1,7 +1,7 @@
 {
  "feed": "agent-signal-feed",
  "version": "1.0",
- "generated_at": "2026-12-22T11:55:38.593709+00:00",
+ "generated_at": "2026-12-23T11:55:22.664698+00:00",
  "license": "Compiled cross-signal licensed via https://leandrocaladoferreira.com/licensing.html ; source fields keep their own licenses below.",
  "sources": {
   "kev": "CISA Known Exploited Vulnerabilities, CC0",
@@ -11,9 +11,27 @@
   "attention": "Wikimedia pageviews CC0 via Trend Radar"
  },
  "risk": {
-  "kev_total": 1861,
-  "kev_catalog_version": "2026.12.18",
+  "kev_total": 1863,
+  "kev_catalog_version": "2026.12.22",
   "kev_recent": [
+   {
+    "cve": "CVE-2026-138442",
+    "vendor": "ServiceNow",
+    "product": "ServiceNow AI Platform",
+    "name": "ServiceNow AI Platform Unsafe Reflection Vulnerability",
+    "date_added": "2026-12-22",
+    "due": "2026-12-25",
+    "ransomware": "Unknown"
+   },
+   {
+    "cve": "CVE-2026-145459",
+    "vendor": "Apple",
+    "product": "iOS and iPadOS",
+    "name": "Apple iOS and iPadOS SQL Injection Vulnerability",
+    "date_added": "2026-12-22",
+    "due": "2026-12-25",
+    "ransomware": "Unknown"
+   },
    {
     "cve": "CVE-2026-152070",
     "vendor": "Acronis",
@@ -129,24 +147,6 @@
     "name": "Ping Identity PingAM Incomplete List of Disallowed Inputs Vulnerability",
     "date_added": "2026-12-17",
     "due": "2026-12-20",
-    "ransomware": "Unknown"
-   },
-   {
-    "cve": "CVE-2022-32793",
-    "vendor": "Apple",
-    "product": "Multiple Products",
-    "name": "Apple Multiple Products Out-of-Bounds Write Vulnerability",
-    "date_added": "2026-12-16",
-    "due": "2026-12-19",
-    "ransomware": "Unknown"
-   },
-   {
-    "cve": "CVE-2022-26771",
-    "vendor": "Apple",
-    "product": "Multiple Products",
-    "name": "Apple Multiple Products Out-of-Bounds Write Vulnerability",
-    "date_added": "2026-12-16",
-    "due": "2026-12-19",
     "ransomware": "Unknown"
    }
   ],
@@ -301,62 +301,62 @@
   ]
  },
  "research": {
-  "arxiv_agent_papers_total_matches": 11845,
+  "arxiv_agent_papers_total_matches": 11895,
   "arxiv_agent_papers_last_7d_in_top20": 20,
   "arxiv_recent": [
    {
-    "title": "Agentic Nanoindentation",
-    "id": "http://arxiv.org/abs/2612.35516v1",
-    "published": "2026-12-21T18:59:20Z"
+    "title": "PurpAgent: Integrating Security Reasoning into Coding Agents",
+    "id": "http://arxiv.org/abs/2612.37651v1",
+    "published": "2026-12-22T18:21:19Z"
    },
    {
-    "title": "LLM Agents Can Beat Commercial EDA Tool from Scratch",
-    "id": "http://arxiv.org/abs/2612.35488v1",
-    "published": "2026-12-21T18:53:11Z"
+    "title": "Simulating Democratic Deliberation: Representing Pluralistic Preferences through Electoral Systems in Multi-Agent LLMs",
+    "id": "http://arxiv.org/abs/2612.37618v1",
+    "published": "2026-12-22T18:08:57Z"
    },
    {
-    "title": "Multi-Agent Negotiation: Disentangling Role-Based Social Biases from Incentives in LLMs",
-    "id": "http://arxiv.org/abs/2612.35473v1",
-    "published": "2026-12-21T18:49:04Z"
+    "title": "AlienLab: Discovering Counterfactual Scientific Laws through Visually Grounded Experimentation",
+    "id": "http://arxiv.org/abs/2612.37602v1",
+    "published": "2026-12-22T17:58:49Z"
    },
    {
-    "title": "RAG over Compiled LLM-Wikis vs. Raw Documents: Per-Stage Failure Attribution and Cost-Scaling",
-    "id": "http://arxiv.org/abs/2612.35420v1",
-    "published": "2026-12-21T18:29:26Z"
+    "title": "Focal Credit Assignment for Ultra Long-Horizon Agentic Reinforcement Learning",
+    "id": "http://arxiv.org/abs/2612.37570v1",
+    "published": "2026-12-22T17:42:52Z"
    },
    {
-    "title": "BeyondDRC: Stress-Testing LLM Agents Against Human Experts in Analog IC Layout",
-    "id": "http://arxiv.org/abs/2612.35410v1",
-    "published": "2026-12-21T18:23:37Z"
+    "title": "Learning What to Remember: Dedicated Memory Writers for Long-Term AI Agents",
+    "id": "http://arxiv.org/abs/2612.37536v1",
+    "published": "2026-12-22T17:26:59Z"
    },
    {
-    "title": "Can LLM Agents Add Forecast Skill by Editing Network Weights? Lessons from a Thunderstorm-Nowcasting Experiment",
-    "id": "http://arxiv.org/abs/2612.35333v1",
-    "published": "2026-12-21T17:48:29Z"
+    "title": "Catching Schemers in the Act: Training Online Monitors to Detect Covert Misalignment",
+    "id": "http://arxiv.org/abs/2612.37493v1",
+    "published": "2026-12-22T17:08:47Z"
    },
    {
-    "title": "CloudOpsBench: Evaluating AI Agents on Real-World Cloud Operations Tasks",
-    "id": "http://arxiv.org/abs/2612.35297v1",
-    "published": "2026-12-21T17:32:37Z"
+    "title": "HAT-RAG: A Hierarchical Agentic Retrieval-Augmented Generation Framework for Reliable Industrial Knowledge Question Answering",
+    "id": "http://arxiv.org/abs/2612.37492v1",
+    "published": "2026-12-22T17:08:36Z"
    },
    {
-    "title": "NetPilot: A Tool-Augmented LLM Agent for Gate-Level Netlist Analysis and Transformation",
-    "id": "http://arxiv.org/abs/2612.35246v1",
-    "published": "2026-12-21T17:15:12Z"
+    "title": "Threshold-Based Leader Selection in Heterogeneous LLM Agent Teams",
+    "id": "http://arxiv.org/abs/2612.37485v1",
+    "published": "2026-12-22T17:01:57Z"
    },
    {
-    "title": "AgentENV: Scaling Execution Environments for AI Agents",
-    "id": "http://arxiv.org/abs/2612.35218v1",
-    "published": "2026-12-21T16:59:35Z"
+    "title": "Fast Machine Learning for Science: A Roadmap",
+    "id": "http://arxiv.org/abs/2612.37467v1",
+    "published": "2026-12-22T16:52:31Z"
    },
    {
-    "title": "Embodied Agents of Chaos: Characterizing Interaction Vulnerabilities in Foundation-Model-Driven Robots through Situated Red Teaming",
-    "id": "http://arxiv.org/abs/2612.35217v1",
-    "published": "2026-12-21T16:59:23Z"
+    "title": "HI-OPD: Hindsight-Informed On-Policy Distillation for Long-Horizon LLM Agent",
+    "id": "http://arxiv.org/abs/2612.37194v1",
+    "published": "2026-12-22T14:41:12Z"
    }
   ],
   "hf_own_datasets": 13,
-  "hf_own_downloads_total": 1161,
+  "hf_own_downloads_total": 1282,
   "hf_daily_papers_listed": 30
  },
  "attention": {
