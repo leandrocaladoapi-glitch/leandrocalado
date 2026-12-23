@@ -4,7 +4,7 @@
 // Never charged: GET or POST without payment (402 terms), invalid body (400), ?health=1.
 // Privacy: the statement is checked in memory and returned to the caller only. Nothing from the request body is
 // logged or stored. Public payTo only; no private key or seed here.
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
 import { checkSql } from './_sql-gate.js';
 import { createHash } from 'node:crypto';
 
@@ -83,6 +83,7 @@ export default async function handler(req, res) {
   const verify = await verifyPayment(payload, reqs);
   if (!verify.isValid) return challenge(res, verify.invalidReason || verify.errorReason || 'Payment verification failed');
   const settlement = await settlePayment(payload, reqs, 2, verify.base);
+  if (settlement.success) logPaidCall({ endpoint: '/api/sql-write-gate', req, payload, settlement, amount: AMOUNT });
   if (!settlement.success) return challenge(res, settlement.errorReason || settlement.invalidReason || 'Payment settlement failed');
   res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(settlement)).toString('base64'));
   res.status(200).json({
