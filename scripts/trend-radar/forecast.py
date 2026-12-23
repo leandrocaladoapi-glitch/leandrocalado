@@ -33,9 +33,10 @@ UA = "TrendRadar/1.0 (https://leandrocaladoferreira.com/trend-radar; leandrocala
 MODEL_ID = "google/timesfm-2.5-200m-pytorch"
 
 
-def http_json(url: str, tries: int = 4) -> dict:
+def http_json(url: str, tries: int = 6) -> dict:
     last = None
     for i in range(tries):
+        wait = 2.0 * (i + 1)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -44,9 +45,13 @@ def http_json(url: str, tries: int = 4) -> dict:
             if e.code == 404:
                 raise
             last = e
+            if e.code == 429:      # rate limited: obey Retry-After, else back off 15, 30, 60, 120 s
+                ra = (e.headers.get("Retry-After") or "").strip()
+                wait = min(float(ra) if ra.isdigit() else 15.0 * 2 ** i, 120.0)
         except Exception as e:  # network hiccup
             last = e
-        time.sleep(2 * (i + 1))
+        if i < tries - 1:
+            time.sleep(wait)
     raise RuntimeError(f"GET failed after {tries} tries: {url}: {last}")
 
 
@@ -174,7 +179,7 @@ def main() -> None:
             raw = base * trend * weekly * rng.lognormal(0, 0.15, n)
         else:
             raw = pageviews(c, start, end)
-            time.sleep(0.05)
+            time.sleep(0.5)        # stay under Wikimedia's rate limit
         s = clean(raw)
         if s.size < 90 or s[-28:].mean() < MIN_RECENT_AVG:
             continue
