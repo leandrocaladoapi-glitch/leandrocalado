@@ -301,12 +301,12 @@
       "destination": "/podcast-vagas-gringa.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    },
-    {
       "source": "/simulado-dea-c01",
       "destination": "/simulado-dea-c01.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "git": {
