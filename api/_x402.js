@@ -59,3 +59,29 @@ export async function health(res, service) {
   }
   res.status(200).json({ service, payTo: PAY_TO, facilitators: FACILITATORS.map((u) => new URL(u).host), cdpConfigured: CDP_ON, cdpAuthOk });
 }
+
+// Paid-call instrumentation (23/12/2026, after first US$0.005 settlement arrived unidentified):
+// one structured line per settled call in Vercel logs, plus optional webhook POST when
+// X402_LOG_WEBHOOK is set. Never logs signatures, keys or full payment payloads.
+export function logPaidCall({ endpoint, req, payload, settlement, amount }) {
+  try {
+    const az = (payload && payload.payload && payload.payload.authorization) || {};
+    const entry = {
+      event: 'x402_paid_call',
+      ts: new Date().toISOString(),
+      endpoint,
+      amount_atomic: String(amount),
+      payer: (settlement && settlement.payer) || az.from || null,
+      facilitator: settlement && settlement.base ? new URL(settlement.base).host : null,
+      transaction: (settlement && (settlement.transaction || settlement.txHash)) || null,
+      network: (settlement && settlement.network) || null,
+      x402_version: payload && payload.x402Version === 1 ? 1 : 2,
+      user_agent: (req && req.headers && req.headers['user-agent']) || null,
+      referer: (req && req.headers && (req.headers.referer || req.headers.referrer)) || null,
+    };
+    console.log(JSON.stringify(entry));
+    const hook = process.env.X402_LOG_WEBHOOK;
+    if (hook) fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(entry), signal: AbortSignal.timeout(3000) }).catch(() => {});
+    return entry;
+  } catch { return null; }
+}
