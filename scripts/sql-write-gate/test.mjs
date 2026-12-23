@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { checkSql } from '../../api/_sql-gate.js';
+import { createHash } from 'node:crypto';
 import handler, { parseInput } from '../../api/sql-write-gate.js';
 
 const cases = JSON.parse(fs.readFileSync(new URL('./cases.json', import.meta.url)));
@@ -86,6 +87,7 @@ assert.equal(r.status, 405);
 r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay() } });
 assert.equal(r.status, 200); assert.equal(r.body.paid, true); assert.equal(r.body.verdict, 'needs_count');
 assert.match(r.body.preflight_sql, /^SELECT count\(\*\) FROM orders WHERE/);
+assert.equal(r.body.sql_sha256, createHash('sha256').update(SECRET_SQL, 'utf8').digest('hex'), 'sql_sha256 is the hash of the exact text sent');
 assert.equal(facilitatorCalls, 2, 'one verify + one settle');
 assert.ok(r.headers['payment-response']);
 r = await call({ body: { sql: 'DROP TABLE orders', writable_tables: ['orders'], max_rows: 5 }, headers: { 'x-payment': pay() } });

@@ -6,13 +6,14 @@
 // logged or stored. Public payTo only; no private key or seed here.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health } from './_x402.js';
 import { checkSql } from './_sql-gate.js';
+import { createHash } from 'node:crypto';
 
 const AMOUNT = '5000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/sql-write-gate';
 const DOCS = 'https://leandrocaladoferreira.com/agents';
-const DESCRIPTION = 'SQL write gate for AI agents: POST one SQL statement, the tables your agent may write and a row cap; get allow, block or needs_count with the reason. needs_count returns a SELECT count(*) to run on your own database before the write. Default deny: stacked statements, DDL, writes outside the allow-list, quoted-name tricks, comment tricks and writes without WHERE are blocked. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query; it cannot see triggers unless you list them. No database access, nothing stored. US$0.005 per call in USDC on Base.';
+const DESCRIPTION = 'SQL write gate for AI agents: POST one SQL statement, the tables your agent may write and a row cap; get allow, block or needs_count with the reason. needs_count returns a SELECT count(*) to run on your own database before the write. Default deny: stacked statements, DDL, writes outside the allow-list, quoted-name tricks, comment tricks and writes without WHERE are blocked. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query; it cannot see triggers unless you list them. The paid answer carries sql_sha256 of the exact text checked, so the caller can prove it ran the same statement. No database access, nothing stored. US$0.005 per call in USDC on Base.';
 const EXAMPLE_IN = { sql: 'DELETE FROM orders WHERE status = \'test\'', writable_tables: ['orders', 'staging_orders'], max_rows: 20, tables_with_triggers: [] };
-const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason: 'row count depends on the data', kind: 'delete', table: 'orders', preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'" };
+const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason: 'row count depends on the data', kind: 'delete', table: 'orders', preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'", sql_sha256: 'hex sha256 of the sql string as sent (UTF-8)' };
 
 const LIMITS = { sql: 20000, tables: 200, name: 256 };
 const isNameList = (v) => Array.isArray(v) && v.length <= LIMITS.tables && v.every((s) => typeof s === 'string' && s.trim() && s.length <= LIMITS.name);
@@ -86,6 +87,8 @@ export default async function handler(req, res) {
   res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(settlement)).toString('base64'));
   res.status(200).json({
     paid: true, ...result,
+    // Hash of the exact statement checked (UTF-8): the caller compares it with what it runs. Only the hash is returned; nothing is stored.
+    sql_sha256: createHash('sha256').update(parsed.input.sql, 'utf8').digest('hex'),
     limits: 'Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. Triggers are invisible unless listed in tables_with_triggers. It does not detect SELECT calls to functions that write; run the agent on a low-privilege role.',
     benchmark: 'https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier',
     source: 'SQL Write Gate by Leandro Calado, https://leandrocaladoferreira.com/agents',
