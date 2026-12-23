@@ -4,7 +4,7 @@
 // success:false) now falls through to the next facilitator instead of returning 402 to a
 // paying robot; each facilitator call has a timeout; the feed is fetched before settlement;
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
 // Facilitator order, timeouts and fallback live in _x402.js.
 const AMOUNT = process.env.X402_AMOUNT_ATOMIC || '5000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/agent-feed';
@@ -45,6 +45,7 @@ export default async function handler(req,res){
     try { const r=await fetch('https://leandrocaladoferreira.com/agent-signal/feed.json',{signal:AbortSignal.timeout(8000)}); if(r.ok) feed=await r.json(); } catch {}
     if (!feed) { res.status(503).json({error:'Feed temporarily unavailable. Nothing was charged.'}); return; }
     settlement=await settlePayment(payload,reqs,version,verify.base);
+    if (settlement.success) logPaidCall({ endpoint: '/api/agent-feed', req, payload, settlement, amount: AMOUNT });
     if (!settlement.success) return challenge(res, settlement.errorReason||settlement.invalidReason||settlement.error||'Payment settlement failed');
     const receipt={success:true,transaction:settlement.transaction||settlement.txHash||null,network:settlement.network||reqs.network,payer:settlement.payer||null,amount:AMOUNT,asset:USDC_BASE,payTo:PAY_TO};
     res.setHeader(version===1?'X-PAYMENT-RESPONSE':'PAYMENT-RESPONSE', Buffer.from(JSON.stringify(receipt)).toString('base64'));
