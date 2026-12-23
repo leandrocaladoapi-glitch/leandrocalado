@@ -303,6 +303,10 @@
     {
       "source": "/(.*)",
       "destination": "/index.html"
+    },
+    {
+      "source": "/simulado-dea-c01",
+      "destination": "/simulado-dea-c01.html"
     }
   ],
   "git": {
