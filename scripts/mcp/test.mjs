@@ -45,10 +45,12 @@ for (const [name, args] of Object.entries(ARGS)) {
   assert.deepEqual(JSON.parse(due.content[0].text), due.structuredContent);
   const a = due.structuredContent.accepts[0], usd = Number(a.amount) / 1e6;
   assert.equal(facilitator, 0, 'terms never call a facilitator');
-  // Bazaar rules: service name up to 32 ASCII characters, at most 5 tags kept.
+  // x402 schema: service name and tags up to 32 ASCII characters, at most 5 tags. With more, the official
+  // @x402/mcp client discards the terms and never pays.
   const { serviceName, tags } = due.structuredContent.resource;
   assert.match(serviceName, /^[\x20-\x7e]{1,32}$/);
-  if (name !== 'sql_write_gate') assert.ok(tags.length <= 5);
+  assert.ok(tags.length <= 5, `${name}: ${tags.length} tags`);
+  for (const tag of tags) assert.match(tag, /^[\x20-\x7e]{1,32}$/);
   // Same price everywhere.
   const url = `https://leandrocaladoferreira.com${t.path}`;
   assert.equal(Number(x402.resources.find((r) => r.url === url).price.amount), usd);

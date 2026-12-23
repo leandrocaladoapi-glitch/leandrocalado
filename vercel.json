@@ -5,6 +5,15 @@
   "trailingSlash": false,
   "headers": [
     {
+      "source": "/agents/(.*\\.(?:ts|py))",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    {
       "source": "/.well-known/x402",
       "headers": [
         {

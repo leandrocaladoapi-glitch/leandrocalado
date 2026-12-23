@@ -37,7 +37,7 @@ const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USD
 function challenge(res, error = 'Payment Required') {
   const body = {
     x402Version: 2, error,
-    resource: { url: RESOURCE, description: DESCRIPTION, serviceName: 'SQL Write Gate', tags: ['sql', 'guardrails', 'ai-agents', 'data-engineering', 'text-to-sql', 'security', 'verifier'], mimeType: 'application/json' },
+    resource: { url: RESOURCE, description: DESCRIPTION, serviceName: 'SQL Write Gate', tags: ['sql', 'guardrails', 'ai-agents', 'data-engineering', 'text-to-sql'], mimeType: 'application/json' },
     accepts: [requirement()],
     extensions: { bazaar: {
       info: { input: { type: 'http', method: 'POST', bodyType: 'json', body: EXAMPLE_IN }, output: { type: 'json', example: EXAMPLE_OUT } },
