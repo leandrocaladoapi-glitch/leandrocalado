@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Agent Oracle — free answers on agents, MCP &amp; data engineering | Leandro Calado Ferreira</title>
+<meta name="description" content="Ask the free Data Agent Oracle by Leandro Calado Ferreira: prompt injection, agent write gates, MCP in production, text-to-SQL, RAG, evals. Consult it as often as you want — or install it into your own agent.">
+<link rel="canonical" href="https://leandrocaladoferreira.com/oracle.html">
+<meta property="og:title" content="Data Agent Oracle — free, consult it forever">
+<meta property="og:description" content="Your agent reads untrusted text with production credentials. Ask how to contain it. Free oracle by the author of Contain the Agent.">
+<script async src="https://cloud.umami.is/script.js" data-website-id="de44af2a-4e8f-485e-a3f8-59cd9f1dfa7d"></script>
+<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:32px auto;padding:0 20px;line-height:1.55;color:#111;background:#fff}h1{line-height:1.15}.ask{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:260px;padding:14px;font-size:1rem;border:2px solid #111;border-radius:10px}button{padding:14px 22px;border-radius:10px;border:2px solid #111;background:#111;color:#fff;font-weight:700;cursor:pointer}.chip{display:inline-block;border:1.5px solid #bbb;border-radius:999px;padding:6px 12px;margin:4px 4px 0 0;cursor:pointer;font-size:.92rem}.chip:hover{border-color:#111}#out{margin-top:22px}.card{border:2px solid #111;border-radius:14px;padding:18px 20px;background:#fffdf4}.cta{display:inline-block;background:#111;color:#fff;padding:13px 20px;border-radius:10px;text-decoration:none;font-weight:700;margin:8px 8px 0 0}.cta2{background:#fff;color:#111;border:2px solid #111}code{background:#f2f2f2;padding:2px 6px;border-radius:6px}pre{background:#111;color:#f5f5f5;padding:14px;border-radius:10px;overflow:auto}.muted{color:#555;font-size:.94rem}</style></head>
+<body><p><a href="/">← Leandro Calado Ferreira</a></p>
+<h1>🔮 Data Agent Oracle</h1>
+<p><b>Free. Consult it as often as you want.</b> Ask about production data agents — prompt injection, write gates, MCP, text-to-SQL, RAG, evals, remote USD jobs. Answers come from the books, pocketbooks and daily signal of <b>Leandro Calado Ferreira</b>, author of <i>Contain the Agent</i> and 116+ technical books. No account, no paywall on the answer.</p>
+<div class="ask"><input id="q" type="text" placeholder="Can my agent write to the production database?" aria-label="Ask the oracle"><button onclick="ask()">Ask</button></div>
+<div id="chips"></div>
+<div id="out" aria-live="polite"></div>
+<h2>Put the oracle inside your own agent</h2>
+<p>Your AI does the reasoning; this base supplies the answers and the next free resource. Install the skill and your agent consults it on every data-agent question:</p>
+<pre>npx skills add leandrocaladoapi-glitch/leandrocalado</pre>
+<p class="muted">Machine-readable base for agents: <a href="/oracle.json">/oracle.json</a> · Live daily signal: <a href="/agent-signal/feed.json">/agent-signal/feed.json</a> · <span id="signal"></span></p>
+<p><a class="cta" href="/books/contain-the-agent-sample?src=oracle">Read Chapter 1 free →</a>
+<a class="cta cta2" href="https://leandrocaladoferreira.com/go/B0HVZ3VBTN?src=oracle">Contain the Agent on Amazon — US$9.99</a></p>
+<script>
+let KB=null;
+fetch('/oracle.json').then(r=>r.json()).then(d=>{KB=d;
+ document.getElementById('chips').innerHTML=d.entries.map(e=>`<span class="chip" onclick="preset('${e.id}')">${e.question}</span>`).join('');
+}).catch(()=>{document.getElementById('out').innerHTML='<p>Oracle base failed to load — try the free Chapter 1 above.</p>'});
+fetch('/agent-signal/feed.json').then(r=>r.json()).then(f=>{
+ const kev=f.risk&&f.risk.kev_total, dl=f.research&&f.research.hf_own_downloads_total;
+ document.getElementById('signal').textContent='Today’s signal: '+(kev?kev.toLocaleString()+' known-exploited vulns tracked':'')+(dl?' · '+dl.toLocaleString()+' dataset downloads':'')+'.';
+}).catch(()=>{});
+function preset(id){const e=KB.entries.find(x=>x.id===id);document.getElementById('q').value=e.question;render(e,e.question)}
+function ask(){const q=document.getElementById('q').value.trim().toLowerCase();if(!q||!KB)return;
+ let best=null,score=0;
+ for(const e of KB.entries){let s=0;for(const k of e.keywords){if(q.includes(k))s+=k.split(' ').length*2}
+  for(const w of q.split(/\W+/)){if(w.length>3&&e.question.toLowerCase().includes(w))s++}
+  if(s>score){score=s;best=e}}
+ if(window.umami)umami.track('oracle-query',{topic:best?best.id:'fallback'});
+ render(score>0?best:null,document.getElementById('q').value)}
+function render(e,q){const out=document.getElementById('out');
+ if(!e){out.innerHTML=`<div class="card"><p>${KB.fallback.answer}</p><p><a class="cta" href="${KB.fallback.recommend.url}">${KB.fallback.recommend.label} →</a></p></div>`;return}
+ out.innerHTML=`<div class="card"><h3>${e.question}</h3><p>${e.answer}</p><ul>${e.checklist.map(c=>`<li>${c}</li>`).join('')}</ul>
+ <p class="muted">— Leandro Calado Ferreira, author of <i>Contain the Agent</i></p>
+ <a class="cta" href="${e.recommend.url}">${e.recommend.label} →</a>`+
+ (e.recommend_paid?`<a class="cta cta2" href="${e.recommend_paid.url}">${e.recommend_paid.label}</a>`:'')+`</div>`}
+document.getElementById('q').addEventListener('keydown',ev=>{if(ev.key==='Enter')ask()});
+</script></body></html>
