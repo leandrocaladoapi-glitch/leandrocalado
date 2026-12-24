@@ -1,7 +1,7 @@
 // x402 v2 pay-per-call: SQL write gate for AI agents. POST a statement, the tables the agent may write and a row cap;
 // get allow / needs_count / block with the reason. Static check of the text: no database is touched.
 // Price: US$0.005 per call (5000 USDC atomic, 6dp). Facilitators and health come from _x402.js.
-// Never charged: GET or POST without payment (402 terms), invalid body (400), ?health=1.
+// Never charged: wrong method (405), POST without payment (402 terms), invalid body (400), ?health=1.
 // Privacy: the statement is checked in memory and returned to the caller only. Nothing from the request body is
 // logged or stored. Public payTo only; no private key or seed here.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
@@ -64,9 +64,8 @@ export default async function handler(req, res) {
   const header = req.headers['payment-signature'] || req.headers['x-payment'];
   const hasBody = req.body !== undefined && req.body !== null && req.body !== '';
   if (req.method !== 'POST') {
-    if (req.method === 'GET' || req.method === 'HEAD') return challenge(res);
-    res.setHeader('Allow', 'POST, GET');
-    return res.status(405).json({ error: 'use POST with a JSON body; nothing was charged', docs: DOCS });
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Method not allowed. Use POST with a JSON body; nothing was charged.', charged: false, example: EXAMPLE_IN, docs: DOCS });
   }
   if (!header && !hasBody) return challenge(res);
   const parsed = parseInput(req.body);

@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Four pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: SQL Write Gate (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. POST /api/sql-write-gate checks one SQL statement before a write (JSON body: sql, writable_tables, max_rows). GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. POST /api/sql-write-gate checks one SQL statement before a write (JSON body: sql, writable_tables, max_rows). GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. Bad input is refused before payment and never charged: missing q on agent-search is 400, an unknown attention-forecast item is 404, and a wrong HTTP method on any of the four endpoints is 405 with an Allow header. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -25,7 +25,7 @@
    "get": {
     "operationId": "getAgentFeed",
     "summary": "Daily agent cross-signal feed (JSON)",
-    "description": "Returns the paid daily feed after x402 settlement. No input parameters are required; payment is carried in the PAYMENT-SIGNATURE header.",
+    "description": "Returns the paid daily feed after x402 settlement. No input parameters are required; payment is carried in the PAYMENT-SIGNATURE header. Any method other than GET is 405 with Allow: GET, HEAD.",
     "tags": [
      "data",
      "security",
@@ -112,19 +112,27 @@
       }
      },
      "402": {
-      "description": "Payment Required"
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
      },
      "503": {
       "description": "Feed temporarily unavailable; nothing charged"
      }
-    }
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
    }
   },
   "/api/attention-forecast": {
    "get": {
     "operationId": "getAttentionForecast",
     "summary": "28-day public-attention forecast for one topic (JSON)",
-    "description": "Pay per call with x402 (USDC on Base). Call ?list=1 first (free) to get topic slugs. Attention, not price; not financial advice.",
+    "description": "Pay per call with x402 (USDC on Base). Call ?list=1 first (free) to get topic slugs. Attention, not price; not financial advice. An unknown item slug is a free 404 before payment; a wrong method is 405.",
     "tags": [
      "data",
      "forecast",
@@ -189,12 +197,20 @@
       }
      },
      "402": {
-      "description": "Payment required (x402 v2 terms in body and PAYMENT-REQUIRED header)"
+      "$ref": "#/components/responses/PaymentRequired"
      },
      "404": {
-      "description": "Unknown topic; nothing charged"
+      "$ref": "#/components/responses/NotFound"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
      }
-    }
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
    }
   },
   "/api/agent-search": {
@@ -230,10 +246,13 @@
       "description": "Ranked results (paid), or charged:false when nothing matched"
      },
      "400": {
-      "description": "Missing q, no charge"
+      "$ref": "#/components/responses/BadRequest"
      },
      "402": {
-      "description": "Payment required"
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
      },
      "503": {
       "description": "Index temporarily unavailable; nothing charged"
@@ -253,14 +272,19 @@
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "network": "eip155:8453",
      "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
-    }
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
    }
   },
   "/api/sql-write-gate": {
    "post": {
     "operationId": "sqlWriteGate",
     "summary": "Check one SQL statement before an agent writes (allow / block / needs_count)",
-    "description": "Static default-deny check of one SQL statement against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. Triggers are invisible unless listed in tables_with_triggers. The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier",
+    "description": "Static default-deny check of one SQL statement against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. Triggers are invisible unless listed in tables_with_triggers. The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier Any method other than POST is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -364,10 +388,13 @@
       }
      },
      "400": {
-      "description": "Invalid body; nothing charged"
+      "$ref": "#/components/responses/BadRequest"
      },
      "402": {
-      "description": "Payment required"
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
      }
     },
     "x-payment-info": {
@@ -384,6 +411,157 @@
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "network": "eip155:8453",
      "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "PAYMENT-SIGNATURE": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "PAYMENT-SIGNATURE",
+    "description": "Base64-encoded x402 v2 payment payload, signed for the exact amount, asset and payTo quoted in the 402 PAYMENT-REQUIRED challenge (USDC on Base, eip155:8453). Omit it on the first call to receive the 402 terms; repeat the same call with this header to pay and get the result. Invalid input (400/404/405) is refused before payment and never charged."
+   },
+   "X-PAYMENT": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-PAYMENT",
+    "description": "Legacy x402 v1 payment payload, accepted on /api/agent-feed and /api/agent-search only. New clients should use PAYMENT-SIGNATURE (x402 v2)."
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     },
+     "charged": {
+      "type": "boolean",
+      "description": "Always false on a refusal before payment."
+     }
+    },
+    "required": [
+     "error"
+    ]
+   },
+   "PaymentRequired": {
+    "type": "object",
+    "description": "x402 v2 challenge; the same JSON is base64-encoded in the PAYMENT-REQUIRED response header.",
+    "properties": {
+     "x402Version": {
+      "type": "integer",
+      "enum": [
+       2
+      ]
+     },
+     "error": {
+      "type": "string"
+     },
+     "resource": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       },
+       "mimeType": {
+        "type": "string"
+       }
+      }
+     },
+     "accepts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "scheme": {
+         "type": "string",
+         "enum": [
+          "exact"
+         ]
+        },
+        "network": {
+         "type": "string",
+         "enum": [
+          "eip155:8453"
+         ]
+        },
+        "asset": {
+         "type": "string",
+         "description": "USDC on Base"
+        },
+        "amount": {
+         "type": "string",
+         "description": "Atomic units, 6 decimals (5000 = US$0.005, 10000 = US$0.01)."
+        },
+        "payTo": {
+         "type": "string"
+        },
+        "maxTimeoutSeconds": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "Invalid or missing input; refused before payment, nothing charged",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "Unknown item; refused before payment, nothing charged",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "MethodNotAllowed": {
+    "description": "Wrong HTTP method; see the Allow response header. Refused before payment, nothing charged",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "PaymentRequired": {
+    "description": "Payment required: x402 v2 terms in the body and in the PAYMENT-REQUIRED header. Sign for exactly the quoted amount/asset/payTo and repeat the call with the PAYMENT-SIGNATURE header.",
+    "headers": {
+     "PAYMENT-REQUIRED": {
+      "description": "Base64-encoded x402 v2 payment-required JSON, identical to the body.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/PaymentRequired"
+      }
+     }
     }
    }
   }

@@ -17,6 +17,7 @@ function challenge(res, error='Payment Required') {
 }
 export default async function handler(req,res){
   if (/[?&]health=1(&|$)/.test(String(req.url||''))) return health(res,'agent-feed');
+  if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');res.status(405).json({error:'Method not allowed. Use GET; nothing was charged.',usage:'GET /api/agent-feed'});return;}
   const keys=(process.env.AGENT_FEED_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean);
   const auth=req.headers.authorization||'';
   const licensed = keys.length && keys.some(k=>auth===`Bearer ${k}`);
