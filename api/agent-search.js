@@ -5,6 +5,7 @@
 // paying robot; each facilitator call has a timeout; the feed is fetched before settlement;
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall } from './_x402.js';
+import { dailyFile } from './_agent-signal.js';
 // Facilitator order, timeouts and fallback live in _x402.js.
 const AMOUNT = process.env.X402_AMOUNT_ATOMIC || '5000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/agent-search';
@@ -23,7 +24,7 @@ async function runSearch(q){
   const score=t=>terms.reduce((a,w)=>a+(t.toLowerCase().includes(w)?1:0),0);
   let items=[]; try{const r=await fetch('https://leandrocaladoferreira.com/api/attention-forecast?list=1',{signal:AbortSignal.timeout(8000)}); if(r.ok){const j=await r.json(); items=j.items||[];}}catch{}
   const results=items.map(i=>({title:i.name,category:i.category,url:'https://leandrocaladoferreira.com/trend-radar/'+i.item,forecast:'https://leandrocaladoferreira.com/api/attention-forecast?item='+i.item,score:score(i.name+' '+i.item+' '+i.category)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,10);
-  let feed=null; try{const r=await fetch('https://leandrocaladoferreira.com/agent-signal/feed.json',{signal:AbortSignal.timeout(8000)}); if(r.ok) feed=await r.json();}catch{}
+  const feed=dailyFile();
   return {available:items.length>0,query:q,count:results.length,results,agent_security:feed?{kev_total:feed.risk?.kev_total,agent_packages_osv:feed.risk?.agent_packages_osv}:null};
 }
 

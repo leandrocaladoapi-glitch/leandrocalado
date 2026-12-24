@@ -3,6 +3,17 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
+  "functions": {
+    "api/agent-feed.js": {
+      "includeFiles": "public/agent-signal/feed.json"
+    },
+    "api/agent-search.js": {
+      "includeFiles": "public/agent-signal/feed.json"
+    },
+    "api/mcp.js": {
+      "includeFiles": "public/agent-signal/feed.json"
+    }
+  },
   "headers": [
     {
       "source": "/agents/(.*\\.(?:ts|py))",

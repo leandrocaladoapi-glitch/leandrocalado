@@ -79,9 +79,9 @@
       "url": "https://leandrocaladoferreira.com/books"
     },
     {
-      "type": "agent-signal-feed",
+      "type": "agent-signal-feed-sample",
       "url": "https://leandrocaladoferreira.com/agent-signal/feed.json",
-      "note": "Daily cross-signal: CISA KEV exploited risk x OSV agent-stack advisories x arXiv agent papers x HF momentum x Trend Radar attention; compiled feed licensed, sources keep own licenses"
+      "note": "Free sample, 3 rows per list; the full feed is GET https://leandrocaladoferreira.com/api/agent-feed, US$0.005 per call via x402. Daily cross-signal: CISA KEV exploited risk x OSV agent-stack advisories x arXiv agent papers x HF momentum x Trend Radar attention; compiled feed licensed, sources keep own licenses"
     },
     {
       "type": "page",
