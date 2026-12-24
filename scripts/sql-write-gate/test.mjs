@@ -65,15 +65,15 @@ const pay = (amount = '5000') => Buffer.from(JSON.stringify({ x402Version: 2, ac
 const SECRET_SQL = "DELETE FROM orders WHERE note = 'client-secret-7f3a'";
 
 let r = await call({ method: 'GET' });
-assert.equal(r.status, 402);
+assert.equal(r.status, 405, 'wrong method is refused before payment');
+r = await call({});
+assert.equal(r.status, 402, 'POST without body gives the terms');
 assert.equal(r.body.accepts[0].amount, '5000');
 assert.equal(r.body.accepts[0].payTo, PAY_TO);
 assert.equal(r.body.accepts[0].network, 'eip155:8453');
 assert.equal(r.body.extensions.bazaar.info.input.method, 'POST');
 assert.equal(r.body.extensions.bazaar.info.input.bodyType, 'json');
 assert.ok(r.headers['payment-required']);
-r = await call({});
-assert.equal(r.status, 402, 'POST without body gives the terms');
 r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 } });
 assert.equal(r.status, 402, 'valid body, no payment');
 r = await call({ body: { sql: '' }, headers: { 'payment-signature': pay() } });

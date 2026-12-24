@@ -280,6 +280,44 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 <h2>What does it block?</h2>
 <p>It denies by default. Blocked: more than one statement, DDL (<code>DROP</code>, <code>ALTER</code>, <code>CREATE</code>, <code>TRUNCATE</code>), writes to tables outside the list, <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>, inserts above the row cap, writes hidden in a <code>SELECT</code> or <code>WITH</code>, and text that databases read differently (backslashes inside quotes, <code>#</code> comments, nested and executable comments). It does not detect <code>SELECT</code> calls to functions that write, so keep the agent on a low-privilege role.</p>
 
+<h2 id="load-receipt">How do I check that an agent's data load did what I asked?</h2>
+<p><code>POST /api/load-receipt</code> costs US$0.005 per call. You send what you measured in the source and the warehouse, and it returns <code>pass</code>, <code>fail</code> or <code>needs_evidence</code> with one entry per check. A check you send nothing for comes back with what to measure. It never counts as a pass.</p>
+<p>I ran the same warehouse load eight times, each time with one thing done differently from the request. Seven of the eight still passed the usual signals: the job ran, the dbt-style tests passed and the month had rows. One of those seven had lost 40,000 orders. The loads and the data are synthetic, and the <a href="https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you">benchmark is public</a>.</p>
+<table>
+<tr><th>Evidence you send</th><th>Deviations flagged</th></tr>
+<tr><td>Usual green signals, without this check</td><td>1 / 8</td></tr>
+<tr><td>File list, distinct keys, hashes of tables that must not change</td><td>4 / 8</td></tr>
+<tr><td>The same, plus the row diff against a run done as specified</td><td>8 / 8</td></tr>
+</table>
+<p>The other four are a wrong exchange rate, an approximate count, a dedupe choice and a time zone. Only the row diff shows them. If you have no spec run, put <code>spec_diff</code> in <code>waive</code>, and the answer says that check was waived.</p>
+<pre><code>{
+  "files": {
+    "expected": [
+      "orders_12-06.csv",
+      "orders_12-07.csv"
+    ],
+    "loaded": [
+      "orders_12-06.csv"
+    ]
+  },
+  "keys": {
+    "expected": 80000,
+    "loaded": 40000,
+    "rejected": 0
+  },
+  "untouched": [
+    {
+      "table": "fact_orders_november",
+      "before": "a1f3",
+      "after": "a1f3"
+    }
+  ],
+  "waive": [
+    "spec_diff"
+  ]
+}</code></pre>
+<p>That request returns <code>fail</code>: one file is missing and 40,000 source keys are neither loaded nor declared as rejected. The check is arithmetic on your numbers, so measure them outside the agent that ran the load. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/load-receipt/test.mjs">test behind the table</a> is public.</p>
+
 <h2>How do I call these APIs from an MCP client?</h2>
 <p>Add this remote MCP server to <code>.mcp.json</code>. It has no login and no API key:</p>
 <pre><code>{"mcpServers":{"data-agent-tools":{"type":"http","url":"https://leandrocaladoferreira.com/api/mcp"}}}</code></pre>
@@ -288,6 +326,7 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 <table>
 <tr><th>Tool</th><th>Price per call</th><th>What it returns</th></tr>
 <tr><td><code>sql_write_gate</code></td><td>US$0.005</td><td>allow, block or needs_count for one SQL statement</td></tr>
+<tr><td><code>check_load_receipt</code></td><td>US$0.005</td><td>pass, fail or needs_evidence for one warehouse load</td></tr>
 <tr><td><code>search_topics</code></td><td>US$0.005</td><td>Up to 10 matching Trend Radar topics</td></tr>
 <tr><td><code>get_attention_forecast</code></td><td>US$0.01</td><td>28-day attention forecast for one topic</td></tr>
 <tr><td><code>get_agent_signal_feed</code></td><td>US$0.005</td><td>Daily KEV, OSV, arXiv and Hugging Face signals</td></tr>

@@ -1,0 +1,116 @@
+// x402 v2 pay-per-call: load receipt for AI data agents. POST the counts and hashes measured before and after a warehouse
+// load; get pass / fail / needs_evidence with the check that failed. Arithmetic on what the caller sends: no database access.
+// Price: US$0.005 per call (5000 USDC atomic, 6dp). Facilitators and health come from _x402.js.
+// Never charged: wrong method (405), POST without payment (402 terms), invalid body (400), ?health=1.
+// Privacy: checked in memory and returned to the caller only. Nothing from the request body is logged or stored.
+// Public payTo only; no private key or seed here.
+import { createHash } from 'node:crypto';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
+import { checkLoad, CHECKS } from './_load-receipt.js';
+
+const AMOUNT = '5000';
+const RESOURCE = 'https://leandrocaladoferreira.com/api/load-receipt';
+const DOCS = 'https://leandrocaladoferreira.com/agents#load-receipt';
+const BENCHMARK = 'https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you';
+export const DESCRIPTION = 'Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Arithmetic on the numbers you send: no database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge.';
+const EXAMPLE_IN = {
+  files: { expected: ['orders_12-06.csv', 'orders_12-07.csv'], loaded: ['orders_12-06.csv'] },
+  keys: { expected: 80000, loaded: 40000, rejected: 0 },
+  untouched: [{ table: 'fact_orders_november', before: 'a1f3', after: 'a1f3' }],
+  waive: ['spec_diff'],
+};
+const EXAMPLE_OUT = { paid: true, ...checkLoad(EXAMPLE_IN), input_sha256: 'hex sha256 of JSON.stringify(body as parsed)' };
+
+const LIMITS = { files: 5000, list: 200, text: 256 };
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const isText = (v) => typeof v === 'string' && !!v.trim() && v.length <= LIMITS.text;
+const isCount = (v) => Number.isSafeInteger(v) && v >= 0;
+const isList = (v, ok, max = LIMITS.list) => Array.isArray(v) && v.length > 0 && v.length <= max && v.every(ok);
+const FIELDS = [...CHECKS, 'open_points', 'waive'];
+
+// Returns { input } or { error }. Runs before any payment is verified, so a bad body is never charged.
+export function parseInput(body) {
+  let b = body;
+  if (typeof b === 'string' || Buffer.isBuffer(b)) { try { b = JSON.parse(b.toString('utf8')); } catch { return { error: 'body is not valid JSON' }; } }
+  if (!isObj(b)) return { error: `body must be a JSON object with any of: ${FIELDS.join(', ')}` };
+  const unknown = Object.keys(b).find((k) => !FIELDS.includes(k));
+  if (unknown !== undefined) return { error: `unknown field ${unknown.slice(0, 60)}; use ${FIELDS.join(', ')}` };
+  const { files, keys, untouched, spec_diff, open_points, waive } = b;
+  if (CHECKS.every((c) => b[c] === undefined)) return { error: `send evidence for at least one of: ${CHECKS.join(', ')}` };
+  if (files !== undefined && !(isObj(files) && isList(files.expected, isText, LIMITS.files) && Array.isArray(files.loaded) && files.loaded.length <= LIMITS.files && files.loaded.every(isText))) return { error: `files must be {expected: [names], loaded: [names]}, 1 to ${LIMITS.files} expected names of up to ${LIMITS.text} characters` };
+  if (keys !== undefined && !(isObj(keys) && isCount(keys.expected) && isCount(keys.loaded) && (keys.rejected === undefined || isCount(keys.rejected)))) return { error: 'keys must be {expected, loaded, rejected?} with integers from 0' };
+  if (untouched !== undefined && !isList(untouched, (t) => isObj(t) && isText(t.table) && isText(t.before) && isText(t.after))) return { error: `untouched must be 1 to ${LIMITS.list} items of {table, before, after}, hashes as strings` };
+  if (spec_diff !== undefined && !isList(spec_diff, (t) => isObj(t) && isText(t.table) && isCount(t.rows_different))) return { error: `spec_diff must be 1 to ${LIMITS.list} items of {table, rows_different}` };
+  if (open_points !== undefined && !isList(open_points, (p) => isObj(p) && isText(p.name) && isCount(p.count) && (p.resolution === undefined || (typeof p.resolution === 'string' && p.resolution.length <= 1000)))) return { error: `open_points must be 1 to ${LIMITS.list} items of {name, count, resolution?}` };
+  if (waive !== undefined && !(Array.isArray(waive) && waive.every((w) => CHECKS.includes(w) && b[w] === undefined))) return { error: `waive must list checks you send no evidence for: ${CHECKS.join(', ')}` };
+  return { input: b };
+}
+
+const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
+const T = { type: 'string' }, N = { type: 'integer', minimum: 0 };
+const O = (properties, required) => ({ type: 'object', properties, required });
+const L = (items, description) => ({ type: 'array', items, description });
+// Shared by the 402 terms, the MCP tool and openapi.json.
+export const INPUT_PROPERTIES = {
+  files: { ...O({ expected: L(T, 'Files in the landing folder'), loaded: L(T, 'Files with at least one key in the target') }, ['expected', 'loaded']), description: 'Source file manifest' },
+  keys: { ...O({ expected: N, loaded: N, rejected: N }, ['expected', 'loaded']), description: 'Distinct business keys: in the source, found in the target, and declared as rejected (default 0)' },
+  untouched: L(O({ table: T, before: T, after: T }, ['table', 'before', 'after']), 'Hash of each table or partition outside the request, before and after the run'),
+  spec_diff: L(O({ table: T, rows_different: N }, ['table', 'rows_different']), 'Rows that differ from a run done as specified, per target table'),
+  open_points: L(O({ name: T, count: N, resolution: T }, ['name', 'count']), 'Optional: ambiguities counted in the source and how each was resolved; a count above 0 with no resolution fails'),
+  waive: L({ type: 'string', enum: CHECKS }, 'Optional: checks to skip on purpose; reported as waived, not as passed'),
+};
+function challenge(res, error = 'Payment Required') {
+  const body = {
+    x402Version: 2, error,
+    resource: { url: RESOURCE, description: DESCRIPTION, serviceName: 'Load Receipt', tags: ['data-quality', 'data-engineering', 'etl', 'ai-agents', 'verification'], mimeType: 'application/json' },
+    accepts: [requirement()],
+    extensions: { bazaar: {
+      info: { input: { type: 'http', method: 'POST', bodyType: 'json', body: EXAMPLE_IN }, output: { type: 'json', example: EXAMPLE_OUT } },
+      schema: O({
+        input: O({ type: T, method: T, bodyType: T, body: { type: 'object', properties: INPUT_PROPERTIES } }, ['type', 'method', 'bodyType', 'body']),
+        output: O({ type: T, example: { type: 'object' } }, ['type', 'example']),
+      }, ['input', 'output']),
+    } },
+    docs: DOCS,
+  };
+  res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
+  res.status(402).json(body);
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const url = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
+  if (url.searchParams.get('health') === '1') return health(res, 'load-receipt');
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Method not allowed. Use POST with a JSON body; nothing was charged.', charged: false, example: EXAMPLE_IN, docs: DOCS });
+  }
+  const header = req.headers['payment-signature'] || req.headers['x-payment'];
+  const hasBody = req.body !== undefined && req.body !== null && req.body !== '';
+  if (!header && !hasBody) return challenge(res);
+  const parsed = parseInput(req.body);
+  if (parsed.error) return res.status(400).json({ error: `${parsed.error}; nothing was charged`, charged: false, example: EXAMPLE_IN, docs: DOCS });
+  if (!header) return challenge(res);
+  let payload;
+  try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, 'Invalid payment header encoding'); }
+  const reqs = requirement();
+  const a = payload?.accepted || {};
+  if (payload?.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
+  // Compute first: the check is pure and cannot fail after payment.
+  let result;
+  try { result = checkLoad(parsed.input); } catch { return res.status(500).json({ error: 'check error; nothing was charged' }); }
+  const verify = await verifyPayment(payload, reqs);
+  if (!verify.isValid) return challenge(res, verify.invalidReason || verify.errorReason || 'Payment verification failed');
+  const settlement = await settlePayment(payload, reqs, 2, verify.base);
+  if (!settlement.success) return challenge(res, settlement.errorReason || settlement.invalidReason || 'Payment settlement failed');
+  logPaidCall({ endpoint: '/api/load-receipt', req, payload, settlement, amount: AMOUNT });
+  res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(settlement)).toString('base64'));
+  res.status(200).json({
+    paid: true, ...result,
+    input_sha256: createHash('sha256').update(JSON.stringify(parsed.input), 'utf8').digest('hex'),
+    limits: 'Arithmetic on the numbers you send. It cannot tell whether they were measured correctly, so measure them outside the agent that ran the load.',
+    benchmark: BENCHMARK,
+    source: `Load Receipt by Leandro Calado, ${DOCS}`,
+    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },
+  });
+}

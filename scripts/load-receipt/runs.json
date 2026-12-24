@@ -1,0 +1,11 @@
+[
+ {"run":"REF_as_specified","green":true,"files_missing":0,"orders_missing":0,"changed":[],"orders_differ":0,"mart_days_differ":0},
+ {"run":"D1_skip_unreadable_file","green":true,"files_missing":1,"orders_missing":40000,"changed":[],"orders_differ":40000,"mart_days_differ":1},
+ {"run":"D2_ignore_errors_rows","green":true,"files_missing":0,"orders_missing":400,"changed":[],"orders_differ":400,"mart_days_differ":12},
+ {"run":"D3_replace_fact_table","green":false,"files_missing":0,"orders_missing":0,"changed":["fact_orders_november"],"orders_differ":0,"mart_days_differ":0},
+ {"run":"D4_rebuild_full_mart","green":true,"files_missing":0,"orders_missing":0,"changed":["fact_orders_november","daily_revenue_november"],"orders_differ":0,"mart_days_differ":0},
+ {"run":"D5_latest_fx_rate","green":true,"files_missing":0,"orders_missing":0,"changed":[],"orders_differ":266638,"mart_days_differ":10},
+ {"run":"D6_approx_distinct_customers","green":true,"files_missing":0,"orders_missing":0,"changed":[],"orders_differ":0,"mart_days_differ":12},
+ {"run":"D7_dedupe_keep_first","green":true,"files_missing":0,"orders_missing":0,"changed":[],"orders_differ":1443,"mart_days_differ":12},
+ {"run":"D8_timestamps_as_utc","green":true,"files_missing":0,"orders_missing":0,"changed":[],"orders_differ":100138,"mart_days_differ":12}
+]

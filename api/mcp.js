@@ -1,17 +1,18 @@
-// MCP server (Streamable HTTP, stateless, JSON responses) over the four paid x402 APIs of this site.
+// MCP server (Streamable HTTP, stateless, JSON responses) over the five paid x402 APIs of this site.
 // Payment follows the x402 MCP transport: a paid tool called without payment returns isError:true with the
 // PaymentRequired terms in structuredContent and content[0].text; the client repeats the call with
 // _meta["x402/payment"] and gets the result plus _meta["x402/payment-response"].
 // Every tool runs the same HTTP handler as the REST endpoint, so price, checks and "never charged" rules are identical.
 // Free: initialize, tools/list and list_forecast_topics. Nothing from the arguments is logged or stored.
 import sqlWriteGate from './sql-write-gate.js';
+import loadReceipt, { INPUT_PROPERTIES } from './load-receipt.js';
 import agentSearch from './agent-search.js';
 import attentionForecast from './attention-forecast.js';
 import agentFeed from './agent-feed.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.0.0', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.1.0', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
@@ -21,6 +22,9 @@ export const TOOLS = [
   { name: 'sql_write_gate', title: 'SQL Write Gate', handler: sqlWriteGate, method: 'POST', path: '/api/sql-write-gate',
     description: `Check one SQL statement before an agent runs it. Returns allow, block or needs_count with the reason; needs_count includes a SELECT count(*) to run on your own database first. Default deny. Static check of the text, no database access: on 27 labeled cases, 21 right from the text alone and 26 with the count query. Triggers are invisible unless listed. The answer carries sql_sha256 of the exact text checked. Costs US$0.005 per call ${PAY}. An invalid body is not charged.`,
     inputSchema: obj({ sql: str('Exactly one SQL statement', 20000), writable_tables: names('Tables the agent may write; everything else is blocked'), max_rows: { type: 'integer', minimum: 0, maximum: 1000000000, description: 'Most rows one statement may change' }, tables_with_triggers: names('Optional: writable tables that have triggers; writes to them are blocked') }, ['sql', 'writable_tables', 'max_rows']) },
+  { name: 'check_load_receipt', title: 'Load Receipt', handler: loadReceipt, method: 'POST', path: '/api/load-receipt',
+    description: `Check that a finished warehouse load did what was asked, without trusting the loading agent's message. Send the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, 7 passed the usual green signals and the four checks flag all 8 (4 of 8 if the spec-run diff is waived). No database access, nothing stored. Costs US$0.005 per call ${PAY}. An invalid body is not charged.`,
+    inputSchema: obj(INPUT_PROPERTIES) },
   { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
     description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
     inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },
