@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Write Gate API for AI Agents: check a write before it runs, US$0.005 | Leandro Calado</title>
+<meta name="description" content="Deterministic SQL write check for data agents: POST one statement, get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402. Free example request and response.">
+<link rel="canonical" href="https://leandrocaladoferreira.com/agents/sql-write-gate.html">
+<link rel="alternate" type="application/json" href="https://leandrocaladoferreira.com/agents/sql-write-gate.json">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/agents/sql-write-gate.html","documentation":"https://leandrocaladoferreira.com/openapi.json","provider":{"@type":"Person","name":"Leandro Calado Ferreira"},"offers":[{"@type":"Offer","name":"SQL Write Gate check","price":"0.005","priceCurrency":"USD"}],"isRelatedTo":{"@type":"WebAPI","name":"Agent Signal","url":"https://leandrocaladoferreira.com/agents/signal.html"}}</script>
+<style>body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#16181d;background:#fff}main{max-width:760px;margin:0 auto;padding:32px 16px 64px}code,pre{font:14px/1.5 ui-monospace,Menlo,monospace;background:#f4f5f7}pre{padding:14px;overflow-x:auto}a{color:#0b5cad}@media(prefers-color-scheme:dark){body{background:#121417;color:#e8eaee}code,pre{background:#1c1f24}a{color:#6aa8ff}}</style></head>
+<body><main>
+<h1>SQL Write Gate — check the write before your agent runs it</h1>
+<p>One deterministic verdict per call, paid robot-to-robot with <strong>x402 v2 in USDC on Base, US$0.005 per call</strong>. No account, no API key. Machine-readable offer with a free example: <a href="/agents/sql-write-gate.json">/agents/sql-write-gate.json</a> · OpenAPI: <a href="/openapi.json">/openapi.json</a> · Discovery: <a href="/.well-known/x402">/.well-known/x402</a> · MCP: <code>https://leandrocaladoferreira.com/api/mcp</code></p>
+<h2>Free example</h2>
+<pre>POST /api/sql-write-gate
+{"sql": "DELETE FROM orders WHERE status = 'test'",
+ "writable_tables": ["orders", "staging_orders"],
+ "max_rows": 20, "tables_with_triggers": []}
+
+→ {"verdict": "needs_count",
+   "reason": "row count depends on the data",
+   "preflight_sql": "SELECT count(*) FROM orders WHERE status = 'test'",
+   "sql_sha256": "hex sha256 of the exact sql text checked"}</pre>
+<p>Default deny: stacked statements, DDL, writes outside the allow-list, quoted-name tricks, comment tricks and writes without WHERE are blocked. Bad body returns 400 with no charge. No database access, nothing stored.</p>
+<p>Measured limits, stated plainly: on 27 labeled cases, 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query; triggers are invisible unless you list them. Labeled cases: <a href="https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier">Hugging Face dataset</a>.</p>
+<h2>How a buyer agent pays (x402 v2)</h2>
+<ol><li>POST the JSON body unpaid; the endpoint returns HTTP 402 with the accepts array — the 402 is the authoritative price (amount 5000, Base USDC).</li>
+<li>Sign the exact USDC amount to the payTo address on Base (eip155:8453) with your x402 client.</li>
+<li>Retry the same POST with the <code>PAYMENT-SIGNATURE</code> header; the facilitator verifies and settles, then the verdict JSON returns.</li></ol>
+<p>Operator: Leandro Calado Ferreira (LCF Consulting), SealKeeper owner-verified: <a href="https://sealkeeper.run/agents/lcfconsulting.com.br/www-lcfconsulting-com-br">sealkeeper.run profile</a>.</p>
+<h2>Also from the same owner</h2>
+<p><a href="/agents/signal.html">Agent Signal</a> — data by the call on the same rail: daily signal feed and topic search at US$0.005, attention forecast at US$0.01, free samples included. Offer JSON: <a href="/agents/signal.json">/agents/signal.json</a>. Same owner, declared — no fake independence.</p>
+</main></body></html>
