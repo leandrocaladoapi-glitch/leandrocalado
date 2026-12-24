@@ -5,6 +5,7 @@
 // Privacy: the statement is checked in memory and returned to the caller only. Nothing from the request body is
 // logged or stored. Public payTo only; no private key or seed here.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
+import { counted } from './_count.js';
 import { checkSql } from './_sql-gate.js';
 import { createHash } from 'node:crypto';
 
@@ -57,7 +58,7 @@ function challenge(res, error = 'Payment Required') {
   res.status(402).json(body);
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   if (url.searchParams.get('health') === '1') return health(res, 'sql-write-gate');
@@ -95,3 +96,5 @@ export default async function handler(req, res) {
     settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },
   });
 }
+
+export default counted('sql-write-gate', handler);

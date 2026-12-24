@@ -4,6 +4,7 @@
 // Facilitators: Coinbase CDP first when its keys exist (Bazaar / Agentic.Market indexing), then PayAI, then 0xGasless.
 // Settle starts with the facilitator that verified (see _x402.js). Public payTo only; no private key or seed here.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall } from './_x402.js';
+import { counted } from './_count.js';
 
 const AMOUNT = '10000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/attention-forecast';
@@ -36,7 +37,7 @@ function challenge(res, item, error = 'Payment Required') {
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
 }
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     return res.status(405).json({ error: 'Method not allowed. Use GET ?item=<slug> (free list: ?list=1); nothing was charged.', list: `${RESOURCE}?list=1` });
@@ -80,3 +81,5 @@ export default async function handler(req, res) {
     settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },
   });
 }
+
+export default counted('attention-forecast', handler);

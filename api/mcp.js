@@ -40,17 +40,17 @@ export const TOOLS = [
 ];
 
 // Runs a REST handler in memory and returns { status, headers, json }.
-async function run(tool, args, payment) {
+async function run(tool, args, payment, userAgent) {
   const query = tool.method === 'GET' ? { ...args, ...(tool.query || {}) } : {};
   const qs = new URLSearchParams(query).toString();
-  const headers = payment ? { 'payment-signature': Buffer.from(JSON.stringify(payment)).toString('base64') } : {};
+  const headers = { ...(userAgent ? { 'user-agent': userAgent } : {}), ...(payment ? { 'payment-signature': Buffer.from(JSON.stringify(payment)).toString('base64') } : {}) };
   const out = { status: 200, headers: {}, json: null };
   const res = {
     setHeader(k, v) { out.headers[k.toLowerCase()] = v; return res; },
     status(c) { out.status = c; return res; },
     json(j) { out.json = j; return res; },
   };
-  await tool.handler({ method: tool.method, url: tool.path + (qs ? `?${qs}` : ''), query, headers, body: tool.method === 'POST' ? args : undefined }, res);
+  await tool.handler({ x402Channel: 'mcp', method: tool.method, url: tool.path + (qs ? `?${qs}` : ''), query, headers, body: tool.method === 'POST' ? args : undefined }, res);
   return out;
 }
 const text = (j) => [{ type: 'text', text: JSON.stringify(j) }];
@@ -69,14 +69,14 @@ function badArgs(tool, args) {
   return null;
 }
 
-async function callTool(params) {
+async function callTool(params, userAgent) {
   const tool = TOOLS.find((t) => t.name === params?.name);
   if (!tool) return null;
   const args = params.arguments ?? {};
   const bad = badArgs(tool, args);
   if (bad) return refuse(bad);
   const payment = params._meta?.['x402/payment'];
-  const r = await run(tool, args, payment);
+  const r = await run(tool, args, payment, userAgent);
   if (r.status === 402) {
     // An unknown topic must not trigger an automatic payment.
     if (String(r.json.error).startsWith('Unknown item')) return refuse('unknown item; call list_forecast_topics (free) for valid slugs');
@@ -109,7 +109,7 @@ export default async function handler(req, res) {
       case 'ping': return ok({});
       case 'tools/list': return ok({ tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema, annotations: { title, readOnlyHint: true, openWorldHint: false } })) });
       case 'tools/call': {
-        const r = await callTool(m.params);
+        const r = await callTool(m.params, req.headers?.['user-agent']);
         return r ? ok(r) : fail(-32602, 'Unknown tool', m.id);
       }
       default: return fail(-32601, 'Method not found', m.id);

@@ -21,7 +21,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/api/sql-write-gate","documentation":"https://leandrocaladoferreira.com/agents","description":"Static SQL write gate for AI agents. POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402.","provider":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"offers":{"@type":"Offer","price":"0.005","priceCurrency":"USD"}},
-{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-23","url":"https://leandrocaladoferreira.com/agents"},
+{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-24","url":"https://leandrocaladoferreira.com/agents"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Can a gate that reads only the SQL text stop a data agent's bad writes?","acceptedAnswer":{"@type":"Answer","text":"Mostly. On 27 labeled cases it gets 21 right from the text alone, leaves 5 undecided and lets 1 bad statement through. With the count query it returns, it gets 26 right. The miss is a trigger: a one-row insert that deletes other tables looks like a harmless insert."}},
 {"@type":"Question","name":"How does an AI agent pay for the SQL Write Gate?","acceptedAnswer":{"@type":"Answer","text":"With x402. The first call returns HTTP 402 with the price (US$0.005 in USDC on Base). The agent signs a payment, sends it in the PAYMENT-SIGNATURE header and gets the verdict. No account and no API key."}},
@@ -561,6 +561,10 @@ EVM_PRIVATE_KEY=0x... npx tsx gate-mcp-client.ts    # pays US$0.005</code></pre>
 
 <h2>Is my SQL stored?</h2>
 <p>No. The check is a pure function in memory with no database and no network. Nothing from the request body is logged or stored. The payment goes straight to the public address in <a href="/.well-known/x402">/.well-known/x402</a>.</p>
+
+<h2 id="counting">What do you count when my agent calls?</h2>
+<p>One number per API, result and day: price shown, paid, or refused with the reason (wrong terms, not enough USDC, or no answer from the payment facilitator). The counter gets that label and nothing else, so it never sees your SQL, IP, wallet or user agent. A settled payment also leaves one server log line with the payer address, transaction, user agent and referrer. The transaction itself is public on Base.</p>
+<p>The code is <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/api/_count.js">api/_count.js</a>.</p>
 
 <h2>Other paid APIs for agents</h2>
 <ul>

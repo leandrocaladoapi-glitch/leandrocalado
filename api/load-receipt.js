@@ -6,6 +6,7 @@
 // Public payTo only; no private key or seed here.
 import { createHash } from 'node:crypto';
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
+import { counted } from './_count.js';
 import { checkLoad, CHECKS } from './_load-receipt.js';
 
 const AMOUNT = '5000';
@@ -77,7 +78,7 @@ function challenge(res, error = 'Payment Required') {
   res.status(402).json(body);
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   if (url.searchParams.get('health') === '1') return health(res, 'load-receipt');
@@ -114,3 +115,5 @@ export default async function handler(req, res) {
     settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },
   });
 }
+
+export default counted('load-receipt', handler);
