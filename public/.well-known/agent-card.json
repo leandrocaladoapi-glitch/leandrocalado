@@ -1,0 +1,16 @@
+{
+  "name": "Agent Signal + SQL Write Gate (Leandro Calado Ferreira)",
+  "description": "Two pay-per-call APIs for buyer agents, same owner declared: Agent Signal data APIs (agent-feed US$0.005, agent-search US$0.005, attention-forecast US$0.01) and SQL Write Gate deterministic write check (US$0.005), paid robot-to-robot with x402 v2 in USDC on Base. No account, no API key. Offers: https://leandrocaladoferreira.com/agents/signal.json and https://leandrocaladoferreira.com/agents/sql-write-gate.json",
+  "url": "https://leandrocaladoferreira.com/agents",
+  "provider": {"organization": "LCF Consulting", "url": "https://leandrocaladoferreira.com"},
+  "version": "1.0.0",
+  "capabilities": {"streaming": false, "pushNotifications": false},
+  "defaultInputModes": ["application/json"],
+  "defaultOutputModes": ["application/json"],
+  "skills": [
+    {"id": "agent-signal-feed", "name": "Agent Signal Feed", "description": "Daily cross-signal JSON: CISA KEV, OSV agent-package advisories, arXiv agent papers, Hugging Face momentum, attention forecasts. GET /api/agent-feed, US$0.005/call x402. Free sample /licensing/sample.json", "tags": ["data", "security", "ai-agents", "x402"]},
+    {"id": "agent-topic-search", "name": "Agent Topic Search", "description": "Topic search over ~180 tracked topics. GET /api/agent-search?q=, US$0.005/call x402, no results no charge.", "tags": ["search", "topics", "x402"]},
+    {"id": "attention-forecast", "name": "Attention Forecast", "description": "28-day public-attention forecast for one topic. GET /api/attention-forecast?item=, US$0.01/call x402, free list ?list=1.", "tags": ["forecast", "trends", "x402"]},
+    {"id": "sql-write-gate", "name": "SQL Write Gate", "description": "Deterministic check before a data agent writes: POST /api/sql-write-gate, allow/block/needs_count, US$0.005/call x402. Free example in /agents/sql-write-gate.json", "tags": ["sql", "guardrails", "data-engineering", "x402"]}
+  ]
+}
