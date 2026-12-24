@@ -37,6 +37,10 @@ function challenge(res, item, error = 'Payment Required') {
   res.status(402).json(body);
 }
 export default async function handler(req, res) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    return res.status(405).json({ error: 'Method not allowed. Use GET ?item=<slug> (free list: ?list=1); nothing was charged.', list: `${RESOURCE}?list=1` });
+  }
   const url = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   let data;
   try { data = await radar(); } catch { return res.status(503).json({ error: 'forecast data temporarily unavailable; nothing was charged' }); }
@@ -46,10 +50,13 @@ export default async function handler(req, res) {
   }
   const want = slug(url.searchParams.get('item') || '');
   const hit = items.find((i) => slug(i.name) === want);
-  if (!want || !hit) {
-    // Unknown or missing item: answer the 402 terms so agents can discover the price, plus the free list link. Nothing is charged.
-    if (!req.headers['payment-signature'] && !req.headers['x-payment']) return challenge(res, want || undefined, want ? 'Unknown item; see list' : 'Payment Required');
-    return res.status(404).json({ error: 'unknown item; nothing was charged', list: `${RESOURCE}?list=1` });
+  if (want && !hit) {
+    // Unknown item is refused before the paywall: free 404, never a 402, even with a payment header.
+    return res.status(404).json({ error: 'unknown item; nothing was charged', charged: false, item: want, list: `${RESOURCE}?list=1` });
+  }
+  if (!want) {
+    // No item at all: answer the 402 terms so agents can discover the price, plus the free list link. Nothing is charged.
+    return challenge(res, undefined, 'Payment Required — add ?item=<slug> from the free list');
   }
   const header = req.headers['payment-signature'] || req.headers['x-payment'];
   if (!header) return challenge(res, want);

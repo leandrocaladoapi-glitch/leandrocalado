@@ -28,10 +28,11 @@ async function runSearch(q){
 }
 
 export default async function handler(req,res){
+  if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');res.status(405).json({error:'Method not allowed. Use GET with ?q=your+query; nothing was charged.',usage:'GET /api/agent-search?q=ai+agent'});return;}
   const q=String((req.query&&req.query.q)||'').trim();
   if(req.query&&req.query.list){res.status(200).json({free:true,service:'Agent Search',usage:'GET /api/agent-search?q=ai+agent',price_usd:'0.005',no_results:'not charged',sample_query:'ai agent'});return;}
-  if(!q && !(req.headers['payment-signature']||req.headers['x-payment'])) return challenge(res,'Payment Required — add ?q=your+query');
-  if(!q){res.status(400).json({error:'Missing q. Refused before settlement, no charge.',usage:'GET /api/agent-search?q=ai+agent'});return;}
+  // Bad input is refused before the paywall: missing/empty q is a free 400, never a 402.
+  if(!q){res.status(400).json({error:'Missing q. Refused before payment, no charge.',charged:false,usage:'GET /api/agent-search?q=ai+agent',price_usd:'0.005'});return;}
   const keys=(process.env.AGENT_FEED_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean);
   const auth=req.headers.authorization||'';
   const licensed = keys.length && keys.some(k=>auth===`Bearer ${k}`);
