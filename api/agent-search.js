@@ -5,6 +5,7 @@
 // paying robot; each facilitator call has a timeout; the feed is fetched before settlement;
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall } from './_x402.js';
+import { counted } from './_count.js';
 import { dailyFile } from './_agent-signal.js';
 // Facilitator order, timeouts and fallback live in _x402.js.
 const AMOUNT = process.env.X402_AMOUNT_ATOMIC || '5000';
@@ -28,7 +29,7 @@ async function runSearch(q){
   return {available:items.length>0,query:q,count:results.length,results,agent_security:feed?{kev_total:feed.risk?.kev_total,agent_packages_osv:feed.risk?.agent_packages_osv}:null};
 }
 
-export default async function handler(req,res){
+async function handler(req, res) {
   if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');res.status(405).json({error:'Method not allowed. Use GET with ?q=your+query; nothing was charged.',usage:'GET /api/agent-search?q=ai+agent'});return;}
   const q=String((req.query&&req.query.q)||'').trim();
   if(req.query&&req.query.list){res.status(200).json({free:true,service:'Agent Search',usage:'GET /api/agent-search?q=ai+agent',price_usd:'0.005',no_results:'not charged',sample_query:'ai agent'});return;}
@@ -72,3 +73,5 @@ export default async function handler(req,res){
   const feed=await runSearch(q);
   res.status(200).json({paid:false, settlement:null, feed, sample:'https://leandrocaladoferreira.com/licensing/sample.json', docs:'https://leandrocaladoferreira.com/licensing.html', rights:'Non-exclusive internal training/RAG/grounding/answer display with attribution. No raw-feed redistribution.'});
 }
+
+export default counted('agent-search', handler);

@@ -5,6 +5,7 @@
 // paying robot; each facilitator call has a timeout; the feed is fetched before settlement;
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
+import { counted } from './_count.js';
 import { dailyFile, paidFeed } from './_agent-signal.js';
 // Facilitator order, timeouts and fallback live in _x402.js.
 const AMOUNT = process.env.X402_AMOUNT_ATOMIC || '5000';
@@ -16,7 +17,7 @@ function challenge(res, error='Payment Required') {
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
 }
-export default async function handler(req,res){
+async function handler(req, res) {
   if (/[?&]health=1(&|$)/.test(String(req.url||''))) return health(res,'agent-feed',{feedGeneratedAt:dailyFile()?.generated_at||null,topicsReady:(await paidFeed())?.attention.count||0});
   if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');res.status(405).json({error:'Method not allowed. Use GET; nothing was charged.',usage:'GET /api/agent-feed'});return;}
   const keys=(process.env.AGENT_FEED_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean);
@@ -56,3 +57,5 @@ export default async function handler(req,res){
   const feed=await paidFeed();
   res.status(200).json({paid:false, settlement:null, feed, sample:'https://leandrocaladoferreira.com/licensing/sample.json', docs:'https://leandrocaladoferreira.com/licensing.html', rights:'Non-exclusive internal training/RAG/grounding/answer display with attribution. No raw-feed redistribution.'});
 }
+
+export default counted('agent-feed', handler);
