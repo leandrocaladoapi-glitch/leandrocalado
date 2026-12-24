@@ -81,3 +81,9 @@ assert.equal(r.status, 402); assert.equal(r.body.verdict, undefined);
 console.log = log;
 assert.equal(logged.filter((l) => l.includes('client-secret-7f3a') || l.includes('fact_orders')).length, 0, 'request content must never be logged');
 console.log('handler: all checks passed');
+
+// The code shown on /agents is the code of the downloadable client.
+const page = fs.readFileSync(new URL('../../public/agents/index.html', import.meta.url), 'utf8');
+const shown = page.split('<code id="load_receipt_client.py">')[1].split('</code>')[0].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+assert.equal(shown, fs.readFileSync(new URL('../../public/agents/load_receipt_client.py', import.meta.url), 'utf8').trimEnd(), 'load_receipt_client.py differs from /agents');
+console.log('page: client code matches the file');
