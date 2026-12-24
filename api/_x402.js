@@ -49,7 +49,7 @@ export const verifyPayment = (payload, reqs, version = 2) => facilitator('/verif
 export const settlePayment = (payload, reqs, version = 2, first) => facilitator('/settle', payload, reqs, version, (j) => j.success === true, first);
 
 // Public health check: is the Coinbase facilitator configured, and does it accept our key? Never returns a secret.
-export async function health(res, service) {
+export async function health(res, service, extra = {}) {
   let cdpAuthOk = null;
   if (CDP_ON) {
     try {
@@ -57,7 +57,7 @@ export async function health(res, service) {
       cdpAuthOk = r.ok;
     } catch { cdpAuthOk = false; }
   }
-  res.status(200).json({ service, payTo: PAY_TO, facilitators: FACILITATORS.map((u) => new URL(u).host), cdpConfigured: CDP_ON, cdpAuthOk });
+  res.status(200).json({ service, payTo: PAY_TO, facilitators: FACILITATORS.map((u) => new URL(u).host), cdpConfigured: CDP_ON, cdpAuthOk, ...extra });
 }
 
 // Paid-call instrumentation (23/12/2026, after first US$0.005 settlement arrived unidentified):

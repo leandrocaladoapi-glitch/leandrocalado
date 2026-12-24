@@ -5,18 +5,19 @@
 // paying robot; each facilitator call has a timeout; the feed is fetched before settlement;
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
+import { dailyFile, paidFeed } from './_agent-signal.js';
 // Facilitator order, timeouts and fallback live in _x402.js.
 const AMOUNT = process.env.X402_AMOUNT_ATOMIC || '5000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/agent-feed';
 const requirement = () => ({ scheme:'exact', network:'eip155:8453', asset:USDC_BASE, amount:AMOUNT, payTo:PAY_TO, maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
 const requirementV1 = () => ({ scheme:'exact', network:'base', maxAmountRequired:AMOUNT, asset:USDC_BASE, payTo:PAY_TO, resource:RESOURCE, description:'Daily cross-signal data feed for AI agents. JSON, updated daily, US$0.005 per call in USDC on Base.', mimeType:'application/json', maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
 function challenge(res, error='Payment Required') {
-  const body = { x402Version:2, error, resource:{url:RESOURCE, description:'Daily cross-signal data feed for AI agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages (langchain, transformers, mcp), arXiv agent papers, Hugging Face momentum and Trend Radar attention forecasts for 180+ topics. JSON, updated daily, US$0.005 per call in USDC on Base.', serviceName:'Agent Signal Feed', tags:['security','cve','ai-agents','arxiv','data-feed'], mimeType:'application/json'}, accepts:[requirement()], extensions:{bazaar:{"info": {"input": {"type": "http", "method": "GET"}, "output": {"type": "json", "example": {"paid": true, "feed": {"feed": "agent-signal-feed", "risk": {"kev_total": 1861, "agent_packages_osv": [{"package": "mcp", "advisories": 17}]}, "research": {"hf_own_downloads_total": 1074}, "attention": {"quality": {"median_error_pct": 9.4}}}}}}, "schema": {"type": "object", "properties": {"input": {"type": "object", "properties": {"type": {"type": "string"}, "method": {"type": "string"}}, "required": ["type", "method"]}, "output": {"type": "object", "properties": {"type": {"type": "string"}, "example": {"type": "object"}}, "required": ["type", "example"]}}, "required": ["input", "output"]}}}, pricing:'https://leandrocaladoferreira.com/licensing/agent-pricing.json', sample:'https://leandrocaladoferreira.com/licensing/sample.json' };
+  const body = { x402Version:2, error, resource:{url:RESOURCE, description:'Daily cross-signal data feed for AI agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages (langchain, transformers, mcp), arXiv agent papers, Hugging Face momentum and Trend Radar attention forecasts for about 180 topics. JSON, updated daily, US$0.005 per call in USDC on Base.', serviceName:'Agent Signal Feed', tags:['security','cve','ai-agents','arxiv','data-feed'], mimeType:'application/json'}, accepts:[requirement()], extensions:{bazaar:{"info": {"input": {"type": "http", "method": "GET"}, "output": {"type": "json", "example": {"paid": true, "feed": {"feed": "agent-signal-feed", "risk": {"kev_total": 1861, "agent_packages_osv": [{"package": "mcp", "advisories": 17}]}, "research": {"hf_own_downloads_total": 1074}, "attention": {"count": 178, "topics": [{"item": "chatgpt", "change": 0.05, "signal": "flat"}]}}}}}, "schema": {"type": "object", "properties": {"input": {"type": "object", "properties": {"type": {"type": "string"}, "method": {"type": "string"}}, "required": ["type", "method"]}, "output": {"type": "object", "properties": {"type": {"type": "string"}, "example": {"type": "object"}}, "required": ["type", "example"]}}, "required": ["input", "output"]}}}, pricing:'https://leandrocaladoferreira.com/licensing/agent-pricing.json', sample:'https://leandrocaladoferreira.com/licensing/sample.json' };
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
 }
 export default async function handler(req,res){
-  if (/[?&]health=1(&|$)/.test(String(req.url||''))) return health(res,'agent-feed');
+  if (/[?&]health=1(&|$)/.test(String(req.url||''))) return health(res,'agent-feed',{feedGeneratedAt:dailyFile()?.generated_at||null,topicsReady:(await paidFeed())?.attention.count||0});
   if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');res.status(405).json({error:'Method not allowed. Use GET; nothing was charged.',usage:'GET /api/agent-feed'});return;}
   const keys=(process.env.AGENT_FEED_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean);
   const auth=req.headers.authorization||'';
@@ -42,8 +43,7 @@ export default async function handler(req,res){
     if (!verify.isValid) return challenge(res, verify.invalidReason||verify.errorReason||verify.error||'Payment verification failed');
     // Run the resource before settling (x402 authorization flow): never take the money
     // and then fail to deliver the product in the same response.
-    let feed=null;
-    try { const r=await fetch('https://leandrocaladoferreira.com/agent-signal/feed.json',{signal:AbortSignal.timeout(8000)}); if(r.ok) feed=await r.json(); } catch {}
+    const feed=await paidFeed();
     if (!feed) { res.status(503).json({error:'Feed temporarily unavailable. Nothing was charged.'}); return; }
     settlement=await settlePayment(payload,reqs,version,verify.base);
     if (settlement.success) logPaidCall({ endpoint: '/api/agent-feed', req, payload, settlement, amount: AMOUNT });
@@ -53,7 +53,6 @@ export default async function handler(req,res){
     res.status(200).json({paid:true, settlement:receipt, feed, sample:'https://leandrocaladoferreira.com/licensing/sample.json', docs:'https://leandrocaladoferreira.com/licensing.html', rights:'Non-exclusive internal training/RAG/grounding/answer display with attribution. No raw-feed redistribution.'});
     return;
   }
-  let feed=null;
-  try { const r=await fetch('https://leandrocaladoferreira.com/agent-signal/feed.json',{signal:AbortSignal.timeout(8000)}); if(r.ok) feed=await r.json(); } catch {}
+  const feed=await paidFeed();
   res.status(200).json({paid:false, settlement:null, feed, sample:'https://leandrocaladoferreira.com/licensing/sample.json', docs:'https://leandrocaladoferreira.com/licensing.html', rights:'Non-exclusive internal training/RAG/grounding/answer display with attribution. No raw-feed redistribution.'});
 }

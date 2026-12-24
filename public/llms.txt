@@ -411,7 +411,8 @@ Book in preparation; no Amazon listing yet. Free deterministic Python incident l
 - Data and AI engineering today: AI agent +10%, Foundation model −7%, Data engineering −8%, Vibe coding −9%, Small language model −10%, Fine-tuning −10%, LangChain −12%, Prompt engineering −14%, Apache Iceberg −14%, Vector database −15%, BigQuery −16%, Large language model −18%, Databricks −18%, Apache Spark −20%, ClickHouse −20%, Snowflake Inc. −20%, Apache Airflow −21%, Retrieval-augmented generation −25%, Apache Kafka −28%, Model Context Protocol −29%, PostgreSQL −35%, DuckDB −38%
 
 ## Agent Signal Feed (daily, machine-readable)
-- Feed JSON: https://leandrocaladoferreira.com/agent-signal/feed.json — CISA KEV exploited risk (CC0) × OSV advisories for agent-stack packages × arXiv agent papers (metadata CC0) × Hugging Face momentum × Trend Radar attention forecast.
+- Free sample (3 rows per list): https://leandrocaladoferreira.com/agent-signal/feed.json
+- Full feed: GET https://leandrocaladoferreira.com/api/agent-feed, US$0.005 per call in USDC on Base via x402 — CISA KEV exploited risk (CC0) × OSV advisories for agent-stack packages × arXiv agent papers (metadata CC0) × Hugging Face momentum × 28-day attention forecast for every Trend Radar topic.
 - Human/agent page: https://leandrocaladoferreira.com/agent-signal.html
 - Licensing/pricing for agents: https://leandrocaladoferreira.com/licensing/agent-pricing.json
 

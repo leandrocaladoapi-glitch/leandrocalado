@@ -129,7 +129,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Daily cross-signal data feed for AI agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages (langchain, transformers, mcp), arXiv agent papers, Hugging Face momentum and Trend Radar attention forecasts for 180+ topics. JSON, updated daily.",
+   "description": "Daily cross-signal data feed for AI agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages (langchain, transformers, mcp), arXiv agent papers, Hugging Face momentum and Trend Radar attention forecasts for about 180 topics. JSON, updated daily.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -333,7 +333,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Daily cross-signal data feed for AI agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages (langchain, transformers, mcp), arXiv agent papers, Hugging Face momentum and Trend Radar attention forecasts for 180+ topics. JSON, updated daily.",
+   "description": "Daily cross-signal data feed for AI agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages (langchain, transformers, mcp), arXiv agent papers, Hugging Face momentum and Trend Radar attention forecasts for about 180 topics. JSON, updated daily.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
