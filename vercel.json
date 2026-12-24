@@ -325,6 +325,10 @@
       "destination": "/simulado-dea-c01.html"
     },
     {
+      "source": "/aws-certified-data-engineer-associate-practice-questions-free",
+      "destination": "/aws-certified-data-engineer-associate-practice-questions-free.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
