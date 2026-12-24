@@ -23,8 +23,8 @@
   var NS = "leandrocaladoferreira-com";
   var BASE = "https://abacus.jasoncameron.dev/hit/" + NS + "/";
   var limpa = function (k) { return String(k).toLowerCase().replace(/[^a-z0-9_.-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64); };
-  var HOTMART = { "hotmart-dea": "https://go.hotmart.com/N106132807S", "hotmart-dw": "https://go.hotmart.com/L106177532S" };
-  var hm = location.pathname.match(/\/go\/(hotmart-dea|hotmart-dw)\/?$/);
+  var HOTMART = { "hotmart-dea": "https://go.hotmart.com/N106132807S", "hotmart-dw": "https://go.hotmart.com/L106177532S", "bundle": "https://leandrocalado.gumroad.com/l/production-data-agents-field-bundle" };
+  var hm = location.pathname.match(/\/go\/(hotmart-dea|hotmart-dw|bundle)\/?$/);
   var h = hm ? hm[1] : null;
   var m = h ? null : location.pathname.match(/\/go\/([A-Za-z0-9]{10})\/?$/);
   var destino = h ? HOTMART[h] : (m ? "https://www.amazon.com/dp/" + m[1].toUpperCase() : "https://www.amazon.com/author/leandrocalado");
@@ -34,15 +34,15 @@
   if (m && lojaParam && /^[a-z.]+$/.test(lojaParam) && loja === "com") { destino = "https://www.amazon." + lojaParam + "/dp/" + m[1].toUpperCase(); loja = lojaParam; }
   else if (m && window.lcAmazonLoja) destino = window.lcAmazonLoja.local(destino);
   document.getElementById("link").href = destino;
-  if (h) { document.getElementById("msg").textContent = "Abrindo o produto na Hotmart…"; document.getElementById("link").textContent = "Continuar para a Hotmart →"; document.title = "Abrindo na Hotmart — Leandro Calado Ferreira"; }
+  if (h === "bundle") { document.getElementById("msg").textContent = "Opening Production Data Agents — Field Bundle…"; document.getElementById("link").textContent = "Continue to Gumroad →"; document.title = "Production Data Agents — Field Bundle"; } else if (h) { document.getElementById("msg").textContent = "Abrindo o produto na Hotmart…"; document.getElementById("link").textContent = "Continuar para a Hotmart →"; document.title = "Abrindo na Hotmart — Leandro Calado Ferreira"; }
   try {
     if (!navigator.webdriver) {
       var canal = new URLSearchParams(location.search).get("src") || new URLSearchParams(location.search).get("utm_source");
       if (!canal) { try { canal = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "direto"; } catch (e) { canal = "direto"; } }
       var dia = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
-      var chaves = h ? ["hotmart-total", "hotmart-dia-" + dia, h, "hotmart-dia-" + dia + "-" + h, "hotmart-src-" + canal, "go-total"] : ["amazon-total", "amazon-dia-" + dia, m ? "amazon-" + m[1].toUpperCase() : "amazon-autor", m ? "amazon-dia-" + dia + "-" + m[1].toUpperCase() : "amazon-dia-" + dia + "-autor", "amazon-pg-go", "amazon-src-" + canal, "amazon-loja-" + loja, "go-total"];
+      var chaves = h === "bundle" ? ["bundle-total", "bundle-dia-" + dia, "bundle-src-" + canal, "go-total"] : h ? ["hotmart-total", "hotmart-dia-" + dia, h, "hotmart-dia-" + dia + "-" + h, "hotmart-src-" + canal, "go-total"] : ["amazon-total", "amazon-dia-" + dia, m ? "amazon-" + m[1].toUpperCase() : "amazon-autor", m ? "amazon-dia-" + dia + "-" + m[1].toUpperCase() : "amazon-dia-" + dia + "-autor", "amazon-pg-go", "amazon-src-" + canal, "amazon-loja-" + loja, "go-total"];
       chaves.forEach(function (k) { fetch(BASE + limpa(k), { method: "GET", mode: "no-cors", keepalive: true, credentials: "omit" }).catch(function () {}); });
-      try { if (window.umami && window.umami.track) { if (h) window.umami.track("hotmart-click", { product: h, channel: canal, page: "/go" }); else window.umami.track("amazon-click", { book: m ? m[1].toUpperCase() : "author-page", channel: canal, page: "/go" }); } } catch (e) {}
+      try { if (window.umami && window.umami.track) { if (h === "bundle") window.umami.track("bundle-click", { product: h, channel: canal, page: "/go" }); else if (h) window.umami.track("hotmart-click", { product: h, channel: canal, page: "/go" }); else window.umami.track("amazon-click", { book: m ? m[1].toUpperCase() : "author-page", channel: canal, page: "/go" }); } } catch (e) {}
     }
   } catch (e) {}
   setTimeout(function () { location.replace(destino); }, 150);
