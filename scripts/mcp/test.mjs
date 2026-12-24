@@ -26,7 +26,7 @@ const call = async (name, args, payment) => (await rpc('tools/call', { name, arg
 
 assert.equal((await rpc('initialize', { protocolVersion: '2025-06-18' })).result.protocolVersion, '2025-06-18');
 assert.equal((await rpc('initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-11-25');
-assert.equal((await rpc('tools/list')).result.tools.length, 5);
+assert.equal((await rpc('tools/list')).result.tools.length, 6);
 assert.equal((await rpc('nope')).error.code, -32601);
 assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
 assert.equal((await send(undefined, 'GET')).status, 405);
@@ -34,7 +34,7 @@ assert.equal((await send('{')).status, 400);
 assert.equal((await send({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
 assert.equal((await call('list_forecast_topics', {})).structuredContent.count, 1);
 
-const ARGS = { sql_write_gate: { sql: "DELETE FROM orders WHERE status = 'test'", writable_tables: ['orders'], max_rows: 20 }, search_topics: { q: 'chatgpt' }, get_attention_forecast: { item: 'chatgpt' }, get_agent_signal_feed: {} };
+const ARGS = { sql_write_gate: { sql: "DELETE FROM orders WHERE status = 'test'", writable_tables: ['orders'], max_rows: 20 }, check_load_receipt: { keys: { expected: 10, loaded: 9 } }, search_topics: { q: 'chatgpt' }, get_attention_forecast: { item: 'chatgpt' }, get_agent_signal_feed: {} };
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`../../public/${p}`, import.meta.url)));
 const x402 = read('.well-known/x402'), openapi = read('openapi.json'), market = read('x402market-manifest.json');
 for (const [name, args] of Object.entries(ARGS)) {
@@ -72,7 +72,7 @@ for (const [name, args] of Object.entries(ARGS)) {
 
 facilitator = 0; settle = true;
 const pay = { x402Version: 2, accepted: {}, payload: {} };
-for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate', { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }], ['search_topics', {}], ['search_topics', { q: ' ' }], ['search_topics', { q: 'x', list: '1' }], ['get_attention_forecast', { item: 'no-such-topic' }], ['get_attention_forecast', []]]) {
+for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate', { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }], ['check_load_receipt', {}], ['check_load_receipt', { keys: { expected: 1, loaded: -1 } }], ['search_topics', {}], ['search_topics', { q: ' ' }], ['search_topics', { q: 'x', list: '1' }], ['get_attention_forecast', { item: 'no-such-topic' }], ['get_attention_forecast', []]]) {
   for (const p of [undefined, pay]) {
     const r = await call(n, a, p);
     assert.equal(r.isError, true);

@@ -55,6 +55,43 @@
      "scheme": "exact"
     }
    ],
+   "description": "Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Arithmetic on the numbers you send: no database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge.",
+   "method": "POST",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.005",
+    "currency": "USD"
+   },
+   "tags": [
+    "data-quality",
+    "data-engineering",
+    "etl",
+    "ai-agents",
+    "verification"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/load-receipt"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "5000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
    "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge.",
    "method": "GET",
    "mimeType": "application/json",
@@ -162,6 +199,7 @@
  "protocol": "x402",
  "resourceUrls": [
   "https://leandrocaladoferreira.com/api/sql-write-gate",
+  "https://leandrocaladoferreira.com/api/load-receipt",
   "https://leandrocaladoferreira.com/api/agent-search",
   "https://leandrocaladoferreira.com/api/agent-feed",
   "https://leandrocaladoferreira.com/api/attention-forecast"
@@ -205,6 +243,43 @@
     "verifier"
    ],
    "url": "https://leandrocaladoferreira.com/api/sql-write-gate"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "5000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Arithmetic on the numbers you send: no database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge.",
+   "method": "POST",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.005",
+    "currency": "USD"
+   },
+   "tags": [
+    "data-quality",
+    "data-engineering",
+    "etl",
+    "ai-agents",
+    "verification"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/load-receipt"
   },
   {
    "accepts": [
