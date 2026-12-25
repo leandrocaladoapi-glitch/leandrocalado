@@ -1,0 +1,434 @@
+[
+ {
+  "id": "simple",
+  "type": "text/html",
+  "body": "<table><tr><th>Name</th><th>Year</th><th>Score</th></tr><tr><td>DuckDB</td><td>2019</td><td>9.5</td></tr><tr><td>Polars</td><td>2020</td><td>9.1</td></tr></table>",
+  "columns": [
+   [
+    "name",
+    "string"
+   ],
+   [
+    "year",
+    "integer"
+   ],
+   [
+    "score",
+    "number"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    1,
+    2020
+   ],
+   [
+    0,
+    2,
+    9.5
+   ]
+  ]
+ },
+ {
+  "id": "thousands",
+  "type": "text/html",
+  "body": "<table><tr><th>Country</th><th>Population</th></tr><tr><td>India</td><td>1,428,627,663</td></tr><tr><td>Chile</td><td>19,629,590</td></tr></table>",
+  "columns": [
+   [
+    "country",
+    "string"
+   ],
+   [
+    "population",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    0,
+    1,
+    1428627663
+   ]
+  ]
+ },
+ {
+  "id": "footnotes",
+  "type": "text/html",
+  "body": "<table><tr><th>Country[a]</th><th>Population</th></tr><tr><td>United States</td><td>331,893,745[3]</td></tr><tr><td>Brazil</td><td>203,080,756[4]</td></tr></table>",
+  "columns": [
+   [
+    "country",
+    "string"
+   ],
+   [
+    "population",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    0,
+    1,
+    331893745
+   ],
+   [
+    1,
+    0,
+    "Brazil"
+   ]
+  ]
+ },
+ {
+  "id": "rowspan",
+  "type": "text/html",
+  "body": "<table><tr><th>Region</th><th>City</th><th>Rows</th></tr><tr><td rowspan=\"2\">EU</td><td>Lisbon</td><td>10</td></tr><tr><td>Madrid</td><td>12</td></tr><tr><td>US</td><td>Austin</td><td>7</td></tr></table>",
+  "columns": [
+   [
+    "region",
+    "string"
+   ],
+   [
+    "city",
+    "string"
+   ],
+   [
+    "rows",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    0,
+    "EU"
+   ],
+   [
+    1,
+    1,
+    "Madrid"
+   ],
+   [
+    1,
+    2,
+    12
+   ]
+  ]
+ },
+ {
+  "id": "two-header-rows",
+  "type": "text/html",
+  "body": "<table><thead><tr><th rowspan=\"2\">Engine</th><th colspan=\"2\">Seconds</th></tr><tr><th>Q1</th><th>Q2</th></tr></thead><tbody><tr><td>DuckDB</td><td>1.2</td><td>3.4</td></tr><tr><td>Spark</td><td>8.0</td><td>9.9</td></tr></tbody></table>",
+  "columns": [
+   [
+    "engine",
+    "string"
+   ],
+   [
+    "seconds_q1",
+    "number"
+   ],
+   [
+    "seconds_q2",
+    "number"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    2,
+    9.9
+   ],
+   [
+    0,
+    0,
+    "DuckDB"
+   ]
+  ]
+ },
+ {
+  "id": "dash-null",
+  "type": "text/html",
+  "body": "<table><tr><th>Tool</th><th>Stars</th></tr><tr><td>dbt</td><td>9800</td></tr><tr><td>new</td><td>—</td></tr><tr><td>Airflow</td><td>38000</td></tr></table>",
+  "columns": [
+   [
+    "tool",
+    "string"
+   ],
+   [
+    "stars",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    1,
+    null
+   ],
+   [
+    2,
+    1,
+    38000
+   ]
+  ]
+ },
+ {
+  "id": "percent",
+  "type": "text/html",
+  "body": "<table><tr><th>Model</th><th>Accuracy</th></tr><tr><td>A</td><td>12.5%</td></tr><tr><td>B</td><td>80%</td></tr></table>",
+  "columns": [
+   [
+    "model",
+    "string"
+   ],
+   [
+    "accuracy",
+    "percent"
+   ]
+  ],
+  "cells": [
+   [
+    0,
+    1,
+    12.5
+   ],
+   [
+    1,
+    1,
+    80
+   ]
+  ]
+ },
+ {
+  "id": "booleans",
+  "type": "text/html",
+  "body": "<table><tr><th>Engine</th><th>Open source</th></tr><tr><td>DuckDB</td><td>Yes</td></tr><tr><td>Snowflake</td><td>No</td></tr></table>",
+  "columns": [
+   [
+    "engine",
+    "string"
+   ],
+   [
+    "open_source",
+    "boolean"
+   ]
+  ],
+  "cells": [
+   [
+    0,
+    1,
+    true
+   ],
+   [
+    1,
+    1,
+    false
+   ]
+  ]
+ },
+ {
+  "id": "dates",
+  "type": "text/html",
+  "body": "<table><tr><th>Release</th><th>Date</th></tr><tr><td>1.0</td><td>2024-06-03</td></tr><tr><td>1.1</td><td>2024-09-09</td></tr></table>",
+  "columns": [
+   [
+    "release",
+    "number"
+   ],
+   [
+    "date",
+    "date"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    1,
+    "2024-09-09"
+   ]
+  ]
+ },
+ {
+  "id": "layout-wrapper",
+  "type": "text/html",
+  "body": "<table><tr><td><b>Menu</b></td><td><table><tr><th>Key</th><th>Count</th></tr><tr><td>a</td><td>1</td></tr><tr><td>b</td><td>2</td></tr></table></td></tr></table>",
+  "tables": 1,
+  "columns": [
+   [
+    "key",
+    "string"
+   ],
+   [
+    "count",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    1,
+    2
+   ]
+  ]
+ },
+ {
+  "id": "duplicate-headers",
+  "type": "text/html",
+  "body": "<table><tr><th>Value</th><th>Value</th></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>",
+  "columns": [
+   [
+    "value",
+    "integer"
+   ],
+   [
+    "value_2",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    1,
+    4
+   ]
+  ]
+ },
+ {
+  "id": "currency",
+  "type": "text/html",
+  "body": "<table><tr><th>Plan</th><th>Price</th></tr><tr><td>Pro</td><td>$1,200.50</td></tr><tr><td>Team</td><td>$99.00</td></tr></table>",
+  "columns": [
+   [
+    "plan",
+    "string"
+   ],
+   [
+    "price",
+    "number"
+   ]
+  ],
+  "cells": [
+   [
+    0,
+    1,
+    1200.5
+   ]
+  ]
+ },
+ {
+  "id": "csv-quoted",
+  "type": "text/csv",
+  "body": "id,comment,amount\n1,\"late, but loaded\",10\n2,\"two\nlines\",20\n",
+  "columns": [
+   [
+    "id",
+    "integer"
+   ],
+   [
+    "comment",
+    "string"
+   ],
+   [
+    "amount",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    0,
+    1,
+    "late, but loaded"
+   ],
+   [
+    1,
+    2,
+    20
+   ]
+  ]
+ },
+ {
+  "id": "csv-semicolon",
+  "type": "text/csv",
+  "body": "sku;qty;active\nA1;5;true\nB2;7;false\n",
+  "columns": [
+   [
+    "sku",
+    "string"
+   ],
+   [
+    "qty",
+    "integer"
+   ],
+   [
+    "active",
+    "boolean"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    1,
+    7
+   ]
+  ]
+ },
+ {
+  "id": "markdown",
+  "type": "text/markdown",
+  "body": "# Bench\n\n| Engine | TPC-H SF10 (s) |\n| --- | ---: |\n| DuckDB | 4.1 |\n| Polars | 5.3 |\n",
+  "columns": [
+   [
+    "engine",
+    "string"
+   ],
+   [
+    "tpc_h_sf10_s",
+    "number"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    1,
+    5.3
+   ]
+  ]
+ },
+ {
+  "id": "leading-zeros",
+  "type": "text/csv",
+  "body": "cik,zip,shares\n0000066740,02139,1200\n0000320193,10001,900\n",
+  "columns": [
+   [
+    "cik",
+    "string"
+   ],
+   [
+    "zip",
+    "string"
+   ],
+   [
+    "shares",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    0,
+    0,
+    "0000066740"
+   ],
+   [
+    1,
+    1,
+    "10001"
+   ],
+   [
+    0,
+    2,
+    1200
+   ]
+  ]
+ }
+]

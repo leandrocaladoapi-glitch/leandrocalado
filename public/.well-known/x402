@@ -78,6 +78,43 @@
   {
    "accepts": [
     {
+     "amount": "2000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Extract every table from up to 5 public pages as typed JSON for a data pipeline: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com (separate several with a space). US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.002",
+    "currency": "USD"
+   },
+   "tags": [
+    "table-extraction",
+    "csv",
+    "json",
+    "data-pipeline",
+    "etl"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/table-extract"
+  },
+  {
+   "accepts": [
+    {
      "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
@@ -274,6 +311,7 @@
  "resourceUrls": [
   "https://leandrocaladoferreira.com/api/package-check",
   "https://leandrocaladoferreira.com/api/web-read",
+  "https://leandrocaladoferreira.com/api/table-extract",
   "https://leandrocaladoferreira.com/api/sql-write-gate",
   "https://leandrocaladoferreira.com/api/load-receipt",
   "https://leandrocaladoferreira.com/api/agent-search",
@@ -354,6 +392,43 @@
     "extract"
    ],
    "url": "https://leandrocaladoferreira.com/api/web-read"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "2000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Extract every table from up to 5 public pages as typed JSON for a data pipeline: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com (separate several with a space). US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.002",
+    "currency": "USD"
+   },
+   "tags": [
+    "table-extraction",
+    "csv",
+    "json",
+    "data-pipeline",
+    "etl"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/table-extract"
   },
   {
    "accepts": [

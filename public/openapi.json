@@ -2,8 +2,8 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.5.0",
-  "description": "Seven pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
+  "version": "1.6.0",
+  "description": "Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. POST /api/sql-write-gate checks one SQL statement before a write (JSON body: sql, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement before a write (JSON body: sql, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -385,6 +385,195 @@
      },
      "502": {
       "description": "Nothing could be delivered; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.002"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  },
+  "/api/table-extract": {
+   "get": {
+    "operationId": "extractTables",
+    "summary": "Extract the tables of up to 5 public pages as typed JSON",
+    "description": "Extract every table from up to 5 public pages as typed JSON for a data pipeline: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com (separate several with a space). US$0.002 per call, not per page, in USDC on Base. No table found, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "tags": [
+     "table-extraction",
+     "csv",
+     "json",
+     "data-pipeline",
+     "etl"
+    ],
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "One public http(s) URL of an HTML page, CSV/TSV file or Markdown file, or up to 5 separated by spaces (%20)",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://raw.githubusercontent.com/datasets/gdp/main/data/gdp.csv"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "tables_found": {
+           "type": "integer"
+          },
+          "pages": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "ok": {
+              "type": "boolean"
+             },
+             "error": {
+              "type": "string"
+             },
+             "final_url": {
+              "type": "string"
+             },
+             "table_count": {
+              "type": "integer"
+             },
+             "tables": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "caption": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
+                },
+                "delimiter": {
+                 "type": "string"
+                },
+                "header_rows": {
+                 "type": "integer"
+                },
+                "columns": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "properties": {
+                   "key": {
+                    "type": "string"
+                   },
+                   "name": {
+                    "type": "string"
+                   },
+                   "type": {
+                    "type": "string",
+                    "enum": [
+                     "integer",
+                     "number",
+                     "percent",
+                     "boolean",
+                     "date",
+                     "datetime",
+                     "string",
+                     "null"
+                    ]
+                   },
+                   "nulls": {
+                    "type": "integer"
+                   },
+                   "mixed": {
+                    "type": "array",
+                    "items": {
+                     "type": "string"
+                    }
+                   }
+                  }
+                 }
+                },
+                "rows": {
+                 "type": "array",
+                 "items": {
+                  "type": "array"
+                 }
+                },
+                "row_count": {
+                 "type": "integer"
+                },
+                "truncated": {
+                 "type": "boolean"
+                },
+                "sha256": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "fetched_at": {
+           "type": "string"
+          },
+          "note": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "No table found or no page could be read; nothing charged"
      }
     },
     "x-payment-info": {
