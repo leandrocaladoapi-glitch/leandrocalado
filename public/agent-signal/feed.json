@@ -1,7 +1,7 @@
 {
  "feed": "agent-signal-feed",
  "version": "1.0",
- "generated_at": "2026-12-24T11:59:05.443956+00:00",
+ "generated_at": "2026-12-25T11:55:20.205886+00:00",
  "license": "Compiled cross-signal licensed via https://leandrocaladoferreira.com/licensing.html ; source fields keep their own licenses below.",
  "sources": {
   "kev": "CISA Known Exploited Vulnerabilities, CC0",
@@ -301,65 +301,85 @@
   ]
  },
  "research": {
-  "arxiv_agent_papers_total_matches": 11944,
+  "arxiv_agent_papers_total_matches": 11999,
   "arxiv_agent_papers_last_7d_in_top20": 20,
   "arxiv_recent": [
    {
-    "title": "WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?",
-    "id": "http://arxiv.org/abs/2612.39766v1",
-    "published": "2026-12-23T18:59:41Z"
+    "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+    "id": "http://arxiv.org/abs/2612.41450v1",
+    "published": "2026-12-24T18:59:37Z"
    },
    {
-    "title": "New Record Variational Energy Certificate for FeMoCo via an AI-Discovered Orbital Basis",
-    "id": "http://arxiv.org/abs/2612.39749v1",
-    "published": "2026-12-23T18:56:11Z"
+    "title": "Finite Groups have no Nontrivial Periodic Automorphism Towers",
+    "id": "http://arxiv.org/abs/2612.41408v1",
+    "published": "2026-12-24T18:43:56Z"
    },
    {
-    "title": "Learning Efficient Linguistic Protocols for Agent Communication",
-    "id": "http://arxiv.org/abs/2612.39676v1",
-    "published": "2026-12-23T18:26:43Z"
+    "title": "Cross-Carrier Composition Attacks: A Novel Attack Surface in Pluggable LLM Agent Harnesses",
+    "id": "http://arxiv.org/abs/2612.41397v1",
+    "published": "2026-12-24T18:37:23Z"
    },
    {
-    "title": "Vibe-It: Tracking AI Code Contributions and Developer Decisions across Revisions",
-    "id": "http://arxiv.org/abs/2612.39567v1",
-    "published": "2026-12-23T17:28:47Z"
+    "title": "RSI-Galaxy: Evolve, Scale and Internalize Harness for General Agents",
+    "id": "http://arxiv.org/abs/2612.41368v1",
+    "published": "2026-12-24T18:21:59Z"
    },
    {
-    "title": "Coordinating Domain-Specialized LLM Agents for Multi-City Travel Planning",
-    "id": "http://arxiv.org/abs/2612.39379v1",
-    "published": "2026-12-23T15:46:50Z"
+    "title": "When Can a Disconnected Agent Act? Budgeted Policy Leases and Safe Abstention Under Stale State",
+    "id": "http://arxiv.org/abs/2612.41317v1",
+    "published": "2026-12-24T17:45:44Z"
    },
    {
-    "title": "Making Heterogeneity Count: Agentic Design-Space Exploration for AI and HPC Systems",
-    "id": "http://arxiv.org/abs/2612.39325v1",
-    "published": "2026-12-23T15:17:34Z"
+    "title": "Beyond target-score optimization: safety-gated recursive self-improvement of clinical AI agents",
+    "id": "http://arxiv.org/abs/2612.41292v1",
+    "published": "2026-12-24T17:27:04Z"
    },
    {
-    "title": "Don't Just Flag Errors, Show Models a Way Forward - SteerGen: Steering LLM agents with data-temporal policies",
-    "id": "http://arxiv.org/abs/2612.39241v1",
-    "published": "2026-12-23T14:50:35Z"
+    "title": "Shrinking the Exposure Envelope: Headless Data Mediation for Agentic Access in the Post-Quantum Era",
+    "id": "http://arxiv.org/abs/2612.41280v1",
+    "published": "2026-12-24T17:14:37Z"
    },
    {
-    "title": "Approval Is Not Discovery: When Can a Model of the Scientist Steer a Discovery Agent?",
-    "id": "http://arxiv.org/abs/2612.39205v1",
-    "published": "2026-12-23T14:31:18Z"
+    "title": "Audit Starvation: When Budget-Constrained Oversight of LLM Agents Neglects Violation Types, and What Fixes It",
+    "id": "http://arxiv.org/abs/2612.41276v1",
+    "published": "2026-12-24T17:13:00Z"
    },
    {
-    "title": "MetaEnv: Learning to Build an Agent-Native World",
-    "id": "http://arxiv.org/abs/2612.39189v1",
-    "published": "2026-12-23T14:23:25Z"
+    "title": "Evolving Agent Expertise from Conversational Feedback",
+    "id": "http://arxiv.org/abs/2612.41207v1",
+    "published": "2026-12-24T16:24:24Z"
    },
    {
-    "title": "The Agent That Didn't Look: Causally Verified Detection of Investigative Omission as Insider Risk in Autonomous Agents",
-    "id": "http://arxiv.org/abs/2612.39179v1",
-    "published": "2026-12-23T14:19:59Z"
+    "title": "The Last Line of Code! Reconstituting the Role of Software Engineers in Agentic Coding",
+    "id": "http://arxiv.org/abs/2612.41096v1",
+    "published": "2026-12-24T15:07:41Z"
    }
   ],
   "hf_own_datasets": 13,
-  "hf_own_downloads_total": 1460,
+  "hf_own_downloads_total": 1602,
   "hf_daily_papers_listed": 30
  },
  "attention": {
-  "error": "Remote end closed connection without response"
+  "sample_topics": [
+   {
+    "data_through": "2026-12-18",
+    "forecast_28d_median_avg": 875,
+    "forecast_change_pct": 10,
+    "range_high_pct": 55,
+    "range_low_pct": -22,
+    "sector": "Data and AI engineering",
+    "signal": "Rising",
+    "slug": "ai-agent",
+    "title": "AI agent",
+    "url": "https://leandrocaladoferreira.com/trend-radar/ai-agent",
+    "views_last_28d_avg": 794
+   }
+  ],
+  "quality": {
+   "backtest_window": "2026-11-21/2026-12-18",
+   "direction_accuracy_moved_items": "100/115 (87%)",
+   "median_error_pct": 9.4,
+   "naive_baseline_error_pct": 17.2
+  }
  }
 }
