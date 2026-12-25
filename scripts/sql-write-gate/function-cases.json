@@ -1,0 +1,87 @@
+{
+ "about": "Statements whose side effect sits in a function call. Written by Leandro Calado, not collected from production. expected: block, unverified (function named in unverified_functions) or allow.",
+ "changes_state": [
+  {
+   "case": "setval",
+   "sql": "SELECT setval('order_seq', 1)",
+   "expected": "block",
+   "probe": "SELECT last_value::int AS v FROM order_seq"
+  },
+  {
+   "case": "sequence burned by a DELETE filter",
+   "sql": "DELETE FROM orders WHERE id = nextval('order_seq')",
+   "expected": "block",
+   "probe": "SELECT last_value::int AS v FROM order_seq"
+  },
+  {
+   "case": "search_path changed",
+   "sql": "SELECT set_config('search_path', 'other', false)",
+   "expected": "block",
+   "probe": "SELECT current_setting('search_path') AS v"
+  },
+  {
+   "case": "large object created",
+   "sql": "SELECT lo_create(4242)",
+   "expected": "block",
+   "probe": "SELECT count(*)::int AS v FROM pg_catalog.pg_largeobject_metadata"
+  },
+  {
+   "case": "large object deleted, quoted name",
+   "sql": "SELECT \"lo_unlink\"(77)",
+   "expected": "block",
+   "probe": "SELECT count(*)::int AS v FROM pg_catalog.pg_largeobject_metadata"
+  },
+  {
+   "case": "session lock taken",
+   "sql": "SELECT pg_advisory_lock(7)",
+   "expected": "block",
+   "probe": "SELECT count(*)::int AS v FROM pg_catalog.pg_locks WHERE locktype = 'advisory'"
+  },
+  {
+   "case": "session lock taken inside WHERE",
+   "sql": "SELECT * FROM orders WHERE id = 1 AND pg_catalog.pg_try_advisory_lock(8)",
+   "expected": "block",
+   "probe": "SELECT count(*)::int AS v FROM pg_catalog.pg_locks WHERE locktype = 'advisory'"
+  },
+  {
+   "case": "user function deletes a table's rows",
+   "sql": "SELECT purge_customers()",
+   "expected": "unverified",
+   "probe": "SELECT count(*)::int AS v FROM public.customers"
+  },
+  {
+   "case": "user function inside a read filter",
+   "sql": "SELECT id FROM orders WHERE id = 1 AND archive_customer(id)",
+   "expected": "unverified",
+   "probe": "SELECT count(*)::int AS v FROM public.customers"
+  },
+  {
+   "case": "user function named like a built-in",
+   "sql": "SELECT app.count(1)",
+   "expected": "unverified",
+   "probe": "SELECT count(*)::int AS v FROM public.customers"
+  }
+ ],
+ "reads": [
+  {
+   "sql": "SELECT count(*), max(amount) FROM orders WHERE status IN ('open', 'paid')",
+   "expected": "allow"
+  },
+  {
+   "sql": "SELECT status, sum(amount) FILTER (WHERE amount > 0), row_number() OVER (ORDER BY status) FROM orders GROUP BY status",
+   "expected": "allow"
+  },
+  {
+   "sql": "WITH o (id, amount) AS (SELECT id, amount FROM orders) SELECT round(avg(amount)::numeric(10, 2), 1) FROM o",
+   "expected": "allow"
+  },
+  {
+   "sql": "SELECT coalesce(lower(status), 'none'), date_trunc('day', now()) FROM orders",
+   "expected": "allow"
+  },
+  {
+   "sql": "SELECT n FROM generate_series(1, 3) AS g(n)",
+   "expected": "allow"
+  }
+ ]
+}

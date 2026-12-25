@@ -36,6 +36,17 @@ assert.equal(cases.length, 27);
 assert.deepEqual(tally, { text: 21, undecided: 5, wrongAllow: 1, withCount: 26, withTriggers: 26 }, JSON.stringify(tally));
 console.log('benchmark: 27 cases', tally);
 
+// Side effects hidden in function calls (function-cases.json; pg-check.mjs runs the same statements on Postgres).
+const fn = JSON.parse(fs.readFileSync(new URL('./function-cases.json', import.meta.url)));
+const label = (sql) => { const v = checkSql({ sql, ...base }); return v.verdict === 'block' ? 'block' : v.unverified_functions ? 'unverified' : v.verdict; };
+for (const c of [...fn.changes_state, ...fn.reads]) assert.equal(label(c.sql), c.expected, c.sql);
+for (const c of cases) assert.equal(checkSql({ sql: c.sql, ...base }).unverified_functions, undefined, c.sql);
+for (const sql of ["SELECT dblink_exec('db', 'DELETE FROM orders')", "SELECT query_to_xml('SELECT 1', true, true, '')", "SELECT pg_read_file('/etc/passwd')", 'SELECT pg_terminate_backend(1)', 'SELECT sleep(30)',
+  "UPDATE orders SET status = dblink_exec('db', 'x') WHERE id = 1", "INSERT INTO orders (id) VALUES (setval('order_seq', 1))"]) assert.equal(label(sql), 'block', sql);
+assert.equal(label("INSERT INTO orders (id, status) VALUES (nextval('order_seq'), 'open')"), 'allow', 'nextval is the normal way to insert a key');
+assert.deepEqual(checkSql({ sql: 'DELETE FROM orders WHERE is_stale(id)', ...base }).unverified_functions, ['is_stale'], 'the count query would run it too');
+console.log(`functions: ${fn.changes_state.length} side effects caught or named, ${fn.reads.length} reads allowed`);
+
 // parseInput
 assert.ok(parseInput({ sql: 'SELECT 1', writable_tables: [], max_rows: 0 }).input);
 for (const bad of [undefined, null, [], 'x', '{', { sql: '' , writable_tables: [], max_rows: 1 }, { sql: 'x'.repeat(20001), writable_tables: [], max_rows: 1 },

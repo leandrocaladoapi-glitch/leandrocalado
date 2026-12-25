@@ -284,7 +284,7 @@
    "post": {
     "operationId": "sqlWriteGate",
     "summary": "Check one SQL statement before an agent writes (allow / block / needs_count)",
-    "description": "Static default-deny check of one SQL statement against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. Triggers are invisible unless listed in tables_with_triggers. The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier Any method other than POST is 405 with Allow: POST.",
+    "description": "Static default-deny check of one SQL statement against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier Any method other than POST is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -376,6 +376,17 @@
           },
           "preflight_sql": {
            "type": "string"
+          },
+          "function": {
+           "type": "string",
+           "description": "On a block caused by a function with side effects: the function called"
+          },
+          "unverified_functions": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Called functions the gate does not know, on allow and needs_count. Check their volatility on your own database before running the statement or preflight_sql."
           },
           "sql_sha256": {
            "type": "string",

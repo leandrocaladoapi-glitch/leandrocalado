@@ -19,7 +19,7 @@
    "reason": "row count depends on the data",
    "preflight_sql": "SELECT count(*) FROM orders WHERE status = 'test'",
    "sql_sha256": "hex sha256 of the exact sql text checked"}</pre>
-<p>Default deny: stacked statements, DDL, writes outside the allow-list, quoted-name tricks, comment tricks and writes without WHERE are blocked. Bad body returns 400 with no charge. No database access, nothing stored.</p>
+<p>Default deny: stacked statements, DDL, writes outside the allow-list, quoted-name tricks, comment tricks and writes without WHERE are blocked. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in <code>unverified_functions</code>. Bad body returns 400 with no charge. No database access, nothing stored.</p>
 <p>Measured limits, stated plainly: on 27 labeled cases, 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query; triggers are invisible unless you list them. Labeled cases: <a href="https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier">Hugging Face dataset</a>.</p>
 <h2>How a buyer agent pays (x402 v2)</h2>
 <ol><li>POST the JSON body unpaid; the endpoint returns HTTP 402 with the accepts array — the 402 is the authoritative price (amount 5000, Base USDC).</li>

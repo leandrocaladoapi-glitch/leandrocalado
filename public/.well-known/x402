@@ -16,7 +16,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "SQL write gate for AI agents: POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count (with a SELECT count(*) to run first). Default deny. Static check of the text: on 27 labeled cases, 21 right from the text alone and 26 with the count query; triggers are invisible unless listed. The paid answer carries sql_sha256 of the exact text checked. No database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier",
+   "description": "SQL write gate for AI agents: POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count (with a SELECT count(*) to run first). Default deny. Static check of the text: on 27 labeled cases, 21 right from the text alone and 26 with the count query; triggers are invisible unless listed. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. The paid answer carries sql_sha256 of the exact text checked. No database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -220,7 +220,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "SQL write gate for AI agents: POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count (with a SELECT count(*) to run first). Default deny. Static check of the text: on 27 labeled cases, 21 right from the text alone and 26 with the count query; triggers are invisible unless listed. The paid answer carries sql_sha256 of the exact text checked. No database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier",
+   "description": "SQL write gate for AI agents: POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count (with a SELECT count(*) to run first). Default deny. Static check of the text: on 27 labeled cases, 21 right from the text alone and 26 with the count query; triggers are invisible unless listed. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. The paid answer carries sql_sha256 of the exact text checked. No database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {

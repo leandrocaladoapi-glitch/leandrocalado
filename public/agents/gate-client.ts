@@ -71,6 +71,9 @@ async function main() {
     fail("sql_sha256 does not match: do not run the statement.");
   }
   console.log(JSON.stringify(body, null, 2));
+  if (body.unverified_functions) {
+    console.log(`Check first: ${body.unverified_functions.join(", ")} may write. The gate does not know them.`);
+  }
   if (body.verdict === "needs_count") {
     console.log(`Next: run "${body.preflight_sql}" and refuse the write if the count is above ${CALL.max_rows}.`);
   }
