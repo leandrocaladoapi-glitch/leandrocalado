@@ -45,6 +45,10 @@
   ],
   "rewrites": [
     {
+      "source": "/dea-c01-vale-a-pena",
+      "destination": "/dea-c01-vale-a-pena.html"
+    },
+    {
       "source": "/harness-engineering/17-agents-unauthorized-door",
       "destination": "/harness-engineering/17-agents-unauthorized-door.html"
     },
