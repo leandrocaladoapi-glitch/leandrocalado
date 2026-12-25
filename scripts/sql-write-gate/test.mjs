@@ -76,7 +76,15 @@ const pay = (amount = '5000') => Buffer.from(JSON.stringify({ x402Version: 2, ac
 const SECRET_SQL = "DELETE FROM orders WHERE note = 'client-secret-7f3a'";
 
 let r = await call({ method: 'GET' });
-assert.equal(r.status, 405, 'wrong method is refused before payment');
+assert.equal(r.status, 402, 'unpaid GET is a price check'); assert.equal(r.headers.allow, 'POST');
+assert.deepEqual(r.body.input_required, ['sql', 'writable_tables', 'max_rows']); assert.equal(r.body.accepts[0].amount, '5000');
+r = await call({ method: 'GET', headers: { 'payment-signature': pay() } });
+assert.equal(r.status, 405, 'paid GET is refused before payment'); assert.equal(facilitatorCalls, 0);
+for (const body of [{}, '{}']) { r = await call({ body }); assert.equal(r.status, 402, 'unpaid empty body is a price check'); assert.ok(r.body.input_required); }
+r = await call({ body: {}, headers: { 'payment-signature': pay() } });
+assert.equal(r.status, 400, 'paid empty body is refused'); assert.equal(facilitatorCalls, 0);
+r = await call({ body: { sql: 'SELECT 1' } });
+assert.equal(r.status, 400, 'an incomplete body still names the bad field');
 r = await call({});
 assert.equal(r.status, 402, 'POST without body gives the terms');
 assert.equal(r.body.accepts[0].amount, '5000');

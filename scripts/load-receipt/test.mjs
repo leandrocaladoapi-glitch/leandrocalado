@@ -59,7 +59,13 @@ const pay = (amount = '5000') => ({ 'payment-signature': Buffer.from(JSON.string
 const body = { ...evidence(runs[1]), files: { expected: ['client-secret-7f3a.csv'], loaded: [] } };
 
 let r = await call({ method: 'GET' });
-assert.equal(r.status, 405); assert.equal(r.headers.allow, 'POST');
+assert.equal(r.status, 402); assert.equal(r.headers.allow, 'POST'); assert.match(r.body.input_required[0], /files, keys, untouched, spec_diff/);
+r = await call({ method: 'GET', headers: pay() });
+assert.equal(r.status, 405);
+r = await call({ body: {} });
+assert.equal(r.status, 402); assert.ok(r.body.input_required);
+r = await call({ body: {}, headers: pay() });
+assert.equal(r.status, 400);
 r = await call({});
 assert.equal(r.status, 402); assert.equal(r.body.accepts[0].amount, '5000'); assert.ok(r.headers['payment-required']);
 r = await call({ body });

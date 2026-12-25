@@ -14,8 +14,9 @@ const DESCRIPTION = 'Topic search for AI agents: GET ?q=words over about 180 tra
 // The x402 Bazaar drops a serviceName over 32 characters or outside ASCII, and keeps only the first 5 tags.
 const requirement = () => ({ scheme:'exact', network:'eip155:8453', asset:USDC_BASE, amount:AMOUNT, payTo:PAY_TO, maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
 const requirementV1 = () => ({ scheme:'exact', network:'base', maxAmountRequired:AMOUNT, asset:USDC_BASE, payTo:PAY_TO, resource:RESOURCE, description:DESCRIPTION, mimeType:'application/json', maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
-function challenge(res, error='Payment Required') {
+function challenge(res, error='Payment Required', inputRequired) {
   const body = { x402Version:2, error, resource:{url:RESOURCE, description:DESCRIPTION, serviceName:'Agent Topic Search', tags:['search','ai-agents','trends','forecast','ai-tools'], mimeType:'application/json'}, accepts:[requirement()], extensions:{bazaar:{"info": {"input": {"type": "http", "method": "GET", "queryParams": {"q": "databricks"}}, "output": {"type": "json", "example": {"paid": true, "feed": {"query": "databricks", "count": 1, "results": [{"title": "Databricks", "category": "Data and AI engineering", "url": "https://leandrocaladoferreira.com/trend-radar/databricks", "forecast": "https://leandrocaladoferreira.com/api/attention-forecast?item=databricks", "score": 1}]}}}}, "schema": {"type": "object", "properties": {"input": {"type": "object", "properties": {"type": {"type": "string"}, "method": {"type": "string"}, "queryParams": {"type": "object", "properties": {"q": {"type": "string", "description": "Search words, matched against topic names and categories"}}, "required": ["q"]}}, "required": ["type", "method"]}, "output": {"type": "object", "properties": {"type": {"type": "string"}, "example": {"type": "object"}}, "required": ["type", "example"]}}, "required": ["input", "output"]}}}, pricing:'https://leandrocaladoferreira.com/licensing/agent-pricing.json', sample:'https://leandrocaladoferreira.com/licensing/sample.json' };
+  if (inputRequired) body.input_required = inputRequired;
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
 }
@@ -33,7 +34,9 @@ async function handler(req, res) {
   if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');res.status(405).json({error:'Method not allowed. Use GET with ?q=your+query; nothing was charged.',usage:'GET /api/agent-search?q=ai+agent'});return;}
   const q=String((req.query&&req.query.q)||'').trim();
   if(req.query&&req.query.list){res.status(200).json({free:true,service:'Agent Search',usage:'GET /api/agent-search?q=ai+agent',price_usd:'0.005',no_results:'not charged',sample_query:'ai agent'});return;}
-  // Bad input is refused before the paywall: missing/empty q is a free 400, never a 402.
+  // No q and no payment is a price check (directories open the bare URL): show the 402 terms and what to add.
+  // No q with a payment attached is refused as a free 400, before any facilitator is called.
+  if(!q&&!req.x402Channel&&!req.headers['payment-signature']&&!req.headers['x-payment']) return challenge(res,'Payment Required. Add ?q=your+query; a call without q is refused and never charged',['q']);
   if(!q){res.status(400).json({error:'Missing q. Refused before payment, no charge.',charged:false,usage:'GET /api/agent-search?q=ai+agent',price_usd:'0.005'});return;}
   const keys=(process.env.AGENT_FEED_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean);
   const auth=req.headers.authorization||'';
