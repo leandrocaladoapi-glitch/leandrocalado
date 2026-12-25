@@ -26,5 +26,7 @@ assert.equal(robotsAllows('', '/'), true);
 const p = toMarkdown(`<html lang="en"><head><title>T</title><meta name="author" content="A"></head><body><nav><a href="/m">Menu</a></nav><article><h1>Head</h1><p>${'Long readable sentence, with commas, for the extractor. '.repeat(12)}<a href="/rel">link</a> <a href="javascript:alert(1)">js</a></p><table><tr><th>a|b</th><th>c</th></tr><tr><td>1</td><td>2</td></tr></table><script>steal()</script></article></body></html>`, new URL('https://x.com/p/'));
 assert.equal(p.title, 'T'); assert.equal(p.author, 'A');
 assert.ok(p.markdown.includes('[link](https://x.com/rel)')); assert.ok(p.markdown.includes('| a\\|b | c |\n| --- | --- |\n| 1 | 2 |'), p.markdown);
+const cells = toMarkdown(`<html><body><table><tr><td><table><tr><th>n</th></tr><tr><td><a href="/z">z</a></td></tr></table></td></tr></table><p>${'word '.repeat(60)}</p></body></html>`, new URL('https://x.com/')).markdown;
+assert.ok(cells.includes('| [z](https://x.com/z) |'), cells);
 assert.ok(!/steal|javascript:|Menu/.test(p.markdown));
 console.log('web-read: ok');

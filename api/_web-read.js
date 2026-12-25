@@ -132,8 +132,11 @@ export function toMarkdown(html, url) {
   try { main = new Readability(document, { charThreshold: 200 }).parse(); } catch { /* fall back to the whole body */ }
   const td = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-' });
   td.remove(['script', 'style', 'noscript', 'form', 'button']);
-  td.addRule('table', { filter: 'table', replacement: (_, node) => {
-    const cell = (c) => c.textContent.replace(/\s+/g, ' ').trim().replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+  // A table that holds other tables is page layout: only the inner ones become Markdown tables. Links inside cells are kept.
+  td.addRule('layout', { filter: 'tr', replacement: (c) => `\n${c.trim()}\n` });
+  const inner = new TurndownService();
+  td.addRule('table', { filter: (n) => n.nodeName === 'TABLE' && !n.querySelector('table'), replacement: (_, node) => {
+    const cell = (c) => inner.turndown(parseHTML(`<html><body>${c.innerHTML}</body></html>`).document.body).replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|');
     const rows = [...node.querySelectorAll('tr')].map((r) => [...r.children].map(cell)).filter((r) => r.length);
     if (!rows.length) return '';
     const w = Math.max(...rows.map((r) => r.length)), row = (r) => `| ${Array.from({ length: w }, (_, i) => r[i] || '').join(' | ')} |`;
