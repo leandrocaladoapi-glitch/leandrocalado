@@ -4,6 +4,80 @@
   {
    "accepts": [
     {
+     "amount": "2000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.002",
+    "currency": "USD"
+   },
+   "tags": [
+    "security",
+    "vulnerabilities",
+    "packages",
+    "npm",
+    "pypi"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/package-check"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "2000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.002",
+    "currency": "USD"
+   },
+   "tags": [
+    "web-scraping",
+    "markdown",
+    "web-reader",
+    "rag",
+    "extract"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/web-read"
+  },
+  {
+   "accepts": [
+    {
      "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
@@ -409,6 +483,80 @@
  ],
  "protocol": "x402",
  "resources": [
+  {
+   "accepts": [
+    {
+     "amount": "2000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.002",
+    "currency": "USD"
+   },
+   "tags": [
+    "security",
+    "vulnerabilities",
+    "packages",
+    "npm",
+    "pypi"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/package-check"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "2000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.002",
+    "currency": "USD"
+   },
+   "tags": [
+    "web-scraping",
+    "markdown",
+    "web-reader",
+    "rag",
+    "extract"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/web-read"
+  },
   {
    "accepts": [
     {

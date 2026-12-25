@@ -11,6 +11,9 @@ globalThis.fetch = async (url) => {
   if (/\/verify$/.test(url)) { facilitator++; return j({ isValid: true, payer: '0xabc' }); }
   if (/\/settle$/.test(url)) { facilitator++; return j(settle ? { success: true, transaction: '0xtx', network: 'eip155:8453', payer: '0xabc' } : { success: false, errorReason: 'insufficient_funds' }); }
   if (/radar\.json$/.test(url)) return j({ data_through: '2026-12-21', items: [{ name: 'ChatGPT', category: 'AI tools', history: [1, 2] }] });
+  if (/osv\.dev/.test(url)) return j({});
+  if (/deps\.dev.*versions/.test(url)) return j({ licenses: ['MIT'] });
+  if (/deps\.dev/.test(url)) return j({ versions: [{ versionKey: { version: '1.0.0' }, isDefault: true }] });
   if (/list=1$/.test(url)) return j({ items: [{ item: 'chatgpt', name: 'ChatGPT', category: 'AI tools' }] });
   if (/feed\.json$/.test(url)) return j({ feed: 'agent-signal-feed', risk: { kev_total: 1 } });
   throw new Error(`unexpected fetch ${url}`);
@@ -26,7 +29,7 @@ const call = async (name, args, payment) => (await rpc('tools/call', { name, arg
 
 assert.equal((await rpc('initialize', { protocolVersion: '2025-06-18' })).result.protocolVersion, '2025-06-18');
 assert.equal((await rpc('initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-11-25');
-assert.equal((await rpc('tools/list')).result.tools.length, 6);
+assert.equal((await rpc('tools/list')).result.tools.length, 8);
 assert.equal((await rpc('nope')).error.code, -32601);
 assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
 assert.equal((await send(undefined, 'GET')).status, 405);
@@ -34,7 +37,7 @@ assert.equal((await send('{')).status, 400);
 assert.equal((await send({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
 assert.equal((await call('list_forecast_topics', {})).structuredContent.count, 1);
 
-const ARGS = { sql_write_gate: { sql: "DELETE FROM orders WHERE status = 'test'", writable_tables: ['orders'], max_rows: 20 }, check_load_receipt: { keys: { expected: 10, loaded: 9 } }, search_topics: { q: 'chatgpt' }, get_attention_forecast: { item: 'chatgpt' }, get_agent_signal_feed: {} };
+const ARGS = { sql_write_gate: { sql: "DELETE FROM orders WHERE status = 'test'", writable_tables: ['orders'], max_rows: 20 }, check_load_receipt: { keys: { expected: 10, loaded: 9 } }, search_topics: { q: 'chatgpt' }, get_attention_forecast: { item: 'chatgpt' }, get_agent_signal_feed: {}, check_packages: { packages: 'npm:good@1.0.0' } };
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`../../public/${p}`, import.meta.url)));
 const x402 = read('.well-known/x402'), openapi = read('openapi.json'), market = read('x402market-manifest.json');
 for (const [name, args] of Object.entries(ARGS)) {
@@ -73,9 +76,17 @@ for (const [name, args] of Object.entries(ARGS)) {
   assert.equal(failed.structuredContent.accepts[0].amount, a.amount, 'failed settlement returns terms, not the product');
 }
 
+// Web Read: same price everywhere, checked on the terms only (the paid path opens real sockets).
+const wr = (await call('read_web_pages', { url: 'https://example.com' })).structuredContent;
+assert.equal(wr.accepts[0].amount, '2000');
+assert.ok(wr.resource.description.length <= 500 && wr.resource.tags.length <= 5);
+assert.equal(x402.resources.find((r) => r.url === wr.resource.url).price.amount, '0.002');
+assert.equal(openapi.paths['/api/web-read'].get['x-payment-info'].price.amount, '0.002');
+assert.equal(market.tools.find((r) => r.url === wr.resource.url).price, '0.002');
+
 facilitator = 0; settle = true;
 const pay = { x402Version: 2, accepted: {}, payload: {} };
-for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate', { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }], ['check_load_receipt', {}], ['check_load_receipt', { keys: { expected: 1, loaded: -1 } }], ['search_topics', {}], ['search_topics', { q: ' ' }], ['search_topics', { q: 'x', list: '1' }], ['get_attention_forecast', { item: 'no-such-topic' }], ['get_attention_forecast', []]]) {
+for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate', { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }], ['check_load_receipt', {}], ['check_load_receipt', { keys: { expected: 1, loaded: -1 } }], ['search_topics', {}], ['check_packages', { packages: 'lodash' }], ['read_web_pages', { url: 'http://127.0.0.1/' }], ['read_web_pages', { url: 'http://[::1]/' }], ['search_topics', { q: ' ' }], ['search_topics', { q: 'x', list: '1' }], ['get_attention_forecast', { item: 'no-such-topic' }], ['get_attention_forecast', []]]) {
   for (const p of [undefined, pay]) {
     const r = await call(n, a, p);
     assert.equal(r.isError, true);

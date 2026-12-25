@@ -1,4 +1,4 @@
-// MCP server (Streamable HTTP, stateless, JSON responses) over the five paid x402 APIs of this site.
+// MCP server (Streamable HTTP, stateless, JSON responses) over the seven paid x402 APIs of this site.
 // Payment follows the x402 MCP transport: a paid tool called without payment returns isError:true with the
 // PaymentRequired terms in structuredContent and content[0].text; the client repeats the call with
 // _meta["x402/payment"] and gets the result plus _meta["x402/payment-response"].
@@ -9,10 +9,12 @@ import loadReceipt, { INPUT_PROPERTIES } from './load-receipt.js';
 import agentSearch from './agent-search.js';
 import attentionForecast from './attention-forecast.js';
 import agentFeed from './agent-feed.js';
+import packageCheck, { PARAM as PACKAGES } from './package-check.js';
+import webRead, { PARAM as PAGE_URL } from './web-read.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.1.0', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.2.0', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
@@ -25,6 +27,12 @@ export const TOOLS = [
   { name: 'check_load_receipt', title: 'Load Receipt', handler: loadReceipt, method: 'POST', path: '/api/load-receipt',
     description: `Check that a finished warehouse load did what was asked, without trusting the loading agent's message. Send the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, 7 passed the usual green signals and the four checks flag all 8 (4 of 8 if the spec-run diff is waived). No database access, nothing stored. Costs US$0.005 per call ${PAY}. An invalid body is not charged.`,
     inputSchema: obj(INPUT_PROPERTIES) },
+  { name: 'check_packages', title: 'Package Check', handler: packageCheck, method: 'GET', path: '/api/package-check',
+    description: `Check up to 20 npm, PyPI, Go, Cargo, Maven, NuGet or RubyGems packages before installing them. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. Live OSV.dev and deps.dev data. Known advisories only: ok is not proof of safety. Costs US$0.002 per call, not per package, ${PAY}. A failed lookup is not charged.`,
+    inputSchema: obj({ packages: { ...PACKAGES, minLength: 1, maxLength: 6000 } }, ['packages']) },
+  { name: 'read_web_pages', title: 'Web Read', handler: webRead, method: 'GET', path: '/api/web-read',
+    description: `Read up to 5 public web pages as clean Markdown: main content, tables kept, absolute links, title, author, date and sha256. Plain HTTP fetch, so pages that need JavaScript or a login are not read; robots.txt is respected. Costs US$0.002 per call, not per page, ${PAY}. If no page can be read, nothing is charged.`,
+    inputSchema: obj({ url: { ...PAGE_URL, minLength: 1, maxLength: 10000 } }, ['url']) },
   { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
     description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
     inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },
@@ -107,7 +115,7 @@ export default async function handler(req, res) {
         instructions: 'Paid tools answer the first call with x402 payment terms (isError with PaymentRequired). Repeat the call with _meta["x402/payment"] to get the result. No account or API key. list_forecast_topics is free.',
       });
       case 'ping': return ok({});
-      case 'tools/list': return ok({ tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema, annotations: { title, readOnlyHint: true, openWorldHint: false } })) });
+      case 'tools/list': return ok({ tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema, annotations: { title, readOnlyHint: true, openWorldHint: name === 'read_web_pages' } })) });
       case 'tools/call': {
         const r = await callTool(m.params, req.headers?.['user-agent']);
         return r ? ok(r) : fail(-32602, 'Unknown tool', m.id);
