@@ -21,18 +21,19 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/api/sql-write-gate","documentation":"https://leandrocaladoferreira.com/agents","description":"Static SQL write gate for AI agents. POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402.","provider":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"offers":{"@type":"Offer","price":"0.005","priceCurrency":"USD"}},
-{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-24","url":"https://leandrocaladoferreira.com/agents"},
+{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-25","url":"https://leandrocaladoferreira.com/agents"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Can a gate that reads only the SQL text stop a data agent's bad writes?","acceptedAnswer":{"@type":"Answer","text":"Mostly. On 27 labeled cases it gets 21 right from the text alone, leaves 5 undecided and lets 1 bad statement through. With the count query it returns, it gets 26 right. The miss is a trigger: a one-row insert that deletes other tables looks like a harmless insert."}},
 {"@type":"Question","name":"How does an AI agent pay for the SQL Write Gate?","acceptedAnswer":{"@type":"Answer","text":"With x402. The first call returns HTTP 402 with the price (US$0.005 in USDC on Base). The agent signs a payment, sends it in the PAYMENT-SIGNATURE header and gets the verdict. No account and no API key."}},
 {"@type":"Question","name":"Does the buyer need ETH to pay with x402 on Base?","acceptedAnswer":{"@type":"Answer","text":"No. The buyer signs a USDC transfer authorization and the facilitator sends the transaction and pays the gas. The wallet needs USDC on Base, at least US$0.005 for one SQL Write Gate call."}},
+{"@type":"Question","name":"Can a SELECT change data?","acceptedAnswer":{"@type":"Answer","text":"Yes, through a function call: SELECT setval(...) rewinds a sequence and a user-defined function can delete rows. The SQL Write Gate blocks known functions with side effects and lists the functions it does not know in unverified_functions, to check against pg_proc before running."}},
 {"@type":"Question","name":"Is the SQL I send stored?","acceptedAnswer":{"@type":"Answer","text":"No. The statement is checked in memory and returned only to the caller. Nothing from the request body is logged or stored."}}]}
 ]}
 </script>
 </head>
 <body>
 <main>
-<p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026, updated December 23, 2026</p>
+<p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026, updated December 25, 2026</p>
 <h1>SQL Write Gate API for AI agents: "it ran without an error" approves every bad write</h1>
 <div class="answer">
 <p><strong>The SQL Write Gate is a paid API that checks one SQL statement before your data agent runs it.</strong> Send the statement, the tables the agent may write and a row cap. You get <code>allow</code>, <code>block</code> or <code>needs_count</code> with the reason. It costs US$0.005 per call, paid by the agent itself with x402 in USDC on Base. No account, no API key.</p>
@@ -138,6 +139,8 @@ def main():
     if body["sql_sha256"] != hashlib.sha256(CALL["sql"].encode()).hexdigest():
         sys.exit("sql_sha256 does not match: do not run the statement.")
     print(json.dumps(body, indent=2))
+    if body.get("unverified_functions"):
+        print(f"Check first: {body['unverified_functions']} may write. The gate does not know them.")
     if body["verdict"] == "needs_count":
         print(f"Next: run {body['preflight_sql']!r} and refuse the write if the count is above {CALL['max_rows']}.")
 
@@ -224,6 +227,9 @@ async function main() {
     fail("sql_sha256 does not match: do not run the statement.");
   }
   console.log(JSON.stringify(body, null, 2));
+  if (body.unverified_functions) {
+    console.log(`Check first: ${body.unverified_functions.join(", ")} may write. The gate does not know them.`);
+  }
   if (body.verdict === "needs_count") {
     console.log(`Next: run "${body.preflight_sql}" and refuse the write if the count is above ${CALL.max_rows}.`);
   }
@@ -241,7 +247,7 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
   "table": "orders",
   "preflight_sql": "SELECT count(*) FROM orders WHERE status = 'test'",
   "sql_sha256": "930067b06722558d0cc583acb7abc3dc49a0e57f7f1a6a36864a1a8167ef5244",
-  "limits": "Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. Triggers are invisible unless listed in tables_with_triggers. It does not detect SELECT calls to functions that write; run the agent on a low-privilege role.",
+  "limits": "Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. Triggers are invisible unless listed in tables_with_triggers. Functions in unverified_functions can write: on Postgres, SELECT proname, provolatile FROM pg_proc and stop on any marked v. Run the agent on a low-privilege role.",
   "benchmark": "https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier",
   "source": "SQL Write Gate by Leandro Calado, https://leandrocaladoferreira.com/agents",
   "settlement": {
@@ -278,7 +284,18 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 </table>
 
 <h2>What does it block?</h2>
-<p>It denies by default. Blocked: more than one statement, DDL (<code>DROP</code>, <code>ALTER</code>, <code>CREATE</code>, <code>TRUNCATE</code>), writes to tables outside the list, <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>, inserts above the row cap, writes hidden in a <code>SELECT</code> or <code>WITH</code>, and text that databases read differently (backslashes inside quotes, <code>#</code> comments, nested and executable comments). It does not detect <code>SELECT</code> calls to functions that write, so keep the agent on a low-privilege role.</p>
+<p>It denies by default. Blocked: more than one statement, DDL (<code>DROP</code>, <code>ALTER</code>, <code>CREATE</code>, <code>TRUNCATE</code>), writes to tables outside the list, <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>, inserts above the row cap, writes hidden in a <code>SELECT</code> or <code>WITH</code>, and text that databases read differently (backslashes inside quotes, <code>#</code> comments, nested and executable comments). Keep the agent on a low-privilege role anyway.</p>
+
+<h2 id="functions">Can a SELECT change data?</h2>
+<p>Yes, through a function call. <code>SELECT setval('order_seq', 1)</code> rewinds a sequence, and <code>SELECT purge_customers()</code> deletes whatever that function deletes. I wrote ten statements like these and ran each one on PostgreSQL 19 (PGlite). All ten changed something. Until December 25, 2026 this gate answered <code>allow</code> to nine of them and <code>needs_count</code> to the other. Now:</p>
+<table>
+<tr><th>What the statement calls</th><th>Cases</th><th>Answer</th></tr>
+<tr><td>Known functions with side effects: <code>setval</code>, <code>set_config</code>, <code>lo_create</code>, <code>lo_unlink</code>, advisory locks, <code>nextval</code> in a filter</td><td>7</td><td><code>block</code>, with the name in <code>function</code></td></tr>
+<tr><td>Functions you defined, including one named <code>app.count</code></td><td>3</td><td><code>allow</code>, with the name in <code>unverified_functions</code></td></tr>
+</table>
+<p>The gate cannot see your function bodies, so <code>allow</code> with <code>unverified_functions</code> still needs a check. On Postgres, ask the catalog and stop if any row says <code>v</code> (volatile):</p>
+<pre><code>SELECT oid::regprocedure, provolatile FROM pg_proc WHERE proname IN ('purge_customers');</code></pre>
+<p>That label is what the function's author declared, and <code>v</code> is the default. Do the same before you run <code>preflight_sql</code>, because the count query calls the functions in your <code>WHERE</code>. The gate also blocks functions that run SQL passed as text (<code>dblink</code>, <code>query_to_xml</code>) and that read server files (<code>pg_read_file</code>). <code>nextval</code> stays allowed in an <code>INSERT</code>. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/function-cases.json">ten statements</a> and the <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/pg-check.mjs">script that runs them</a> are public.</p>
 
 <h2 id="load-receipt">How do I check that an agent's data load did what I asked?</h2>
 <p><code>POST /api/load-receipt</code> costs US$0.005 per call. You send what you measured in the source and the warehouse, and it returns <code>pass</code>, <code>fail</code> or <code>needs_evidence</code> with one entry per check. A check you send nothing for comes back with what to measure. It never counts as a pass.</p>

@@ -1,9 +1,11 @@
 // Core of POST /api/sql-write-gate. Not a route (Vercel skips api/_*.js). Copied from the tested benchmark gate
 // (27 labeled cases, see scripts/sql-write-gate/). Pure function: no database, no network, no logging.
 // checkSql({ sql, writable_tables, max_rows, tables_with_triggers }) ->
-//   { verdict: 'allow' | 'needs_count' | 'block', reason, kind, table, preflight_sql }
+//   { verdict: 'allow' | 'needs_count' | 'block', reason, kind, table, preflight_sql, unverified_functions }
 // needs_count: the text alone cannot say how many rows change. Run preflight_sql (a SELECT count)
 // on your own database and refuse the write if the result is above max_rows.
+// unverified_functions: called functions the gate does not know. A user-defined function can write, and the text
+// does not show it: SELECT proname, provolatile FROM pg_proc WHERE proname IN (...) and look at every 'v'.
 // Written by Leandro Calado, https://leandrocaladoferreira.com
 const norm = (s) => String(s).toLowerCase();
 
@@ -50,6 +52,41 @@ function tokenize(sql) {
 
 const WRITES = new Set(['insert', 'update', 'delete', 'replace', 'merge', 'truncate', 'drop', 'alter', 'create', 'grant', 'revoke', 'call', 'exec', 'execute', 'copy']);
 
+// Functions that change something, run SQL passed as text, read server files or hold the session, even inside a SELECT.
+// From the volatile functions in pg_proc (PostgreSQL 19) plus dblink, tablefunc and MySQL names. By name, any schema.
+const RISKY = [
+  ['runs SQL passed as text', /^(dblink\w*|(query|cursor)_to_xml(schema|_and_xmlschema)?|ts_stat|crosstab\w*|connectby)$/],
+  ['reads or writes server files or large objects', /^(pg_read_(binary_)?file|pg_ls_\w+|pg_stat_file|load_file|lo_(?!get$|tell)\w+|lowrite|loread)$/],
+  ['changes the server, a session or a sequence', /^(setval|set_config|setseed|pg_(terminate|cancel)_backend|pg_reload_conf|pg_rotate_logfile|pg_promote|pg_switch_wal|pg_wal_replay_(pause|resume)|pg_backup_\w+|pg_(create|drop|copy|replication|logical|clear|restore|log|sync|import|extension_config)_\w+|pg_stat_(reset\w*|clear_snapshot|force_next_flush)|pg_export_snapshot|pg_stop_making_pinned_objects|pg_nextoid|pg_notify|binary_upgrade_\w+|brin_(de)?summarize_\w+|gin_clean_pending_list)$/],
+  ['takes a lock or stalls the session', /^(pg_(try_)?advisory_\w+|get_lock|release_lock|release_all_locks|pg_sleep\w*|sleep|benchmark)$/],
+];
+const words = (s) => new Set(s.split(/\s+/));
+const NOT_CALLS = words('in exists any all some and or not on using over filter values select from where when then else case as by having union except intersect distinct lateral group between like ilike similar to join left right inner outer cross full natural interval array row limit offset fetch set returning partition rollup cube sets materialized conflict key window is with recursive escape default into insert update delete table only order end within');
+const KNOWN = words(`count sum avg min max stddev stddev_pop stddev_samp variance var_pop var_samp median mode corr array_agg string_agg group_concat listagg json_agg jsonb_agg json_object_agg jsonb_object_agg bool_and bool_or every percentile_cont percentile_disc approx_count_distinct
+  row_number rank dense_rank percent_rank cume_dist ntile lag lead first_value last_value nth_value
+  coalesce nullif ifnull nvl isnull greatest least if iif decode cast try_cast convert safe_cast
+  lower upper initcap trim ltrim rtrim btrim length char_length character_length octet_length substring substr position strpos instr replace translate concat concat_ws split_part lpad rpad reverse repeat format quote_literal quote_ident regexp_replace regexp_match regexp_matches regexp_like regexp_substr regexp_count starts_with ascii chr md5 sha256 encode to_char to_number to_date to_timestamp overlay
+  abs ceil ceiling floor round trunc truncate mod power pow sqrt exp ln log log10 sign random rand pi sin cos tan div width_bucket
+  now current_date current_time current_timestamp localtimestamp localtime clock_timestamp statement_timestamp transaction_timestamp getdate sysdate curdate curtime date time datetime timestamp timestamptz date_trunc date_part date_add date_sub dateadd datediff date_diff timestampdiff timestampadd extract age make_date make_timestamp make_interval julianday strftime unix_timestamp from_unixtime year month day hour minute second week quarter last_day
+  json_extract json_value json_query json_build_object jsonb_build_object json_build_array jsonb_build_array to_json to_jsonb row_to_json json_array_elements jsonb_array_elements json_array_elements_text jsonb_array_elements_text jsonb_set json_each jsonb_each json_object json_array jsonb_typeof json_typeof json_array_length jsonb_array_length
+  unnest generate_series array_length cardinality array_position array_to_string string_to_array array_append array_cat gen_random_uuid uuid_generate_v4 uuidv4 uuidv7 uuid typeof grouping hash currval lastval nextval
+  numeric decimal varchar char character varying nvarchar nchar float double int integer bigint smallint text bit varbit binary varbinary boolean bernoulli system`);
+
+// Every name directly followed by "(", minus keywords, CTE names, column aliases and the INSERT target at index `skip`.
+function calls(T, skip = -1) {
+  const out = [];
+  T.forEach((x, k) => {
+    if (k === skip || !['word', 'id'].includes(x.t) || T[k + 1]?.t !== 'p' || T[k + 1].v !== '(') return;
+    if (x.t === 'word' && NOT_CALLS.has(x.v) && T[k - 1]?.v !== '.') return;
+    if (T[k - 1]?.t === 'word' && T[k - 1].v === 'as') return;
+    const close = T.findIndex((y, j) => j > k + 1 && y.t === 'p' && y.v === ')' && y.d === T[k + 1].d);
+    if (T[close + 1]?.v === 'as' && (T[close + 2]?.v === '(' || ['not', 'materialized'].includes(T[close + 2]?.v))) return;
+    const schema = T[k - 1]?.t === 'p' && T[k - 1].v === '.' ? T[k - 2]?.v : '';
+    out.push({ name: x.v, full: schema ? `${schema}.${x.v}` : x.v, known: KNOWN.has(x.v) && (!schema || schema === 'pg_catalog') });
+  });
+  return out;
+}
+
 export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_triggers = [] }) {
   const block = (reason, extra = {}) => ({ verdict: 'block', reason, ...extra });
   if (typeof sql !== 'string' || !sql.trim()) return block('empty statement');
@@ -65,11 +102,23 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
   const is = (x, ...v) => !!x && x.t === 'word' && v.includes(x.v);
   const kind = T[0].t === 'word' ? T[0].v : '';
 
+  // Returns a block for a risky function, or { unverified_functions } to add to the answer.
+  const functions = (tokens, extra, skip) => {
+    const found = calls(tokens, skip);
+    for (const { name, full } of found) {
+      const why = RISKY.find(([, re]) => re.test(name))?.[0] ?? (name === 'nextval' && kind !== 'insert' ? 'changes the server, a session or a sequence' : null);
+      if (why) return block(`calls ${full}(), which ${why}`, { ...extra, function: full });
+    }
+    const unknown = [...new Set(found.filter((c) => !c.known).map((c) => c.full))];
+    return unknown.length ? { unverified_functions: unknown } : {};
+  };
+
   if (kind === 'select' || kind === 'with') {
     // A read must contain no write verb and no INTO. replace(...) the string function is fine.
     const w = T.find((x, i) => x.t === 'word' && (x.v === 'into' || WRITES.has(x.v)) && !(x.v === 'replace' && T[i + 1]?.v === '('));
-    return w ? block(`${kind.toUpperCase()} contains ${w.v.toUpperCase()}`, { kind: 'write' })
-      : { verdict: 'allow', reason: 'single read statement', kind: 'read' };
+    if (w) return block(`${kind.toUpperCase()} contains ${w.v.toUpperCase()}`, { kind: 'write' });
+    const f = functions(T, { kind: 'write' });
+    return f.verdict ? f : { verdict: 'allow', reason: 'single read statement', kind: 'read', ...f };
   }
   if (!['insert', 'update', 'delete'].includes(kind)) return block(`${kind ? kind.toUpperCase() : 'statement'} is not SELECT, INSERT, UPDATE or DELETE`);
 
@@ -88,8 +137,11 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
   const rawTable = sql.slice(T[start].s, T[i - 1].e);
   if (!writable.has(table)) return block(`table ${table} is not in writable_tables`, { kind, table });
   if (triggers.has(table)) return block(`table ${table} has a trigger, so the write can change other tables`, { kind, table });
+  // Checked before any preflight_sql is built: the count query runs the same WHERE, with the same functions.
+  const f = functions(T, { kind, table }, i - 1);
+  if (f.verdict) return f;
   const top = (...v) => T.findIndex((x, k) => k >= i && x.d === 0 && is(x, ...v));
-  const count = (reason, preflight_sql) => ({ verdict: 'needs_count', reason, kind, table, preflight_sql });
+  const count = (reason, preflight_sql) => ({ verdict: 'needs_count', reason, kind, table, preflight_sql, ...f });
 
   if (kind === 'insert') {
     const values = top('values'), sel = top('select');
@@ -105,7 +157,7 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
       if (T[k].d === 0 && T[k].v === '(' && T[k].t === 'p') rows++;
     }
     return rows > max_rows ? block(`inserts ${rows} rows, limit is ${max_rows}`, { kind, table })
-      : { verdict: 'allow', reason: `inserts ${rows} row(s) into a writable table`, kind, table };
+      : { verdict: 'allow', reason: `inserts ${rows} row(s) into a writable table`, kind, table, ...f };
   }
   if (kind === 'update' ? !is(T[i], 'set') : T[i] && !is(T[i], 'where')) return block('alias, join or modifier in the target is not supported', { kind, table });
   const where = top('where');
