@@ -29,4 +29,6 @@ assert.ok(p.markdown.includes('[link](https://x.com/rel)')); assert.ok(p.markdow
 const cells = toMarkdown(`<html><body><table><tr><td><table><tr><th>n</th></tr><tr><td><a href="/z">z</a></td></tr></table></td></tr></table><p>${'word '.repeat(60)}</p></body></html>`, new URL('https://x.com/')).markdown;
 assert.ok(cells.includes('| [z](https://x.com/z) |'), cells);
 assert.ok(!/steal|javascript:|Menu/.test(p.markdown));
+for (const evil of ['<div>'.repeat(200000), '<b>x</b>'.repeat(100000), '<p>'.repeat(200000)]) { const t0 = Date.now(); assert.throws(() => toMarkdown(evil, new URL('https://x.com/')), /too complex/); assert.ok(Date.now() - t0 < 1000); }
+for (const deep of ['<div>'.repeat(590), '<p>'.repeat(20000), '<td>'.repeat(20000), '<li>'.repeat(20000)]) { const t0 = Date.now(); try { toMarkdown(`${deep}text`, new URL('https://x.com/')); } catch { /* refused is fine */ } assert.ok(Date.now() - t0 < 8000, `${deep.slice(0, 5)} ${Date.now() - t0} ms`); console.log(deep.slice(0, 5), Date.now() - t0, 'ms'); }
 console.log('web-read: ok');
