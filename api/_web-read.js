@@ -161,27 +161,36 @@ export function toMarkdown(html, url) {
   return { ...info, markdown: text };
 }
 
-const robotsCache = () => {
+export const robotsCache = () => {
   const seen = new Map();
   return (deadline) => async (url) => {
     if (!seen.has(url.origin)) seen.set(url.origin, get(new URL('/robots.txt', url), Math.min(deadline, Date.now() + 5000)).then((r) => (r.status === 200 ? r.body.toString('utf8').slice(0, 500000) : ''), () => ''));
     if (!robotsAllows(await seen.get(url.origin), url.pathname + url.search)) throw new Error('robots.txt does not allow this page');
   };
 };
-async function readOne(href, robots) {
+// One public page as decoded text, with every safety check above. Returns { ok, final_url, type, raw } or { ok:false, error }.
+export async function fetchText(href, robots) {
   const deadline = Date.now() + BUDGET_MS;
   try {
     const r = await get(new URL(href), deadline, robots(deadline));
     if (r.status !== 200) return { url: href, ok: false, error: `the site answered HTTP ${r.status}` };
     const type = String(r.headers['content-type'] || 'text/html').toLowerCase();
-    if (!/html|text\/|json|xml/.test(type)) return { url: href, ok: false, error: `content type ${type.slice(0, 60)} is not text` };
-    let charset = type.match(/charset=["']?([\w-]+)/)?.[1] || r.body.subarray(0, 2048).toString('latin1').match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] || 'utf-8';
+    if (!/html|text\/|json|xml|csv/.test(type)) return { url: href, ok: false, error: `content type ${type.slice(0, 60)} is not text` };
+    const charset = type.match(/charset=["']?([\w-]+)/)?.[1] || r.body.subarray(0, 2048).toString('latin1').match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] || 'utf-8';
     let raw; try { raw = new TextDecoder(charset).decode(r.body); } catch { raw = r.body.toString('utf8'); }
-    const page = /html/.test(type) ? toMarkdown(raw, r.url) : { title: null, markdown: raw.trim() };
+    return { url: href, ok: true, final_url: r.url, type, raw };
+  } catch (e) { return { url: href, ok: false, error: /not public|robots|redirect|timed out|larger|encoding|complex/.test(e.message) ? e.message : 'the site could not be reached' }; }
+}
+async function readOne(href, robots) {
+  const f = await fetchText(href, robots);
+  if (!f.ok) return f;
+  try {
+    const { type, raw } = f;
+    const page = /html/.test(type) ? toMarkdown(raw, f.final_url) : { title: null, markdown: raw.trim() };
     if (page.markdown.length < (/html/.test(type) ? 80 : 1)) return { url: href, ok: false, error: 'no readable text; the page may need JavaScript, which this service does not run' };
     const markdown = page.markdown.slice(0, MAX_CHARS);
-    return { url: href, ok: true, final_url: r.url.href, ...page, markdown, characters: markdown.length, truncated: page.markdown.length > MAX_CHARS, sha256: createHash('sha256').update(markdown, 'utf8').digest('hex') };
-  } catch (e) { return { url: href, ok: false, error: /not public|robots|redirect|timed out|larger|encoding|complex/.test(e.message) ? e.message : 'the site could not be reached' }; }
+    return { url: href, ok: true, final_url: f.final_url.href, ...page, markdown, characters: markdown.length, truncated: page.markdown.length > MAX_CHARS, sha256: createHash('sha256').update(markdown, 'utf8').digest('hex') };
+  } catch (e) { return { url: href, ok: false, error: /complex/.test(e.message) ? e.message : 'the page could not be read' }; }
 }
 export async function readPages(urls) {
   const robots = robotsCache();
