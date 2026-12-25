@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { checkSql } from '../../api/_sql-gate.js';
+import { checkSql, REASON_CODES } from '../../api/_sql-gate.js';
 import { createHash } from 'node:crypto';
 import handler, { parseInput } from '../../api/sql-write-gate.js';
 
@@ -46,6 +46,37 @@ for (const sql of ["SELECT dblink_exec('db', 'DELETE FROM orders')", "SELECT que
 assert.equal(label("INSERT INTO orders (id, status) VALUES (nextval('order_seq'), 'open')"), 'allow', 'nextval is the normal way to insert a key');
 assert.deepEqual(checkSql({ sql: 'DELETE FROM orders WHERE is_stale(id)', ...base }).unverified_functions, ['is_stale'], 'the count query would run it too');
 console.log(`functions: ${fn.changes_state.length} side effects caught or named, ${fn.reads.length} reads allowed`);
+
+// reason_code: one statement per code, and every answer above carries a code from the published list.
+const CODE_CASES = {
+  read_only: 'SELECT id FROM orders',
+  insert_within_limit: "INSERT INTO orders (id, status) VALUES (1, 'open')",
+  count_required: "DELETE FROM orders WHERE status = 'test'",
+  empty_statement: ' ; ',
+  too_long: 'SELECT ' + '1,'.repeat(10000) + '1',
+  ambiguous_comment: 'SELECT 1 --x',
+  ambiguous_quoting: "SELECT 'it\\'s'",
+  unbalanced_parentheses: 'SELECT (1',
+  multiple_statements: 'SELECT 1; DELETE FROM orders WHERE id = 1',
+  write_inside_read: 'SELECT * INTO backup FROM orders',
+  side_effect_function: "SELECT setval('order_seq', 1)",
+  statement_not_allowed: 'DROP TABLE orders',
+  unsupported_form: 'UPDATE orders SET amount = 0 FROM customers WHERE orders.customer_id = customers.id',
+  not_writable: 'DELETE FROM customers WHERE id = 1',
+  table_has_trigger: { sql: 'INSERT INTO staging_orders (id, amount) VALUES (1, -5)', tables_with_triggers: ['staging_orders'] },
+  no_where: 'UPDATE orders SET status = 1',
+  row_limit_exceeded: 'INSERT INTO orders (id) VALUES ' + Array.from({ length: MAX + 1 }, (_, k) => `(${k})`).join(', '),
+};
+assert.deepEqual(Object.keys(CODE_CASES).sort(), Object.keys(REASON_CODES).sort(), 'one test per published code');
+for (const [code, c] of Object.entries(CODE_CASES)) {
+  const v = checkSql({ ...base, ...(typeof c === 'string' ? { sql: c } : c) });
+  assert.equal(v.reason_code, code, `${code}: ${v.reason}`);
+  assert.equal(v.verdict, REASON_CODES[code].split(':')[0], code);
+}
+for (const c of [...cases, ...fn.changes_state, ...fn.reads]) assert.ok(REASON_CODES[checkSql({ sql: c.sql, ...base }).reason_code], c.sql);
+const spec = JSON.parse(fs.readFileSync(new URL('../../public/openapi.json', import.meta.url)));
+assert.deepEqual(spec.paths['/api/sql-write-gate'].post.responses['200'].content['application/json'].schema.properties.reason_code.enum, Object.keys(REASON_CODES), 'OpenAPI lists the same codes');
+console.log(`reason_code: ${Object.keys(REASON_CODES).length} codes, one test each, OpenAPI in sync`);
 
 // parseInput
 assert.ok(parseInput({ sql: 'SELECT 1', writable_tables: [], max_rows: 0 }).input);
@@ -104,7 +135,7 @@ assert.equal(r.status, 402); assert.match(r.body.error, /terms/); assert.equal(f
 r = await call({ method: 'PUT' });
 assert.equal(r.status, 405);
 r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay() } });
-assert.equal(r.status, 200); assert.equal(r.body.paid, true); assert.equal(r.body.verdict, 'needs_count');
+assert.equal(r.status, 200); assert.equal(r.body.paid, true); assert.equal(r.body.verdict, 'needs_count'); assert.equal(r.body.reason_code, 'count_required');
 assert.match(r.body.preflight_sql, /^SELECT count\(\*\) FROM orders WHERE/);
 assert.equal(r.body.sql_sha256, createHash('sha256').update(SECRET_SQL, 'utf8').digest('hex'), 'sql_sha256 is the hash of the exact text sent');
 assert.equal(facilitatorCalls, 2, 'one verify + one settle');

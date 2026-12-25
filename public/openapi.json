@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Five pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -284,7 +284,7 @@
    "post": {
     "operationId": "sqlWriteGate",
     "summary": "Check one SQL statement before an agent writes (allow / block / needs_count)",
-    "description": "Static default-deny check of one SQL statement against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
+    "description": "Static default-deny check of one SQL statement against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -364,6 +364,29 @@
             "block",
             "needs_count"
            ]
+          },
+          "reason_code": {
+           "type": "string",
+           "enum": [
+            "read_only",
+            "insert_within_limit",
+            "count_required",
+            "empty_statement",
+            "too_long",
+            "ambiguous_comment",
+            "ambiguous_quoting",
+            "unbalanced_parentheses",
+            "multiple_statements",
+            "write_inside_read",
+            "side_effect_function",
+            "statement_not_allowed",
+            "unsupported_form",
+            "not_writable",
+            "table_has_trigger",
+            "no_where",
+            "row_limit_exceeded"
+           ],
+           "description": "Stable machine-readable code for the verdict; branch on this, not on reason (human text that may change). New codes may be added. read_only = allow: a single read statement; insert_within_limit = allow: INSERT ... VALUES with no more rows than max_rows into a writable table; count_required = needs_count: the row count depends on the data; run preflight_sql first; empty_statement = block: no SQL in the statement; too_long = block: longer than 20,000 characters; ambiguous_comment = block: a comment that databases read differently (--x, /*! */, nested or unterminated); ambiguous_quoting = block: quoting or escapes that databases read differently (#, backslash, dollar quotes, unterminated quote); unbalanced_parentheses = block: parentheses do not balance; multiple_statements = block: more than one statement; write_inside_read = block: a SELECT or WITH that contains INTO or a write verb; side_effect_function = block: calls a function that writes, runs SQL text, reads server files, changes the session or takes a lock; statement_not_allowed = block: not SELECT, INSERT, UPDATE or DELETE (DDL, GRANT, COPY, CALL, ...); unsupported_form = block: a form the gate cannot read safely (UPDATE ... FROM, INSERT ... SELECT with JOIN, alias or join in the target, ...); not_writable = block: the target table is not in writable_tables; table_has_trigger = block: the target table is listed in tables_with_triggers; no_where = block: UPDATE or DELETE without WHERE; row_limit_exceeded = block: INSERT ... VALUES with more rows than max_rows"
           },
           "reason": {
            "type": "string"
