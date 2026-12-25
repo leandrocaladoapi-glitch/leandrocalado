@@ -27,7 +27,7 @@ for (const r of runs) {
 }
 assert.equal(runs.length, 9);
 assert.deepEqual(tally, { green: 7, cheap: 4, full: 8 });
-assert.match(DESCRIPTION, /8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when/);
+assert.match(DESCRIPTION, /8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when/);
 console.log('benchmark: 8 deviations', tally);
 
 const status = (input, check) => checkLoad(input).checks.find((c) => c.check === check).status;

@@ -51,7 +51,7 @@
     {
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/agent-feed",
-      "note": "x402: US$0.005 per call in USDC on Base for the daily agent signal JSON (CISA KEV, OSV agent packages, arXiv, Hugging Face momentum, Trend Radar)"
+      "note": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call in USDC on Base."
     },
     {
       "type": "dataset",
@@ -81,7 +81,7 @@
     {
       "type": "agent-signal-feed-sample",
       "url": "https://leandrocaladoferreira.com/agent-signal/feed.json",
-      "note": "Free sample, 3 rows per list; the full feed is GET https://leandrocaladoferreira.com/api/agent-feed, US$0.005 per call via x402. Daily cross-signal: CISA KEV exploited risk x OSV agent-stack advisories x arXiv agent papers x HF momentum x Trend Radar attention; compiled feed licensed, sources keep own licenses"
+      "note": "Free sample, 3 rows per list; the full feed is GET https://leandrocaladoferreira.com/api/agent-feed, US$0.005 per call via x402. Daily cross-signal: CISA KEV exploited risk x OSV agent-stack advisories x arXiv agent papers x Trend Radar attention; compiled feed licensed, sources keep own licenses"
     },
     {
       "type": "page",
@@ -100,12 +100,12 @@
     {
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/load-receipt",
-      "note": "Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Arithmetic on the numbers you send: no database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge."
+      "note": "Check that a finished warehouse load did what was asked. POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access, nothing stored. US$0.005 per call in USDC on Base."
     },
     {
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/sql-write-gate",
-      "note": "SQL write gate for AI agents: POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count (with a SELECT count(*) to run first). Default deny. Static check of the text: on 27 labeled cases, 21 right from the text alone and 26 with the count query; triggers are invisible unless listed. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. No database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier"
+      "note": "Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run on your own database first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. It cannot see triggers unless you list them. No database access, nothing stored. US$0.005 per call in USDC on Base."
     },
     {
       "type": "page",

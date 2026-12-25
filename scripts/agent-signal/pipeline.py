@@ -115,16 +115,16 @@ def main():
     paper_rows = "".join(f"<li><a href=\"{esc(p['id'])}\">{esc(p['title'])}</a> ({esc(p['published'][:10])})</li>" for p in feed["research"]["arxiv_recent"])
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>Agent Signal Feed — exploited risk × agent papers × attention</title>
-<meta name="description" content="Daily cross-signal feed: CISA KEV exploited vulnerabilities, OSV advisories for agent-stack packages, arXiv agent papers, Hugging Face momentum and Trend Radar attention forecast. Machine-readable JSON for agents.">
+<meta name="description" content="Daily cross-signal feed: CISA KEV exploited vulnerabilities, OSV advisories for agent-stack packages, arXiv agent papers and Trend Radar attention forecast. Machine-readable JSON for agents.">
 <link rel="alternate" type="application/json" href="/agent-signal/feed.json">
 <link rel="license" href="/license.xml"></head><body>
 <h1>Agent Signal Feed</h1>
-<p>Daily compiled cross-signal for AI agents: known-exploited risk (CISA KEV, CC0), OSV advisories for agent-stack packages (per-record license; GHSA CC BY 4.0), arXiv agent-paper metadata (CC0), Hugging Face momentum, and <a href="/trend-radar">Trend Radar</a> attention forecast (Wikimedia pageviews, CC0). Generated {now.date().isoformat()}.</p>
-<p>Machine-readable feed: <a href="/agent-signal/feed.json">/agent-signal/feed.json</a>. Free sample: <a href="/licensing/sample.json">/licensing/sample.json</a>. Pricing for agents: <a href="/licensing/agent-pricing.json">/licensing/agent-pricing.json</a>. License: <a href="/licensing.html">/licensing.html</a>.</p>
+<p>Daily compiled cross-signal for AI agents: known-exploited risk (CISA KEV, CC0), OSV advisories for agent-stack packages (per-record license; GHSA CC BY 4.0), arXiv agent-paper metadata (CC0) and <a href="/trend-radar">Trend Radar</a> attention forecast (Wikimedia pageviews, CC0). Generated {now.date().isoformat()}.</p>
+<p>Machine-readable feed: <a href="/agent-signal/feed.json">/agent-signal/feed.json</a>. Trend Radar sample: <a href="/licensing/sample.json">/licensing/sample.json</a>. Pricing for agents: <a href="/licensing/agent-pricing.json">/licensing/agent-pricing.json</a>. License: <a href="/licensing.html">/licensing.html</a>.</p>
 <h2>Known-exploited, most recent (KEV total {feed['risk']['kev_total']})</h2><ul>{kev_rows}</ul>
 <h2>Agent-stack package advisories (OSV)</h2><ul>{pkg_rows}</ul>
 <h2>Recent agent papers (arXiv, last 7 days in latest 20)</h2><ul>{paper_rows}</ul>
-<p>Research momentum: {feed['research'].get('hf_own_datasets')} own Hugging Face datasets, {feed['research'].get('hf_own_downloads_total')} downloads. Book anchor: <a href="/books/contain-the-agent-sample">Contain the Agent</a> — security for autonomous agents.</p>
+<p>From the same author: {feed['research'].get('hf_own_datasets')} Hugging Face datasets, {feed['research'].get('hf_own_downloads_total')} downloads. Book anchor: <a href="/books/contain-the-agent-sample">Contain the Agent</a> — security for autonomous agents.</p>
 </body></html>"""
     with open(os.path.join(OUT,"agent-signal.html"),"w") as f: f.write(page)
     print(json.dumps({"kev_total":feed["risk"]["kev_total"],"pkgs":pkgs,

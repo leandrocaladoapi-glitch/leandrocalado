@@ -32,7 +32,7 @@ export const TOOLS = [
     description: `28-day public-attention forecast for one topic: last 28 days of English Wikipedia pageviews, TimesFM 2.5 forecast with a 10-90% band, expected change, signal and public backtest error. Attention, not price; not financial advice. Costs US$0.01 per call ${PAY}. Get the slug from list_forecast_topics (free). An unknown slug is not charged.`,
     inputSchema: obj({ item: str('Topic slug from list_forecast_topics, e.g. chatgpt', 100) }, ['item']) },
   { name: 'get_agent_signal_feed', title: 'Agent Signal Feed', handler: agentFeed, method: 'GET', path: '/api/agent-feed',
-    description: `Daily JSON feed for agents: CISA KEV exploited vulnerabilities, OSV advisories for agent packages, arXiv agent papers, Hugging Face momentum and Trend Radar forecasts. A failed OSV lookup is null, not 0. Costs US$0.005 per call ${PAY}. If the feed is unavailable, nothing is charged.`,
+    description: `Daily JSON feed for agents: the 15 newest CISA KEV entries, OSV advisory IDs for 8 agent packages, up to 10 new arXiv agent papers and 28-day attention forecasts for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. A failed OSV lookup is null, not 0. Costs US$0.005 per call ${PAY}. If the feed is unavailable, nothing is charged.`,
     inputSchema: obj({}) },
   { name: 'list_forecast_topics', title: 'List forecast topics (free)', handler: attentionForecast, method: 'GET', path: '/api/attention-forecast', query: { list: '1' },
     description: 'Free. Lists every topic slug, name and category that get_attention_forecast accepts, with the date the data goes through.',
