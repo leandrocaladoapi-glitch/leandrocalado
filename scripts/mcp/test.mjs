@@ -49,6 +49,9 @@ for (const [name, args] of Object.entries(ARGS)) {
   // @x402/mcp client discards the terms and never pays.
   const { serviceName, tags } = due.structuredContent.resource;
   assert.match(serviceName, /^[\x20-\x7e]{1,32}$/);
+  // Coinbase refuses verify and settle above 500 characters (docs.cdp.coinbase.com/x402/seller/get-discovered).
+  const { description } = due.structuredContent.resource;
+  assert.ok(description && description.length <= 500, `${name}: description has ${description?.length} characters`);
   assert.ok(tags.length <= 5, `${name}: ${tags.length} tags`);
   for (const tag of tags) assert.match(tag, /^[\x20-\x7e]{1,32}$/);
   // Same price everywhere.

@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Five pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -25,7 +25,7 @@
    "get": {
     "operationId": "getAgentFeed",
     "summary": "Daily agent cross-signal feed (JSON)",
-    "description": "Returns the paid daily feed after x402 settlement. No input parameters are required; payment is carried in the PAYMENT-SIGNATURE header. Any method other than GET is 405 with Allow: GET, HEAD.",
+    "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries, OSV advisory IDs for 8 agent packages, up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. No input. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call via x402 (USDC on Base); payment goes in the PAYMENT-SIGNATURE header. If any part is missing: 503, nothing charged. Any method other than GET is 405 with Allow: GET, HEAD.",
     "tags": [
      "data",
      "security",
@@ -88,10 +88,172 @@
            ]
           },
           "feed": {
-           "type": [
-            "object",
-            "null"
-           ]
+           "type": "object",
+           "properties": {
+            "generated_at": {
+             "type": "string"
+            },
+            "risk": {
+             "type": "object",
+             "properties": {
+              "kev_total": {
+               "type": "integer"
+              },
+              "kev_catalog_version": {
+               "type": "string"
+              },
+              "kev_recent": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "cve": {
+                  "type": "string"
+                 },
+                 "vendor": {
+                  "type": "string"
+                 },
+                 "product": {
+                  "type": "string"
+                 },
+                 "name": {
+                  "type": "string"
+                 },
+                 "date_added": {
+                  "type": "string"
+                 },
+                 "due": {
+                  "type": "string"
+                 },
+                 "ransomware": {
+                  "type": "string"
+                 }
+                }
+               }
+              },
+              "agent_packages_osv": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "ecosystem": {
+                  "type": "string"
+                 },
+                 "package": {
+                  "type": "string"
+                 },
+                 "advisory_count": {
+                  "type": [
+                   "integer",
+                   "null"
+                  ],
+                  "description": "null when the OSV lookup failed, never 0"
+                 },
+                 "advisory_ids": {
+                  "type": "array",
+                  "items": {
+                   "type": "string"
+                  },
+                  "maxItems": 20
+                 },
+                 "lookup_ok": {
+                  "type": "boolean"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "research": {
+             "type": "object",
+             "properties": {
+              "arxiv_recent": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "title": {
+                  "type": "string"
+                 },
+                 "id": {
+                  "type": "string"
+                 },
+                 "published": {
+                  "type": "string"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "attention": {
+             "type": "object",
+             "properties": {
+              "generated_at": {
+               "type": "string"
+              },
+              "data_through": {
+               "type": "string"
+              },
+              "horizon_days": {
+               "type": "integer"
+              },
+              "count": {
+               "type": "integer"
+              },
+              "topics": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "item": {
+                  "type": "string"
+                 },
+                 "name": {
+                  "type": "string"
+                 },
+                 "category": {
+                  "type": "string"
+                 },
+                 "views_last28": {
+                  "type": [
+                   "number",
+                   "null"
+                  ]
+                 },
+                 "views_next28": {
+                  "type": [
+                   "number",
+                   "null"
+                  ]
+                 },
+                 "change": {
+                  "type": [
+                   "number",
+                   "null"
+                  ]
+                 },
+                 "change_low": {
+                  "type": [
+                   "number",
+                   "null"
+                  ]
+                 },
+                 "change_high": {
+                  "type": [
+                   "number",
+                   "null"
+                  ]
+                 },
+                 "signal": {
+                  "type": "string"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
           },
           "sample": {
            "type": "string"

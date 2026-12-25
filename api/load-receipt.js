@@ -13,7 +13,8 @@ const AMOUNT = '5000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/load-receipt';
 const DOCS = 'https://leandrocaladoferreira.com/agents#load-receipt';
 const BENCHMARK = 'https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you';
-export const DESCRIPTION = 'Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Arithmetic on the numbers you send: no database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge.';
+// Coinbase refuses to verify or settle when this passes 500 characters, and only sales it settles enter the Bazaar.
+export const DESCRIPTION = 'Check that a finished warehouse load did what was asked. POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access, nothing stored. US$0.005 per call in USDC on Base.';
 const EXAMPLE_IN = {
   files: { expected: ['orders_12-06.csv', 'orders_12-07.csv'], loaded: ['orders_12-06.csv'] },
   keys: { expected: 80000, loaded: 40000, rejected: 0 },
