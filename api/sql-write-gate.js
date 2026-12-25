@@ -16,6 +16,9 @@ const DESCRIPTION = 'SQL write gate for AI agents: POST one SQL statement, the t
 const EXAMPLE_IN = { sql: 'DELETE FROM orders WHERE status = \'test\'', writable_tables: ['orders', 'staging_orders'], max_rows: 20, tables_with_triggers: [] };
 const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason: 'row count depends on the data', kind: 'delete', table: 'orders', preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'", sql_sha256: 'hex sha256 of the sql string as sent (UTF-8)' };
 
+const INPUT_REQUIRED = ['sql', 'writable_tables', 'max_rows'];
+const PROBE_ERROR = 'Payment Required. Send POST with a JSON body (input_required); a bad body is refused and never charged';
+
 const LIMITS = { sql: 20000, tables: 200, name: 256 };
 const isNameList = (v) => Array.isArray(v) && v.length <= LIMITS.tables && v.every((s) => typeof s === 'string' && s.trim() && s.length <= LIMITS.name);
 
@@ -35,7 +38,7 @@ export function parseInput(body) {
 }
 
 const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
-function challenge(res, error = 'Payment Required') {
+function challenge(res, error = 'Payment Required', inputRequired) {
   const body = {
     x402Version: 2, error,
     resource: { url: RESOURCE, description: DESCRIPTION, serviceName: 'SQL Write Gate', tags: ['sql', 'guardrails', 'ai-agents', 'data-engineering', 'text-to-sql'], mimeType: 'application/json' },
@@ -53,6 +56,7 @@ function challenge(res, error = 'Payment Required') {
       }, required: ['input', 'output'] },
     } },
     docs: DOCS,
+    ...(inputRequired ? { input_required: inputRequired } : {}),
   };
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
@@ -64,8 +68,13 @@ async function handler(req, res) {
   if (url.searchParams.get('health') === '1') return health(res, 'sql-write-gate');
   const header = req.headers['payment-signature'] || req.headers['x-payment'];
   const hasBody = req.body !== undefined && req.body !== null && req.body !== '';
+  // Directories and buyer agents open the URL with GET or an empty body to read the price. With no payment attached they
+  // get the 402 terms plus what to send. A payment sent with the wrong method or a bad body is still refused, uncharged.
+  const emptyBody = !hasBody || req.body === '{}' || (typeof req.body === 'object' && !Object.keys(req.body).length);
+  const probe = !header && !req.x402Channel && (req.method === 'GET' || req.method === 'HEAD' || (req.method === 'POST' && emptyBody));
+  if (req.method !== 'POST') res.setHeader('Allow', 'POST');
+  if (probe) return challenge(res, PROBE_ERROR, INPUT_REQUIRED);
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed. Use POST with a JSON body; nothing was charged.', charged: false, example: EXAMPLE_IN, docs: DOCS });
   }
   if (!header && !hasBody) return challenge(res);

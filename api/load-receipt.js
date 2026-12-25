@@ -22,6 +22,9 @@ const EXAMPLE_IN = {
 };
 const EXAMPLE_OUT = { paid: true, ...checkLoad(EXAMPLE_IN), input_sha256: 'hex sha256 of JSON.stringify(body as parsed)' };
 
+const INPUT_REQUIRED = [`one or more of: ${CHECKS.join(', ')}`];
+const PROBE_ERROR = 'Payment Required. Send POST with a JSON body (input_required); a bad body is refused and never charged';
+
 const LIMITS = { files: 5000, list: 200, text: 256 };
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && !!v.trim() && v.length <= LIMITS.text;
@@ -60,7 +63,7 @@ export const INPUT_PROPERTIES = {
   open_points: L(O({ name: T, count: N, resolution: T }, ['name', 'count']), 'Optional: ambiguities counted in the source and how each was resolved; a count above 0 with no resolution fails'),
   waive: L({ type: 'string', enum: CHECKS }, 'Optional: checks to skip on purpose; reported as waived, not as passed'),
 };
-function challenge(res, error = 'Payment Required') {
+function challenge(res, error = 'Payment Required', inputRequired) {
   const body = {
     x402Version: 2, error,
     resource: { url: RESOURCE, description: DESCRIPTION, serviceName: 'Load Receipt', tags: ['data-quality', 'data-engineering', 'etl', 'ai-agents', 'verification'], mimeType: 'application/json' },
@@ -73,6 +76,7 @@ function challenge(res, error = 'Payment Required') {
       }, ['input', 'output']),
     } },
     docs: DOCS,
+    ...(inputRequired ? { input_required: inputRequired } : {}),
   };
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
@@ -82,12 +86,17 @@ async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const url = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   if (url.searchParams.get('health') === '1') return health(res, 'load-receipt');
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return res.status(405).json({ error: 'Method not allowed. Use POST with a JSON body; nothing was charged.', charged: false, example: EXAMPLE_IN, docs: DOCS });
-  }
   const header = req.headers['payment-signature'] || req.headers['x-payment'];
   const hasBody = req.body !== undefined && req.body !== null && req.body !== '';
+  // Directories and buyer agents open the URL with GET or an empty body to read the price. With no payment attached they
+  // get the 402 terms plus what to send. A payment sent with the wrong method or a bad body is still refused, uncharged.
+  const emptyBody = !hasBody || req.body === '{}' || (typeof req.body === 'object' && !Object.keys(req.body).length);
+  const probe = !header && !req.x402Channel && (req.method === 'GET' || req.method === 'HEAD' || (req.method === 'POST' && emptyBody));
+  if (req.method !== 'POST') res.setHeader('Allow', 'POST');
+  if (probe) return challenge(res, PROBE_ERROR, INPUT_REQUIRED);
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed. Use POST with a JSON body; nothing was charged.', charged: false, example: EXAMPLE_IN, docs: DOCS });
+  }
   if (!header && !hasBody) return challenge(res);
   const parsed = parseInput(req.body);
   if (parsed.error) return res.status(400).json({ error: `${parsed.error}; nothing was charged`, charged: false, example: EXAMPLE_IN, docs: DOCS });
