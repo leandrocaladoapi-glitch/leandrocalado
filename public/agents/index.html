@@ -242,6 +242,7 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 <pre><code>{
   "paid": true,
   "verdict": "needs_count",
+  "reason_code": "count_required",
   "reason": "row count depends on the data",
   "kind": "delete",
   "table": "orders",
@@ -260,6 +261,29 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
   }
 }</code></pre>
 <p>Before running the statement, compare <code>sql_sha256</code> with the hash of the text you are about to execute. Both clients do this.</p>
+
+<h2 id="reason-codes">Which reason codes can come back?</h2>
+<p>Every answer has a <code>reason_code</code>. Branch on it, not on <code>reason</code>: the code keeps its meaning, while the text is written for people and may be reworded. New codes may be added, so treat an unknown code as a block. The same list is the <code>reason_code</code> enum in <a href="/openapi.json">openapi.json</a>.</p>
+<table>
+<tr><th>reason_code</th><th>verdict</th><th>When</th></tr>
+<tr><td><code>read_only</code></td><td><code>allow</code></td><td>a single read statement</td></tr>
+<tr><td><code>insert_within_limit</code></td><td><code>allow</code></td><td>INSERT ... VALUES with no more rows than max_rows into a writable table</td></tr>
+<tr><td><code>count_required</code></td><td><code>needs_count</code></td><td>the row count depends on the data; run preflight_sql first</td></tr>
+<tr><td><code>empty_statement</code></td><td><code>block</code></td><td>no SQL in the statement</td></tr>
+<tr><td><code>too_long</code></td><td><code>block</code></td><td>longer than 20,000 characters</td></tr>
+<tr><td><code>ambiguous_comment</code></td><td><code>block</code></td><td>a comment that databases read differently (--x, /*! */, nested or unterminated)</td></tr>
+<tr><td><code>ambiguous_quoting</code></td><td><code>block</code></td><td>quoting or escapes that databases read differently (#, backslash, dollar quotes, unterminated quote)</td></tr>
+<tr><td><code>unbalanced_parentheses</code></td><td><code>block</code></td><td>parentheses do not balance</td></tr>
+<tr><td><code>multiple_statements</code></td><td><code>block</code></td><td>more than one statement</td></tr>
+<tr><td><code>write_inside_read</code></td><td><code>block</code></td><td>a SELECT or WITH that contains INTO or a write verb</td></tr>
+<tr><td><code>side_effect_function</code></td><td><code>block</code></td><td>calls a function that writes, runs SQL text, reads server files, changes the session or takes a lock</td></tr>
+<tr><td><code>statement_not_allowed</code></td><td><code>block</code></td><td>not SELECT, INSERT, UPDATE or DELETE (DDL, GRANT, COPY, CALL, ...)</td></tr>
+<tr><td><code>unsupported_form</code></td><td><code>block</code></td><td>a form the gate cannot read safely (UPDATE ... FROM, INSERT ... SELECT with JOIN, alias or join in the target, ...)</td></tr>
+<tr><td><code>not_writable</code></td><td><code>block</code></td><td>the target table is not in writable_tables</td></tr>
+<tr><td><code>table_has_trigger</code></td><td><code>block</code></td><td>the target table is listed in tables_with_triggers</td></tr>
+<tr><td><code>no_where</code></td><td><code>block</code></td><td>UPDATE or DELETE without WHERE</td></tr>
+<tr><td><code>row_limit_exceeded</code></td><td><code>block</code></td><td>INSERT ... VALUES with more rows than max_rows</td></tr>
+</table>
 
 <h2 id="request">What goes in the request?</h2>
 <table>
