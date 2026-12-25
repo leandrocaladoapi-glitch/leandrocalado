@@ -430,5 +430,54 @@
     1200
    ]
   ]
+ },
+ {
+  "id": "title-row-and-empty-row",
+  "type": "text/html",
+  "body": "<table><tr><th colspan=\"2\">Warehouse loads, December</th></tr><tr><th>Day</th><th>Rows</th></tr><tr style=\"display:none\"><td></td><td></td></tr><tr><td>2026-12-01</td><td>1,200</td></tr><tr><td>2026-12-02</td><td>980</td></tr></table>",
+  "columns": [
+   [
+    "day",
+    "date"
+   ],
+   [
+    "rows",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    0,
+    1,
+    1200
+   ],
+   [
+    1,
+    0,
+    "2026-12-02"
+   ]
+  ]
+ },
+ {
+  "id": "navigation-table",
+  "type": "text/html",
+  "body": "<table summary=\"Navigation header\"><tr><th colspan=\"3\">8.1. Numeric Types</th></tr><tr><td>Prev</td><td>Up</td><td>Next</td></tr></table><table role=\"presentation\"><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table><table><tr><th>Type</th><th>Bytes</th></tr><tr><td>integer</td><td>4</td></tr><tr><td>bigint</td><td>8</td></tr></table>",
+  "columns": [
+   [
+    "type",
+    "string"
+   ],
+   [
+    "bytes",
+    "integer"
+   ]
+  ],
+  "cells": [
+   [
+    1,
+    1,
+    8
+   ]
+  ]
  }
 ]

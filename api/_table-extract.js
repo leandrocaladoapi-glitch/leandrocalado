@@ -14,7 +14,7 @@ const strip = (s) => clean(s).replace(/\s*\[(?:\d{1,3}|[a-z]|note \d+|citation n
 
 // HTML table to a rectangular grid of strings, with colspan and rowspan expanded the way a reader sees them.
 export function htmlGrid(table) {
-  const grid = [], heads = [];
+  const grid = [], heads = [], single = [];
   const rows = [...table.querySelectorAll('tr')].filter((tr) => tr.closest('table') === table).slice(0, MAX_ROWS + 5);
   rows.forEach((tr, r) => {
     grid[r] ||= [];
@@ -32,11 +32,17 @@ export function htmlGrid(table) {
       c += cs;
     }
     heads[r] = any && (allTh || tr.parentNode?.nodeName === 'THEAD');
+    single[r] = [...tr.children].filter((x) => /^T[DH]$/.test(x.nodeName)).length === 1;
   });
   const w = Math.max(0, ...grid.map((g) => g.length));
-  const out = grid.map((g) => Array.from({ length: w }, (_, i) => g[i] ?? ''));
-  let h = 0; while (h < out.length - 1 && heads[h]) h++;
-  return { grid: out, headerRows: h };
+  let out = grid.map((g, r) => [Array.from({ length: w }, (_, i) => g[i] ?? ''), heads[r], single[r]]);
+  // Rows with no text at all (hidden sort rows, spacers) are not data.
+  out = out.filter(([g]) => g.some((v) => v !== ''));
+  // A first row that is one cell across the whole table is a title, not a header: it becomes the caption.
+  let title = null;
+  if (out.length && w >= 2 && out[0][2] && out[0][0].every((v) => v === out[0][0][0]) && out[0][0][0]) title = out.shift()[0][0];
+  let h = 0; while (h < out.length - 1 && out[h][1]) h++;
+  return { grid: out.map(([g]) => g), headerRows: h, title };
 }
 
 // RFC 4180 with the delimiter sniffed from the first lines (comma, semicolon, tab or pipe).
@@ -132,7 +138,7 @@ export function extractTables(raw, type, href = '') {
     if (tooComplex(raw)) throw new Error('page structure is too complex');
     const { document } = parseHTML(raw);
     // A table that holds other tables is page layout: only the innermost ones are data.
-    return [...document.querySelectorAll('table')].filter((t) => !t.querySelector('table')).map((t) => ({ ...htmlGrid(t), caption: strip(t.querySelector('caption')?.textContent) || null }))
+    return [...document.querySelectorAll('table')].filter((t) => !t.querySelector('table')).filter((t) => !/^(presentation|none)$/i.test(t.getAttribute('role') || '')).map((t) => { const g = htmlGrid(t); return { grid: g.grid, headerRows: g.headerRows, caption: strip(t.querySelector('caption')?.textContent) || g.title || null }; })
       .filter((g) => g.grid.length >= 2 && g.grid[0].length >= 2).slice(0, MAX_TABLES).map(typeTable);
   }
   return markdownGrids(raw).filter((g) => g.grid.length >= 2 && g.grid[0].length >= 2).map(typeTable);
