@@ -115,7 +115,21 @@ function matches(pattern, path) {
   return end ? path.length - last.length >= i && path.endsWith(last) : path.indexOf(last, i) >= 0;
 }
 
+// Hostile pages nest thousands of tags or pack in huge numbers of them to stall a parser. Counted on the raw text before any DOM exists.
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr', 'p', 'li', 'td', 'tr', 'th', 'dt', 'dd', 'option']);
+export function tooComplex(html) {
+  let depth = 0, tags = 0;
+  for (const m of html.matchAll(/<(\/?)([a-z][a-z0-9-]{0,30})/gi)) {
+    if (++tags > 60000) return true;
+    if (VOID.has(m[2].toLowerCase())) continue;
+    depth = m[1] ? Math.max(0, depth - 1) : depth + 1;
+    if (depth > 600) return true;
+  }
+  return false;
+}
+
 export function toMarkdown(html, url) {
+  if (tooComplex(html)) throw new Error('page structure is too complex');
   const { document } = parseHTML(html);
   const meta = (...names) => { for (const n of names) { const e = document.querySelector(`meta[property="${n}"],meta[name="${n}"]`); if (e?.getAttribute('content')) return e.getAttribute('content').trim(); } return null; };
   const title = (document.querySelector('title')?.textContent || meta('og:title') || '').trim() || null;
@@ -167,7 +181,7 @@ async function readOne(href, robots) {
     if (page.markdown.length < (/html/.test(type) ? 80 : 1)) return { url: href, ok: false, error: 'no readable text; the page may need JavaScript, which this service does not run' };
     const markdown = page.markdown.slice(0, MAX_CHARS);
     return { url: href, ok: true, final_url: r.url.href, ...page, markdown, characters: markdown.length, truncated: page.markdown.length > MAX_CHARS, sha256: createHash('sha256').update(markdown, 'utf8').digest('hex') };
-  } catch (e) { return { url: href, ok: false, error: /not public|robots|redirect|timed out|larger|encoding/.test(e.message) ? e.message : 'the site could not be reached' }; }
+  } catch (e) { return { url: href, ok: false, error: /not public|robots|redirect|timed out|larger|encoding|complex/.test(e.message) ? e.message : 'the site could not be reached' }; }
 }
 export async function readPages(urls) {
   const robots = robotsCache();
