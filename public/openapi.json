@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -602,7 +602,7 @@
    "get": {
     "operationId": "getAgentFeed",
     "summary": "Daily agent cross-signal feed (JSON)",
-    "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries, OSV advisory IDs for 8 agent packages, up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. No input. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call via x402 (USDC on Base); payment goes in the PAYMENT-SIGNATURE header. If any part is missing: 503, nothing charged. Any method other than GET is 405 with Allow: GET, HEAD.",
+    "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries, OSV advisory IDs for 8 agent packages, up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. No input. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call via x402 (USDC on Base); payment goes in the PAYMENT-SIGNATURE header. The unpaid 402 answer has a free today block: file date, row counts, newest dates. If any part is missing: 503, nothing charged. Any method other than GET is 405 with Allow: GET, HEAD.",
     "tags": [
      "data",
      "security",
