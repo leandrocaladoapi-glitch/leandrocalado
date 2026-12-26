@@ -72,6 +72,21 @@
     hit("total");
     hit("dia-" + dia);
     hit("pg-" + pagina);
+    // Visita por canal de chegada (utm_source ou referrer), mesmo padrão dos cliques da Amazon.
+    hit("visita-src-" + canal);
+    hit("visita-dia-" + dia + "-src-" + canal);
+    hit("visita-pg-" + pagina + "-src-" + canal);
+    // Envio de formulário do MailerLite por canal e página. Envio não é inscrito:
+    // o confirmado (double opt-in) vem do painel do MailerLite. Sem dado pessoal.
+    document.addEventListener("submit", function (e) {
+      var f = e.target;
+      if (f && f.action && /mailerlite/.test(f.action)) {
+        hit("cadastro-envio-total");
+        hit("cadastro-envio-dia-" + dia);
+        hit("cadastro-envio-src-" + canal);
+        hit("cadastro-envio-pg-" + pagina);
+      }
+    }, true);
     document.addEventListener("click", function (e) {
       var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (!a) return;
