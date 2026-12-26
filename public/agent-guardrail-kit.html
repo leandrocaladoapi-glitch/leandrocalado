@@ -5,17 +5,6 @@
 <p class="lead">A 28-line hook, 22 test calls and a containment checklist. Free.</p>
 <!-- MailerLite: formulário "Site - Lab gratuito" -->
 <section id="newsletter">
-<style type="text/css">
-/* Ajuste visual do formulário MailerLite ao tema escuro do site */
-#newsletter{margin-top:50px}
-#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper{background-color:#11161e!important;border:1px solid #29333f!important;border-radius:8px!important;max-width:560px!important}
-#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4{color:#e9edf2!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:26px!important;font-weight:650!important;letter-spacing:-.02em!important}
-#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p{color:#b8c2d0!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important;line-height:1.6!important}
-#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input{background-color:#161d27!important;color:#e9edf2!important;border-color:#303c4b!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:16px!important}
-#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::placeholder{color:#9eabba!important}
-#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button{background-color:#ffad6a!important;color:#131619!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important}
-#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover{background-color:#ffd4b2!important}
-</style>
 <style type="text/css">@import url("https://assets.mlcdn.com/fonts.css?version=1795166");</style>
     <style type="text/css">
     /* LOADER */
@@ -650,6 +639,17 @@
         <script>
             fetch("https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/takel")
         </script>
+<style type="text/css">
+/* Ajuste visual do formulário MailerLite ao tema escuro do site */
+#newsletter{margin-top:50px}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper{background-color:#11161e!important;border:1px solid #29333f!important;border-radius:8px!important;max-width:560px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4{color:#e9edf2!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:22px!important;line-height:1.25!important;font-weight:650!important;letter-spacing:-.02em!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p,#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent p{color:#b8c2d0!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important;line-height:1.6!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input{background-color:#161d27!important;color:#e9edf2!important;border-color:#303c4b!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:16px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-fieldRow input::placeholder{color:#9eabba!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button{background-color:#ffad6a!important;color:#131619!important;font-family:system-ui,-apple-system,sans-serif!important;font-size:15px!important}
+#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover{background-color:#ffd4b2!important}
+</style>
 <script>
 (function () {
   var form = document.querySelector('#newsletter form.ml-block-form');
@@ -657,9 +657,9 @@
   var aviso = document.createElement('p');
   aviso.id = 'recaptcha-aviso';
   aviso.textContent = 'Please tick the box above, then send.';
-  aviso.style.cssText = 'display:none;clear:both;position:relative;z-index:1;color:#ffb4a2;font-size:14px;line-height:1.45;margin:10px 0 0;text-align:left';
+  aviso.style.cssText = 'display:none;float:left;clear:both;width:100%;margin:0 0 10px;text-align:left;color:#ffb4a2;font-size:14px;line-height:1.45';
   var submit = form.querySelector('.ml-form-embedSubmit');
-  if (submit && submit.parentNode) submit.parentNode.insertBefore(aviso, submit.nextSibling);
+  if (submit && submit.parentNode) submit.parentNode.insertBefore(aviso, submit);
   form.addEventListener('submit', function (e) {
     var resp = form.querySelector('textarea[name="g-recaptcha-response"]');
     var marcado = resp && resp.value && resp.value.trim() !== '';
