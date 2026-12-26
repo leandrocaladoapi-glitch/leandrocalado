@@ -89,6 +89,8 @@ def measure(wh, a):
         }
         if a.rejected:
             keys["rejected"] = a.rejected
+        if a.max_rejected_pct is not None:
+            keys["max_rejected_pct"] = a.max_rejected_pct
         if a.one_row_per_key:
             keys["rows"] = wh.one(f"SELECT count(*) FROM {target} WHERE {key} IN (SELECT {key} FROM {src} s)")
         body["keys"] = keys
@@ -162,6 +164,7 @@ def main():
     c.add_argument("--source", help="source table, or a FROM expression like read_csv('landing/*.csv', filename = true)")
     c.add_argument("--file-column", help="column of the source with the file each row came from")
     c.add_argument("--rejected", type=int, default=0, help="distinct source keys rejected on purpose")
+    c.add_argument("--max-rejected-pct", type=float, help="fail when more than this percent of source keys are declared as rejected")
     c.add_argument("--one-row-per-key", action="store_true", help="the target should hold one row per key: also count rows, to catch duplicates")
     c.add_argument("--replay", nargs="+", metavar="TARGET=COPY", help="target table and a copy where the same batch was loaded a second time")
     c.add_argument("--spec", nargs="+", metavar="TARGET=SCRATCH", help="target table and the scratch table of a run done as specified")

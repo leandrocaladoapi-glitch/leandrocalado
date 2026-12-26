@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1261,6 +1261,12 @@
             "type": "integer",
             "minimum": 0,
             "description": "Optional: rows in the target for those keys, when it should hold one row per key; above loaded means duplicates"
+           },
+           "max_rejected_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Optional: highest share of source keys, in percent, that may be declared as rejected; above it the rejected check fails. Without it the answer shows the share and says no limit was set"
            }
           },
           "required": [

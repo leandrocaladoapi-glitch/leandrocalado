@@ -2,6 +2,7 @@
 // The caller measures its own source and warehouse and sends counts and hashes; this decides whether the load can be
 // accepted, without reading what the loading agent says about its own work.
 // Checks come from https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you
+// keys.max_rejected_pct (optional): above it, the rejected check fails; without it, rejected keys are reported as a share with no limit.
 // checkLoad(input) -> { verdict: 'pass' | 'fail' | 'needs_evidence', checks: [{ check, status, detail, ... }], not_checked?: [{ check, how }] }
 // Written by Leandro Calado, https://leandrocaladoferreira.com
 export const CHECKS = ['files', 'keys', 'untouched', 'spec_diff'];
@@ -35,6 +36,10 @@ export function checkLoad({ files, keys, untouched, spec_diff, replay, open_poin
     const rejected = keys.rejected ?? 0, gap = keys.expected - keys.loaded - rejected;
     add('keys', gap === 0, gap > 0 ? `${gap} source keys are neither loaded nor declared as rejected`
       : gap < 0 ? `loaded plus rejected is ${-gap} above the distinct keys in the source` : `${keys.loaded} loaded + ${rejected} declared as rejected = ${keys.expected} in the source`, { unexplained_keys: gap });
+    // A load can "explain" any gap by declaring keys as rejected. Without a limit nobody decides how many is too many.
+    const pct = keys.expected ? Math.round((rejected / keys.expected) * 1e4) / 100 : 0;
+    if (keys.max_rejected_pct !== undefined) add('rejected', pct <= keys.max_rejected_pct, `${rejected} of ${keys.expected} source keys declared as rejected (${pct}%), limit ${keys.max_rejected_pct}%`, { rejected_pct: pct, max_rejected_pct: keys.max_rejected_pct });
+    else if (rejected > 0) checks[checks.length - 1] = { ...checks[checks.length - 1], rejected_pct: pct, rejected_limit: 'none: no limit was set, so any share of rejected keys passes. Send keys.max_rejected_pct to fail above it' };
     if (keys.rows !== undefined) add('duplicates', keys.rows === keys.loaded, `${keys.rows} rows for ${keys.loaded} distinct keys in the target`, { duplicate_rows: keys.rows - keys.loaded });
   }
   if (untouched) {
