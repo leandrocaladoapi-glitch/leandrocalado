@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import handler from '../../api/agent-feed.js';
+import { feedToday, markLookups } from '../../api/_agent-signal.js';
 import { sampleJson, sampleHtml, ROWS } from './open-sample.mjs';
 
 const full = JSON.parse(fs.readFileSync('public/agent-signal/feed.json', 'utf8'));
@@ -23,7 +24,8 @@ assert.equal(terms.json.accepts[0].amount, '5000');
 const pay = { 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: terms.json.accepts[0], payload: {} })).toString('base64') };
 const paid = await call(pay);
 assert.equal(paid.status, 200);
-assert.deepEqual(paid.json.feed.risk, full.risk);
+assert.deepEqual(paid.json.feed.risk, markLookups(full).risk);
+assert.ok(paid.json.feed.risk.agent_packages_osv.every((p) => typeof p.lookup_ok === 'boolean'));
 assert.deepEqual(paid.json.feed.research, full.research);
 assert.equal(paid.json.feed.attention.topics[0].item, 'apache-spark');
 assert.equal(paid.json.feed.attention.count, 2);
@@ -31,6 +33,23 @@ assert.equal(settles, 1);
 radarOk = false;
 assert.equal((await call(pay)).status, 503);
 assert.equal(settles, 1, 'no settlement when a part is missing');
+
+// The unpaid 402 says what is in today's file, with dates and counts only.
+assert.equal(terms.json.today.generated_at, full.generated_at);
+assert.equal(terms.json.today.kev.rows, full.risk.kev_recent.length);
+assert.ok(!/CVE-|GHSA-|arxiv\.org/.test(JSON.stringify(terms.json.today)));
+const old = (extra) => ({ generated_at: 'x', risk: { kev_recent: [
+  { date_added: '2026-12-23', due: '2026-12-26' }, { date_added: '2026-12-23', due: '2027-01-02' }, { date_added: '2026-12-22', due: '2026-12-25' }, { date_added: '2026-12-18', due: '2027-01-03' }],
+  agent_packages_osv: [{ package: 'mcp', advisory_count: 0, advisory_ids: [] }], ...extra } });
+const at = Date.parse('2026-12-26T12:00:00Z');
+assert.deepEqual(feedToday(markLookups(old({})), at), { generated_at: 'x', kev: { rows: 4, newest_date_added: '2026-12-23', added_on_that_date: 2, due_in_next_7_days: 2 }, osv: { packages: 1, lookups_ok: 1 }, arxiv: { rows: 0, newest_published: null } });
+// 21/12/2026: the generator wrote 0 for every package after a failed query. Sold as null, never as 0.
+const failed = markLookups(old({ osv_error: 'IncompleteRead' }));
+assert.equal(failed.risk.agent_packages_osv[0].advisory_count, null);
+assert.equal(feedToday(failed, at).osv.lookups_ok, 0);
+assert.equal(markLookups(old({})).risk.agent_packages_osv[0].advisory_count, 0, 'a real 0 stays 0');
+assert.equal(feedToday(null), null);
+assert.match(sampleHtml('<li>PyPI/mcp: 0 OSV advisories</li>', true), /lookup failed today/);
 
 const s = sampleJson(full);
 assert.equal(s.sample, true);
