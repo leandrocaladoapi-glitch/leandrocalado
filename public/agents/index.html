@@ -372,6 +372,7 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 
 <h2 id="load-receipt-replay">Will the load still be right if the batch arrives twice?</h2>
 <p>Send the hash of the target table after the load, and the hash of a copy where you loaded the same batch a second time. If they differ, <code>replay</code> fails: a retry or a backfill would change the data. If the target should hold one row per key, add <code>keys.rows</code> too, and <code>duplicates</code> fails when there are more rows than keys. Both checks are optional. When you leave them out, the answer lists them in <code>not_checked</code> and the verdict stays the same.</p>
+<p>Any gap in <code>keys</code> can be closed by declaring keys as <code>rejected</code>. Send <code>keys.max_rejected_pct</code> with the share you accept, and the <code>rejected</code> check fails above it: 12% of 480,000 keys declared as rejected passes <code>keys</code>, and fails with a limit of 1%. Without a limit, the <code>keys</code> check shows <code>rejected_pct</code> and says no limit was set. The client takes <code>--max-rejected-pct</code>.</p>
 <p><a href="https://arxiv.org/abs/2610.02363">ArrivalBench</a> (October 2026) ran pipelines written by eleven models. Of those that passed a single run, between 7.0% and 79.2%, depending on the model, were silently wrong once events arrived late, out of order or more than once. This API had the same blind spot: it counted distinct keys, so a key loaded twice looked fine.</p>
 <p>I tried five common ways to write a batch in DuckDB, each with a clean batch and with a batch that carries one event twice. Four of the ten loads end up wrong, right away or after a second load. With <code>spec_diff</code> waived, as in the client example below, the file and key checks passed all four.</p>
 <table>
@@ -487,6 +488,8 @@ def measure(wh, a):
         }
         if a.rejected:
             keys["rejected"] = a.rejected
+        if a.max_rejected_pct is not None:
+            keys["max_rejected_pct"] = a.max_rejected_pct
         if a.one_row_per_key:
             keys["rows"] = wh.one(f"SELECT count(*) FROM {target} WHERE {key} IN (SELECT {key} FROM {src} s)")
         body["keys"] = keys
@@ -560,6 +563,7 @@ def main():
     c.add_argument("--source", help="source table, or a FROM expression like read_csv('landing/*.csv', filename = true)")
     c.add_argument("--file-column", help="column of the source with the file each row came from")
     c.add_argument("--rejected", type=int, default=0, help="distinct source keys rejected on purpose")
+    c.add_argument("--max-rejected-pct", type=float, help="fail when more than this percent of source keys are declared as rejected")
     c.add_argument("--one-row-per-key", action="store_true", help="the target should hold one row per key: also count rows, to catch duplicates")
     c.add_argument("--replay", nargs="+", metavar="TARGET=COPY", help="target table and a copy where the same batch was loaded a second time")
     c.add_argument("--spec", nargs="+", metavar="TARGET=SCRATCH", help="target table and the scratch table of a run done as specified")

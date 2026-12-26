@@ -53,6 +53,22 @@ assert.equal(status({ keys: { expected: 10, loaded: 8, rejected: 2 } }, 'keys'),
 assert.equal(status({ keys: { expected: 10, loaded: 11 } }, 'keys'), 'fail');
 assert.equal(status({ files: { expected: ['a'], loaded: ['a', 'b'] } }, 'files'), 'fail');
 assert.equal(status({ files: { expected: ['a'], loaded: ['a', 'a'] } }, 'files'), 'pass');
+// Rejected keys: the gap can always be "explained" by declaring keys as rejected. Three loads of 480,000 keys that
+// close the arithmetic with 0.5%, 12% and 40% rejected: all pass keys; with max_rejected_pct 1, two fail.
+const rej = [2400, 57600, 192000].map((rejected) => ({ expected: 480000, loaded: 480000 - rejected, rejected }));
+for (const k of rej) {
+  const free = checkLoad({ keys: k }).checks;
+  assert.equal(free.find((c) => c.check === 'keys').status, 'pass');
+  assert.match(free.find((c) => c.check === 'keys').rejected_limit, /^none/);
+  assert.equal(free.some((c) => c.check === 'rejected'), false, 'no limit sent, no rejected check');
+  assert.ok(parseInput({ keys: { ...k, max_rejected_pct: 1 } }).input);
+}
+assert.deepEqual(rej.map((k) => status({ keys: { ...k, max_rejected_pct: 1 } }, 'rejected')), ['pass', 'fail', 'fail']);
+assert.deepEqual(rej.map((k) => checkLoad({ keys: k }).checks[0].rejected_pct), [0.5, 12, 40]);
+assert.equal(checkLoad({ keys: { expected: 10, loaded: 10 } }).checks[0].rejected_limit, undefined, 'nothing rejected, nothing to limit');
+assert.equal(status({ keys: { expected: 0, loaded: 0, max_rejected_pct: 0 } }, 'rejected'), 'pass');
+for (const bad of [-1, 101, '5', null]) assert.ok(parseInput({ keys: { expected: 1, loaded: 1, max_rejected_pct: bad } }).error);
+assert.ok(parseInput({ keys: { expected: 1, loaded: 1, max_rejected: 5 } }).error, 'unknown key field is refused, not ignored');
 const point = { name: 'naive_timestamps', count: 5 };
 assert.equal(status({ open_points: [point] }, 'open_points'), 'fail');
 assert.equal(status({ open_points: [{ ...point, resolution: 'read as UTC' }] }, 'open_points'), 'pass');

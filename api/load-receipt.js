@@ -32,6 +32,7 @@ const isText = (v) => typeof v === 'string' && !!v.trim() && v.length <= LIMITS.
 const isCount = (v) => Number.isSafeInteger(v) && v >= 0;
 const isList = (v, ok, max = LIMITS.list) => Array.isArray(v) && v.length > 0 && v.length <= max && v.every(ok);
 const FIELDS = [...CHECKS, 'replay', 'open_points', 'waive'];
+const KEY_FIELDS = ['expected', 'loaded', 'rejected', 'rows', 'max_rejected_pct'];
 
 // Returns { input } or { error }. Runs before any payment is verified, so a bad body is never charged.
 export function parseInput(body) {
@@ -43,7 +44,7 @@ export function parseInput(body) {
   const { files, keys, untouched, spec_diff, replay, open_points, waive } = b;
   if ([...CHECKS, 'replay'].every((c) => b[c] === undefined)) return { error: `send evidence for at least one of: ${CHECKS.join(', ')}, replay` };
   if (files !== undefined && !(isObj(files) && isList(files.expected, isText, LIMITS.files) && Array.isArray(files.loaded) && files.loaded.length <= LIMITS.files && files.loaded.every(isText))) return { error: `files must be {expected: [names], loaded: [names]}, 1 to ${LIMITS.files} expected names of up to ${LIMITS.text} characters` };
-  if (keys !== undefined && !(isObj(keys) && isCount(keys.expected) && isCount(keys.loaded) && (keys.rejected === undefined || isCount(keys.rejected)) && (keys.rows === undefined || (isCount(keys.rows) && keys.rows >= keys.loaded)))) return { error: 'keys must be {expected, loaded, rejected?, rows?} with integers from 0, and rows cannot be below loaded' };
+  if (keys !== undefined && !(isObj(keys) && isCount(keys.expected) && isCount(keys.loaded) && (keys.rejected === undefined || isCount(keys.rejected)) && (keys.rows === undefined || (isCount(keys.rows) && keys.rows >= keys.loaded)) && (keys.max_rejected_pct === undefined || (typeof keys.max_rejected_pct === 'number' && keys.max_rejected_pct >= 0 && keys.max_rejected_pct <= 100)) && Object.keys(keys).every((k) => KEY_FIELDS.includes(k)))) return { error: `keys must be {expected, loaded, rejected?, rows?, max_rejected_pct?}: counts are integers from 0, rows cannot be below loaded, max_rejected_pct is a number from 0 to 100` };
   if (untouched !== undefined && !isList(untouched, (t) => isObj(t) && isText(t.table) && isText(t.before) && isText(t.after))) return { error: `untouched must be 1 to ${LIMITS.list} items of {table, before, after}, hashes as strings` };
   if (spec_diff !== undefined && !isList(spec_diff, (t) => isObj(t) && isText(t.table) && isCount(t.rows_different))) return { error: `spec_diff must be 1 to ${LIMITS.list} items of {table, rows_different}` };
   if (replay !== undefined && !isList(replay, (t) => isObj(t) && isText(t.table) && isText(t.after_load) && isText(t.after_reload))) return { error: `replay must be 1 to ${LIMITS.list} items of {table, after_load, after_reload}, hashes as strings` };
@@ -59,7 +60,7 @@ const L = (items, description) => ({ type: 'array', items, description });
 // Shared by the 402 terms, the MCP tool and openapi.json.
 export const INPUT_PROPERTIES = {
   files: { ...O({ expected: L(T, 'Files in the landing folder'), loaded: L(T, 'Files with at least one key in the target') }, ['expected', 'loaded']), description: 'Source file manifest' },
-  keys: { ...O({ expected: N, loaded: N, rejected: N, rows: { ...N, description: 'Optional: rows in the target for those keys, when it should hold one row per key; above loaded means duplicates' } }, ['expected', 'loaded']), description: 'Distinct business keys: in the source, found in the target, and declared as rejected (default 0)' },
+  keys: { ...O({ expected: N, loaded: N, rejected: N, rows: { ...N, description: 'Optional: rows in the target for those keys, when it should hold one row per key; above loaded means duplicates' }, max_rejected_pct: { type: 'number', minimum: 0, maximum: 100, description: 'Optional: highest share of source keys, in percent, that may be declared as rejected; above it the rejected check fails. Without it the answer shows the share and says no limit was set' } }, ['expected', 'loaded']), description: 'Distinct business keys: in the source, found in the target, and declared as rejected (default 0)' },
   untouched: L(O({ table: T, before: T, after: T }, ['table', 'before', 'after']), 'Hash of each table or partition outside the request, before and after the run'),
   spec_diff: L(O({ table: T, rows_different: N }, ['table', 'rows_different']), 'Rows that differ from a run done as specified, per target table'),
   replay: L(O({ table: T, after_load: T, after_reload: T }, ['table', 'after_load', 'after_reload']), 'Optional: hash of each target table after loading the batch once, and after loading the same batch again into a copy; a difference means a retry changes the data'),

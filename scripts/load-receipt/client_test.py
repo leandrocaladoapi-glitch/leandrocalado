@@ -64,6 +64,11 @@ def main():
         out = client("check", "--db", db, "--target", "fact_orders", "--key", "order_id", "--source", src,
                      "--file-column", "file", "--waive", "spec_diff", "--dry-run", "--snapshot", "none.json", cwd=d)
         assert json.loads(out)["waive"] == ["spec_diff"]
+        # Rejected keys with a limit: 2 of 5 keys declared as rejected closes the arithmetic; the limit goes along.
+        out = client("check", "--db", db, "--target", "fact_orders", "--key", "order_id", "--source", src,
+                     "--file-column", "file", "--waive", "spec_diff", "--rejected", "2", "--max-rejected-pct", "10",
+                     "--dry-run", "--snapshot", "none.json", cwd=d)
+        assert json.loads(out)["keys"] == {"expected": 5, "loaded": 3, "rejected": 2, "max_rejected_pct": 10.0}, out
 
     if len(sys.argv) > 1:
         import psycopg
