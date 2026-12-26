@@ -166,7 +166,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check that a finished warehouse load did what was asked. POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access, nothing stored. US$0.005 per call in USDC on Base.",
+   "description": "Check that a finished warehouse load did what was asked and survives a retry. POST the file list, key and row counts, hashes of tables that must not change, hashes after loading the batch once and twice, and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access. US$0.005 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -377,7 +377,7 @@
     "currency": "USD"
    },
    "resource": {
-    "description": "Check that a finished warehouse load did what was asked. POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access, nothing stored. US$0.005 per call in USDC on Base.",
+    "description": "Check that a finished warehouse load did what was asked and survives a retry. POST the file list, key and row counts, hashes of tables that must not change, hashes after loading the batch once and twice, and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access. US$0.005 per call in USDC on Base.",
     "mimeType": "application/json",
     "url": "https://leandrocaladoferreira.com/api/load-receipt"
    },
@@ -685,7 +685,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check that a finished warehouse load did what was asked. POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access, nothing stored. US$0.005 per call in USDC on Base.",
+   "description": "Check that a finished warehouse load did what was asked and survives a retry. POST the file list, key and row counts, hashes of tables that must not change, hashes after loading the batch once and twice, and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access. US$0.005 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {

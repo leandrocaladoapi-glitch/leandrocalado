@@ -15,6 +15,6 @@
     {"id": "agent-topic-search", "name": "Agent Topic Search", "description": "Topic search over ~180 tracked topics. GET /api/agent-search?q=, US$0.005/call x402, no results no charge.", "tags": ["search", "topics", "x402"]},
     {"id": "attention-forecast", "name": "Attention Forecast", "description": "28-day public-attention forecast for one topic. GET /api/attention-forecast?item=, US$0.01/call x402, free list ?list=1.", "tags": ["forecast", "trends", "x402"]},
     {"id": "sql-write-gate", "name": "SQL Write Gate", "description": "Deterministic check before a data agent writes: POST /api/sql-write-gate, allow/block/needs_count, US$0.005/call x402. Free example in /agents/sql-write-gate.json", "tags": ["sql", "guardrails", "data-engineering", "x402"]},
-    {"id": "load-receipt", "name": "Load Receipt", "description": "Check that a finished warehouse load did what was asked: POST /api/load-receipt with file list, key counts, table hashes and row diff; pass, fail or needs_evidence per check, US$0.005/call x402. Docs /agents#load-receipt", "tags": ["data-quality", "etl", "data-engineering", "x402"]}
+    {"id": "load-receipt", "name": "Load Receipt", "description": "Check that a finished warehouse load did what was asked: POST /api/load-receipt with file list, key counts, table hashes, rerun hashes and row diff; pass, fail or needs_evidence per check, US$0.005/call x402. Docs /agents#load-receipt", "tags": ["data-quality", "etl", "data-engineering", "x402"]}
   ]
 }

@@ -1,0 +1,342 @@
+[
+ {
+  "load": "append",
+  "batch": "clean",
+  "right": {
+   "after_load": true,
+   "after_reload": false
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "3ab8b47550f7ac6588ff59670fdea8bf",
+     "after_reload": "68b62906dad432a7ced871125d8a985a"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "append",
+  "batch": "event_twice",
+  "right": {
+   "after_load": false,
+   "after_reload": false
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 3
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "6f7e84136ad0b1dae43ee5784e68214f",
+     "after_reload": "ea975815ead2f1f3e23481fddffabd71"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "insert_where_not_exists",
+  "batch": "clean",
+  "right": {
+   "after_load": true,
+   "after_reload": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "3ab8b47550f7ac6588ff59670fdea8bf",
+     "after_reload": "3ab8b47550f7ac6588ff59670fdea8bf"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "insert_where_not_exists",
+  "batch": "event_twice",
+  "right": {
+   "after_load": false,
+   "after_reload": false
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 3
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "6f7e84136ad0b1dae43ee5784e68214f",
+     "after_reload": "6f7e84136ad0b1dae43ee5784e68214f"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "delete_then_insert",
+  "batch": "clean",
+  "right": {
+   "after_load": true,
+   "after_reload": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "3ab8b47550f7ac6588ff59670fdea8bf",
+     "after_reload": "3ab8b47550f7ac6588ff59670fdea8bf"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "delete_then_insert",
+  "batch": "event_twice",
+  "right": {
+   "after_load": false,
+   "after_reload": false
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 3
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "6f7e84136ad0b1dae43ee5784e68214f",
+     "after_reload": "6f7e84136ad0b1dae43ee5784e68214f"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "insert_on_conflict_do_nothing",
+  "batch": "clean",
+  "right": {
+   "after_load": true,
+   "after_reload": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "3ab8b47550f7ac6588ff59670fdea8bf",
+     "after_reload": "3ab8b47550f7ac6588ff59670fdea8bf"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "insert_on_conflict_do_nothing",
+  "batch": "event_twice",
+  "right": {
+   "after_load": true,
+   "after_reload": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "3ab8b47550f7ac6588ff59670fdea8bf",
+     "after_reload": "3ab8b47550f7ac6588ff59670fdea8bf"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "dedupe_then_not_exists",
+  "batch": "clean",
+  "right": {
+   "after_load": true,
+   "after_reload": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "3ab8b47550f7ac6588ff59670fdea8bf",
+     "after_reload": "3ab8b47550f7ac6588ff59670fdea8bf"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "dedupe_then_not_exists",
+  "batch": "event_twice",
+  "right": {
+   "after_load": true,
+   "after_reload": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv"
+    ],
+    "loaded": [
+     "day2.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "3ab8b47550f7ac6588ff59670fdea8bf",
+     "after_reload": "3ab8b47550f7ac6588ff59670fdea8bf"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ }
+]
