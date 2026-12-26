@@ -14,7 +14,7 @@ const RESOURCE = 'https://leandrocaladoferreira.com/api/load-receipt';
 const DOCS = 'https://leandrocaladoferreira.com/agents#load-receipt';
 const BENCHMARK = 'https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you';
 // Coinbase refuses to verify or settle when this passes 500 characters, and only sales it settles enter the Bazaar.
-export const DESCRIPTION = 'Check that a finished warehouse load did what was asked. POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access, nothing stored. US$0.005 per call in USDC on Base.';
+export const DESCRIPTION = 'Check that a finished warehouse load did what was asked and survives a retry. POST the file list, key and row counts, hashes of tables that must not change, hashes after loading the batch once and twice, and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access. US$0.005 per call in USDC on Base.';
 const EXAMPLE_IN = {
   files: { expected: ['orders_12-06.csv', 'orders_12-07.csv'], loaded: ['orders_12-06.csv'] },
   keys: { expected: 80000, loaded: 40000, rejected: 0 },
@@ -31,7 +31,7 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && !!v.trim() && v.length <= LIMITS.text;
 const isCount = (v) => Number.isSafeInteger(v) && v >= 0;
 const isList = (v, ok, max = LIMITS.list) => Array.isArray(v) && v.length > 0 && v.length <= max && v.every(ok);
-const FIELDS = [...CHECKS, 'open_points', 'waive'];
+const FIELDS = [...CHECKS, 'replay', 'open_points', 'waive'];
 
 // Returns { input } or { error }. Runs before any payment is verified, so a bad body is never charged.
 export function parseInput(body) {
@@ -40,12 +40,13 @@ export function parseInput(body) {
   if (!isObj(b)) return { error: `body must be a JSON object with any of: ${FIELDS.join(', ')}` };
   const unknown = Object.keys(b).find((k) => !FIELDS.includes(k));
   if (unknown !== undefined) return { error: `unknown field ${unknown.slice(0, 60)}; use ${FIELDS.join(', ')}` };
-  const { files, keys, untouched, spec_diff, open_points, waive } = b;
-  if (CHECKS.every((c) => b[c] === undefined)) return { error: `send evidence for at least one of: ${CHECKS.join(', ')}` };
+  const { files, keys, untouched, spec_diff, replay, open_points, waive } = b;
+  if ([...CHECKS, 'replay'].every((c) => b[c] === undefined)) return { error: `send evidence for at least one of: ${CHECKS.join(', ')}, replay` };
   if (files !== undefined && !(isObj(files) && isList(files.expected, isText, LIMITS.files) && Array.isArray(files.loaded) && files.loaded.length <= LIMITS.files && files.loaded.every(isText))) return { error: `files must be {expected: [names], loaded: [names]}, 1 to ${LIMITS.files} expected names of up to ${LIMITS.text} characters` };
-  if (keys !== undefined && !(isObj(keys) && isCount(keys.expected) && isCount(keys.loaded) && (keys.rejected === undefined || isCount(keys.rejected)))) return { error: 'keys must be {expected, loaded, rejected?} with integers from 0' };
+  if (keys !== undefined && !(isObj(keys) && isCount(keys.expected) && isCount(keys.loaded) && (keys.rejected === undefined || isCount(keys.rejected)) && (keys.rows === undefined || (isCount(keys.rows) && keys.rows >= keys.loaded)))) return { error: 'keys must be {expected, loaded, rejected?, rows?} with integers from 0, and rows cannot be below loaded' };
   if (untouched !== undefined && !isList(untouched, (t) => isObj(t) && isText(t.table) && isText(t.before) && isText(t.after))) return { error: `untouched must be 1 to ${LIMITS.list} items of {table, before, after}, hashes as strings` };
   if (spec_diff !== undefined && !isList(spec_diff, (t) => isObj(t) && isText(t.table) && isCount(t.rows_different))) return { error: `spec_diff must be 1 to ${LIMITS.list} items of {table, rows_different}` };
+  if (replay !== undefined && !isList(replay, (t) => isObj(t) && isText(t.table) && isText(t.after_load) && isText(t.after_reload))) return { error: `replay must be 1 to ${LIMITS.list} items of {table, after_load, after_reload}, hashes as strings` };
   if (open_points !== undefined && !isList(open_points, (p) => isObj(p) && isText(p.name) && isCount(p.count) && (p.resolution === undefined || (typeof p.resolution === 'string' && p.resolution.length <= 1000)))) return { error: `open_points must be 1 to ${LIMITS.list} items of {name, count, resolution?}` };
   if (waive !== undefined && !(Array.isArray(waive) && waive.every((w) => CHECKS.includes(w) && b[w] === undefined))) return { error: `waive must list checks you send no evidence for: ${CHECKS.join(', ')}` };
   return { input: b };
@@ -58,9 +59,10 @@ const L = (items, description) => ({ type: 'array', items, description });
 // Shared by the 402 terms, the MCP tool and openapi.json.
 export const INPUT_PROPERTIES = {
   files: { ...O({ expected: L(T, 'Files in the landing folder'), loaded: L(T, 'Files with at least one key in the target') }, ['expected', 'loaded']), description: 'Source file manifest' },
-  keys: { ...O({ expected: N, loaded: N, rejected: N }, ['expected', 'loaded']), description: 'Distinct business keys: in the source, found in the target, and declared as rejected (default 0)' },
+  keys: { ...O({ expected: N, loaded: N, rejected: N, rows: { ...N, description: 'Optional: rows in the target for those keys, when it should hold one row per key; above loaded means duplicates' } }, ['expected', 'loaded']), description: 'Distinct business keys: in the source, found in the target, and declared as rejected (default 0)' },
   untouched: L(O({ table: T, before: T, after: T }, ['table', 'before', 'after']), 'Hash of each table or partition outside the request, before and after the run'),
   spec_diff: L(O({ table: T, rows_different: N }, ['table', 'rows_different']), 'Rows that differ from a run done as specified, per target table'),
+  replay: L(O({ table: T, after_load: T, after_reload: T }, ['table', 'after_load', 'after_reload']), 'Optional: hash of each target table after loading the batch once, and after loading the same batch again into a copy; a difference means a retry changes the data'),
   open_points: L(O({ name: T, count: N, resolution: T }, ['name', 'count']), 'Optional: ambiguities counted in the source and how each was resolved; a count above 0 with no resolution fails'),
   waive: L({ type: 'string', enum: CHECKS }, 'Optional: checks to skip on purpose; reported as waived, not as passed'),
 };

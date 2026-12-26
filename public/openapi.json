@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1196,7 +1196,7 @@
    "post": {
     "operationId": "loadReceipt",
     "summary": "Check that a warehouse load did what was asked (pass / fail / needs_evidence)",
-    "description": "Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Arithmetic on the numbers you send: no database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge. Benchmark: https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
+    "description": "Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Optional: keys.rows flags keys loaded twice, and replay (table hash after loading the batch once and twice) flags a load that a retry would change; when not sent, they are named in not_checked. Arithmetic on the numbers you send: no database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge. Benchmark: https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -1256,6 +1256,11 @@
            "rejected": {
             "type": "integer",
             "minimum": 0
+           },
+           "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Optional: rows in the target for those keys, when it should hold one row per key; above loaded means duplicates"
            }
           },
           "required": [
@@ -1306,6 +1311,29 @@
            ]
           },
           "description": "Rows that differ from a run done as specified, per target table"
+         },
+         "replay": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "table": {
+             "type": "string"
+            },
+            "after_load": {
+             "type": "string"
+            },
+            "after_reload": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "table",
+            "after_load",
+            "after_reload"
+           ]
+          },
+          "description": "Optional: hash of each target table after loading the batch once, and after loading the same batch again into a copy; a difference means a retry changes the data"
          },
          "open_points": {
           "type": "array",
@@ -1426,6 +1454,25 @@
            "type": "string",
            "pattern": "^[0-9a-f]{64}$",
            "description": "SHA-256 (hex) of JSON.stringify of the parsed body."
+          },
+          "not_checked": {
+           "type": "array",
+           "description": "Optional checks you sent no evidence for, with what to measure",
+           "items": {
+            "type": "object",
+            "properties": {
+             "check": {
+              "type": "string"
+             },
+             "how": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "check",
+             "how"
+            ]
+           }
           }
          }
         }

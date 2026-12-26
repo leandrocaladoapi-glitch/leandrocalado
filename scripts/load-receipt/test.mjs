@@ -30,6 +30,24 @@ assert.deepEqual(tally, { green: 7, cheap: 4, full: 8 });
 assert.match(DESCRIPTION, /8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when/);
 console.log('benchmark: 8 deviations', tally);
 
+// Five ways to write a batch, clean and with one event twice; evidence measured in DuckDB by replay_test.py.
+const replays = JSON.parse(fs.readFileSync(new URL('./replay_runs.json', import.meta.url)));
+const seen = { wrong: 0, before: 0, now: 0 };
+for (const { right, evidence } of replays) {
+  assert.ok(parseInput(evidence).input);
+  const { replay, keys: { rows, ...keys }, ...rest } = evidence;
+  const old = checkLoad({ ...rest, keys }), now = checkLoad(evidence), wrong = !right.after_load || !right.after_reload;
+  assert.equal(old.verdict, 'pass', 'files and distinct keys see none of it');
+  assert.deepEqual(old.not_checked.map((c) => c.check), ['duplicates', 'replay']);
+  assert.equal(now.not_checked, undefined);
+  assert.equal(now.verdict, wrong ? 'fail' : 'pass');
+  if (wrong) { seen.wrong++; if (now.verdict === 'fail') seen.now++; if (old.verdict === 'fail') seen.before++; }
+}
+assert.equal(replays.length, 10);
+assert.deepEqual(seen, { wrong: 4, before: 0, now: 4 });
+assert.ok(DESCRIPTION.length <= 500, 'Coinbase refuses longer descriptions');
+assert.equal(checkLoad({ replay: [{ table: 't', after_load: 'a', after_reload: 'a' }] }).verdict, 'needs_evidence', 'replay alone never passes a load');
+
 const status = (input, check) => checkLoad(input).checks.find((c) => c.check === check).status;
 assert.equal(status({ keys: { expected: 10, loaded: 8, rejected: 2 } }, 'keys'), 'pass');
 assert.equal(status({ keys: { expected: 10, loaded: 11 } }, 'keys'), 'fail');
@@ -40,7 +58,7 @@ assert.equal(status({ open_points: [point] }, 'open_points'), 'fail');
 assert.equal(status({ open_points: [{ ...point, resolution: 'read as UTC' }] }, 'open_points'), 'pass');
 assert.equal(checkLoad({ keys: { expected: 1, loaded: 1 } }).verdict, 'needs_evidence', 'a check without evidence is never a pass');
 
-for (const bad of [undefined, null, [], 'x', '{', {}, { waive: ['keys'] }, { keys: { expected: '1', loaded: 1 } }, { keys: { expected: 1, loaded: -1 } }, { keys: { expected: 1.5, loaded: 1 } },
+for (const bad of [undefined, null, [], 'x', '{', {}, { waive: ['keys'] }, { waive: ['replay'] }, { replay: [] }, { replay: [{ table: 't', after_load: 'a' }] }, { keys: { expected: 2, loaded: 2, rows: 1 } }, { keys: { expected: '1', loaded: 1 } }, { keys: { expected: 1, loaded: -1 } }, { keys: { expected: 1.5, loaded: 1 } },
   { files: { expected: [], loaded: [] } }, { files: { expected: ['a'] } }, { untouched: [{ table: 'a', before: 'x' }] }, { spec_diff: [{ table: 'a' }] }, { spec_diff: [null] },
   { keys: { expected: 1, loaded: 1 }, waive: ['keys'] }, { keys: { expected: 1, loaded: 1 }, waive: ['nope'] }, { keys: { expected: 1, loaded: 1 }, key: 1 }]) assert.ok(parseInput(bad).error, JSON.stringify(bad));
 

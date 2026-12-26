@@ -370,6 +370,20 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 }</code></pre>
 <p>That request returns <code>fail</code>: one file is missing and 40,000 source keys are neither loaded nor declared as rejected. The check is arithmetic on your numbers, so measure them outside the agent that ran the load. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/load-receipt/test.mjs">test behind the table</a> is public.</p>
 
+<h2 id="load-receipt-replay">Will the load still be right if the batch arrives twice?</h2>
+<p>Send the hash of the target table after the load, and the hash of a copy where you loaded the same batch a second time. If they differ, <code>replay</code> fails: a retry or a backfill would change the data. If the target should hold one row per key, add <code>keys.rows</code> too, and <code>duplicates</code> fails when there are more rows than keys. Both checks are optional. When you leave them out, the answer lists them in <code>not_checked</code> and the verdict stays the same.</p>
+<p><a href="https://arxiv.org/abs/2610.02363">ArrivalBench</a> (October 2026) ran pipelines written by eleven models. Of those that passed a single run, between 7.0% and 79.2%, depending on the model, were silently wrong once events arrived late, out of order or more than once. This API had the same blind spot: it counted distinct keys, so a key loaded twice looked fine.</p>
+<p>I tried five common ways to write a batch in DuckDB, each with a clean batch and with a batch that carries one event twice. Four of the ten loads end up wrong, right away or after a second load. With <code>spec_diff</code> waived, as in the client example below, the file and key checks passed all four.</p>
+<table>
+<tr><th>How the batch is written</th><th>Clean batch</th><th>One event twice in the batch</th></tr>
+<tr><td><code>INSERT ... SELECT</code></td><td><code>replay</code> fails</td><td><code>duplicates</code> and <code>replay</code> fail</td></tr>
+<tr><td><code>INSERT ... WHERE NOT EXISTS</code></td><td>pass</td><td><code>duplicates</code> fails</td></tr>
+<tr><td><code>DELETE</code> the keys, then <code>INSERT</code></td><td>pass</td><td><code>duplicates</code> fails</td></tr>
+<tr><td><code>INSERT ... ON CONFLICT DO NOTHING</code></td><td>pass</td><td>pass</td></tr>
+<tr><td><code>SELECT DISTINCT</code>, then <code>WHERE NOT EXISTS</code></td><td>pass</td><td>pass</td></tr>
+</table>
+<p>The six loads that pass are correct in both states. I wrote the loads and the checks together, on synthetic data and one engine, so this shows what the checks look at and is not an independent score. They do not catch late or out-of-order events. Leave load timestamps such as <code>loaded_at</code> out of the hash, or every second load will look like a change. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/load-receipt/replay_test.py">test is public</a>.</p>
+
 <h2 id="load-receipt-client">How do I measure the load evidence in one command?</h2>
 <p><a href="/agents/load_receipt_client.py">load_receipt_client.py</a> measures the evidence in your own DuckDB file or Postgres database and sends it. Only counts, hashes and file names leave your machine, never a row. It opens DuckDB read-only and puts the Postgres session in read-only mode. Run it in two steps, around the load:</p>
 <pre><code>curl -O https://leandrocaladoferreira.com/agents/load_receipt_client.py
@@ -380,7 +394,7 @@ uv run load_receipt_client.py check --db wh.duckdb --target fact_orders --key or
 <p><code>before</code> hashes each table that must not change, as an order-independent md5 of its rows, and saves the hashes to <code>.load-receipt-before.json</code>. <code>check</code> counts distinct keys in the source and the target, lists which source files reached the target, hashes the same tables again and prints the request. Without a key it stops at the price:</p>
 <pre><code>402 Payment Required: 0.005 USDC on eip155:8453 to 0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7
 Nothing was paid. Set EVM_PRIVATE_KEY to buy the verdict.</code></pre>
-<p>With <code>EVM_PRIVATE_KEY</code> set, it pays US$0.005, checks that <code>input_sha256</code> matches the evidence it sent and exits 0 on <code>pass</code>, 1 on <code>fail</code>, 2 on <code>needs_evidence</code> and 3 when nothing was paid, so a pipeline can stop on anything but 0. For Postgres, pass a <code>postgresql://</code> URL to <code>--db</code> and a staging table to <code>--source</code>. If you keep a run done as specified, add <code>--spec fact_orders=scratch_orders</code> instead of <code>--waive spec_diff</code>. The same spend cap applies: it signs at most US$0.005, only to the address in <a href="/.well-known/x402">/.well-known/x402</a>, and never retries a paid call.</p>
+<p>With <code>EVM_PRIVATE_KEY</code> set, it pays US$0.005, checks that <code>input_sha256</code> matches the evidence it sent and exits 0 on <code>pass</code>, 1 on <code>fail</code>, 2 on <code>needs_evidence</code> and 3 when nothing was paid, so a pipeline can stop on anything but 0. For Postgres, pass a <code>postgresql://</code> URL to <code>--db</code> and a staging table to <code>--source</code>. If you keep a run done as specified, add <code>--spec fact_orders=scratch_orders</code> instead of <code>--waive spec_diff</code>. For the two optional checks, add <code>--one-row-per-key</code> and <code>--replay fact_orders=fact_orders_reloaded</code>, where the second table is a copy that received the batch twice; a view without the timestamp columns works on either side. The same spend cap applies: it signs at most US$0.005, only to the address in <a href="/.well-known/x402">/.well-known/x402</a>, and never retries a paid call.</p>
 <p>The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/load-receipt/client_test.py">client test</a> seeds three deviations in a small load (a file not loaded, a table outside the request changed, rows that differ from the spec run) and checks that the client measures each one, in DuckDB and in Postgres.</p>
 <pre><code id="load_receipt_client.py"># /// script
 # requires-python = "&gt;=3.10"
@@ -473,6 +487,8 @@ def measure(wh, a):
         }
         if a.rejected:
             keys["rejected"] = a.rejected
+        if a.one_row_per_key:
+            keys["rows"] = wh.one(f"SELECT count(*) FROM {target} WHERE {key} IN (SELECT {key} FROM {src} s)")
         body["keys"] = keys
     if os.path.exists(a.snapshot):
         before = json.load(open(a.snapshot, encoding="utf-8"))
@@ -487,10 +503,13 @@ def measure(wh, a):
             n = wh.one(f"SELECT count(*) FROM ((SELECT * FROM {t} EXCEPT ALL SELECT * FROM {s}) UNION ALL (SELECT * FROM {s} EXCEPT ALL SELECT * FROM {t})) d")
             diff.append({"table": table, "rows_different": n})
         body["spec_diff"] = diff
+    if a.replay:
+        pairs = [pair.partition("=") for pair in a.replay]
+        body["replay"] = [{"table": t, "after_load": wh.table_hash(t), "after_reload": wh.table_hash(copy)} for t, _, copy in pairs]
     if a.waive:
         body["waive"] = [w for w in a.waive if w not in body]
-    if not any(k in body for k in ("files", "keys", "untouched", "spec_diff")):
-        sys.exit("No evidence measured: give --source and --key, a 'before' snapshot or --spec. Nothing was sent.")
+    if not any(k in body for k in ("files", "keys", "untouched", "spec_diff", "replay")):
+        sys.exit("No evidence measured: give --source and --key, a 'before' snapshot, --spec or --replay. Nothing was sent.")
     return body
 
 
@@ -541,6 +560,8 @@ def main():
     c.add_argument("--source", help="source table, or a FROM expression like read_csv('landing/*.csv', filename = true)")
     c.add_argument("--file-column", help="column of the source with the file each row came from")
     c.add_argument("--rejected", type=int, default=0, help="distinct source keys rejected on purpose")
+    c.add_argument("--one-row-per-key", action="store_true", help="the target should hold one row per key: also count rows, to catch duplicates")
+    c.add_argument("--replay", nargs="+", metavar="TARGET=COPY", help="target table and a copy where the same batch was loaded a second time")
     c.add_argument("--spec", nargs="+", metavar="TARGET=SCRATCH", help="target table and the scratch table of a run done as specified")
     c.add_argument("--waive", nargs="+", choices=["files", "keys", "untouched", "spec_diff"], help="checks you skip on purpose")
     c.add_argument("--dry-run", action="store_true", help="print the request and stop, without calling the API")

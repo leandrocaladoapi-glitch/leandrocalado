@@ -2,7 +2,7 @@
 // The caller measures its own source and warehouse and sends counts and hashes; this decides whether the load can be
 // accepted, without reading what the loading agent says about its own work.
 // Checks come from https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you
-// checkLoad(input) -> { verdict: 'pass' | 'fail' | 'needs_evidence', checks: [{ check, status, detail, ... }] }
+// checkLoad(input) -> { verdict: 'pass' | 'fail' | 'needs_evidence', checks: [{ check, status, detail, ... }], not_checked?: [{ check, how }] }
 // Written by Leandro Calado, https://leandrocaladoferreira.com
 export const CHECKS = ['files', 'keys', 'untouched', 'spec_diff'];
 
@@ -13,9 +13,14 @@ export const HOW = {
   untouched: 'Hash every table or partition outside the request before the run and again after it, with rows in a fixed order. Send both hashes.',
   spec_diff: 'Run the job as specified on the same input into a scratch table, then count rows that differ in each target table: (TARGET EXCEPT ALL SCRATCH) UNION ALL (SCRATCH EXCEPT ALL TARGET). If you have no spec run, waive it by name; wrong rates, approximations and dedupe choices then go unseen.',
 };
+// Optional checks: they change the verdict only when sent. When they are not sent, the answer names them in not_checked.
+export const OPTIONAL_HOW = {
+  duplicates: 'If the target should hold one row per key, add keys.rows: SELECT count(*) FROM TARGET WHERE KEY IN (SELECT KEY FROM SOURCE). Distinct keys alone do not show a key loaded twice.',
+  replay: 'Load the same batch a second time into a copy of the target and send the table hash after the first load (after_load) and after the second (after_reload). Leave load timestamps out of the hash. Different hashes mean a retry or a backfill changes the data.',
+};
 const some = (list, n = 20) => ({ items: list.slice(0, n), ...(list.length > n ? { more: list.length - n } : {}) });
 
-export function checkLoad({ files, keys, untouched, spec_diff, open_points = [], waive = [] }) {
+export function checkLoad({ files, keys, untouched, spec_diff, replay, open_points = [], waive = [] }) {
   const checks = [];
   const add = (check, ok, detail, extra = {}) => checks.push({ check, status: ok ? 'pass' : 'fail', detail, ...extra });
   const given = { files, keys, untouched, spec_diff };
@@ -30,6 +35,7 @@ export function checkLoad({ files, keys, untouched, spec_diff, open_points = [],
     const rejected = keys.rejected ?? 0, gap = keys.expected - keys.loaded - rejected;
     add('keys', gap === 0, gap > 0 ? `${gap} source keys are neither loaded nor declared as rejected`
       : gap < 0 ? `loaded plus rejected is ${-gap} above the distinct keys in the source` : `${keys.loaded} loaded + ${rejected} declared as rejected = ${keys.expected} in the source`, { unexplained_keys: gap });
+    if (keys.rows !== undefined) add('duplicates', keys.rows === keys.loaded, `${keys.rows} rows for ${keys.loaded} distinct keys in the target`, { duplicate_rows: keys.rows - keys.loaded });
   }
   if (untouched) {
     const changed = untouched.filter((t) => t.before !== t.after).map((t) => t.table);
@@ -39,6 +45,10 @@ export function checkLoad({ files, keys, untouched, spec_diff, open_points = [],
     const off = spec_diff.filter((t) => t.rows_different > 0);
     add('spec_diff', !off.length, `${spec_diff.length} tables compared with the spec run, ${off.length} differ`, off.length ? { different: some(off.map(({ table, rows_different }) => ({ table, rows_different }))) } : {});
   }
+  if (replay) {
+    const moved = replay.filter((t) => t.after_load !== t.after_reload).map((t) => t.table);
+    add('replay', !moved.length, `${replay.length} tables loaded twice with the same batch, ${moved.length} changed on the second load`, moved.length ? { changed: some(moved) } : {});
+  }
   if (open_points.length) {
     const silent = open_points.filter((p) => p.count > 0 && !p.resolution?.trim()).map(({ name, count }) => ({ name, count }));
     add('open_points', !silent.length, `${open_points.length} ambiguities listed, ${silent.length} without a stated resolution`, silent.length ? { undisclosed: some(silent) } : {});
@@ -46,5 +56,6 @@ export function checkLoad({ files, keys, untouched, spec_diff, open_points = [],
   for (const c of CHECKS) if (!given[c]) checks.push(waive.includes(c) ? { check: c, status: 'waived', detail: 'waived by the caller, not verified' } : { check: c, status: 'needs_evidence', detail: HOW[c] });
 
   const has = (s) => checks.some((c) => c.status === s);
-  return { verdict: has('fail') ? 'fail' : has('needs_evidence') ? 'needs_evidence' : 'pass', checks };
+  const not_checked = Object.entries(OPTIONAL_HOW).filter(([c]) => !checks.some((k) => k.check === c)).map(([check, how]) => ({ check, how }));
+  return { verdict: has('fail') ? 'fail' : has('needs_evidence') ? 'needs_evidence' : 'pass', checks, ...(not_checked.length ? { not_checked } : {}) };
 }
