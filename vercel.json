@@ -333,6 +333,10 @@
       "destination": "/aws-certified-data-engineer-associate-practice-questions-free.html"
     },
     {
+      "source": "/agent-guardrail-kit",
+      "destination": "/agent-guardrail-kit.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
