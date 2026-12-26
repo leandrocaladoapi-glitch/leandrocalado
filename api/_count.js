@@ -11,14 +11,16 @@ const BOT = /bot\b|crawl|spider|monitor|uptime|health|probe|scanner/i;
 
 // due: price shown, no payment sent (bot: same, caller names itself as a crawler or monitor) | paid
 // probe: price shown to a call with no usable input (bare GET, empty body, search without q), named crawler or not
-// terms / funds / down / other: payment sent and refused (down: no facilitator gave a reason, so it may be our fault)
+// garbled: payment header that is not base64 JSON (a probe, or a broken client)
+// terms / funds / down / other: readable payment refused (down: no facilitator gave a reason, so it may be our fault)
 // bad: 400, 404 or 405 | err: 5xx | team: our own checks, any outcome | null: free answers, not counted
 export function outcome({ status, body, paymentSent, userAgent = '' }) {
   let o = null;
   const why = String(body?.error || '');
   if (status === 402 && !paymentSent) o = body?.input_required ? 'probe' : BOT.test(userAgent) ? 'bot' : 'due';
   else if (status === 402) {
-    if (/^(Invalid payment header|Payment terms do not match)/.test(why)) o = 'terms';
+    if (/^Invalid payment header/.test(why)) o = 'garbled';
+    else if (/^Payment terms do not match/.test(why)) o = 'terms';
     else if (/insufficient/i.test(why)) o = 'funds';
     else if (/^(Payment (verification|settlement) failed$|no facilitator|\w*Error\b)/.test(why)) o = 'down';
     else o = 'other';

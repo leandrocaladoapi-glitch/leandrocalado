@@ -50,7 +50,7 @@ const feedTerms = (await send(feed)).json.accepts[0];
 assert.deepEqual((await send(feed, { headers: sign(feedTerms) })).labels, ['agent-feed-down']);
 mode = 'ok';
 assert.deepEqual((await post({ headers: sign({ ...due.json.accepts[0], amount: '1' }) })).labels, ['sql-write-gate-terms']);
-assert.deepEqual((await post({ headers: { 'x-payment': '%%%' } })).labels, ['sql-write-gate-terms']);
+assert.deepEqual((await post({ headers: { 'x-payment': '%%%' } })).labels, ['sql-write-gate-garbled']);
 assert.deepEqual((await post({ body: {} })).labels, ['sql-write-gate-probe']);
 assert.deepEqual((await post({ body: {}, headers: { 'user-agent': 'SomeBot/2.0' } })).labels, ['sql-write-gate-probe']);
 assert.deepEqual((await post({ body: {}, headers: pay })).labels, ['sql-write-gate-bad']);
