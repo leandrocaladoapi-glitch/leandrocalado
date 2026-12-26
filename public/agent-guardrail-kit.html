@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="de44af2a-4e8f-485e-a3f8-59cd9f1dfa7d"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Guardrail Kit: Your CLAUDE.md Is Not a Guardrail. This Hook Is a Start.</title><meta name="description" content="Free Agent Guardrail Kit by Leandro Calado: a 28-line Claude Code PreToolUse hook, 22 test calls in pytest, and the Agent Containment Checklist."><meta name="author" content="Leandro Calado"><link rel="canonical" href="https://leandrocaladoferreira.com/agent-guardrail-kit"><meta property="og:title" content="Agent Guardrail Kit: Your CLAUDE.md Is Not a Guardrail. This Hook Is a Start."><meta property="og:description" content="A 28-line hook, 22 test calls and a containment checklist. Free."><meta property="og:url" content="https://leandrocaladoferreira.com/agent-guardrail-kit"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>*{box-sizing:border-box}body{margin:0;background:#0b0e12;color:#e9edf2;font:17px/1.7 system-ui,-apple-system,sans-serif}a{color:#ffad6a;text-underline-offset:4px}header,main,footer{max-width:760px;margin:auto;padding:20px 24px}header{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #28303b}header a{text-decoration:none;font-size:14px}main{padding-top:28px}h1{font-size:clamp(32px,7vw,52px);line-height:1.12;letter-spacing:-.03em;margin:10px 0 12px}h2{font-size:26px;margin-top:44px;line-height:1.2}.eyebrow{font:12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:#ffad6a}.lead{font-size:20px;line-height:1.55;color:#b8c2d0;margin:0 0 8px}pre{padding:20px;background:#161d27;border:1px solid #303c4b;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 ui-monospace,monospace}code{font-family:ui-monospace,monospace;font-size:.88em}.notice{border-left:3px solid #ffad6a;padding:14px 22px;background:#17191b;color:#c3ccd6}.muted,footer{color:#9eabba}footer{margin-top:56px;border-top:1px solid #29333f;font-size:13px}#newsletter{margin-top:18px!important}a:focus-visible{outline:3px solid #fff;outline-offset:5px}</style></head><body><header><a href="/">LEANDRO CALADO FERREIRA</a><nav><a href="/books">Books</a> · <a href="/about">About</a></nav></header><main>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="de44af2a-4e8f-485e-a3f8-59cd9f1dfa7d"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Guardrail Kit: Your CLAUDE.md Is Not a Guardrail. This Hook Is a Start.</title><meta name="description" content="Free Agent Guardrail Kit by Leandro Calado: a 28-line Claude Code PreToolUse hook, 22 test calls in pytest, and the Agent Containment Checklist."><meta name="author" content="Leandro Calado"><link rel="canonical" href="https://leandrocaladoferreira.com/agent-guardrail-kit"><meta property="og:title" content="Agent Guardrail Kit: Your CLAUDE.md Is Not a Guardrail. This Hook Is a Start."><meta property="og:description" content="A 28-line hook, 22 test calls and a containment checklist. Free."><meta property="og:url" content="https://leandrocaladoferreira.com/agent-guardrail-kit"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>*{box-sizing:border-box}body{margin:0;background:#0b0e12;color:#e9edf2;font:17px/1.7 system-ui,-apple-system,sans-serif}a{color:#ffad6a;text-underline-offset:4px}header,main,footer{max-width:760px;margin:auto;padding:20px 24px}header{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #28303b}header a{text-decoration:none;font-size:14px}main{padding-top:28px}h1{font-size:clamp(32px,7vw,52px);line-height:1.12;letter-spacing:-.03em;margin:10px 0 12px}h2{font-size:26px;margin-top:44px;line-height:1.2}.eyebrow{font:12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:#ffad6a}.lead{font-size:20px;line-height:1.55;color:#b8c2d0;margin:0 0 8px}pre{padding:20px;background:#161d27;border:1px solid #303c4b;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 ui-monospace,monospace}code{font-family:ui-monospace,monospace;font-size:.88em}.notice{border-left:3px solid #ffad6a;padding:14px 22px;background:#17191b;color:#c3ccd6}.muted,footer{color:#9eabba}footer{margin-top:56px;border-top:1px solid #29333f;font-size:13px}#newsletter{margin-top:18px!important}a:focus-visible{outline:3px solid #fff;outline-offset:5px}@media(max-width:600px){header{padding:10px 20px}main{padding:12px 20px}h1{font-size:29px;line-height:1.15;margin:4px 0 8px}.lead{font-size:16px;line-height:1.45}.eyebrow{font-size:11px;line-height:1.4}#newsletter{margin-top:10px!important}#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody{padding:14px 16px 0!important}#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4{font-size:21px!important;margin:0 0 6px!important}#mlb2-49202489.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent p{font-size:14px!important;line-height:1.45!important;margin:0 0 10px!important}.ml-form-recaptcha{margin-bottom:10px!important}}</style></head><body><header><a href="/">LEANDRO CALADO FERREIRA</a><nav><a href="/books">Books</a> · <a href="/about">About</a></nav></header><main>
 <p class="eyebrow">Free kit · Data engineering + AI agents · By <a href="/about">Leandro Calado</a></p>
 <h1>Your CLAUDE.md is not a guardrail. This hook is a start.</h1>
 <p class="lead">A 28-line hook, 22 test calls and a containment checklist. Free.</p>
@@ -571,7 +571,7 @@
           <div class="ml-form-embedBody ml-form-embedBodyDefault row-form">
             <div class="ml-form-embedContent" style=" ">
                 <h4>Get the Agent Guardrail Kit</h4>
-                  <p>Enter your email and the download link appears right here. You also get new tests and labs on data engineering with AI agents, plus launch-day prices for new books. Double opt-in: check your inbox and confirm your email. No spam, unsubscribe anytime.</p>
+                  <p>The download appears right here. You also get new labs and book launches by email. Confirm by email, unsubscribe anytime.</p>
             </div>
             <form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/subscribe" data-code="" method="post" target="_blank">
               <div class="ml-form-formContent">
@@ -650,6 +650,29 @@
         <script>
             fetch("https://assets.mailerlite.com/jsonp/2832218/forms/205427451936900830/takel")
         </script>
+<script>
+(function () {
+  var form = document.querySelector('#newsletter form.ml-block-form');
+  if (!form) return;
+  var aviso = document.createElement('p');
+  aviso.id = 'recaptcha-aviso';
+  aviso.textContent = 'Please tick the box above, then send.';
+  aviso.style.cssText = 'display:none;color:#ffb4a2;font-size:14px;line-height:1.45;margin:10px 0 0';
+  var submit = form.querySelector('.ml-form-embedSubmit');
+  if (submit && submit.parentNode) submit.parentNode.insertBefore(aviso, submit.nextSibling);
+  form.addEventListener('submit', function (e) {
+    var resp = form.querySelector('textarea[name="g-recaptcha-response"]');
+    var marcado = resp && resp.value && resp.value.trim() !== '';
+    if (!marcado) {
+      e.preventDefault();
+      e.stopPropagation();
+      aviso.style.display = 'block';
+    } else {
+      aviso.style.display = 'none';
+    }
+  }, true);
+})();
+</script>
 </section>
 
 <h2>Tested, with the misses printed</h2>

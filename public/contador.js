@@ -69,24 +69,49 @@
         if (ref && ref !== location.hostname.replace(/^www\./, "")) canal = ref;
       } else canal = "direto";
     } catch (e) {}
+    // Chaves do Abacus são cortadas em 64 caracteres: encurta a parte da página,
+    // nunca o canal (sufixo), para o canal não sumir em página de nome longo.
+    var chavePg = function (prefixo, sufixo) {
+      sufixo = sufixo || "";
+      var espaco = 64 - prefixo.length - sufixo.length;
+      return prefixo + pagina.slice(0, Math.max(0, espaco)) + sufixo;
+    };
     hit("total");
     hit("dia-" + dia);
-    hit("pg-" + pagina);
+    hit(chavePg("pg-"));
     // Visita por canal de chegada (utm_source ou referrer), mesmo padrão dos cliques da Amazon.
     hit("visita-src-" + canal);
     hit("visita-dia-" + dia + "-src-" + canal);
-    hit("visita-pg-" + pagina + "-src-" + canal);
-    // Envio de formulário do MailerLite por canal e página. Envio não é inscrito:
-    // o confirmado (double opt-in) vem do painel do MailerLite. Sem dado pessoal.
-    document.addEventListener("submit", function (e) {
-      var f = e.target;
-      if (f && f.action && /mailerlite/.test(f.action)) {
-        hit("cadastro-envio-total");
-        hit("cadastro-envio-dia-" + dia);
-        hit("cadastro-envio-src-" + canal);
-        hit("cadastro-envio-pg-" + pagina);
+    hit(chavePg("visita-pg-", "-src-" + canal));
+    // Cadastro só conta quando o MailerLite aceita: bloco de sucesso visível
+    // ("Your kit is ready" na página do kit). Envio sem reCAPTCHA ou recusado
+    // não conta. No máximo 1 vez por carregamento de página. Envio aceito ainda
+    // não é inscrito confirmado: o confirmado (double opt-in) vem do painel.
+    // Sem dado pessoal.
+    var cadastroContado = false;
+    var sucessoMailerLite = function () {
+      var els = document.querySelectorAll(".ml-form-successBody");
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        var cs = getComputedStyle(el); if (cs.display !== "none" && cs.visibility !== "hidden") return true;
       }
-    }, true);
+      return false;
+    };
+    var contarCadastro = function () {
+      if (cadastroContado || !sucessoMailerLite()) return;
+      cadastroContado = true;
+      hit("cadastro-envio-total");
+      hit("cadastro-envio-dia-" + dia);
+      hit("cadastro-envio-src-" + canal);
+      hit(chavePg("cadastro-envio-pg-"));
+      hit(chavePg("cadastro-envio-pg-", "-src-" + canal));
+      try { document.dispatchEvent(new CustomEvent("lc-newsletter-success")); } catch (e) {}
+    };
+    try {
+      new MutationObserver(contarCadastro).observe(document.documentElement,
+        { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+    } catch (e) {}
+    setInterval(contarCadastro, 1000);
     document.addEventListener("click", function (e) {
       var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (!a) return;
@@ -97,7 +122,7 @@
         hit("amazon-dia-" + dia);
         hit(m ? "amazon-" + m[1] : "amazon-autor");
         hit(m ? "amazon-dia-" + dia + "-" + m[1] : "amazon-dia-" + dia + "-autor");
-        hit("amazon-pg-" + pagina);
+        hit(chavePg("amazon-pg-"));
         hit("amazon-src-" + canal);
         hit("amazon-loja-" + ((window.lcAmazonLoja && window.lcAmazonLoja.loja) || "com"));
         return;
@@ -170,9 +195,11 @@
         evento("huggingface-click", { target: a.href.replace(/^https?:\/\//, "").slice(0, 100) });
       }
     }, true);
-    document.addEventListener("submit", function (e) {
-      var f = e.target;
-      if (f && f.action && /mailerlite/.test(f.action)) evento("newsletter-signup", {});
-    }, true);
+    // Mesmo critério do contador: só quando o MailerLite aceita (bloco de sucesso
+    // visível), sinalizado pelo evento lc-newsletter-success. Envio recusado ou
+    // sem reCAPTCHA não gera newsletter-signup.
+    document.addEventListener("lc-newsletter-success", function () {
+      evento("newsletter-signup", {});
+    });
   } catch (err) { /* nunca quebra a página */ }
 })();
