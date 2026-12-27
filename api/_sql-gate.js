@@ -9,6 +9,8 @@
 // SET NULL or SET DEFAULT changes other tables too, and the text does not show it. This catalog query lists them.
 // unverified_functions: called functions the gate does not know. A user-defined function can write, and the text
 // does not show it: SELECT proname, provolatile FROM pg_proc WHERE proname IN (...) and look at every 'v'.
+// checkBatch({ statements, ...same options }) checks 1 to 6 statements in the order they will run. The gate never sees data, so it
+// cannot say what a count will be after an earlier write: count_after names the writes that must have run first.
 // Written by Leandro Calado, https://leandrocaladoferreira.com
 const norm = (s) => String(s).toLowerCase();
 
@@ -199,4 +201,20 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
   // Backtick and bracket names are not Postgres, so there is no catalog query to offer for them.
   const parts = T.slice(start, i).map((x) => sql.slice(x.s, x.e));
   return kind === 'delete' && !parts.some((p) => /^[`[]/.test(p)) ? { ...answer, cascade_sql: cascadeSql(parts.join('')) } : answer;
+}
+
+export const MAX_STATEMENTS = 6;
+// One result per statement, same shape as checkSql plus index (0-based). verdict is the strictest of them.
+// count_after lists every earlier statement that may write, on purpose not only those on the same table: a cascade,
+// a trigger or a view can carry a change across tables, and the text does not show it. Blocked statements do not run.
+export function checkBatch({ statements, ...options }) {
+  const earlier = [];
+  const results = statements.map((sql, index) => {
+    const r = { index, ...checkSql({ sql, ...options }) };
+    if (r.verdict === 'needs_count' && earlier.length) r.count_after = [...earlier];
+    if (r.verdict !== 'block' && (r.kind !== 'read' || r.unverified_functions)) earlier.push(index);
+    return r;
+  });
+  const verdict = ['block', 'needs_count', 'allow'].find((v) => results.some((r) => r.verdict === v));
+  return { verdict, statements: results };
 }

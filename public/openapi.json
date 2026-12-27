@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement before a write (JSON body: sql, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -1022,8 +1022,8 @@
   "/api/sql-write-gate": {
    "post": {
     "operationId": "sqlWriteGate",
-    "summary": "Check one SQL statement before an agent writes (allow / block / needs_count)",
-    "description": "Static default-deny check of one SQL statement against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. On a DELETE, cascade_sql is a Postgres catalog query that lists the tables changed through foreign keys (ON DELETE CASCADE, SET NULL, SET DEFAULT), which the count does not see. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
+    "summary": "Check SQL before an agent writes, 1 to 6 statements per call (allow / block / needs_count)",
+    "description": "Static default-deny check of one SQL statement (sql), or of up to 6 in the order they will run (statements, same price), against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. On a DELETE, cascade_sql is a Postgres catalog query that lists the tables changed through foreign keys (ON DELETE CASCADE, SET NULL, SET DEFAULT), which the count does not see. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. With statements, the answer has one entry per statement, verdict is the strictest of them, and count_after names the earlier writes that must run before a statement is counted. max_rows applies to each statement. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -1045,7 +1045,6 @@
        "schema": {
         "type": "object",
         "required": [
-         "sql",
          "writable_tables",
          "max_rows"
         ],
@@ -1053,7 +1052,17 @@
          "sql": {
           "type": "string",
           "maxLength": 20000,
-          "description": "Exactly one SQL statement"
+          "description": "Exactly one SQL statement. Send sql or statements, not both"
+         },
+         "statements": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+           "type": "string",
+           "maxLength": 20000
+          },
+          "description": "Up to 6 SQL statements in the order they will run, instead of sql. One answer per statement, one price"
          },
          "writable_tables": {
           "type": "array",
@@ -1167,6 +1176,85 @@
            "type": "string",
            "pattern": "^[0-9a-f]{64}$",
            "description": "SHA-256 (hex) of the sql string exactly as sent, UTF-8. Compare it with the statement you run."
+          },
+          "statements": {
+           "type": "array",
+           "description": "Only when statements was sent: one entry per statement, in the same order. The top-level verdict is then the strictest one, and reason_code, sql_sha256 and the other fields are inside each entry.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "index": {
+              "type": "integer",
+              "description": "0-based position in statements"
+             },
+             "verdict": {
+              "type": "string",
+              "enum": [
+               "allow",
+               "block",
+               "needs_count"
+              ]
+             },
+             "reason_code": {
+              "type": "string",
+              "enum": [
+               "read_only",
+               "insert_within_limit",
+               "count_required",
+               "empty_statement",
+               "too_long",
+               "ambiguous_comment",
+               "ambiguous_quoting",
+               "unbalanced_parentheses",
+               "multiple_statements",
+               "write_inside_read",
+               "side_effect_function",
+               "statement_not_allowed",
+               "unsupported_form",
+               "not_writable",
+               "table_has_trigger",
+               "table_has_cascade",
+               "no_where",
+               "row_limit_exceeded"
+              ]
+             },
+             "reason": {
+              "type": "string"
+             },
+             "kind": {
+              "type": "string"
+             },
+             "table": {
+              "type": "string"
+             },
+             "preflight_sql": {
+              "type": "string"
+             },
+             "cascade_sql": {
+              "type": "string"
+             },
+             "function": {
+              "type": "string"
+             },
+             "unverified_functions": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             },
+             "sql_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+             },
+             "count_after": {
+              "type": "array",
+              "items": {
+               "type": "integer"
+              },
+              "description": "Indexes of earlier statements that may write. Run preflight_sql after them and right before this statement, in one transaction. Absent when nothing earlier writes."
+             }
+            }
+           }
           }
          }
         }
