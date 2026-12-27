@@ -64,6 +64,7 @@ const CODE_CASES = {
   unsupported_form: 'UPDATE orders SET amount = 0 FROM customers WHERE orders.customer_id = customers.id',
   not_writable: 'DELETE FROM customers WHERE id = 1',
   table_has_trigger: { sql: 'INSERT INTO staging_orders (id, amount) VALUES (1, -5)', tables_with_triggers: ['staging_orders'] },
+  table_has_cascade: { sql: 'DELETE FROM orders WHERE id = 1', tables_with_cascades: ['Orders'] },
   no_where: 'UPDATE orders SET status = 1',
   row_limit_exceeded: 'INSERT INTO orders (id) VALUES ' + Array.from({ length: MAX + 1 }, (_, k) => `(${k})`).join(', '),
 };
@@ -78,11 +79,21 @@ const spec = JSON.parse(fs.readFileSync(new URL('../../public/openapi.json', imp
 assert.deepEqual(spec.paths['/api/sql-write-gate'].post.responses['200'].content['application/json'].schema.properties.reason_code.enum, Object.keys(REASON_CODES), 'OpenAPI lists the same codes');
 console.log(`reason_code: ${Object.keys(REASON_CODES).length} codes, one test each, OpenAPI in sync`);
 
+// cascade_sql: only on a DELETE that needs a count, and the table name is quoted safely (cascade-check.mjs runs it on Postgres).
+const casc = (sql, extra = {}) => checkSql({ sql, writable_tables: ['orders', "o'x", 'public.orders'], max_rows: MAX, ...extra }).cascade_sql;
+assert.match(casc('DELETE FROM orders WHERE id = 1'), /confrelid = 'orders'::regclass/);
+assert.match(casc('DELETE FROM public /* x */ . "ORDERS" WHERE id = 1'), /confrelid = 'public\."ORDERS"'::regclass/);
+assert.match(casc(`DELETE FROM "o'x" WHERE id = 1`), /confrelid = '"o''x"'::regclass/);
+for (const sql of ['DELETE FROM [orders] WHERE id = 1', 'DELETE FROM `orders` WHERE id = 1', 'UPDATE orders SET status = 1 WHERE id = 1', 'DELETE FROM orders', 'SELECT 1']) assert.equal(casc(sql), undefined, sql);
+assert.equal(checkSql({ sql: 'UPDATE orders SET status = 1 WHERE id = 1', ...base, tables_with_cascades: ['orders'] }).verdict, 'needs_count', 'ON DELETE does not fire on an UPDATE');
+console.log('cascade_sql: checked');
+
 // parseInput
 assert.ok(parseInput({ sql: 'SELECT 1', writable_tables: [], max_rows: 0 }).input);
 for (const bad of [undefined, null, [], 'x', '{', { sql: '' , writable_tables: [], max_rows: 1 }, { sql: 'x'.repeat(20001), writable_tables: [], max_rows: 1 },
   { sql: 'SELECT 1', writable_tables: 'orders', max_rows: 1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: 1.5 },
-  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_triggers: [1] }]) assert.ok(parseInput(bad).error, JSON.stringify(bad)?.slice(0, 60));
+  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_triggers: [1] },
+  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_cascades: 'orders' }]) assert.ok(parseInput(bad).error, JSON.stringify(bad)?.slice(0, 60));
 
 // Handler
 const PAY_TO = '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7';
@@ -137,6 +148,7 @@ assert.equal(r.status, 405);
 r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay() } });
 assert.equal(r.status, 200); assert.equal(r.body.paid, true); assert.equal(r.body.verdict, 'needs_count'); assert.equal(r.body.reason_code, 'count_required');
 assert.match(r.body.preflight_sql, /^SELECT count\(\*\) FROM orders WHERE/);
+assert.match(r.body.cascade_sql, /pg_constraint/);
 assert.equal(r.body.sql_sha256, createHash('sha256').update(SECRET_SQL, 'utf8').digest('hex'), 'sql_sha256 is the hash of the exact text sent');
 assert.equal(facilitatorCalls, 2, 'one verify + one settle');
 assert.ok(r.headers['payment-response']);

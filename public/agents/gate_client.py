@@ -78,6 +78,8 @@ def main():
         print(f"Check first: {body['unverified_functions']} may write. The gate does not know them.")
     if body["verdict"] == "needs_count":
         print(f"Next: run {body['preflight_sql']!r} and refuse the write if the count is above {CALL['max_rows']}.")
+    if body.get("cascade_sql"):
+        print(f"Postgres: run {body['cascade_sql']!r} too. Each row is another table this DELETE changes.")
 
 
 if __name__ == "__main__":

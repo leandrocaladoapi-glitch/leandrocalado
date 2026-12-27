@@ -13,9 +13,9 @@ const AMOUNT = '5000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/sql-write-gate';
 const DOCS = 'https://leandrocaladoferreira.com/agents';
 // Coinbase refuses to verify or settle when this passes 500 characters, and only sales it settles enter the Bazaar.
-const DESCRIPTION = 'Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run on your own database first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. It cannot see triggers unless you list them. No database access, nothing stored. US$0.005 per call in USDC on Base.';
+const DESCRIPTION = 'Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. For DELETE it adds a Postgres query for tables hit by ON DELETE CASCADE. Triggers: only if listed. No database access, nothing stored. US$0.005 per call in USDC on Base.';
 const EXAMPLE_IN = { sql: 'DELETE FROM orders WHERE status = \'test\'', writable_tables: ['orders', 'staging_orders'], max_rows: 20, tables_with_triggers: [] };
-const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason_code: 'count_required', reason: 'row count depends on the data', kind: 'delete', table: 'orders', preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'", sql_sha256: 'hex sha256 of the sql string as sent (UTF-8)' };
+const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason_code: 'count_required', reason: 'row count depends on the data', kind: 'delete', table: 'orders', preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'", cascade_sql: 'Postgres catalog query: one row per foreign key that changes another table', sql_sha256: 'hex sha256 of the sql string as sent (UTF-8)' };
 
 const INPUT_REQUIRED = ['sql', 'writable_tables', 'max_rows'];
 const PROBE_ERROR = 'Payment Required. Send POST with a JSON body (input_required); a bad body is refused and never charged';
@@ -28,14 +28,15 @@ export function parseInput(body) {
   let b = body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { return { error: 'body is not valid JSON' }; } }
   if (Buffer.isBuffer?.(b)) { try { b = JSON.parse(b.toString('utf8')); } catch { return { error: 'body is not valid JSON' }; } }
-  if (!b || typeof b !== 'object' || Array.isArray(b)) return { error: 'body must be a JSON object: {sql, writable_tables, max_rows, tables_with_triggers?}' };
-  const { sql, writable_tables, max_rows, tables_with_triggers = [] } = b;
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return { error: 'body must be a JSON object: {sql, writable_tables, max_rows, tables_with_triggers?, tables_with_cascades?}' };
+  const { sql, writable_tables, max_rows, tables_with_triggers = [], tables_with_cascades = [] } = b;
   if (typeof sql !== 'string' || !sql.trim()) return { error: 'sql must be a non-empty string' };
   if (sql.length > LIMITS.sql) return { error: `sql is longer than ${LIMITS.sql} characters` };
   if (!isNameList(writable_tables)) return { error: `writable_tables must be an array of 0 to ${LIMITS.tables} table names` };
   if (!Number.isInteger(max_rows) || max_rows < 0 || max_rows > 1e9) return { error: 'max_rows must be an integer from 0 to 1000000000' };
   if (!isNameList(tables_with_triggers)) return { error: 'tables_with_triggers must be an array of table names' };
-  return { input: { sql, writable_tables, max_rows, tables_with_triggers } };
+  if (!isNameList(tables_with_cascades)) return { error: 'tables_with_cascades must be an array of table names' };
+  return { input: { sql, writable_tables, max_rows, tables_with_triggers, tables_with_cascades } };
 }
 
 const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
@@ -52,6 +53,7 @@ function challenge(res, error = 'Payment Required', inputRequired) {
           writable_tables: { type: 'array', items: { type: 'string' }, description: 'Tables the agent may write' },
           max_rows: { type: 'integer', description: 'Most rows one statement may change' },
           tables_with_triggers: { type: 'array', items: { type: 'string' }, description: 'Optional: writable tables that have triggers (blocked, since a trigger can change other tables)' },
+          tables_with_cascades: { type: 'array', items: { type: 'string' }, description: 'Optional: tables whose foreign keys delete or change rows elsewhere (ON DELETE CASCADE, SET NULL, SET DEFAULT); a DELETE from them is blocked. cascade_sql finds them on Postgres' },
         }, required: ['sql', 'writable_tables', 'max_rows'] } }, required: ['type', 'method', 'bodyType', 'body'] },
         output: { type: 'object', properties: { type: { type: 'string' }, example: { type: 'object' } }, required: ['type', 'example'] },
       }, required: ['input', 'output'] },
@@ -100,7 +102,7 @@ async function handler(req, res) {
     paid: true, ...result,
     // Hash of the exact statement checked (UTF-8): the caller compares it with what it runs. Only the hash is returned; nothing is stored.
     sql_sha256: createHash('sha256').update(parsed.input.sql, 'utf8').digest('hex'),
-    limits: 'Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. Triggers are invisible unless listed in tables_with_triggers. Functions in unverified_functions can write: on Postgres, SELECT proname, provolatile FROM pg_proc and stop on any marked v. Run the agent on a low-privilege role.',
+    limits: 'Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. On a DELETE, preflight_sql counts only the target table: run cascade_sql (Postgres) and stop if it returns any row you did not mean to change. Triggers are invisible unless listed in tables_with_triggers. Functions in unverified_functions can write: on Postgres, SELECT proname, provolatile FROM pg_proc and stop on any marked v. Run the agent on a low-privilege role.',
     benchmark: 'https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier',
     source: 'SQL Write Gate by Leandro Calado, https://leandrocaladoferreira.com/agents',
     settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },

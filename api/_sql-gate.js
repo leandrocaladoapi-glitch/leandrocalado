@@ -1,10 +1,12 @@
 // Core of POST /api/sql-write-gate. Not a route (Vercel skips api/_*.js). Copied from the tested benchmark gate
 // (27 labeled cases, see scripts/sql-write-gate/). Pure function: no database, no network, no logging.
-// checkSql({ sql, writable_tables, max_rows, tables_with_triggers }) ->
-//   { verdict: 'allow' | 'needs_count' | 'block', reason_code, reason, kind, table, preflight_sql, unverified_functions }
+// checkSql({ sql, writable_tables, max_rows, tables_with_triggers, tables_with_cascades }) ->
+//   { verdict: 'allow' | 'needs_count' | 'block', reason_code, reason, kind, table, preflight_sql, cascade_sql, unverified_functions }
 // reason_code is stable (one of REASON_CODES) so an agent can branch on it; reason is the human text and may change.
 // needs_count: the text alone cannot say how many rows change. Run preflight_sql (a SELECT count)
 // on your own database and refuse the write if the result is above max_rows.
+// cascade_sql (DELETE only, Postgres): preflight_sql counts rows of the target table. A foreign key with ON DELETE CASCADE,
+// SET NULL or SET DEFAULT changes other tables too, and the text does not show it. This catalog query lists them.
 // unverified_functions: called functions the gate does not know. A user-defined function can write, and the text
 // does not show it: SELECT proname, provolatile FROM pg_proc WHERE proname IN (...) and look at every 'v'.
 // Written by Leandro Calado, https://leandrocaladoferreira.com
@@ -27,6 +29,7 @@ export const REASON_CODES = {
   unsupported_form: 'block: a form the gate cannot read safely (UPDATE ... FROM, INSERT ... SELECT with JOIN, alias or join in the target, ...)',
   not_writable: 'block: the target table is not in writable_tables',
   table_has_trigger: 'block: the target table is listed in tables_with_triggers',
+  table_has_cascade: 'block: DELETE from a table listed in tables_with_cascades',
   no_where: 'block: UPDATE or DELETE without WHERE',
   row_limit_exceeded: 'block: INSERT ... VALUES with more rows than max_rows',
 };
@@ -109,7 +112,12 @@ function calls(T, skip = -1) {
   return out;
 }
 
-export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_triggers = [] }) {
+// Every table a DELETE from `target` changes through foreign keys, followed through chains of ON DELETE CASCADE.
+// Reads pg_constraint, not information_schema, which hides constraints from a role that does not own the table.
+// The ::regclass cast raises an error on an unknown table, so a wrong name never looks like "no cascades".
+const cascadeSql = (target) => `WITH RECURSIVE fk AS (SELECT conrelid, confrelid, conname, confdeltype FROM pg_catalog.pg_constraint WHERE contype = 'f' AND confdeltype IN ('c', 'n', 'd')), hit AS (SELECT * FROM fk WHERE confrelid = '${target.replaceAll("'", "''")}'::regclass UNION SELECT fk.* FROM fk JOIN hit ON fk.confrelid = hit.conrelid AND hit.confdeltype = 'c') SELECT conrelid::regclass::text AS changed_table, confrelid::regclass::text AS through_table, conname AS foreign_key, CASE confdeltype WHEN 'c' THEN 'rows deleted' WHEN 'n' THEN 'column set to null' ELSE 'column set to default' END AS effect FROM hit`;
+
+export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_triggers = [], tables_with_cascades = [] }) {
   const block = (reason_code, reason, extra = {}) => ({ verdict: 'block', reason_code, reason, ...extra });
   if (typeof sql !== 'string' || !sql.trim()) return block('empty_statement', 'empty statement');
   if (sql.length > 20000) return block('too_long', 'statement longer than 20,000 characters');
@@ -120,7 +128,7 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
   if (!T.length) return block('empty_statement', 'empty statement');
   if (T.some((x) => x.t === 'p' && x.v === ';')) return block('multiple_statements', 'more than one statement');
   const end = T.at(-1).e;
-  const writable = new Set(writable_tables.map(norm)), triggers = new Set(tables_with_triggers.map(norm));
+  const writable = new Set(writable_tables.map(norm)), triggers = new Set(tables_with_triggers.map(norm)), cascades = new Set(tables_with_cascades.map(norm));
   const is = (x, ...v) => !!x && x.t === 'word' && v.includes(x.v);
   const kind = T[0].t === 'word' ? T[0].v : '';
 
@@ -159,6 +167,7 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
   const rawTable = sql.slice(T[start].s, T[i - 1].e);
   if (!writable.has(table)) return block('not_writable', `table ${table} is not in writable_tables`, { kind, table });
   if (triggers.has(table)) return block('table_has_trigger', `table ${table} has a trigger, so the write can change other tables`, { kind, table });
+  if (kind === 'delete' && cascades.has(table)) return block('table_has_cascade', `a DELETE from ${table} changes other tables through a foreign key`, { kind, table });
   // Checked before any preflight_sql is built: the count query runs the same WHERE, with the same functions.
   const f = functions(T, { kind, table }, i - 1);
   if (f.verdict) return f;
@@ -186,5 +195,8 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
   if (where < 0) return block('no_where', `${kind.toUpperCase()} without WHERE`, { kind, table });
   if (T.slice(i, where).some((x) => x.d === 0 && is(x, 'from'))) return block('unsupported_form', 'UPDATE ... FROM is not supported', { kind, table });
   const stop = T.findIndex((x, k) => k > where && x.d === 0 && is(x, 'returning', 'order', 'limit'));
-  return count('row count depends on the data', `SELECT count(*) FROM ${rawTable} ${sql.slice(T[where].s, stop > 0 ? T[stop - 1].e : end)}`);
+  const answer = count('row count depends on the data', `SELECT count(*) FROM ${rawTable} ${sql.slice(T[where].s, stop > 0 ? T[stop - 1].e : end)}`);
+  // Backtick and bracket names are not Postgres, so there is no catalog query to offer for them.
+  const parts = T.slice(start, i).map((x) => sql.slice(x.s, x.e));
+  return kind === 'delete' && !parts.some((p) => /^[`[]/.test(p)) ? { ...answer, cascade_sql: cascadeSql(parts.join('')) } : answer;
 }
