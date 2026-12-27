@@ -77,6 +77,9 @@ async function main() {
   if (body.verdict === "needs_count") {
     console.log(`Next: run "${body.preflight_sql}" and refuse the write if the count is above ${CALL.max_rows}.`);
   }
+  if (body.cascade_sql) {
+    console.log(`Postgres: run "${body.cascade_sql}" too. Each row is another table this DELETE changes.`);
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

@@ -127,7 +127,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run on your own database first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. It cannot see triggers unless you list them. No database access, nothing stored. US$0.005 per call in USDC on Base.",
+   "description": "Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. For DELETE it adds a Postgres query for tables hit by ON DELETE CASCADE. Triggers: only if listed. No database access, nothing stored. US$0.005 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -335,7 +335,7 @@
     "currency": "USD"
    },
    "resource": {
-    "description": "Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run on your own database first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. It cannot see triggers unless you list them. No database access, nothing stored. US$0.005 per call in USDC on Base.",
+    "description": "Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. For DELETE it adds a Postgres query for tables hit by ON DELETE CASCADE. Triggers: only if listed. No database access, nothing stored. US$0.005 per call in USDC on Base.",
     "mimeType": "application/json",
     "url": "https://leandrocaladoferreira.com/api/sql-write-gate"
    },
@@ -646,7 +646,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run on your own database first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. It cannot see triggers unless you list them. No database access, nothing stored. US$0.005 per call in USDC on Base.",
+   "description": "Check one SQL statement before your AI agent runs it. POST sql, writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of the text checked. needs_count returns a SELECT count(*) to run first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count query. For DELETE it adds a Postgres query for tables hit by ON DELETE CASCADE. Triggers: only if listed. No database access, nothing stored. US$0.005 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
