@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { checkSql, REASON_CODES } from '../../api/_sql-gate.js';
+import { checkSql, checkBatch, REASON_CODES } from '../../api/_sql-gate.js';
 import { createHash } from 'node:crypto';
 import handler, { parseInput } from '../../api/sql-write-gate.js';
 
@@ -88,7 +88,24 @@ for (const sql of ['DELETE FROM [orders] WHERE id = 1', 'DELETE FROM `orders` WH
 assert.equal(checkSql({ sql: 'UPDATE orders SET status = 1 WHERE id = 1', ...base, tables_with_cascades: ['orders'] }).verdict, 'needs_count', 'ON DELETE does not fire on an UPDATE');
 console.log('cascade_sql: checked');
 
+// checkBatch: same answer per statement as checkSql; count_after names earlier statements that may write (batch-check.mjs runs batches on Postgres).
+const batch = (...statements) => checkBatch({ statements, ...base });
+for (let i = 0; i < cases.length; i += 6) {
+  const part = cases.slice(i, i + 6).map((c) => c.sql);
+  batch(...part).statements.forEach(({ index, count_after, ...v }, k) => { assert.equal(index, k); assert.deepEqual(v, checkSql({ sql: part[k], ...base })); });
+}
+const D = 'DELETE FROM orders WHERE id = 1', BLOCKED = 'DROP TABLE orders', INS = 'INSERT INTO staging_orders (id) VALUES (1)';
+const after = (...s) => batch(...s).statements.map((x) => x.count_after);
+assert.deepEqual(after(D, D, D), [undefined, [0], [0, 1]]);
+assert.deepEqual(after(INS, D), [undefined, [0]], 'an earlier allowed insert counts, also on another table');
+assert.deepEqual(after('SELECT 1', BLOCKED, D), [undefined, undefined, undefined], 'reads and blocked statements change nothing');
+assert.deepEqual(after('SELECT my_cleanup()', D), [undefined, [0]], 'a read that calls an unknown function may write');
+assert.equal(batch('SELECT 1', INS).verdict, 'allow'); assert.equal(batch('SELECT 1', D).verdict, 'needs_count'); assert.equal(batch(D, BLOCKED, INS).verdict, 'block');
+console.log('batch: checked');
+
 // parseInput
+for (const bad of [{ statements: [] }, { statements: Array(7).fill('SELECT 1') }, { statements: 'SELECT 1' }, { statements: null }, { statements: ['SELECT 1', ''] }, { statements: ['x'.repeat(20001)] }, { statements: ['SELECT 1'], sql: 'SELECT 1' }]) assert.ok(parseInput({ writable_tables: [], max_rows: 1, ...bad }).error, JSON.stringify(bad).slice(0, 60));
+assert.match(parseInput({ statements: ['SELECT 1', 5], writable_tables: [], max_rows: 1 }).error, /^statements\[1\]/);
 assert.ok(parseInput({ sql: 'SELECT 1', writable_tables: [], max_rows: 0 }).input);
 for (const bad of [undefined, null, [], 'x', '{', { sql: '' , writable_tables: [], max_rows: 1 }, { sql: 'x'.repeat(20001), writable_tables: [], max_rows: 1 },
   { sql: 'SELECT 1', writable_tables: 'orders', max_rows: 1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: 1.5 },
@@ -152,6 +169,13 @@ assert.match(r.body.cascade_sql, /pg_constraint/);
 assert.equal(r.body.sql_sha256, createHash('sha256').update(SECRET_SQL, 'utf8').digest('hex'), 'sql_sha256 is the hash of the exact text sent');
 assert.equal(facilitatorCalls, 2, 'one verify + one settle');
 assert.ok(r.headers['payment-response']);
+const PAIR = [SECRET_SQL, 'DELETE FROM orders WHERE id = 1'];
+r = await call({ body: { statements: PAIR, writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay() } });
+assert.equal(r.status, 200); assert.equal(facilitatorCalls, 4, 'a batch is one payment'); assert.equal(r.body.verdict, 'needs_count'); assert.equal(r.body.sql_sha256, undefined);
+assert.deepEqual(r.body.statements.map((x) => x.sql_sha256), PAIR.map((x) => createHash('sha256').update(x, 'utf8').digest('hex')));
+assert.deepEqual(r.body.statements[1].count_after, [0]); assert.match(r.body.limits, /count_after/);
+r = await call({ body: { statements: Array(7).fill('SELECT 1'), writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay() } });
+assert.equal(r.status, 400); assert.equal(facilitatorCalls, 4, 'a batch that is too long never reaches a facilitator');
 r = await call({ body: { sql: 'DROP TABLE orders', writable_tables: ['orders'], max_rows: 5 }, headers: { 'x-payment': pay() } });
 assert.equal(r.body.verdict, 'block');
 // Paid call for every labeled case returns the same verdict as the core.

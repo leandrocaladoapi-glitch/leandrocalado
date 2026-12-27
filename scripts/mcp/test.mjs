@@ -76,6 +76,16 @@ for (const [name, args] of Object.entries(ARGS)) {
   assert.equal(failed.structuredContent.accepts[0].amount, a.amount, 'failed settlement returns terms, not the product');
 }
 
+// SQL Write Gate takes a batch over MCP too, and a call with neither sql nor statements is refused before the terms.
+settle = true;
+const lot = { statements: ["DELETE FROM orders WHERE id = 1", 'DROP TABLE orders'], writable_tables: ['orders'], max_rows: 20 };
+const lotDue = (await call('sql_write_gate', lot)).structuredContent;
+const lotPaid = await call('sql_write_gate', lot, { x402Version: 2, accepted: lotDue.accepts[0], payload: {} });
+assert.deepEqual(lotPaid.structuredContent.statements.map((s) => s.verdict), ['needs_count', 'block']);
+facilitator = 0;
+assert.equal((await call('sql_write_gate', { writable_tables: ['orders'], max_rows: 20 }, { x402Version: 2, accepted: lotDue.accepts[0], payload: {} })).isError, true);
+assert.equal(facilitator, 0);
+
 // Table Extract: same price everywhere, terms only.
 const te = (await call('extract_tables', { url: 'https://example.com' })).structuredContent;
 assert.equal(te.accepts[0].amount, '2000');

@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/api/sql-write-gate","documentation":"https://leandrocaladoferreira.com/agents","description":"Static SQL write gate for AI agents. POST one SQL statement, the writable tables and a row cap; get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402.","provider":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"offers":{"@type":"Offer","price":"0.005","priceCurrency":"USD"}},
+{"@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/api/sql-write-gate","documentation":"https://leandrocaladoferreira.com/agents","description":"Static SQL write gate for AI agents. POST one SQL statement or up to 6, the writable tables and a row cap; get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402.","provider":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"offers":{"@type":"Offer","price":"0.005","priceCurrency":"USD"}},
 {"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-27","url":"https://leandrocaladoferreira.com/agents"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Can a gate that reads only the SQL text stop a data agent's bad writes?","acceptedAnswer":{"@type":"Answer","text":"Mostly. On 27 labeled cases it gets 21 right from the text alone, leaves 5 undecided and lets 1 bad statement through. With the count query it returns, it gets 26 right. The miss is a trigger: a one-row insert that deletes other tables looks like a harmless insert."}},
@@ -36,7 +36,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026, updated December 27, 2026</p>
 <h1>SQL Write Gate API for AI agents: "it ran without an error" approves every bad write</h1>
 <div class="answer">
-<p><strong>The SQL Write Gate is a paid API that checks one SQL statement before your data agent runs it.</strong> Send the statement, the tables the agent may write and a row cap. You get <code>allow</code>, <code>block</code> or <code>needs_count</code> with the reason. It costs US$0.005 per call, paid by the agent itself with x402 in USDC on Base. No account, no API key.</p>
+<p><strong>The SQL Write Gate is a paid API that checks SQL before your data agent runs it.</strong> Send one statement, or up to 6 in a call, the tables the agent may write and a row cap. You get <code>allow</code>, <code>block</code> or <code>needs_count</code> with the reason. It costs US$0.005 per call, paid by the agent itself with x402 in USDC on Base. No account, no API key.</p>
 </div>
 
 <h2>Why not just check that the statement ran?</h2>
@@ -305,10 +305,28 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 </table>
 <p>The list matched the tables that changed in all 7 deletes we ran, and the query worked from a role with no rights on those tables. We wrote the schema and the statements together with the code, so it tests the query and says little about accuracy on your schema. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/cascade-check.mjs">script is public</a>. Limits: Postgres only, and it does not cover triggers or <code>ON UPDATE</code> actions. If you already know which tables cascade, send them in <code>tables_with_cascades</code> and every <code>DELETE</code> from them is blocked.</p>
 
+<h2 id="batch">Can I check several statements in one call?</h2>
+<p>Yes, up to 6, for the same US$0.005. Send <code>statements</code>, in the order they will run, in place of <code>sql</code>. Each statement gets its own answer with its own <code>sql_sha256</code>, and the top-level <code>verdict</code> is the strictest of them.</p>
+<pre><code>{"statements": ["UPDATE orders SET status = 'stale' WHERE status = 'test'",
+                "DELETE FROM orders WHERE status = 'stale'"],
+ "writable_tables": ["orders"], "max_rows": 20}</code></pre>
+<p>Do not run all the counts first. In that batch, the <code>DELETE</code> counts 15 rows before the batch starts and deletes 30, because the <code>UPDATE</code> put 15 more rows under the same label. A cap of 20 would let it through.</p>
+<table>
+<tr><th>Second statement in the batch (Postgres, synthetic data)</th><th>Counted before the batch</th><th>Rows it changed</th></tr>
+<tr><td>Delete by a label the first one just set</td><td>15</td><td>30</td></tr>
+<tr><td>Delete from a staging table the first one filled</td><td>0</td><td>15</td></tr>
+<tr><td>Delete rows the first one already removed by cascade</td><td>9</td><td>0</td></tr>
+<tr><td>Copy from a view over the table the first one updated</td><td>15</td><td>5</td></tr>
+<tr><td>Delete other rows of the same table</td><td>15</td><td>15</td></tr>
+</table>
+<p>We ran 9 batches of two statements. The early count was wrong for 6 of the 9 second statements. The count taken right before the statement matched the rows changed every time. So the answer carries <code>count_after</code>, the positions (from 0) of the earlier statements that may write: run those, then <code>preflight_sql</code>, then the statement, all in one transaction you can roll back.</p>
+<p><code>count_after</code> marked all 6, plus 2 where the early count happened to be right. It names every earlier write, even on another table, because a cascade or a view does not show in the text. We wrote the batches together with the code, and the <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/batch-check.mjs">script is public</a>. <code>max_rows</code> applies to each statement, so six deletes of 20 rows pass a cap of 20. Add up the counts if you need a cap for the whole batch.</p>
+
 <h2 id="request">What goes in the request?</h2>
 <table>
 <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
-<tr><td><code>sql</code></td><td>string, up to 20,000 characters</td><td>Exactly one statement</td></tr>
+<tr><td><code>sql</code></td><td>string, up to 20,000 characters</td><td>Exactly one statement. Send <code>sql</code> or <code>statements</code>, not both</td></tr>
+<tr><td><code>statements</code></td><td>array of 1 to 6 strings</td><td>Statements in the order they will run, one answer for each</td></tr>
 <tr><td><code>writable_tables</code></td><td>array of strings</td><td>Tables the agent may write. Everything else is blocked</td></tr>
 <tr><td><code>max_rows</code></td><td>integer</td><td>Most rows one statement may change</td></tr>
 <tr><td><code>tables_with_triggers</code></td><td>array of strings, optional</td><td>Writable tables that have triggers</td></tr>
