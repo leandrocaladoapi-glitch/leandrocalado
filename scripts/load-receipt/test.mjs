@@ -38,13 +38,34 @@ for (const { right, evidence } of replays) {
   const { replay, keys: { rows, ...keys }, ...rest } = evidence;
   const old = checkLoad({ ...rest, keys }), now = checkLoad(evidence), wrong = !right.after_load || !right.after_reload;
   assert.equal(old.verdict, 'pass', 'files and distinct keys see none of it');
-  assert.deepEqual(old.not_checked.map((c) => c.check), ['duplicates', 'replay']);
-  assert.equal(now.not_checked, undefined);
+  assert.deepEqual(old.not_checked.map((c) => c.check), ['duplicates', 'replay', 'reorder']);
+  assert.deepEqual(now.not_checked.map((c) => c.check), ['reorder']);
   assert.equal(now.verdict, wrong ? 'fail' : 'pass');
   if (wrong) { seen.wrong++; if (now.verdict === 'fail') seen.now++; if (old.verdict === 'fail') seen.before++; }
 }
 assert.equal(replays.length, 10);
 assert.deepEqual(seen, { wrong: 4, before: 0, now: 4 });
+
+// Late and out-of-order events (order_test.py, DuckDB; Postgres gives the same shape): four ways to apply deliveries,
+// newer or older version arriving last. Right = correct as arrived and in reverse order.
+const orders = JSON.parse(fs.readFileSync(new URL('./order_runs.json', import.meta.url)));
+const late = { wrong: 0, before: 0, now: 0, right_pass: 0, replay_blind: 0 };
+for (const { load, right, evidence } of orders) {
+  assert.ok(parseInput(evidence).input);
+  const { reorder, ...rest } = evidence;
+  const old = checkLoad(rest), now = checkLoad(evidence), wrong = !right.as_arrived || !right.reordered;
+  assert.deepEqual(old.not_checked.map((c) => c.check), ['reorder']);
+  assert.equal(now.not_checked, undefined);
+  if (wrong) { late.wrong++; if (old.verdict === 'fail') late.before++; if (now.verdict === 'fail') late.now++; }
+  else if (now.verdict === 'pass') late.right_pass++;
+  if (load.endsWith('_arrival_wins') && now.checks.find((c) => c.check === 'replay').status === 'pass') late.replay_blind++;
+}
+assert.equal(orders.length, 8);
+assert.deepEqual(late, { wrong: 6, before: 2, now: 6, right_pass: 2, replay_blind: 4 });
+assert.equal(checkLoad({ reorder: [{ table: 't', as_arrived: 'a', reordered: 'a' }] }).verdict, 'needs_evidence', 'reorder alone never passes a load');
+assert.equal(checkLoad({ reorder: [{ table: 't', as_arrived: 'a', reordered: 'b' }] }).checks.find((c) => c.check === 'reorder').status, 'fail');
+for (const bad of [{ reorder: [] }, { reorder: [{ table: 't', as_arrived: 'a' }] }, { reorder: [{ table: 't', as_arrived: 'a', reordered: 1 }] }, { waive: ['reorder'] }]) assert.ok(parseInput(bad).error, JSON.stringify(bad));
+console.log('late events: 8 loads', late);
 assert.ok(DESCRIPTION.length <= 500, 'Coinbase refuses longer descriptions');
 assert.equal(checkLoad({ replay: [{ table: 't', after_load: 'a', after_reload: 'a' }] }).verdict, 'needs_evidence', 'replay alone never passes a load');
 

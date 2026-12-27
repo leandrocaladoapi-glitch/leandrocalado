@@ -1,0 +1,346 @@
+[
+ {
+  "load": "last_arrival_wins",
+  "deliveries": "in_order",
+  "right": {
+   "as_arrived": true,
+   "reordered": false
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv",
+     "day3.csv"
+    ],
+    "loaded": [
+     "day2.csv",
+     "day3.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "d6514fa2aa0ba538b3af72a5f304e32e",
+     "after_reload": "d6514fa2aa0ba538b3af72a5f304e32e"
+    }
+   ],
+   "reorder": [
+    {
+     "table": "fact_events",
+     "as_arrived": "d6514fa2aa0ba538b3af72a5f304e32e",
+     "reordered": "46e726bf8c314a834e07a0261e58ad53"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "last_arrival_wins",
+  "deliveries": "late_event",
+  "right": {
+   "as_arrived": false,
+   "reordered": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv",
+     "day3.csv"
+    ],
+    "loaded": [
+     "day2.csv",
+     "day3.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "0f60afe607951713b476362be417dd6f",
+     "after_reload": "0f60afe607951713b476362be417dd6f"
+    }
+   ],
+   "reorder": [
+    {
+     "table": "fact_events",
+     "as_arrived": "0f60afe607951713b476362be417dd6f",
+     "reordered": "46e726bf8c314a834e07a0261e58ad53"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "first_arrival_wins",
+  "deliveries": "in_order",
+  "right": {
+   "as_arrived": false,
+   "reordered": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv",
+     "day3.csv"
+    ],
+    "loaded": [
+     "day2.csv",
+     "day3.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "46e726bf8c314a834e07a0261e58ad53",
+     "after_reload": "46e726bf8c314a834e07a0261e58ad53"
+    }
+   ],
+   "reorder": [
+    {
+     "table": "fact_events",
+     "as_arrived": "46e726bf8c314a834e07a0261e58ad53",
+     "reordered": "d6514fa2aa0ba538b3af72a5f304e32e"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "first_arrival_wins",
+  "deliveries": "late_event",
+  "right": {
+   "as_arrived": true,
+   "reordered": false
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv",
+     "day3.csv"
+    ],
+    "loaded": [
+     "day2.csv",
+     "day3.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "46e726bf8c314a834e07a0261e58ad53",
+     "after_reload": "46e726bf8c314a834e07a0261e58ad53"
+    }
+   ],
+   "reorder": [
+    {
+     "table": "fact_events",
+     "as_arrived": "46e726bf8c314a834e07a0261e58ad53",
+     "reordered": "0f60afe607951713b476362be417dd6f"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "newest_version_wins",
+  "deliveries": "in_order",
+  "right": {
+   "as_arrived": true,
+   "reordered": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv",
+     "day3.csv"
+    ],
+    "loaded": [
+     "day2.csv",
+     "day3.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "d6514fa2aa0ba538b3af72a5f304e32e",
+     "after_reload": "d6514fa2aa0ba538b3af72a5f304e32e"
+    }
+   ],
+   "reorder": [
+    {
+     "table": "fact_events",
+     "as_arrived": "d6514fa2aa0ba538b3af72a5f304e32e",
+     "reordered": "d6514fa2aa0ba538b3af72a5f304e32e"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "newest_version_wins",
+  "deliveries": "late_event",
+  "right": {
+   "as_arrived": true,
+   "reordered": true
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv",
+     "day3.csv"
+    ],
+    "loaded": [
+     "day2.csv",
+     "day3.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 2
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "46e726bf8c314a834e07a0261e58ad53",
+     "after_reload": "46e726bf8c314a834e07a0261e58ad53"
+    }
+   ],
+   "reorder": [
+    {
+     "table": "fact_events",
+     "as_arrived": "46e726bf8c314a834e07a0261e58ad53",
+     "reordered": "46e726bf8c314a834e07a0261e58ad53"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "append",
+  "deliveries": "in_order",
+  "right": {
+   "as_arrived": false,
+   "reordered": false
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv",
+     "day3.csv"
+    ],
+    "loaded": [
+     "day2.csv",
+     "day3.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 3
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "27ff2320afa8d9e0af81fd07dc4885c5",
+     "after_reload": "d4efd0d83077707cbdf0e32ea7e54cb2"
+    }
+   ],
+   "reorder": [
+    {
+     "table": "fact_events",
+     "as_arrived": "27ff2320afa8d9e0af81fd07dc4885c5",
+     "reordered": "27ff2320afa8d9e0af81fd07dc4885c5"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ },
+ {
+  "load": "append",
+  "deliveries": "late_event",
+  "right": {
+   "as_arrived": false,
+   "reordered": false
+  },
+  "evidence": {
+   "files": {
+    "expected": [
+     "day2.csv",
+     "day3.csv"
+    ],
+    "loaded": [
+     "day2.csv",
+     "day3.csv"
+    ]
+   },
+   "keys": {
+    "expected": 2,
+    "loaded": 2,
+    "rows": 3
+   },
+   "replay": [
+    {
+     "table": "fact_events",
+     "after_load": "63f3a6ab118e2d885b7c9fa3ca2b1362",
+     "after_reload": "472ef7fb05870bf74d78b54e4515ced6"
+    }
+   ],
+   "reorder": [
+    {
+     "table": "fact_events",
+     "as_arrived": "63f3a6ab118e2d885b7c9fa3ca2b1362",
+     "reordered": "63f3a6ab118e2d885b7c9fa3ca2b1362"
+    }
+   ],
+   "waive": [
+    "untouched",
+    "spec_diff"
+   ]
+  }
+ }
+]
