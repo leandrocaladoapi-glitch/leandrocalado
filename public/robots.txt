@@ -51,6 +51,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -63,6 +64,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -75,6 +77,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -87,6 +90,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -99,6 +103,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -111,6 +116,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -123,6 +129,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -135,6 +142,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -147,6 +155,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -159,6 +168,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -171,6 +181,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /
@@ -183,6 +194,7 @@ Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
 Allow: /vagas
+Allow: /remote-data-engineer-jobs
 Allow: /empresas-que-contratam-brasileiros-remoto
 Allow: /prompt-chatgpt-curriculo
 Disallow: /

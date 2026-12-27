@@ -379,6 +379,7 @@ Book in preparation; no Amazon listing yet. Free deterministic Python incident l
 
 ## Forecasts, jobs data and podcast (updated weekly)
 - Will AI kill the data engineer job in 2027? → https://leandrocaladoferreira.com/forecast/data-engineer-2027 (published 2026-12-18; BLS median US$139,500 in May 2025 extrapolated to about US$148,300 in 2027, measured AI-skills premium US$18,965, about US$167,200 with AI skills; anchored extrapolation, not a model run)
+- Remote data engineer jobs open today, by region, read daily from company hiring systems → https://leandrocaladoferreira.com/remote-data-engineer-jobs
 - Remote USD data-engineering jobs open to people living in Brazil (Portuguese, links checked daily) → https://leandrocaladoferreira.com/vagas
 - Foreign companies that hire Brazilians for remote work, with job-page links (Portuguese) → https://leandrocaladoferreira.com/empresas-que-contratam-brasileiros-remoto
 - Copy-paste prompts to review, improve, tailor and translate a resume with ChatGPT, Claude or Gemini (Portuguese) → https://leandrocaladoferreira.com/prompt-chatgpt-curriculo

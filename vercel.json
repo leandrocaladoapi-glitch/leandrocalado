@@ -289,6 +289,10 @@
       "destination": "/vagas.html"
     },
     {
+      "source": "/remote-data-engineer-jobs",
+      "destination": "/remote-data-engineer-jobs.html"
+    },
+    {
       "source": "/prompt-chatgpt-curriculo",
       "destination": "/prompt-chatgpt-curriculo.html"
     },
