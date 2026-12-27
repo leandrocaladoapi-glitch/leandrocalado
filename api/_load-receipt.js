@@ -2,6 +2,8 @@
 // The caller measures its own source and warehouse and sends counts and hashes; this decides whether the load can be
 // accepted, without reading what the loading agent says about its own work.
 // Checks come from https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you
+// reorder (optional): the same deliveries loaded in reverse arrival order must give the same table; a load that keeps the
+// last or first arrival instead of the newest version fails it. replay cannot see this: loading one batch twice is idempotent.
 // keys.max_rejected_pct (optional): above it, the rejected check fails; without it, rejected keys are reported as a share with no limit.
 // checkLoad(input) -> { verdict: 'pass' | 'fail' | 'needs_evidence', checks: [{ check, status, detail, ... }], not_checked?: [{ check, how }] }
 // Written by Leandro Calado, https://leandrocaladoferreira.com
@@ -18,10 +20,11 @@ export const HOW = {
 export const OPTIONAL_HOW = {
   duplicates: 'If the target should hold one row per key, add keys.rows: SELECT count(*) FROM TARGET WHERE KEY IN (SELECT KEY FROM SOURCE). Distinct keys alone do not show a key loaded twice.',
   replay: 'Load the same batch a second time into a copy of the target and send the table hash after the first load (after_load) and after the second (after_reload). Leave load timestamps out of the hash. Different hashes mean a retry or a backfill changes the data.',
+  reorder: 'Load the same deliveries into a copy of the target in reverse arrival order (last file first) and send the table hash of the target (as_arrived) and of the copy (reordered). Leave load timestamps out of the hash. Different hashes mean a late or out-of-order event changes the result: the load keeps whatever arrived last or first, not the newest version.',
 };
 const some = (list, n = 20) => ({ items: list.slice(0, n), ...(list.length > n ? { more: list.length - n } : {}) });
 
-export function checkLoad({ files, keys, untouched, spec_diff, replay, open_points = [], waive = [] }) {
+export function checkLoad({ files, keys, untouched, spec_diff, replay, reorder, open_points = [], waive = [] }) {
   const checks = [];
   const add = (check, ok, detail, extra = {}) => checks.push({ check, status: ok ? 'pass' : 'fail', detail, ...extra });
   const given = { files, keys, untouched, spec_diff };
@@ -53,6 +56,10 @@ export function checkLoad({ files, keys, untouched, spec_diff, replay, open_poin
   if (replay) {
     const moved = replay.filter((t) => t.after_load !== t.after_reload).map((t) => t.table);
     add('replay', !moved.length, `${replay.length} tables loaded twice with the same batch, ${moved.length} changed on the second load`, moved.length ? { changed: some(moved) } : {});
+  }
+  if (reorder) {
+    const moved = reorder.filter((t) => t.as_arrived !== t.reordered).map((t) => t.table);
+    add('reorder', !moved.length, `${reorder.length} tables loaded with the same deliveries in two arrival orders, ${moved.length} ended different`, moved.length ? { changed: some(moved) } : {});
   }
   if (open_points.length) {
     const silent = open_points.filter((p) => p.count > 0 && !p.resolution?.trim()).map(({ name, count }) => ({ name, count }));

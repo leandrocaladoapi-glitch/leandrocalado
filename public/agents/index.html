@@ -410,7 +410,7 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 <p>That request returns <code>fail</code>: one file is missing and 40,000 source keys are neither loaded nor declared as rejected. The check is arithmetic on your numbers, so measure them outside the agent that ran the load. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/load-receipt/test.mjs">test behind the table</a> is public.</p>
 
 <h2 id="load-receipt-replay">Will the load still be right if the batch arrives twice?</h2>
-<p>Send the hash of the target table after the load, and the hash of a copy where you loaded the same batch a second time. If they differ, <code>replay</code> fails: a retry or a backfill would change the data. If the target should hold one row per key, add <code>keys.rows</code> too, and <code>duplicates</code> fails when there are more rows than keys. Both checks are optional. When you leave them out, the answer lists them in <code>not_checked</code> and the verdict stays the same.</p>
+<p>Send the hash of the target table after the load, and the hash of a copy where you loaded the same batch a second time. If they differ, <code>replay</code> fails: a retry or a backfill would change the data. If the target should hold one row per key, add <code>keys.rows</code> too (and <a href="#load-receipt-reorder"><code>reorder</code></a> for late events), and <code>duplicates</code> fails when there are more rows than keys. Both checks are optional. When you leave them out, the answer lists them in <code>not_checked</code> and the verdict stays the same.</p>
 <p>Any gap in <code>keys</code> can be closed by declaring keys as <code>rejected</code>. Send <code>keys.max_rejected_pct</code> with the share you accept, and the <code>rejected</code> check fails above it: 12% of 480,000 keys declared as rejected passes <code>keys</code>, and fails with a limit of 1%. Without a limit, the <code>keys</code> check shows <code>rejected_pct</code> and says no limit was set. The client takes <code>--max-rejected-pct</code>.</p>
 <p><a href="https://arxiv.org/abs/2610.02363">ArrivalBench</a> (October 2026) ran pipelines written by eleven models. Of those that passed a single run, between 7.0% and 79.2%, depending on the model, were silently wrong once events arrived late, out of order or more than once. This API had the same blind spot: it counted distinct keys, so a key loaded twice looked fine.</p>
 <p>I tried five common ways to write a batch in DuckDB, each with a clean batch and with a batch that carries one event twice. Four of the ten loads end up wrong, right away or after a second load. With <code>spec_diff</code> waived, as in the client example below, the file and key checks passed all four.</p>
@@ -422,7 +422,19 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 <tr><td><code>INSERT ... ON CONFLICT DO NOTHING</code></td><td>pass</td><td>pass</td></tr>
 <tr><td><code>SELECT DISTINCT</code>, then <code>WHERE NOT EXISTS</code></td><td>pass</td><td>pass</td></tr>
 </table>
-<p>The six loads that pass are correct in both states. I wrote the loads and the checks together, on synthetic data and one engine, so this shows what the checks look at and is not an independent score. They do not catch late or out-of-order events. Leave load timestamps such as <code>loaded_at</code> out of the hash, or every second load will look like a change. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/load-receipt/replay_test.py">test is public</a>.</p>
+<p>The six loads that pass are correct in both states. I wrote the loads and the checks together, on synthetic data, so this shows what the checks look at and is not an independent score. The same ten loads give the same verdicts in DuckDB and in Postgres 16. Leave load timestamps such as <code>loaded_at</code> out of the hash, or every second load will look like a change. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/load-receipt/replay_test.py">test is public</a>.</p>
+
+<h2 id="load-receipt-reorder">Will the load still be right if an old event arrives late?</h2>
+<p>Loading the same batch twice does not show this. A load that keeps whatever arrived last gives the same table on the second run, so <code>replay</code> passes. The question is what happens when the deliveries come in a different order. Load the same deliveries into a copy of the target in reverse order, last file first, and send both hashes as <code>reorder</code>: <code>{"table", "as_arrived", "reordered"}</code>. If they differ, <code>reorder</code> fails: the table depends on arrival order, not on which version is newest. It is optional, same price, and listed in <code>not_checked</code> when you leave it out.</p>
+<p>I tried four ways to apply deliveries to a table that should keep the newest version of each event (highest <code>updated_at</code>). Each got two sets of deliveries: the newer version arrives last, or an older version arrives last. A load counts as right only when the table is correct both as the deliveries arrived and in reverse order. Six of the eight loads are wrong. With <code>files</code>, <code>keys</code>, <code>keys.rows</code> and <code>replay</code>, two of the six fail. With <code>reorder</code> added, all six fail and the two right ones pass.</p>
+<table>
+<tr><th>How each delivery is written</th><th>Newer version arrives last</th><th>Older version arrives last</th></tr>
+<tr><td><code>DELETE</code> the keys, then <code>INSERT</code> (last arrival wins)</td><td>table right, <code>reorder</code> fails</td><td>table wrong, <code>reorder</code> fails</td></tr>
+<tr><td><code>INSERT ... ON CONFLICT DO NOTHING</code> (first arrival wins)</td><td>table wrong, <code>reorder</code> fails</td><td>table right, <code>reorder</code> fails</td></tr>
+<tr><td><code>ON CONFLICT DO UPDATE ... WHERE excluded.updated_at &gt; updated_at</code></td><td>pass</td><td>pass</td></tr>
+<tr><td><code>INSERT ... SELECT</code></td><td><code>duplicates</code> and <code>replay</code> fail</td><td><code>duplicates</code> and <code>replay</code> fail</td></tr>
+</table>
+<p>In two of the failed runs the table was right that day: the deliveries happened to arrive in the order that load needs. The check fails them anyway, because the next late file makes them wrong. <code>replay</code> passed all four last-arrival and first-arrival loads. Same results in DuckDB and Postgres 16, on synthetic data I wrote together with the check. With the client, add <code>--reorder fact_events=fact_events_reordered</code>. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/load-receipt/order_test.py">test is public</a>.</p>
 
 <h2 id="load-receipt-client">How do I measure the load evidence in one command?</h2>
 <p><a href="/agents/load_receipt_client.py">load_receipt_client.py</a> measures the evidence in your own DuckDB file or Postgres database and sends it. Only counts, hashes and file names leave your machine, never a row. It opens DuckDB read-only and puts the Postgres session in read-only mode. Run it in two steps, around the load:</p>
@@ -527,7 +539,7 @@ def measure(wh, a):
         }
         if a.rejected:
             keys["rejected"] = a.rejected
-        if a.max_rejected_pct is not None:
+        if getattr(a, "max_rejected_pct", None) is not None:
             keys["max_rejected_pct"] = a.max_rejected_pct
         if a.one_row_per_key:
             keys["rows"] = wh.one(f"SELECT count(*) FROM {target} WHERE {key} IN (SELECT {key} FROM {src} s)")
@@ -548,10 +560,13 @@ def measure(wh, a):
     if a.replay:
         pairs = [pair.partition("=") for pair in a.replay]
         body["replay"] = [{"table": t, "after_load": wh.table_hash(t), "after_reload": wh.table_hash(copy)} for t, _, copy in pairs]
+    if getattr(a, "reorder", None):
+        pairs = [pair.partition("=") for pair in a.reorder]
+        body["reorder"] = [{"table": t, "as_arrived": wh.table_hash(t), "reordered": wh.table_hash(copy)} for t, _, copy in pairs]
     if a.waive:
         body["waive"] = [w for w in a.waive if w not in body]
-    if not any(k in body for k in ("files", "keys", "untouched", "spec_diff", "replay")):
-        sys.exit("No evidence measured: give --source and --key, a 'before' snapshot, --spec or --replay. Nothing was sent.")
+    if not any(k in body for k in ("files", "keys", "untouched", "spec_diff", "replay", "reorder")):
+        sys.exit("No evidence measured: give --source and --key, a 'before' snapshot, --spec, --replay or --reorder. Nothing was sent.")
     return body
 
 
@@ -605,6 +620,7 @@ def main():
     c.add_argument("--max-rejected-pct", type=float, help="fail when more than this percent of source keys are declared as rejected")
     c.add_argument("--one-row-per-key", action="store_true", help="the target should hold one row per key: also count rows, to catch duplicates")
     c.add_argument("--replay", nargs="+", metavar="TARGET=COPY", help="target table and a copy where the same batch was loaded a second time")
+    c.add_argument("--reorder", nargs="+", metavar="TARGET=COPY", help="target table and a copy loaded with the same deliveries in reverse arrival order (late and out-of-order events)")
     c.add_argument("--spec", nargs="+", metavar="TARGET=SCRATCH", help="target table and the scratch table of a run done as specified")
     c.add_argument("--waive", nargs="+", choices=["files", "keys", "untouched", "spec_diff"], help="checks you skip on purpose")
     c.add_argument("--dry-run", action="store_true", help="print the request and stop, without calling the API")

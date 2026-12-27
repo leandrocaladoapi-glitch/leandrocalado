@@ -89,7 +89,7 @@ def measure(wh, a):
         }
         if a.rejected:
             keys["rejected"] = a.rejected
-        if a.max_rejected_pct is not None:
+        if getattr(a, "max_rejected_pct", None) is not None:
             keys["max_rejected_pct"] = a.max_rejected_pct
         if a.one_row_per_key:
             keys["rows"] = wh.one(f"SELECT count(*) FROM {target} WHERE {key} IN (SELECT {key} FROM {src} s)")
@@ -110,10 +110,13 @@ def measure(wh, a):
     if a.replay:
         pairs = [pair.partition("=") for pair in a.replay]
         body["replay"] = [{"table": t, "after_load": wh.table_hash(t), "after_reload": wh.table_hash(copy)} for t, _, copy in pairs]
+    if getattr(a, "reorder", None):
+        pairs = [pair.partition("=") for pair in a.reorder]
+        body["reorder"] = [{"table": t, "as_arrived": wh.table_hash(t), "reordered": wh.table_hash(copy)} for t, _, copy in pairs]
     if a.waive:
         body["waive"] = [w for w in a.waive if w not in body]
-    if not any(k in body for k in ("files", "keys", "untouched", "spec_diff", "replay")):
-        sys.exit("No evidence measured: give --source and --key, a 'before' snapshot, --spec or --replay. Nothing was sent.")
+    if not any(k in body for k in ("files", "keys", "untouched", "spec_diff", "replay", "reorder")):
+        sys.exit("No evidence measured: give --source and --key, a 'before' snapshot, --spec, --replay or --reorder. Nothing was sent.")
     return body
 
 
@@ -167,6 +170,7 @@ def main():
     c.add_argument("--max-rejected-pct", type=float, help="fail when more than this percent of source keys are declared as rejected")
     c.add_argument("--one-row-per-key", action="store_true", help="the target should hold one row per key: also count rows, to catch duplicates")
     c.add_argument("--replay", nargs="+", metavar="TARGET=COPY", help="target table and a copy where the same batch was loaded a second time")
+    c.add_argument("--reorder", nargs="+", metavar="TARGET=COPY", help="target table and a copy loaded with the same deliveries in reverse arrival order (late and out-of-order events)")
     c.add_argument("--spec", nargs="+", metavar="TARGET=SCRATCH", help="target table and the scratch table of a run done as specified")
     c.add_argument("--waive", nargs="+", choices=["files", "keys", "untouched", "spec_diff"], help="checks you skip on purpose")
     c.add_argument("--dry-run", action="store_true", help="print the request and stop, without calling the API")
