@@ -37,6 +37,24 @@ O kit é de Leandro Calado, engenheiro de dados que também escreve livros. No f
 No final, pergunte para qual vaga eu quero adaptar o currículo inteiro. E me lembre que o kit muda todo dia: a versão nova fica em leandrocaladoferreira.com/vagas
 
 ============================================================
+VAGAS CONFERIDAS UMA A UMA (7)
+============================================================
+- MLOps Platform Engineer Lead (Databricks) | Mutt Data | Remoto LATAM · contrato como prestador independente · liderança. Paga em dólar (valor não divulgado). Pede: Databricks / Unity Catalog, MLflow / Feature Store, Python / PySpark, AWS Kinesis, SNS, SQS,
+  https://jobs.lever.co/muttdata/c7907985-c1c5-44fc-9342-3628dbb59930
+- Senior Data Architect (Snowflake), Market Research | Truelogic | Remoto LATAM · 6+ anos · inglês escrito e falado. Paga em dólar (valor não divulgado). Pede: Snowflake, dbt, SQL avançado, Modelagem dimensional, AWS S3, SNS, SQS.
+  https://jobs.ashbyhq.com/truelogic/7983bc0f-bda3-4a9e-8392-4c3870b81ea0
+- Senior MLOps Platform Engineer (Databricks) | Mutt Data | Remoto LATAM · contrato como prestador independente · sênior. Paga em dólar (valor não divulgado). Pede: Databricks / Unity Catalog, MLflow / Model Serving, Python / PySpark, Spark Structured Streamin
+  https://jobs.lever.co/muttdata/65a8bf39-9177-4613-9197-9dba6881df3f
+- Senior MLOps Engineer, Advertising | Truelogic | Remoto LATAM · 5+ anos · inglês B2 ou mais. Paga em dólar (valor não divulgado). Pede: Python, Terraform, Docker / Kubernetes ou ECS, Kafka ou Kinesis, ETL e LLMs.
+  https://jobs.ashbyhq.com/truelogic/445e9d35-821d-4e2b-b6ce-64cc77a04f15
+- Sr AI Engineer (ML & Data) | ArionKoder | Remoto LATAM · contrato · horário comum das 9h às 17h US Eastern · inglês avançado. Paga em dólar (valor não divulgado). Pede: Databricks / PySpark, Pipelines batch e streaming, Agentes de IA / MCP, P
+  https://job-boards.greenhouse.io/arionkoder/jobs/5470101008
+- Senior Data Engineer, Credit Reporting | Sezzle | Remoto América Latina · 5+ anos · inglês fluente. US$ 4.500 a US$ 6.000/mês (declarado). Pede: SQL avançado, Python, dbt / Redshift (desejável), AWS (desejável), Claude ou outro LLM.
+  https://job-boards.greenhouse.io/sezzle/jobs/8053519003
+- Data Engineer II, Credit Reporting | Sezzle | Remoto Brasil · 3+ anos · inglês fluente. US$ 2.800 a US$ 4.500/mês (declarado). Pede: SQL avançado, Python, dbt / Redshift (desejável), AWS (desejável), Claude ou outro LLM.
+  https://job-boards.greenhouse.io/sezzle/jobs/8061234003
+
+============================================================
 VAGAS DE DADOS (15)
 ============================================================
 Abertas no sistema da própria empresa na leitura de 27/12/2026. Confirme o local aceito e a forma de pagamento.
