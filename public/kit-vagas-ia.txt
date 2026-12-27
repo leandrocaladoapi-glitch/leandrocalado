@@ -47,7 +47,7 @@ VAGAS CONFERIDAS UMA A UMA (7)
   https://jobs.lever.co/muttdata/65a8bf39-9177-4613-9197-9dba6881df3f
 - Senior MLOps Engineer, Advertising | Truelogic | Remoto LATAM · 5+ anos · inglês B2 ou mais. Paga em dólar (valor não divulgado). Pede: Python, Terraform, Docker / Kubernetes ou ECS, Kafka ou Kinesis, ETL e LLMs.
   https://jobs.ashbyhq.com/truelogic/445e9d35-821d-4e2b-b6ce-64cc77a04f15
-- Sr AI Engineer (ML & Data) | ArionKoder | Remoto LATAM · contrato · horário comum das 9h às 17h US Eastern · inglês avançado. Paga em dólar (valor não divulgado). Pede: Databricks / PySpark, Pipelines batch e streaming, Agentes de IA / MCP, P
+- Sr AI Engineer (ML & Data) | ArionKoder | Remoto LATAM · contrato · horário comum das 9h às 17h US Eastern · inglês avançado. Paga em dólar (valor não divulgado). Pede: Databricks, Pipelines batch e streaming, Agentes de IA / MCP, Python, Azu
   https://job-boards.greenhouse.io/arionkoder/jobs/5470101008
 - Senior Data Engineer, Credit Reporting | Sezzle | Remoto América Latina · 5+ anos · inglês fluente. US$ 4.500 a US$ 6.000/mês (declarado). Pede: SQL avançado, Python, dbt / Redshift (desejável), AWS (desejável), Claude ou outro LLM.
   https://job-boards.greenhouse.io/sezzle/jobs/8053519003
