@@ -669,8 +669,8 @@
   </url>
   <url>
     <loc>https://leandrocaladoferreira.com/vagas</loc>
-    <lastmod>2026-12-24</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
@@ -888,4 +888,16 @@
   <url><loc>https://leandrocaladoferreira.com/trend-radar/sector/stocks-people-chase</loc><lastmod>2026-12-24</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://leandrocaladoferreira.com/trend-radar/sector/side-hustles-and-money-online</loc><lastmod>2026-12-24</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 <url><loc>https://leandrocaladoferreira.com/dea-c01-vale-a-pena</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url>
+    <loc>https://leandrocaladoferreira.com/empresas-que-contratam-brasileiros-remoto</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://leandrocaladoferreira.com/prompt-chatgpt-curriculo</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

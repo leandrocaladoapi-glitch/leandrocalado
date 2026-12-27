@@ -50,6 +50,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: ClaudeBot
@@ -59,6 +62,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: Google-Extended
@@ -68,6 +74,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: Applebot-Extended
@@ -77,6 +86,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: Omgilibot
@@ -86,6 +98,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: CCBot
@@ -95,6 +110,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: Bytespider
@@ -104,6 +122,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: meta-externalagent
@@ -113,6 +134,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: Amazonbot
@@ -122,6 +146,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: cohere-ai
@@ -131,6 +158,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: Diffbot
@@ -140,6 +170,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 User-agent: ElevenlabsCrawler
@@ -149,6 +182,9 @@ Allow: /api/agent-feed
 Allow: /license.xml
 Allow: /.well-known/x402
 Allow: /openapi.json
+Allow: /vagas
+Allow: /empresas-que-contratam-brasileiros-remoto
+Allow: /prompt-chatgpt-curriculo
 Disallow: /
 
 Sitemap: https://leandrocaladoferreira.com/sitemap.xml
