@@ -289,6 +289,14 @@
       "destination": "/vagas.html"
     },
     {
+      "source": "/prompt-chatgpt-curriculo",
+      "destination": "/prompt-chatgpt-curriculo.html"
+    },
+    {
+      "source": "/empresas-que-contratam-brasileiros-remoto",
+      "destination": "/empresas-que-contratam-brasileiros-remoto.html"
+    },
+    {
       "source": "/aulas-etl-com-agentes",
       "destination": "/aulas-etl-com-agentes.html"
     },
