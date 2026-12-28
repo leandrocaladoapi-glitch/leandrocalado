@@ -1,5 +1,5 @@
 KIT DE VAGAS PARA A SUA IA
-Leitura de 27/12/2026. De Leandro Calado, engenheiro de dados e autor. Versão nova todo dia: https://leandrocaladoferreira.com/vagas
+Leitura de 28/12/2026. De Leandro Calado, engenheiro de dados e autor. Versão nova todo dia: https://leandrocaladoferreira.com/vagas
 
 Como usar: abra o Claude, o ChatGPT ou o Gemini, envie este arquivo e o seu currículo na mesma conversa e cole o prompt abaixo. Antes, apague do currículo CPF, endereço e telefone.
 
@@ -37,7 +37,7 @@ O kit é de Leandro Calado, engenheiro de dados que também escreve livros. No f
 No final, pergunte para qual vaga eu quero adaptar o currículo inteiro. E me lembre que o kit muda todo dia: a versão nova fica em leandrocaladoferreira.com/vagas
 
 ============================================================
-VAGAS CONFERIDAS UMA A UMA (7)
+VAGAS CONFERIDAS UMA A UMA (8)
 ============================================================
 - MLOps Platform Engineer Lead (Databricks) | Mutt Data | Remoto LATAM · contrato como prestador independente · liderança. Paga em dólar (valor não divulgado). Pede: Databricks / Unity Catalog, MLflow / Feature Store, Python / PySpark, AWS Kinesis, SNS, SQS,
   https://jobs.lever.co/muttdata/c7907985-c1c5-44fc-9342-3628dbb59930
@@ -45,19 +45,21 @@ VAGAS CONFERIDAS UMA A UMA (7)
   https://jobs.ashbyhq.com/truelogic/7983bc0f-bda3-4a9e-8392-4c3870b81ea0
 - Senior MLOps Platform Engineer (Databricks) | Mutt Data | Remoto LATAM · contrato como prestador independente · sênior. Paga em dólar (valor não divulgado). Pede: Databricks / Unity Catalog, MLflow / Model Serving, Python / PySpark, Spark Structured Streamin
   https://jobs.lever.co/muttdata/65a8bf39-9177-4613-9197-9dba6881df3f
+- Data Engineer II (Snowflake, Airflow) | Lifted (Upwork) | Remoto LATAM · contrato de 40 h por semana até 31/03/2027 · graduação e 5+ anos, ou mestrado e 3+. Contrato com empresa dos EUA (o anúncio não escreve a moeda nem o valor). Pede: Snowflake, Airflow ou
+  https://jobs.smartrecruiters.com/liftedanupworkcompany/3743990017347256
+- Mid-Level Data Engineer, Partner Data Pipelines | Lifted (Upwork) | Remoto LATAM · contrato em tempo integral · 4+ anos · 4 h em comum com US Central. Contrato com empresa dos EUA (o anúncio não escreve a moeda nem o valor). Pede: Snowflake Secure Data Sharing ou clea
+  https://jobs.smartrecruiters.com/liftedanupworkcompany/3743990017307086
 - Senior MLOps Engineer, Advertising | Truelogic | Remoto LATAM · 5+ anos · inglês B2 ou mais. Paga em dólar (valor não divulgado). Pede: Python, Terraform, Docker / Kubernetes ou ECS, Kafka ou Kinesis, ETL e LLMs.
   https://jobs.ashbyhq.com/truelogic/445e9d35-821d-4e2b-b6ce-64cc77a04f15
 - Sr AI Engineer (ML & Data) | ArionKoder | Remoto LATAM · contrato · horário comum das 9h às 17h US Eastern · inglês avançado. Paga em dólar (valor não divulgado). Pede: Databricks, Pipelines batch e streaming, Agentes de IA / MCP, Python, Azu
   https://job-boards.greenhouse.io/arionkoder/jobs/5470101008
-- Senior Data Engineer, Credit Reporting | Sezzle | Remoto América Latina · 5+ anos · inglês fluente. US$ 4.500 a US$ 6.000/mês (declarado). Pede: SQL avançado, Python, dbt / Redshift (desejável), AWS (desejável), Claude ou outro LLM.
-  https://job-boards.greenhouse.io/sezzle/jobs/8053519003
-- Data Engineer II, Credit Reporting | Sezzle | Remoto Brasil · 3+ anos · inglês fluente. US$ 2.800 a US$ 4.500/mês (declarado). Pede: SQL avançado, Python, dbt / Redshift (desejável), AWS (desejável), Claude ou outro LLM.
-  https://job-boards.greenhouse.io/sezzle/jobs/8061234003
+- SQL Developer / Data Warehouse ETL Developer | South Geeks | Remoto LATAM · 3+ anos · inglês escrito e falado. Paga em dólar (valor não divulgado). Pede: SQL avançado e tuning, ETL para data warehouse, Snowflake ou Databricks, AWS Glue, Databricks ou similar, P
+  https://jobs.ashbyhq.com/southgeeks/65b5cce5-0c88-4f7d-b5c4-ac2fac644b13
 
 ============================================================
-VAGAS DE DADOS (15)
+VAGAS DE DADOS (14)
 ============================================================
-Abertas no sistema da própria empresa na leitura de 27/12/2026. Confirme o local aceito e a forma de pagamento.
+Abertas no sistema da própria empresa na leitura de 28/12/2026. Confirme o local aceito e a forma de pagamento.
 - #20 Machine Learning Engineer Senior - Databricks - Latam -  Eng | Mutt Data | local: Latam (remote) | pede: SQL, Python, AWS, GCP, Azure, Airflow, Databricks, Docker, ML | cita inglês avançado ou exigido | publicada em 21/12/2026
   https://jobs.lever.co/muttdata/7aaa3378-0b2f-4f66-8c8a-9f449b05747c
 - #21 Machine Learning Engineer Lead - Databricks - Eng - Latam | Mutt Data | local: Latam (remote) | pede: SQL, Python, AWS, GCP, Azure, Airflow, Databricks, Docker, ML | cita inglês avançado ou exigido | publicada em 21/12/2026
@@ -76,12 +78,10 @@ Abertas no sistema da própria empresa na leitura de 27/12/2026. Confirme o loca
   https://jobs.lever.co/muttdata/624ad7e8-1276-4f8c-9d8b-1e8218319f00
 - #8 Data Engineer Senior - Databricks - Latam | Mutt Data | local: Remote (remote) | pede: Python, Spark, AWS, GCP, Azure, Databricks, Tableau, Looker, MCP | publicada em 29/10/2026
   https://jobs.lever.co/muttdata/fc857e57-d162-455e-87fe-64c324c9708a
-- Data Engineer II, Credit Reporting | Sezzle | local: Colombia; Bogota, Colombia; Latin America [Remote] | pede: SQL, Python, AWS, dbt, Redshift, Postgres | 3+ anos | cita inglês avançado ou exigido | salário: $2,800 - $4,500 per month (Gross in USD) | publicada em 28/10/2026
-  https://job-boards.greenhouse.io/sezzle/jobs/8060838003
-- Senior Data Engineer, Credit Reporting | Sezzle | local: Latin America; Bogota, Colombia; Latin America [Remote] | pede: SQL, Python, AWS, dbt, Redshift, Postgres | 5+ anos | cita inglês avançado ou exigido | salário: $4,500 - $6,000 per month (Gross in USD) | publicada em 28/10/2026
-  https://job-boards.greenhouse.io/sezzle/jobs/8053519003
 - Principal Data Architect | Caylent | local: USA; Remote | pede: Python, Spark, AWS, CI/CD | 10+ anos | salário: $165,000 - $185,000 per year, commensurate wi | publicada em 09/12/2026 | confirmar se aceita Brasil
   https://job-boards.greenhouse.io/caylent/jobs/6285079004
+- Staff Data Engineer | Alpaca | local: Remote - Americas ; Remote - North America  | pede: SQL, Python, Spark | 10+ anos | publicada em 22/12/2026 | confirmar se aceita Brasil
+  https://job-boards.greenhouse.io/alpaca/jobs/6290796004
 - #19 Data Engineer Semi Senior - AWS | Mutt Data | local: Remote (remote) | pede: SQL, Python, Spark, AWS, GCP, Azure, Airflow, Databricks, Redshift, Terraform, CI/CD, Tableau, Looker | publicada em 16/12/2026 | confirmar se aceita Brasil
   https://jobs.lever.co/muttdata/03dadccd-6a41-4caa-b98f-1f8d7fed2dc4
 - #6 Data Developer Semi Senior (IoT & Control Systems) | Mutt Data | local: Remote (remote) | pede: Python, AWS | 2+ anos | publicada em 14/12/2026 | confirmar se aceita Brasil
@@ -104,7 +104,7 @@ VAGAS DE IA E MLOPS (5)
   https://jobs.ashbyhq.com/truelogic/984610e0-b845-48aa-b0af-7a3228d8b8b3
 
 ============================================================
-OUTRAS VAGAS DE TECNOLOGIA (78)
+OUTRAS VAGAS DE TECNOLOGIA (82)
 ============================================================
 - Unified Support Engineer - CET / LATAM (remote work) | CloudLinux | local: Serbia; Serbia (remote) | publicada em 25/12/2026
   https://apply.workable.com/j/5442E46A67
@@ -206,12 +206,10 @@ OUTRAS VAGAS DE TECNOLOGIA (78)
   https://jobs.ashbyhq.com/alan/2e09e54e-fc8a-4f61-9b19-36804d5413c6
 - Senior Solutions Engineer | Redox | local: Remote (remote) | 5+ anos | salário: USD 130000-150000 per-year-salary | publicada em 24/11/2026 | confirmar se aceita Brasil
   https://jobs.lever.co/redoxengine/3bc12e88-5f4f-478a-b309-8734ca791344
-- DevOps Engineer - Latin America, Remote | Bluelight | local: Barranquilla, Atlantico, Colombia (remote) | pede: AWS, GCP, Azure, Terraform, Kubernetes, CI/CD | publicada em 24/11/2026
-  https://jobs.lever.co/bluelightconsulting/04a38189-8131-4ea1-b78b-9e8a80be5663
-- Golang + React Fullstack Developer - Latin America, Remote | Bluelight | local: Ciudad Juárez, Mexico (remote) | pede: Python, GCP, Go, React, LLM/IA | 3+ anos | publicada em 24/11/2026
-  https://jobs.lever.co/bluelightconsulting/01be1028-a3af-4aa8-b7d0-7161851e042c
 - Grupo QuintoAndar / Senior Platform Engineer  (Black People Applicants Only) | QuintoAndar | local: Brasil; São Paulo | pede: AWS, Terraform, Docker, Kubernetes, CI/CD, Go | cita inglês avançado ou exigido | publicada em 23/11/2026
   https://job-boards.greenhouse.io/quintoandar/jobs/4519526009
+- Digital Assets Security Engineer | Alpaca | local: Remote - Americas; Remote - North America  | pede: Python, Spark, TypeScript | 5+ anos | publicada em 23/11/2026 | confirmar se aceita Brasil
+  https://job-boards.greenhouse.io/alpaca/jobs/6267351004
 - Senior Backend Engineer | TeamSnap | local: Remote (remote) | pede: SQL, Python, GCP, Go, TypeScript, Node.js | 5+ anos | publicada em 21/11/2026 | confirmar se aceita Brasil
   https://jobs.lever.co/teamsnap/c64f4d2c-8147-4f50-bd82-9182fdbca94e
 - Senior Solutions Architect - Application Modernisation | MongoDB | local: Brazil; Mexico; Mexico City; Mexico; Mexico City; Remote Brazil | pede: SQL, Python, AWS, GCP, Azure, Docker, Java, Node.js | 5+ anos | publicada em 20/11/2026
@@ -222,6 +220,8 @@ OUTRAS VAGAS DE TECNOLOGIA (78)
   https://jobs.ashbyhq.com/truelogic/54ca2c88-2e63-46c5-bb2c-45ee37b817b0
 - Storage Platform Engineer | Supabase | local: Remote, Global (remote) | pede: AWS, Kubernetes, Postgres | 7+ anos | publicada em 19/11/2026 | confirmar se aceita Brasil
   https://jobs.ashbyhq.com/supabase/463d8cd7-3092-44eb-b80e-8d21008e569e
+- Senior Data Scientist, Research | Alpaca | local: Remote - Americas ; Remote - North America  | pede: SQL, Python, Spark, LLM/IA | 10+ anos | publicada em 19/11/2026 | confirmar se aceita Brasil
+  https://job-boards.greenhouse.io/alpaca/jobs/6265262004
 - Senior Full-Stack Engineer (React/Next.js) - Media Production | Truelogic | local: LatAm (remote) | pede: TypeScript, React, Node.js | 5+ anos | cita inglês avançado ou exigido | publicada em 18/11/2026
   https://jobs.ashbyhq.com/truelogic/b6a80a21-788f-425e-ac8f-051d2a41929e
 - Senior Software Engineer - Cloud Infrastructure - (US Remote) | ClickHouse | local: NAMER and LatAm; United States | pede: AWS, GCP, Azure, Terraform, Kubernetes, Java | salário: $150K – $230K • Offers Equity | publicada em 18/11/2026
@@ -230,6 +230,8 @@ OUTRAS VAGAS DE TECNOLOGIA (78)
   https://job-boards.greenhouse.io/vtex/jobs/6264924004
 - Senior Software Engineer, Agentic Engineering | Headway | local: Remote (remote) | pede: Python, Spark, AWS, Terraform, CI/CD, TypeScript, React, Postgres, LLM/IA | salário: $182,750 – $265,000 • Offers Equity | publicada em 16/11/2026 | confirmar se aceita Brasil
   https://jobs.ashbyhq.com/headway/6a93f139-1423-48ea-b74d-122b17ee3dd1
+- Senior Software Engineer – Developer Platform | Alpaca | local: Remote - Europe, Americas; Remote - Central Europe; Remote - North America  | pede: Spark, Java, Go, TypeScript, React, MCP | 5+ anos | publicada em 16/11/2026 | confirmar se aceita Brasil
+  https://job-boards.greenhouse.io/alpaca/jobs/6262786004
 - Software Engineer (MAUI) | ArionKoder | local: LATAM; LATAM | pede: CI/CD, TypeScript, React, .NET, LLM/IA | 5+ anos | cita inglês avançado ou exigido | publicada em 12/11/2026
   https://job-boards.greenhouse.io/arionkoder/jobs/5480503008
 - Senior Staff Software Engineer | Nubank | local: Palo Alto; Campinas; Toronto; São Paulo; Belo Horizonte; Virginia; Miami; Rio de Janeiro ( | pede: ML, MCP, LLM/IA | cita inglês avançado ou exigido | publicada em 12/11/2026
@@ -252,6 +254,12 @@ OUTRAS VAGAS DE TECNOLOGIA (78)
   https://job-boards.greenhouse.io/quintoandar/jobs/4453239009
 - Security Engineer (Detection & Response) | Headway | local: Remote (remote) | pede: Python, Spark, AWS, Snowflake, TypeScript, Postgres | 5+ anos | salário: $182,750 – $204,000 • Offers Equity | publicada em 03/11/2026 | confirmar se aceita Brasil
   https://jobs.ashbyhq.com/headway/373a16fe-81e1-4cf9-8966-43bc16d921fa
+- AI Security Engineer | Alpaca | local: Remote - Americas ; Remote - North America  | pede: Python, Spark, Kubernetes, CI/CD, LLM/IA | 2+ anos | publicada em 02/11/2026 | confirmar se aceita Brasil
+  https://job-boards.greenhouse.io/alpaca/jobs/6241656004
+- IT Security Engineer | Alpaca | local: Remote - Americas ; Remote - North America  | pede: Python, Spark, AWS, GCP, Azure | 3+ anos | publicada em 02/11/2026 | confirmar se aceita Brasil
+  https://job-boards.greenhouse.io/alpaca/jobs/6241653004
+- Senior Software Engineer - Financial Crimes | Alpaca | local: Remote - Americas, Europe; Remote - North America  | pede: SQL, Spark, GCP, Kubernetes, Postgres, ML, LLM/IA | 7+ anos | publicada em 02/11/2026 | confirmar se aceita Brasil
+  https://job-boards.greenhouse.io/alpaca/jobs/6238474004
 - Staff Software Engineer, Provider | Headway | local: Remote (remote) | pede: Spark, LLM/IA | 8+ anos | salário: $265K – $315K • Offers Equity | publicada em 30/10/2026 | confirmar se aceita Brasil
   https://jobs.ashbyhq.com/headway/b544e605-2f49-4744-9e3d-0548e90cb0d5
 - Lead Security Engineer | Buffer | local: Remote (remote) | pede: Python, AWS, Terraform, Kubernetes, TypeScript, Node.js, MCP | salário: $192,000 – $238,933 • Offers Equity | publicada em 29/10/2026 | confirmar se aceita Brasil
