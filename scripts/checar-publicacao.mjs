@@ -93,6 +93,11 @@ for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   if (!resolve(rota)) erros.push(`Sitemap aponta para página inexistente: ${loc}`);
 }
 
+// ---------- 4. Funções da Vercel ----------
+// Com 13 funções o deploy falhou (28/12/2026, PR #243); com 12 ou menos passa. Arquivo com _ no começo não conta.
+const funcoes = fs.readdirSync('api').filter((f) => /\.(js|ts|mjs)$/.test(f) && !f.startsWith('_'));
+if (funcoes.length > 12) erros.push(`api/ tem ${funcoes.length} funções; acima de 12 o deploy da Vercel falha. Junte duas ou sirva o conteúdo como arquivo.`);
+
 const unicos = [...new Set(erros)];
 if (unicos.length) {
   console.error(`Publicação bloqueada: ${unicos.length} problema(s).`);
