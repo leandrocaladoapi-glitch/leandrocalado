@@ -305,6 +305,43 @@
     "timesfm"
    ],
    "url": "https://leandrocaladoferreira.com/api/attention-forecast"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "5000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Test set for text-to-SQL agents, SQL guardrails and evals: 40 fresh labeled statements per seed. Each one is run on Postgres in a transaction, so the label comes from the rows that really changed, cascades, triggers, views and writes inside a SELECT included. You get setup_sql, the statements, a write policy (tables, row cap), rows changed per table and a sha256. New seed, new set. GET ?seed=my-eval-1. US$0.005 per call in USDC on Base. Synthetic. Free set: /agents/sql-cases-sample.json",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.005",
+    "currency": "USD"
+   },
+   "tags": [
+    "evals",
+    "text-to-sql",
+    "test-data",
+    "guardrails",
+    "postgres"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/sql-cases"
   }
  ],
  "items": [
@@ -824,6 +861,43 @@
     "timesfm"
    ],
    "url": "https://leandrocaladoferreira.com/api/attention-forecast"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "5000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Test set for text-to-SQL agents, SQL guardrails and evals: 40 fresh labeled statements per seed. Each one is run on Postgres in a transaction, so the label comes from the rows that really changed, cascades, triggers, views and writes inside a SELECT included. You get setup_sql, the statements, a write policy (tables, row cap), rows changed per table and a sha256. New seed, new set. GET ?seed=my-eval-1. US$0.005 per call in USDC on Base. Synthetic. Free set: /agents/sql-cases-sample.json",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.005",
+    "currency": "USD"
+   },
+   "tags": [
+    "evals",
+    "text-to-sql",
+    "test-data",
+    "guardrails",
+    "postgres"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/sql-cases"
   }
  ],
  "version": 2,

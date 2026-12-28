@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@coinbase/cdp-sdk": "^1.65.0",
+    "@electric-sql/pglite": "^0.6.4",
     "@mozilla/readability": "^0.6.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vercel/functions": "^4.0.8",

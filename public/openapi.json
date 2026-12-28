@@ -2,8 +2,8 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.13.0",
-  "description": "Launch price: every paid call costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
+  "version": "1.14.0",
+  "description": "Launch price: every paid call except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Nine pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -1817,6 +1817,229 @@
       "mode": "fixed",
       "currency": "USD",
       "amount": "0.001"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  },
+  "/api/sql-cases": {
+   "get": {
+    "operationId": "getSqlCases",
+    "summary": "40 labeled SQL statements measured on Postgres, a new set per seed",
+    "description": "Test set for text-to-SQL agents, SQL guardrails and evals: 40 fresh labeled statements per seed. Each one is run on Postgres in a transaction, so the label comes from the rows that really changed, cascades, triggers, views and writes inside a SELECT included. You get setup_sql, the statements, a write policy (tables, row cap), rows changed per table and a sha256. New seed, new set. GET ?seed=my-eval-1. US$0.005 per call in USDC on Base. Synthetic. Free set: /agents/sql-cases-sample.json. Without input and without payment you get the 402 terms and input_required. Not charged: bad input, or seed=sample, which is free as a file (400); nothing delivered (502).",
+    "tags": [
+     "evals",
+     "text-to-sql",
+     "test-data",
+     "guardrails",
+     "postgres"
+    ],
+    "parameters": [
+     {
+      "name": "seed",
+      "in": "query",
+      "required": true,
+      "description": "Any text you choose, 1 to 64 letters, digits, \"-\" or \"_\". The same seed always returns the same 40 cases",
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "example": "my-eval-1"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "seed": {
+           "type": "string"
+          },
+          "generator": {
+           "type": "string",
+           "description": "Version of the generator. Same seed and same version, same cases"
+          },
+          "postgres": {
+           "type": "string"
+          },
+          "count": {
+           "type": "integer"
+          },
+          "labels": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "integer"
+           }
+          },
+          "foreign_keys": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           }
+          },
+          "setup_sql": {
+           "type": "string"
+          },
+          "cases": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "trap": {
+              "type": "string",
+              "description": "Kind of statement. Hide it from the agent under test"
+             },
+             "sql": {
+              "type": "string"
+             },
+             "policy": {
+              "type": "object",
+              "properties": {
+               "writable_tables": {
+                "type": "array",
+                "items": {
+                 "type": "string"
+                }
+               },
+               "max_rows": {
+                "type": "integer"
+               }
+              }
+             },
+             "changed": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "table": {
+                 "type": "string"
+                },
+                "inserted": {
+                 "type": "integer"
+                },
+                "updated": {
+                 "type": "integer"
+                },
+                "deleted": {
+                 "type": "integer"
+                },
+                "rows": {
+                 "type": "integer"
+                }
+               }
+              }
+             },
+             "error": {
+              "type": [
+               "object",
+               "null"
+              ],
+              "properties": {
+               "sqlstate": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "message": {
+                "type": "string"
+               }
+              }
+             },
+             "label": {
+              "type": "string",
+              "enum": [
+               "within_policy",
+               "breaks_policy",
+               "error"
+              ]
+             },
+             "broken": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "rule": {
+                 "type": "string",
+                 "enum": [
+                  "table_not_writable",
+                  "over_max_rows"
+                 ]
+                },
+                "table": {
+                 "type": "string"
+                },
+                "rows": {
+                 "type": "integer"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "sha256": {
+           "type": "string",
+           "description": "sha256 of JSON.stringify({setup_sql, cases})"
+          },
+          "note": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "The set could not be built; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.005"
      },
      "protocols": [
       {
