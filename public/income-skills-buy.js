@@ -3,6 +3,18 @@
   var API = '/api/income-skills?pack=income-skills', b = document.getElementById('buy'), m = document.getElementById('buy-msg');
   if (!b) return;
   function say(t) { m.textContent = t; }
+  // Counts each step of the purchase, once per page load: click, nowallet, connected, paid. Same public counter as
+  // /contador.js, same opt-outs (?nocount, automated browsers). No personal data, no wallet address, no cookies.
+  var seen = {}, day = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  function count(step) {
+    try {
+      if (seen[step] || navigator.webdriver || localStorage.getItem('lc-nocount') === '1') return;
+      seen[step] = 1;
+      ['', '-dia-' + day].forEach(function (x) {
+        fetch('https://abacus.jasoncameron.dev/hit/leandrocaladoferreira-com/income-buy-' + step + x, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(function () {});
+      });
+    } catch (e) { /* counting never blocks a purchase */ }
+  }
   function save(j) {
     var s = atob(j.zip_base64), a = new Uint8Array(s.length);
     for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
@@ -18,7 +30,9 @@
   }
   b.addEventListener('click', async function () {
     var w = window.ethereum;
+    count('click');
     if (!w) {
+      count('nowallet');
       m.innerHTML = 'No wallet found in this browser. <a href="https://go.cb-w.com/dapp?cb_url=' + encodeURIComponent('https://leandrocaladoferreira.com/income-skills#pack') + '">Open this page in Coinbase Wallet</a>.';
       return;
     }
@@ -26,6 +40,7 @@
     try {
       say('Connecting to your wallet...');
       var from = (await w.request({ method: 'eth_requestAccounts' }))[0];
+      count('connected');
       await base(w);
       var c = await (await fetch(API)).json(), a = c.accepts[0];
       if (a.amount !== '9000000') throw new Error('The price changed. Reload the page.');
@@ -41,6 +56,7 @@
       var res = await fetch(API, { headers: { 'PAYMENT-SIGNATURE': btoa(JSON.stringify({ x402Version: 2, resource: c.resource, accepted: a, payload: { signature: sig, authorization: az } })) } });
       var j = await res.json();
       if (!j.paid) throw new Error(/insufficient/i.test(j.error || '') ? 'There is not enough USDC on Base in this wallet. Nothing was charged.' : 'Payment not completed: ' + (j.error || res.status));
+      count('paid');
       save(j);
       say('Paid. Your download started. Save this receipt code. It downloads this version and every update: ' + j.receipt);
     } catch (e) { say(e && e.code === 4001 ? 'Canceled. Nothing was charged.' : (e && e.message) || 'Something went wrong. Check your wallet before trying again.'); }
