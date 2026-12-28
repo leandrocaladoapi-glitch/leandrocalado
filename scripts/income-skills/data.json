@@ -89,5 +89,13 @@
    "days": []
   }
  ],
- "next": "The first name on this list will be the first skill that got a stranger to pay. test-page is going for it now."
+ "next": "The first name on this list will be the first skill that got a stranger to pay. test-page is going for it now.",
+ "pack": {
+  "version": "1.1",
+  "date": "2026-12-28",
+  "changes": [
+   "test-page now checks the whole purchase before you share a page. My first draft had no way to pay.",
+   "It also asks what buyers need before they can pay, and tells you what to fix first when nobody buys."
+  ]
+ }
 }
