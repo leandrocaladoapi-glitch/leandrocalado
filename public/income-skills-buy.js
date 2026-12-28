@@ -42,7 +42,7 @@
       var j = await res.json();
       if (!j.paid) throw new Error(/insufficient/i.test(j.error || '') ? 'There is not enough USDC on Base in this wallet. Nothing was charged.' : 'Payment not completed: ' + (j.error || res.status));
       save(j);
-      say('Paid. Your download started. Save this receipt code to download again: ' + j.receipt);
+      say('Paid. Your download started. Save this receipt code. It downloads this version and every update: ' + j.receipt);
     } catch (e) { say(e && e.code === 4001 ? 'Canceled. Nothing was charged.' : (e && e.message) || 'Something went wrong. Check your wallet before trying again.'); }
     b.disabled = false;
   });
