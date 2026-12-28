@@ -3,7 +3,7 @@
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
   "version": "1.13.0",
-  "description": "Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
+  "description": "Launch price: every paid call costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -234,7 +234,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.002"
+      "amount": "0.001"
      },
      "protocols": [
       {
@@ -391,7 +391,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.002"
+      "amount": "0.001"
      },
      "protocols": [
       {
@@ -413,7 +413,7 @@
    "get": {
     "operationId": "extractTables",
     "summary": "Extract the tables of up to 5 public pages as typed JSON",
-    "description": "Extract every table from up to 5 public pages as typed JSON for a data pipeline: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com (separate several with a space). US$0.002 per call, not per page, in USDC on Base. No table found, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "table-extraction",
      "csv",
@@ -580,7 +580,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.002"
+      "amount": "0.001"
      },
      "protocols": [
       {
@@ -636,7 +636,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.005"
+      "amount": "0.001"
      },
      "protocols": [
       {
@@ -913,7 +913,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.01"
+      "amount": "0.001"
      },
      "protocols": [
       {
@@ -1088,7 +1088,7 @@
          "data_through": "2026-12-26",
          "backtest": {
           "window": "2026-11-29 to 2026-12-26",
-          "median_error_model_pct": 10.0,
+          "median_error_model_pct": 10,
           "median_error_naive_pct": 14.8,
           "direction_hit_rate_pct": 79.8
          }
@@ -1162,7 +1162,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.005"
+      "amount": "0.001"
      },
      "protocols": [
       {
@@ -1468,7 +1468,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.005"
+      "amount": "0.001"
      },
      "protocols": [
       {
@@ -1816,7 +1816,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.005"
+      "amount": "0.001"
      },
      "protocols": [
       {

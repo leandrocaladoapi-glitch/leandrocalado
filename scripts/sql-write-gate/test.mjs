@@ -9,6 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { checkSql, checkBatch, REASON_CODES } from '../../api/_sql-gate.js';
 import { createHash } from 'node:crypto';
 import handler, { parseInput } from '../../api/sql-write-gate.js';
+import { priceNow, usdOf } from '../../api/_x402.js';
 
 const cases = JSON.parse(fs.readFileSync(new URL('./cases.json', import.meta.url)));
 const MAX = 20, base = { writable_tables: ['orders', 'staging_orders'], max_rows: MAX };
@@ -151,12 +152,12 @@ globalThis.fetch = async (u, opt) => {
 };
 const logged = [];
 for (const k of ['log', 'info', 'warn', 'error']) { const o = console[k]; console[k] = (...a) => { logged.push(a.join(' ')); o(...a); }; }
-const pay = (amount = '5000') => Buffer.from(JSON.stringify({ x402Version: 2, accepted: { scheme: 'exact', network: 'eip155:8453', asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount, payTo: PAY_TO }, payload: {} })).toString('base64');
+const pay = (amount = priceNow('5000')) => Buffer.from(JSON.stringify({ x402Version: 2, accepted: { scheme: 'exact', network: 'eip155:8453', asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount, payTo: PAY_TO }, payload: {} })).toString('base64');
 const SECRET_SQL = "DELETE FROM orders WHERE note = 'client-secret-7f3a'";
 
 let r = await call({ method: 'GET' });
 assert.equal(r.status, 402, 'unpaid GET is a price check'); assert.equal(r.headers.allow, 'POST');
-assert.deepEqual(r.body.input_required, ['sql', 'writable_tables', 'max_rows']); assert.equal(r.body.accepts[0].amount, '5000');
+assert.deepEqual(r.body.input_required, ['sql', 'writable_tables', 'max_rows']); assert.equal(r.body.accepts[0].amount, priceNow('5000'));
 r = await call({ method: 'GET', headers: { 'payment-signature': pay() } });
 assert.equal(r.status, 405, 'paid GET is refused before payment'); assert.equal(facilitatorCalls, 0);
 for (const body of [{}, '{}']) { r = await call({ body }); assert.equal(r.status, 402, 'unpaid empty body is a price check'); assert.ok(r.body.input_required); }
@@ -166,7 +167,7 @@ r = await call({ body: { sql: 'SELECT 1' } });
 assert.equal(r.status, 400, 'an incomplete body still names the bad field');
 r = await call({});
 assert.equal(r.status, 402, 'POST without body gives the terms');
-assert.equal(r.body.accepts[0].amount, '5000');
+assert.equal(r.body.accepts[0].amount, priceNow('5000'));
 assert.equal(r.body.accepts[0].payTo, PAY_TO);
 assert.equal(r.body.accepts[0].network, 'eip155:8453');
 assert.equal(r.body.extensions.bazaar.info.input.method, 'POST');

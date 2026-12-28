@@ -12,6 +12,7 @@ import agentFeed from './agent-feed.js';
 import packageCheck, { PARAM as PACKAGES } from './package-check.js';
 import webRead, { PARAM as PAGE_URL } from './web-read.js';
 import tableExtract, { PARAM as TABLE_URL } from './table-extract.js';
+import { PROMO, promoOn } from './_x402.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
@@ -21,6 +22,9 @@ const obj = (properties, required = []) => ({ type: 'object', properties, ...(re
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
 const names = (description) => ({ type: 'array', items: { type: 'string' }, maxItems: 200, description });
 
+// During the launch price every paid tool costs US$0.001; the HTTP handler charges that amount, the text says so.
+export const mcpPriced = (text, now = Date.now()) => (promoOn(now)
+  ? text.replace(/Costs US\$(0\.\d+) per call/, (all, r) => (r === PROMO.usd ? all : `Costs US$${PROMO.usd} per call until ${PROMO.ends.slice(0, 10)} (then US$${r})`)) : text);
 export const TOOLS = [
   { name: 'sql_write_gate', title: 'SQL Write Gate', handler: sqlWriteGate, method: 'POST', path: '/api/sql-write-gate',
     description: `Check SQL before an agent runs it: one statement (sql) or up to 6 in the order they will run (statements), same price. Returns allow, block or needs_count with the reason; needs_count includes a SELECT count(*) to run on your own database first. Default deny. Static check of the text, no database access: on 27 labeled cases, 21 right from the text alone and 26 with the count query. For a DELETE it also returns cascade_sql, a Postgres catalog query that lists the tables changed by ON DELETE CASCADE or SET NULL, which the count does not see. Triggers are invisible unless listed. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. The answer lists tables_read, and with readable_tables any read outside that list is blocked, also inside a write. The answer carries sql_sha256 of the exact text checked. Every answer carries a stable reason_code (no_where, not_writable, side_effect_function, count_required, ...). Costs US$0.005 per call ${PAY}. In a batch every statement gets its own answer, and count_after names the earlier writes that must run before its count is taken. An invalid body is not charged.`,
@@ -119,7 +123,7 @@ export default async function handler(req, res) {
         instructions: 'Paid tools answer the first call with x402 payment terms (isError with PaymentRequired). Repeat the call with _meta["x402/payment"] to get the result. No account or API key. list_forecast_topics is free.',
       });
       case 'ping': return ok({});
-      case 'tools/list': return ok({ tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema, annotations: { title, readOnlyHint: true, openWorldHint: name === 'read_web_pages' } })) });
+      case 'tools/list': return ok({ tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description: mcpPriced(description), inputSchema, annotations: { title, readOnlyHint: true, openWorldHint: name === 'read_web_pages' } })) });
       case 'tools/call': {
         const r = await callTool(m.params, req.headers?.['user-agent']);
         return r ? ok(r) : fail(-32602, 'Unknown tool', m.id);

@@ -85,3 +85,22 @@ export function logPaidCall({ endpoint, req, payload, settlement, amount }) {
     return entry;
   } catch { return null; }
 }
+
+// Launch price (order of 28/12/2026): every paid call costs US$0.001 until PROMO.ends, then the regular price comes
+// back by itself. Read at request time, so a warm function switches without a deploy. X402_PROMO_ENDS overrides the
+// date (tests set it in the past to check regular prices).
+export const PROMO = { amount: '1000', usd: '0.001', ends: process.env.X402_PROMO_ENDS || '2027-01-10T23:59:59Z' };
+export const promoOn = (now = Date.now()) => now <= Date.parse(PROMO.ends);
+export const usdOf = (atomic) => String(Number(atomic) / 1e6);
+// Atomic USDC amount to charge now for a service whose regular price is `regular`.
+export const priceNow = (regular, now = Date.now()) => (promoOn(now) ? PROMO.amount : regular);
+// The description with the price that holds now: "US$0.005 per call" becomes
+// "US$0.001 per call until 2027-01-10 (then US$0.005)" during the launch price. Kept under 500 characters (Coinbase limit).
+export function pricedText(text, regular, now = Date.now()) {
+  if (!promoOn(now)) return text;
+  const r = usdOf(regular);
+  return text.replace(`US$${r} per call`, `US$${PROMO.usd} per call until ${PROMO.ends.slice(0, 10)} (then US$${r})`);
+}
+// Extra field for 402 bodies and health: what the promotion is, so a buyer agent sees the regular price and the end date.
+export const promoInfo = (regular, now = Date.now()) => (promoOn(now) && regular !== PROMO.amount
+  ? { launch_price_usd: PROMO.usd, regular_price_usd: usdOf(regular), ends: PROMO.ends } : null);

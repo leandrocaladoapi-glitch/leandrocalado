@@ -4,16 +4,17 @@
 // Never charged: wrong method (405), POST without payment (402 terms), invalid body (400), ?health=1.
 // Privacy: the statement is checked in memory and returned to the caller only. Nothing from the request body is
 // logged or stored. Public payTo only; no private key or seed here.
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
 import { counted } from './_count.js';
 import { checkSql, checkBatch, MAX_STATEMENTS } from './_sql-gate.js';
 import { createHash } from 'node:crypto';
 
-const AMOUNT = '5000';
+const REGULAR = '5000';
+const AMOUNT_NOW = () => priceNow(REGULAR);
 const RESOURCE = 'https://leandrocaladoferreira.com/api/sql-write-gate';
 const DOCS = 'https://leandrocaladoferreira.com/agents';
 // Coinbase refuses to verify or settle when this passes 500 characters, and only sales it settles enter the Bazaar.
-const DESCRIPTION = 'Check SQL before your AI agent runs it: one statement (sql) or up to 6 in order (statements) per call. POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count. DELETE adds a cascade query. Triggers: only if listed. No database access. US$0.005 per call in USDC on Base.';
+const DESCRIPTION = 'Check SQL before your AI agent runs it: 1 statement (sql) or up to 6 in order (statements). POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. 27 labeled cases: 21 right from text alone, 26 with the count. DELETE adds a cascade query. No database access. US$0.005 per call in USDC on Base.';
 const EXAMPLE_IN = { sql: 'DELETE FROM orders WHERE status = \'test\'', writable_tables: ['orders', 'staging_orders'], max_rows: 20, tables_with_triggers: [] };
 const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason_code: 'count_required', reason: 'row count depends on the data', kind: 'delete', table: 'orders', tables_read: [], preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'", cascade_sql: 'Postgres catalog query: one row per foreign key that changes another table', sql_sha256: 'hex sha256 of the sql string as sent (UTF-8)' };
 
@@ -49,11 +50,11 @@ export function parseInput(body) {
   return { input: { ...(batch ? { statements } : { sql }), writable_tables, max_rows, tables_with_triggers, tables_with_cascades, ...(readable_tables ? { readable_tables } : {}) } };
 }
 
-const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
+const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT_NOW(), payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
 function challenge(res, error = 'Payment Required', inputRequired) {
   const body = {
-    x402Version: 2, error,
-    resource: { url: RESOURCE, description: DESCRIPTION, serviceName: 'SQL Write Gate', tags: ['sql', 'guardrails', 'ai-agents', 'data-engineering', 'text-to-sql'], mimeType: 'application/json' },
+    x402Version: 2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}),
+    resource: { url: RESOURCE, description: pricedText(DESCRIPTION, REGULAR), serviceName: 'SQL Write Gate', tags: ['sql', 'guardrails', 'ai-agents', 'data-engineering', 'text-to-sql'], mimeType: 'application/json' },
     accepts: [requirement()],
     extensions: { bazaar: {
       info: { input: { type: 'http', method: 'POST', bodyType: 'json', body: EXAMPLE_IN }, output: { type: 'json', example: EXAMPLE_OUT } },
@@ -100,14 +101,14 @@ async function handler(req, res) {
   try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, 'Invalid payment header encoding'); }
   const reqs = requirement();
   const a = payload.accepted || {};
-  if (payload.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
+  if (payload.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT_NOW() || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
   // Compute first: the check is pure and cannot fail after payment.
   let result;
   try { result = parsed.input.statements ? checkBatch(parsed.input) : checkSql(parsed.input); } catch { return res.status(500).json({ error: 'gate error; nothing was charged' }); }
   const verify = await verifyPayment(payload, reqs);
   if (!verify.isValid) return challenge(res, verify.invalidReason || verify.errorReason || 'Payment verification failed');
   const settlement = await settlePayment(payload, reqs, 2, verify.base);
-  if (settlement.success) logPaidCall({ endpoint: '/api/sql-write-gate', req, payload, settlement, amount: AMOUNT });
+  if (settlement.success) logPaidCall({ endpoint: '/api/sql-write-gate', req, payload, settlement, amount: AMOUNT_NOW() });
   if (!settlement.success) return challenge(res, settlement.errorReason || settlement.invalidReason || 'Payment settlement failed');
   res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(settlement)).toString('base64'));
   res.status(200).json({
@@ -117,7 +118,7 @@ async function handler(req, res) {
     limits: (parsed.input.statements ? BATCH_LIMITS : '') + 'Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. On a DELETE, preflight_sql counts only the target table: run cascade_sql (Postgres) and stop if it returns any row you did not mean to change. Triggers are invisible unless listed in tables_with_triggers. tables_read has the names in the text: it does not see what a view or a function reads, names are compared without case, and null means the FROM clause was not parsed. Functions in unverified_functions can write: on Postgres, SELECT proname, provolatile FROM pg_proc and stop on any marked v. Run the agent on a low-privilege role.',
     benchmark: 'https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier',
     source: 'SQL Write Gate by Leandro Calado, https://leandrocaladoferreira.com/agents',
-    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },
+    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: USDC_BASE, payTo: PAY_TO },
   });
 }
 

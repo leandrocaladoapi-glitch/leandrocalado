@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import handler from '../../api/agent-feed.js';
 import { feedToday, markLookups } from '../../api/_agent-signal.js';
 import { sampleJson, sampleHtml, ROWS } from './open-sample.mjs';
+import { priceNow, usdOf } from '../../api/_x402.js';
 
 const full = JSON.parse(fs.readFileSync('public/agent-signal/feed.json', 'utf8'));
 let settles = 0, radarOk = true;
@@ -20,7 +21,7 @@ const call = async (headers = {}) => {
 };
 const terms = await call();
 assert.equal(terms.status, 402);
-assert.equal(terms.json.accepts[0].amount, '5000');
+assert.equal(terms.json.accepts[0].amount, priceNow('5000'));
 const pay = { 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: terms.json.accepts[0], payload: {} })).toString('base64') };
 const paid = await call(pay);
 assert.equal(paid.status, 200);
