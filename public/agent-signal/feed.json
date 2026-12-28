@@ -1,7 +1,7 @@
 {
  "feed": "agent-signal-feed",
  "version": "1.0",
- "generated_at": "2026-12-26T11:55:13.631357+00:00",
+ "generated_at": "2026-12-28T12:49:12.652168+00:00",
  "license": "Compiled cross-signal licensed via https://leandrocaladoferreira.com/licensing.html ; source fields keep their own licenses below.",
  "sources": {
   "kev": "CISA Known Exploited Vulnerabilities, CC0",
@@ -176,7 +176,8 @@
      "GHSA-h59x-p739-982c",
      "GHSA-h9j7-5xvc-qhg5",
      "GHSA-prgp-w7vf-ch62"
-    ]
+    ],
+    "lookup_ok": true
    },
    {
     "ecosystem": "PyPI",
@@ -203,13 +204,15 @@
      "PYSEC-2025-247",
      "PYSEC-2025-248",
      "PYSEC-2025-249"
-    ]
+    ],
+    "lookup_ok": true
    },
    {
     "ecosystem": "PyPI",
     "package": "openai",
     "advisory_count": 0,
-    "advisory_ids": []
+    "advisory_ids": [],
+    "lookup_ok": true
    },
    {
     "ecosystem": "PyPI",
@@ -220,7 +223,8 @@
      "GHSA-w828-4qhx-vxx3",
      "PYSEC-2026-2114",
      "PYSEC-2026-2115"
-    ]
+    ],
+    "lookup_ok": true
    },
    {
     "ecosystem": "PyPI",
@@ -244,7 +248,8 @@
      "PYSEC-2026-3481",
      "PYSEC-2026-3482",
      "PYSEC-2026-3483"
-    ]
+    ],
+    "lookup_ok": true
    },
    {
     "ecosystem": "PyPI",
@@ -271,7 +276,8 @@
      "GHSA-q2wp-rjmx-x6x9",
      "GHSA-qq3j-4f4f-9583",
      "GHSA-qxrp-vhvm-j765"
-    ]
+    ],
+    "lookup_ok": true
    },
    {
     "ecosystem": "npm",
@@ -287,7 +293,8 @@
      "GHSA-f897-62hf-6gxq",
      "GHSA-rvq5-wwqv-78pq",
      "GHSA-w48q-cv73-mx4w"
-    ]
+    ],
+    "lookup_ok": true
    },
    {
     "ecosystem": "npm",
@@ -296,7 +303,8 @@
     "advisory_ids": [
      "GHSA-hc5w-c9f8-9cc4",
      "GHSA-r399-636x-v7f6"
-    ]
+    ],
+    "lookup_ok": true
    }
   ]
  },
@@ -355,8 +363,8 @@
     "published": "2026-12-24T15:07:41Z"
    }
   ],
-  "hf_own_datasets": 13,
-  "hf_own_downloads_total": 1690,
+  "hf_own_datasets": 14,
+  "hf_own_downloads_total": 1892,
   "hf_daily_papers_listed": 30
  },
  "attention": {
