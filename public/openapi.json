@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "description": "Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -871,7 +871,7 @@
    "get": {
     "operationId": "getAttentionForecast",
     "summary": "28-day public-attention forecast for one topic (JSON)",
-    "description": "Pay per call with x402 (USDC on Base). Call ?list=1 first (free) to get topic slugs. Attention, not price; not financial advice. An unknown item slug is a free 404 before payment; a wrong method is 405.",
+    "description": "Pay per call with x402 (USDC on Base). Call ?list=1 first (free) to get topic slugs. The unpaid 402 answer has a free today block: last day of data, days the forecast covers, topic count and backtest error. The file is refreshed once a day, so skip the payment when today.data_through has not changed. Attention, not price; not financial advice. An unknown item slug is a free 404 before payment; a wrong method is 405.",
     "tags": [
      "data",
      "forecast",
@@ -926,11 +926,172 @@
     },
     "responses": {
      "200": {
-      "description": "Forecast for the topic (paid) or the free topic list",
+      "description": "Paid with item: the forecast below. With list=1: the free topic list (free, count, items).",
       "content": {
        "application/json": {
         "schema": {
-         "type": "object"
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "item": {
+           "type": "string",
+           "description": "Topic slug"
+          },
+          "name": {
+           "type": "string"
+          },
+          "category": {
+           "type": "string"
+          },
+          "views_last28": {
+           "type": "integer",
+           "description": "Average daily English Wikipedia pageviews, last 28 days"
+          },
+          "views_next28": {
+           "type": "integer",
+           "description": "Median forecast of the same average, next 28 days"
+          },
+          "change": {
+           "type": "number",
+           "description": "views_next28 against views_last28 as a fraction: 0.1 is +10%"
+          },
+          "change_low": {
+           "type": "number",
+           "description": "Low end of the 10-90% band, as a fraction"
+          },
+          "change_high": {
+           "type": "number",
+           "description": "High end of the 10-90% band, as a fraction"
+          },
+          "signal": {
+           "type": "string",
+           "enum": [
+            "rising",
+            "steady",
+            "cooling"
+           ],
+           "description": "rising: change is 0.10 or more; cooling: -0.10 or less; steady: in between"
+          },
+          "confident": {
+           "type": "boolean",
+           "description": "true only when the whole band is on the side of a rising or cooling signal"
+          },
+          "spike_7d": {
+           "type": "number",
+           "description": "Average of the last 7 days against the 28 days before the last 28, as a fraction"
+          },
+          "history_last28": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "description": "Daily pageviews, oldest first, ending on data_through"
+          },
+          "forecast": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "description": "Daily median forecast, from forecast_from to forecast_to"
+          },
+          "forecast_low": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "description": "10th percentile per day"
+          },
+          "forecast_high": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "description": "90th percentile per day"
+          },
+          "forecast_from": {
+           "type": "string",
+           "format": "date"
+          },
+          "forecast_to": {
+           "type": "string",
+           "format": "date"
+          },
+          "data_through": {
+           "type": "string",
+           "format": "date"
+          },
+          "generated_at": {
+           "type": "string"
+          },
+          "horizon_days": {
+           "type": "integer"
+          },
+          "model": {
+           "type": "string"
+          },
+          "backtest": {
+           "type": "object",
+           "description": "Public backtest over all topics: median error of the model and of the rule \"next 28 days = last 28 days\""
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        },
+        "example": {
+         "paid": true,
+         "item": "chatgpt",
+         "name": "ChatGPT",
+         "category": "AI tools",
+         "views_last28": 35782,
+         "views_next28": 32521,
+         "change": -0.0911,
+         "change_low": -0.4018,
+         "change_high": 0.5616,
+         "signal": "steady",
+         "confident": false,
+         "spike_7d": -0.5009,
+         "forecast": [
+          21493,
+          33387,
+          34410,
+          34122,
+          33772,
+          27160,
+          18468,
+          20947,
+          34853,
+          37783,
+          37859,
+          37916,
+          30721,
+          20805,
+          22408,
+          36821,
+          39996,
+          40369,
+          40265,
+          32325,
+          22834,
+          24703,
+          38700,
+          42079,
+          43104,
+          42288,
+          35379,
+          25628
+         ],
+         "forecast_from": "2026-12-27",
+         "forecast_to": "2027-01-23",
+         "data_through": "2026-12-26",
+         "backtest": {
+          "window": "2026-11-29 to 2026-12-26",
+          "median_error_model_pct": 10.0,
+          "median_error_naive_pct": 14.8,
+          "direction_hit_rate_pct": 79.8
+         }
         }
        }
       }
