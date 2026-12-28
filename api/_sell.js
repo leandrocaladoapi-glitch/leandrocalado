@@ -7,12 +7,14 @@ const SITE = 'https://leandrocaladoferreira.com';
 const T = { type: 'string' };
 
 // parse(value) returns { input } or { error }. run(input) returns { delivered, body }; delivered:false is never charged.
-export function paidGet({ service, name, amount: regular, description: text, tags, param, paramSchema, example, exampleOut, parse, run }) {
+// launchPrice: true only for the per-call services in the US$0.001 launch offer; anything else always charges its own price.
+export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, paramSchema, example, exampleOut, parse, run }) {
+  const price = () => (launchPrice ? priceNow(regular) : regular);
   const path = `/api/${service}`, resource = SITE + path, docs = `${SITE}/agents#${service}`;
-  const requirement = (amount = priceNow(regular)) => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
+  const requirement = (amount = price()) => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
   const usage = `GET ${path}?${param}=${example}`;
   const challenge = (res, error = 'Payment Required', inputRequired) => {
-    const description = pricedText(text, regular), promo = promoInfo(regular);
+    const description = launchPrice ? pricedText(text, regular) : text, promo = launchPrice ? promoInfo(regular) : null;
     const body = {
       x402Version: 2, error,
       resource: { url: resource, description, serviceName: name, tags, mimeType: 'application/json' },
@@ -44,7 +46,7 @@ export function paidGet({ service, name, amount: regular, description: text, tag
     if (!header) return challenge(res);
     let payload;
     try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, 'Invalid payment header encoding'); }
-    const amount = priceNow(regular), reqs = requirement(amount), a = payload?.accepted || {};
+    const amount = price(), reqs = requirement(amount), a = payload?.accepted || {};
     if (payload?.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== amount || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
     const verify = await verifyPayment(payload, reqs);
     if (!verify.isValid) return challenge(res, verify.invalidReason || verify.errorReason || 'Payment verification failed');
