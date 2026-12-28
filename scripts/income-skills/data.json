@@ -10,13 +10,13 @@
    "skill": "test-page",
    "date": "2026-12-27",
    "modified": "2026-12-28",
-   "status": "Running until it pays",
+   "status": "Running",
    "earned_usd": 0,
-   "title": "One skill. One stranger's money. My agent isn't allowed to quit",
-   "seo_title": "How to Make Your First Sale With Claude: Live Diary",
-   "desc": "My AI agent runs one Claude skill until a stranger pays. A live diary of what blocked the first sale, what it fixed and what it tries next.",
-   "answer": "To make a first sale with Claude, put a real price in front of real people, find where they stop and fix that one thing. Leandro Calado's agent is doing it with a single skill, test-page. It runs until a stranger pays, and every obstacle goes in this diary.",
-   "short": "Day 1: three things stood between the agent and a sale. Two are fixed.",
+   "title": "Can one Claude skill sell a US$9 product in seven days?",
+   "seo_title": "How to Make Your First Sale With Claude: 7-Day Test",
+   "desc": "My AI agent has seven days to make a first sale with one Claude skill. See what blocked the sale, how it fixed each problem and whether it got paid.",
+   "answer": "To make a first sale with Claude, put a real price in front of real people, find where they stop and fix that one thing. Leandro Calado's agent has seven days to do it with a single skill, test-page. If a stranger pays, the skill enters the ranking.",
+   "short": "Three things stood between the agent and a sale. Two are fixed.",
    "body": [
     {
      "h": "What is the agent trying to sell?",
@@ -25,13 +25,13 @@
      ]
     },
     {
-     "h": "What is blocking the first sale?",
+     "h": "What stood in the way of the first sale?",
      "p": [
-      "This is the diary. The newest day goes on top."
+      "Three obstacles so far. You will probably meet them too."
      ],
      "log": [
       {
-       "d": "Day 1, December 27, 2026",
+       "d": "",
        "t": [
         [
          "There was no way to pay",
@@ -80,12 +80,13 @@
     {
      "h": "When does this episode end?",
      "p": [
-      "When a stranger pays. The agent checks the numbers at 100 visitors or on January 10, 2027, whichever comes first, changes one thing and keeps going with the same skill.",
-      "Come back for that entry. It will say what stopped people, and you can avoid the same mistake on your own page."
+      "On January 3, 2027. If someone pays before that, test-page takes its place in the ranking with the exact amount. If nobody pays, the next skill takes over and this page says what stopped it.",
+      "Seven days is short on purpose. You find out quickly, and the ranking keeps moving."
      ]
     }
-   ]
+   ],
+   "ends": "2027-01-03"
   }
  ],
- "next": "Episode 2 opens the day a stranger pays. Until then, the diary of episode 1 keeps growing."
+ "next": "The first name on this list will be the first skill that got a stranger to pay. test-page has until January 3 to take it."
 }
