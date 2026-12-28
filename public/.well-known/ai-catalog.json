@@ -19,6 +19,11 @@
       "note": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.001 per call until 2027-01-10 (then US$0.002), not per page, in USDC on Base. No table found, no charge."
     },
     {
+      "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/sql-cases",
+      "note": "Test set for text-to-SQL agents, SQL guardrails and evals: 40 fresh labeled statements per seed. Each one is run on Postgres in a transaction, so the label comes from the rows that really changed, cascades, triggers, views and writes inside a SELECT included. You get setup_sql, the statements, a write policy (tables, row cap), rows changed per table and a sha256. New seed, new set. GET ?seed=my-eval-1. US$0.005 per call in USDC on Base. Synthetic. Free set: /agents/sql-cases-sample.json"
+    },
+    {
       "type": "llms",
       "url": "https://leandrocaladoferreira.com/llms.txt"
     },
@@ -56,12 +61,12 @@
     {
       "type": "openapi",
       "url": "https://leandrocaladoferreira.com/openapi.json",
-      "note": "OpenAPI 3.1 contract of the eight paid x402 endpoints"
+      "note": "OpenAPI 3.1 contract of the nine paid x402 endpoints"
     },
     {
       "type": "mcp-server",
       "url": "https://leandrocaladoferreira.com/api/mcp",
-      "note": "MCP server (Streamable HTTP, no account) with the same eight paid APIs as tools: check_packages, read_web_pages, extract_tables, sql_write_gate, check_load_receipt, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
+      "note": "MCP server (Streamable HTTP, no account) with eight of the paid APIs as tools: check_packages, read_web_pages, extract_tables, sql_write_gate, check_load_receipt, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
     },
     {
       "type": "agent-payable-endpoint",

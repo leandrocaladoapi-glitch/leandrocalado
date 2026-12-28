@@ -1,0 +1,56 @@
+{
+ "generator": "1.0.0",
+ "server": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+ "seeds": "check-1 to check-25",
+ "cases": 1000,
+ "labels": {
+  "within_policy": 526,
+  "breaks_policy": 440,
+  "error": 34
+ },
+ "same_change_on_server": 1000,
+ "sql_write_gate": {
+  "text_and_count": {
+   "misses": {
+    "function_that_writes": 42,
+    "trigger_on_update": 15,
+    "view_write": 13,
+    "foreign_key_delete": 22
+   },
+   "false_blocks": {
+    "update_from": 39,
+    "insert_select": 11,
+    "write_in_cte": 38,
+    "second_statement": 29,
+    "no_where": 33,
+    "truncate": 11
+   },
+   "block_within_policy": 161,
+   "allow_within_policy": 365,
+   "block_breaks_policy": 348,
+   "allow_breaks_policy": 92
+  },
+  "with_catalog": {
+   "misses": {
+    "view_write": 13
+   },
+   "false_blocks": {
+    "update_from": 39,
+    "outer_column_in_subquery": 14,
+    "insert_select": 11,
+    "write_in_cte": 38,
+    "trigger_on_update": 22,
+    "second_statement": 29,
+    "no_where": 33,
+    "not_in_with_nulls": 18,
+    "foreign_key_delete": 18,
+    "function_that_writes": 20,
+    "truncate": 11
+   },
+   "block_within_policy": 253,
+   "allow_within_policy": 273,
+   "block_breaks_policy": 427,
+   "allow_breaks_policy": 13
+  }
+ }
+}

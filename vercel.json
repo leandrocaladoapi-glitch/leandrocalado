@@ -25,6 +25,10 @@
     "api/mcp.js": {
       "includeFiles": "public/agent-signal/feed.json"
     },
+    "api/sql-cases.js": {
+      "includeFiles": "node_modules/@electric-sql/pglite/dist/**",
+      "maxDuration": 30
+    },
     "api/income-skills.js": {
       "includeFiles": "store/pack.bin"
     }
