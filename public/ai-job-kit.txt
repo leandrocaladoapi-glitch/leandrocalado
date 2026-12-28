@@ -1,5 +1,5 @@
 AI JOB KIT: REMOTE DATA AND AI JOBS
-Read on December 27, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
+Read on December 28, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
 
 How to use: open Claude, ChatGPT or Gemini, send this file and your resume in the same chat, and paste the prompt below. First, delete your home address, phone and any ID number from the resume.
 
@@ -39,6 +39,10 @@ At the end, ask which job I want to tailor my full resume for. And remind me tha
 ============================================================
 DATA ENGINEERING JOBS (30)
 ============================================================
+- Sr. Data Engineer | phData | accepts: India | location text: India - Remote; India - Remote | asks for: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Snowflake, Databricks, Kafka, BigQuery, CI/CD, Java, Scala | 5+ years | posted 2026-12-27
+  https://www.phdata.io/jobs?gh_jid=8154775
+- Staff Data Engineer | Alpaca | accepts: Check the posting | location text: Remote - Americas ; Remote - North America  | asks for: SQL, Python, Spark | 10+ years | posted 2026-12-22
+  https://job-boards.greenhouse.io/alpaca/jobs/6290796004
 - Data Engineer | Glitch | accepts: Asia-Pacific | location text: Sydney (remote) | asks for: SQL, Python, GCP, dbt, Snowflake, Databricks, BigQuery, Postgres | posted 2026-12-21
   https://jobs.ashbyhq.com/glitch/f31fe634-2167-4bfa-a661-f8a0db0ebbe2
 - Data Engineer Semi Senior - AWS | Mutt Data | accepts: Check the posting | location text: Remote (remote) | asks for: SQL, Python, Spark, AWS, GCP, Azure, Airflow, Databricks, Redshift, Terraform, CI/CD, Tableau, Looker | posted 2026-12-16
@@ -95,10 +99,6 @@ DATA ENGINEERING JOBS (30)
   https://jobs.lever.co/muttdata/fc857e57-d162-455e-87fe-64c324c9708a
 - Data Engineer Senior - Databricks - Mexico | Mutt Data | accepts: LATAM | location text: Mexico (remote) | asks for: Python, Spark, AWS, GCP, Azure, Databricks, Tableau, Looker, MCP | posted 2026-10-29
   https://jobs.lever.co/muttdata/7388c097-3764-41e9-8d50-f7e4354c2b2d
-- Data Engineer II, Credit Reporting | Sezzle | accepts: LATAM | location text: Colombia; Bogota, Colombia; Latin America [Remote] | asks for: SQL, Python, AWS, dbt, Redshift, Postgres | 3+ years | pay: $2,800 - $4,500 per month (Gross in USD) | posted 2026-10-28
-  https://job-boards.greenhouse.io/sezzle/jobs/8060838003
-- Senior Data Engineer, Credit Reporting | Sezzle | accepts: LATAM | location text: Latin America; Bogota, Colombia; Latin America [Remote] | asks for: SQL, Python, AWS, dbt, Redshift, Postgres | 5+ years | pay: $4,500 - $6,000 per month (Gross in USD) | posted 2026-10-28
-  https://job-boards.greenhouse.io/sezzle/jobs/8053519003
 
 ============================================================
 AI AND ML ENGINEERING JOBS (47)
@@ -201,8 +201,6 @@ AI AND ML ENGINEERING JOBS (47)
 ============================================================
 DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (18)
 ============================================================
-- Customer Insights Data Analyst (Permanent work from home) | Lightspeed | accepts: Asia-Pacific | location text: Manila (remote) | asks for: SQL, GCP, BigQuery, Looker | posted 2026-12-21
-  https://jobs.ashbyhq.com/lightspeedhq/00a3e189-cbe1-411a-8d0f-4717abd7c4b1
 - Staff, Applied Data Scientist | Twilio | accepts: US | location text: Remote - US; Remote - US | asks for: SQL, Python, Spark, ML, LLM/AI | 7+ years | pay: $159,120 - $198,900 Based in New York (out | posted 2026-12-14
   https://job-boards.greenhouse.io/twilio/jobs/8405793
 - Senior Data Scientist - Risk ML and AI | Mercury | accepts: US, Canada | location text: San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States; A | asks for: SQL, Python, dbt, ML, LLM/AI | 5+ years | pay: $200,700 — $250,900 USD Canadian employees | posted 2026-12-11
@@ -223,6 +221,8 @@ DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (18)
   https://www.stitchfix.com/careers/jobs?gh_jid=8415439&gh_jid=8415439
 - Data Scientist | Stitch Fix | accepts: US | location text: Remote, USA; San Francisco, CA | asks for: SQL, Python, Looker, ML | pay: $170,000 — $196,000 USD This link leads to | posted 2026-11-20
   https://www.stitchfix.com/careers/jobs?gh_jid=8406513&gh_jid=8406513
+- Senior Data Scientist, Research | Alpaca | accepts: Check the posting | location text: Remote - Americas ; Remote - North America  | asks for: SQL, Python, Spark, LLM/AI | 10+ years | posted 2026-11-19
+  https://job-boards.greenhouse.io/alpaca/jobs/6265262004
 - Senior Data Scientist- Travel Tech | Hopper | accepts: US, Canada | location text: United States - Remote; New York - Remote; Austin - Remote; Boston - Remote; Washington D. | asks for: SQL, Python, GCP, BigQuery, Tableau, Looker, ML, LLM/AI | pay: $160K – $210K | posted 2026-11-04
   https://jobs.ashbyhq.com/hopper/2dc571c8-1e34-46be-8f94-351358555a05
 - Senior Data Scientist (Applied ML) | Nerdwallet | accepts: US | location text: NerdWallet US (remote) | asks for: SQL, Python, Databricks, CI/CD, ML | 5+ years | pay: $136K – $252K | posted 2026-11-04 | WARNING: may require US work authorization or clearance
