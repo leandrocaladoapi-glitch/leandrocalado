@@ -5,16 +5,17 @@
 // Privacy: checked in memory and returned to the caller only. Nothing from the request body is logged or stored.
 // Public payTo only; no private key or seed here.
 import { createHash } from 'node:crypto';
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
 import { counted } from './_count.js';
 import { checkLoad, CHECKS } from './_load-receipt.js';
 
-const AMOUNT = '5000';
+const REGULAR = '5000';
+const AMOUNT_NOW = () => priceNow(REGULAR);
 const RESOURCE = 'https://leandrocaladoferreira.com/api/load-receipt';
 const DOCS = 'https://leandrocaladoferreira.com/agents#load-receipt';
 const BENCHMARK = 'https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you';
 // Coinbase refuses to verify or settle when this passes 500 characters, and only sales it settles enter the Bazaar.
-export const DESCRIPTION = 'Check that a finished warehouse load did what was asked and survives a retry or late event. POST the file list, key and row counts, hashes of out-of-scope tables, of a reload and of a reverse-order load, and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. No database access. US$0.005 per call in USDC on Base.';
+export const DESCRIPTION = 'Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.005 per call in USDC on Base.';
 const EXAMPLE_IN = {
   files: { expected: ['orders_12-06.csv', 'orders_12-07.csv'], loaded: ['orders_12-06.csv'] },
   keys: { expected: 80000, loaded: 40000, rejected: 0 },
@@ -54,7 +55,7 @@ export function parseInput(body) {
   return { input: b };
 }
 
-const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
+const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT_NOW(), payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
 const T = { type: 'string' }, N = { type: 'integer', minimum: 0 };
 const O = (properties, required) => ({ type: 'object', properties, required });
 const L = (items, description) => ({ type: 'array', items, description });
@@ -71,8 +72,8 @@ export const INPUT_PROPERTIES = {
 };
 function challenge(res, error = 'Payment Required', inputRequired) {
   const body = {
-    x402Version: 2, error,
-    resource: { url: RESOURCE, description: DESCRIPTION, serviceName: 'Load Receipt', tags: ['data-quality', 'data-engineering', 'etl', 'ai-agents', 'verification'], mimeType: 'application/json' },
+    x402Version: 2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}),
+    resource: { url: RESOURCE, description: pricedText(DESCRIPTION, REGULAR), serviceName: 'Load Receipt', tags: ['data-quality', 'data-engineering', 'etl', 'ai-agents', 'verification'], mimeType: 'application/json' },
     accepts: [requirement()],
     extensions: { bazaar: {
       info: { input: { type: 'http', method: 'POST', bodyType: 'json', body: EXAMPLE_IN }, output: { type: 'json', example: EXAMPLE_OUT } },
@@ -111,7 +112,7 @@ async function handler(req, res) {
   try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, 'Invalid payment header encoding'); }
   const reqs = requirement();
   const a = payload?.accepted || {};
-  if (payload?.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
+  if (payload?.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT_NOW() || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
   // Compute first: the check is pure and cannot fail after payment.
   let result;
   try { result = checkLoad(parsed.input); } catch { return res.status(500).json({ error: 'check error; nothing was charged' }); }
@@ -119,7 +120,7 @@ async function handler(req, res) {
   if (!verify.isValid) return challenge(res, verify.invalidReason || verify.errorReason || 'Payment verification failed');
   const settlement = await settlePayment(payload, reqs, 2, verify.base);
   if (!settlement.success) return challenge(res, settlement.errorReason || settlement.invalidReason || 'Payment settlement failed');
-  logPaidCall({ endpoint: '/api/load-receipt', req, payload, settlement, amount: AMOUNT });
+  logPaidCall({ endpoint: '/api/load-receipt', req, payload, settlement, amount: AMOUNT_NOW() });
   res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(settlement)).toString('base64'));
   res.status(200).json({
     paid: true, ...result,
@@ -127,7 +128,7 @@ async function handler(req, res) {
     limits: 'Arithmetic on the numbers you send. It cannot tell whether they were measured correctly, so measure them outside the agent that ran the load.',
     benchmark: BENCHMARK,
     source: `Load Receipt by Leandro Calado, ${DOCS}`,
-    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },
+    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: USDC_BASE, payTo: PAY_TO },
   });
 }
 

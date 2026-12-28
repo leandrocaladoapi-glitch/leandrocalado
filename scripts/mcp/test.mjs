@@ -3,7 +3,8 @@
 // bad calls that must never reach a facilitator, and every public catalog agreeing with the price in the 402.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import handler, { TOOLS } from '../../api/mcp.js';
+import handler, { TOOLS, mcpPriced } from '../../api/mcp.js';
+import { priceNow, usdOf } from '../../api/_x402.js';
 
 let facilitator = 0, settle = true;
 globalThis.fetch = async (url) => {
@@ -62,7 +63,7 @@ for (const [name, args] of Object.entries(ARGS)) {
   assert.equal(Number(x402.resources.find((r) => r.url === url).price.amount), usd);
   assert.equal(Number(openapi.paths[t.path][t.method.toLowerCase()]['x-payment-info'].price.amount), usd);
   assert.equal(Number(market.tools.find((r) => r.url === url).price), usd);
-  assert.ok(t.description.includes(`US$${usd} per call`), name);
+  assert.ok(mcpPriced(t.description).includes(`US$${usd} per call`), name);
 
   const payment = { x402Version: 2, resource: due.structuredContent.resource, accepted: a, payload: {} };
   settle = true;
@@ -88,19 +89,19 @@ assert.equal(facilitator, 0);
 
 // Table Extract: same price everywhere, terms only.
 const te = (await call('extract_tables', { url: 'https://example.com' })).structuredContent;
-assert.equal(te.accepts[0].amount, '2000');
+assert.equal(te.accepts[0].amount, priceNow('2000'));
 assert.ok(te.resource.description.length <= 500 && te.resource.tags.length <= 5);
-assert.equal(x402.resources.find((r) => r.url === te.resource.url).price.amount, '0.002');
-assert.equal(openapi.paths['/api/table-extract'].get['x-payment-info'].price.amount, '0.002');
-assert.equal(market.tools.find((r) => r.url === te.resource.url).price, '0.002');
+assert.equal(x402.resources.find((r) => r.url === te.resource.url).price.amount, usdOf(priceNow('2000')));
+assert.equal(openapi.paths['/api/table-extract'].get['x-payment-info'].price.amount, usdOf(priceNow('2000')));
+assert.equal(market.tools.find((r) => r.url === te.resource.url).price, usdOf(priceNow('2000')));
 
 // Web Read: same price everywhere, checked on the terms only (the paid path opens real sockets).
 const wr = (await call('read_web_pages', { url: 'https://example.com' })).structuredContent;
-assert.equal(wr.accepts[0].amount, '2000');
+assert.equal(wr.accepts[0].amount, priceNow('2000'));
 assert.ok(wr.resource.description.length <= 500 && wr.resource.tags.length <= 5);
-assert.equal(x402.resources.find((r) => r.url === wr.resource.url).price.amount, '0.002');
-assert.equal(openapi.paths['/api/web-read'].get['x-payment-info'].price.amount, '0.002');
-assert.equal(market.tools.find((r) => r.url === wr.resource.url).price, '0.002');
+assert.equal(x402.resources.find((r) => r.url === wr.resource.url).price.amount, usdOf(priceNow('2000')));
+assert.equal(openapi.paths['/api/web-read'].get['x-payment-info'].price.amount, usdOf(priceNow('2000')));
+assert.equal(market.tools.find((r) => r.url === wr.resource.url).price, usdOf(priceNow('2000')));
 
 facilitator = 0; settle = true;
 const pay = { x402Version: 2, accepted: {}, payload: {} };

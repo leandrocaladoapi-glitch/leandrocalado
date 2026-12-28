@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import handler from '../../api/attention-forecast.js';
 import { outcome } from '../../api/_count.js';
+import { priceNow, usdOf } from '../../api/_x402.js';
 
 const row = { name: 'ChatGPT', title: 'ChatGPT', category: 'AI tools', url: 'https://en.wikipedia.org/wiki/ChatGPT', views_last28: 100, views_next28: 91, change: -0.09, change_low: -0.4, change_high: 0.5, signal: 'steady', confident: false, spike_7d: 0.1, history: Array(120).fill(100), forecast: Array(28).fill(91), forecast_low: Array(28).fill(60), forecast_high: Array(28).fill(150) };
 const radar = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) : { generated_at: '2026-12-27T16:40:50+00:00', data_through: '2026-12-26', horizon_days: 28, model: 'm', metric: 'views', backtest: { window: 'w', series: 1, median_error_model_pct: 10, median_error_naive_pct: 14.8, direction_hit_rate_pct: 79.8 }, items: [row] };
@@ -37,7 +38,7 @@ for (const { item } of items) {
   const due = await get(`/api/attention-forecast?item=${item}`);
   assert.equal(due.status, 402);
   assert.equal(due.json.input_required, undefined);
-  assert.equal(due.json.accepts[0].amount, '10000');
+  assert.equal(due.json.accepts[0].amount, priceNow('10000'));
   assert.equal(due.json.today.item.item, item);
   assert.equal(due.json.today.data_through, radar.data_through);
   assert.ok(due.json.today.forecast_from > radar.data_through);

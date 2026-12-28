@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { checkLoad } from '../../api/_load-receipt.js';
 import handler, { parseInput, DESCRIPTION } from '../../api/load-receipt.js';
+import { priceNow, usdOf } from '../../api/_x402.js';
 
 const runs = JSON.parse(fs.readFileSync(new URL('./runs.json', import.meta.url)));
 const FILES = Array.from({ length: 12 }, (_, i) => `orders_2026-12-${String(i + 1).padStart(2, '0')}.csv`);
@@ -27,7 +28,7 @@ for (const r of runs) {
 }
 assert.equal(runs.length, 9);
 assert.deepEqual(tally, { green: 7, cheap: 4, full: 8 });
-assert.match(DESCRIPTION, /8 seeded deviations, the four checks flag 8 of 8, and 4 of 8 when/);
+assert.match(DESCRIPTION, /8 seeded deviations, the checks flag 8 of 8 \(4 of 8 without the spec-run diff\)/);
 console.log('benchmark: 8 deviations', tally);
 
 // Five ways to write a batch, clean and with one event twice; evidence measured in DuckDB by replay_test.py.
@@ -110,7 +111,7 @@ let facilitator = 0, valid = true;
 globalThis.fetch = async () => { facilitator++; return new Response(JSON.stringify(valid ? { isValid: true, success: true, transaction: '0xtx', network: 'eip155:8453', payer: '0xabc' } : { isValid: false, invalidReason: 'insufficient_funds' }), { status: 200 }); };
 const logged = [], log = console.log;
 for (const k of ['log', 'info', 'warn', 'error']) console[k] = (...a) => logged.push(a.join(' '));
-const pay = (amount = '5000') => ({ 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: { scheme: 'exact', network: 'eip155:8453', asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount, payTo: '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7' }, payload: {} })).toString('base64') });
+const pay = (amount = priceNow('5000')) => ({ 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: { scheme: 'exact', network: 'eip155:8453', asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount, payTo: '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7' }, payload: {} })).toString('base64') });
 const body = { ...evidence(runs[1]), files: { expected: ['client-secret-7f3a.csv'], loaded: [] } };
 
 let r = await call({ method: 'GET' });
@@ -122,7 +123,7 @@ assert.equal(r.status, 402); assert.ok(r.body.input_required);
 r = await call({ body: {}, headers: pay() });
 assert.equal(r.status, 400);
 r = await call({});
-assert.equal(r.status, 402); assert.equal(r.body.accepts[0].amount, '5000'); assert.ok(r.headers['payment-required']);
+assert.equal(r.status, 402); assert.equal(r.body.accepts[0].amount, priceNow('5000')); assert.ok(r.headers['payment-required']);
 r = await call({ body });
 assert.equal(r.status, 402); assert.equal(r.body.verdict, undefined);
 r = await call({ body: { keys: 1 }, headers: pay() });

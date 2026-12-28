@@ -2,7 +2,7 @@
 import { paidGet } from './_sell.js';
 import { parseUrls, extractPages } from './_table-extract.js';
 
-export const DESCRIPTION = 'Extract every table from up to 5 public pages as typed JSON for a data pipeline: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com (separate several with a space). US$0.002 per call, not per page, in USDC on Base. No table found, no charge.';
+export const DESCRIPTION = 'Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.';
 export const PARAM = { type: 'string', description: 'One public http(s) URL of an HTML page, CSV/TSV file or Markdown file, or up to 5 separated by spaces (%20)' };
 export default paidGet({
   service: 'table-extract', name: 'Table Extract', amount: '2000', description: DESCRIPTION, param: 'url', paramSchema: PARAM,

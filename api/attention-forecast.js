@@ -3,10 +3,11 @@
 // Free: GET ?list=1 returns the topic slugs. Paid: GET ?item=<slug>.
 // Facilitators: Coinbase CDP first when its keys exist (Bazaar / Agentic.Market indexing), then PayAI, then 0xGasless.
 // Settle starts with the facilitator that verified (see _x402.js). Public payTo only; no private key or seed here.
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
 import { counted } from './_count.js';
 
-const AMOUNT = '10000';
+const REGULAR = '10000';
+const AMOUNT_NOW = () => priceNow(REGULAR);
 const RESOURCE = 'https://leandrocaladoferreira.com/api/attention-forecast';
 const DATA = 'https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/trend-data/radar.json';
 const DESCRIPTION = 'Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.01 per call in USDC on Base. Free topic list: ?list=1.';
@@ -39,12 +40,12 @@ export function forecastToday(data, hit) {
   };
 }
 
-const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
+const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT_NOW(), payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
 function challenge(res, item, error = 'Payment Required', data = cache.data) {
   const today = forecastToday(data, item && (data?.items || []).find((i) => slug(i.name) === item));
   const body = {
-    x402Version: 2, error,
-    resource: { url: item ? `${RESOURCE}?item=${encodeURIComponent(item)}` : RESOURCE, description: DESCRIPTION, serviceName: 'Attention Forecast API', tags: ['forecast', 'trends', 'time-series', 'ai-tools', 'crypto'], mimeType: 'application/json' },
+    x402Version: 2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}),
+    resource: { url: item ? `${RESOURCE}?item=${encodeURIComponent(item)}` : RESOURCE, description: pricedText(DESCRIPTION, REGULAR), serviceName: 'Attention Forecast API', tags: ['forecast', 'trends', 'time-series', 'ai-tools', 'crypto'], mimeType: 'application/json' },
     accepts: [requirement()],
     extensions: { bazaar: {
       info: { input: { type: 'http', method: 'GET', queryParams: { item: 'chatgpt' } },
@@ -86,11 +87,11 @@ async function handler(req, res) {
   try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, want, 'Invalid payment header encoding'); }
   const reqs = requirement();
   const a = payload.accepted || {};
-  if (payload.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, want, 'Payment terms do not match current requirements');
+  if (payload.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT_NOW() || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, want, 'Payment terms do not match current requirements');
   const verify = await verifyPayment(payload, reqs);
   if (!verify.isValid) return challenge(res, want, verify.invalidReason || verify.errorReason || 'Payment verification failed');
   const settlement = await settlePayment(payload, reqs, 2, verify.base);
-    if (settlement.success) logPaidCall({ endpoint: '/api/attention-forecast', req, payload, settlement, amount: AMOUNT });
+    if (settlement.success) logPaidCall({ endpoint: '/api/attention-forecast', req, payload, settlement, amount: AMOUNT_NOW() });
   if (!settlement.success) return challenge(res, want, settlement.errorReason || settlement.invalidReason || 'Payment settlement failed');
   res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(settlement)).toString('base64'));
   const { history, ...rest } = hit;
@@ -99,7 +100,7 @@ async function handler(req, res) {
     generated_at: data.generated_at, data_through: data.data_through, horizon_days: data.horizon_days, ...covers(data), model: data.model,
     metric: data.metric, backtest: data.backtest, disclaimer: 'Public attention (Wikipedia pageviews), not price or sales. Not financial advice.',
     source: 'Trend Radar by Leandro Calado, https://leandrocaladoferreira.com/trend-radar',
-    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },
+    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: USDC_BASE, payTo: PAY_TO },
   });
 }
 

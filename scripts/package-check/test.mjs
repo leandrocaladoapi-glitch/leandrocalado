@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { parsePackages, checkPackages, compare } from '../../api/_package-check.js';
 import handler from '../../api/package-check.js';
+import { priceNow, usdOf } from '../../api/_x402.js';
 
 if (process.argv.includes('--live')) {
   const { input } = parsePackages('npm:lodash@4.17.20,pypi:requests,pypi:django@3.2.0,npm:@modelcontextprotocol/sdk,go:golang.org/x/net@v0.1.0,cargo:serde,maven:org.apache.logging.log4j:log4j-core@2.14.1,nuget:Newtonsoft.Json@12.0.1,rubygems:rack@2.0.1,pypi:this-package-does-not-exist-xyz-123');
@@ -36,7 +37,7 @@ assert.equal(body.results[2].upgrade_to, null);
 
 const call = async (url, headers = {}) => { const out = {}; const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.json = b; return res; } }; await handler({ method: 'GET', url, headers }, res); return out; };
 const terms = await call('/api/package-check');
-assert.equal(terms.status, 402); assert.ok(terms.json.input_required); assert.equal(terms.json.accepts[0].amount, '2000');
+assert.equal(terms.status, 402); assert.ok(terms.json.input_required); assert.equal(terms.json.accepts[0].amount, priceNow('2000'));
 const pay = { 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: terms.json.accepts[0], payload: {} })).toString('base64') };
 assert.equal((await call('/api/package-check?packages=lodash', pay)).status, 400);
 assert.equal((await call('/api/package-check', pay)).status, 400);
