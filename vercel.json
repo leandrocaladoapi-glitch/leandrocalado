@@ -12,6 +12,9 @@
     },
     "api/mcp.js": {
       "includeFiles": "public/agent-signal/feed.json"
+    },
+    "api/income-skills.js": {
+      "includeFiles": "store/pack.bin"
     }
   },
   "headers": [
@@ -287,6 +290,14 @@
     {
       "source": "/vagas",
       "destination": "/vagas.html"
+    },
+    {
+      "source": "/income-skills",
+      "destination": "/income-skills.html"
+    },
+    {
+      "source": "/income-skills/:slug",
+      "destination": "/income-skills/:slug.html"
     },
     {
       "source": "/remote-data-engineer-jobs",
