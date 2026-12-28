@@ -24,4 +24,13 @@ for (const x of Object.values(now)) {
     assert.ok(x.description.includes(`US$0.001 per call until ${PROMO.ends.slice(0, 10)} (then US$`), x.service);
   } else assert.notEqual(x.amount, PROMO.amount, x.service);
 }
+// The US$9 pack is not one of the launch-price services: always US$9, no promo field, and a US$0.001 payment is refused.
+const pack = (await import('../../api/income-skills.js')).default;
+const ask = async (headers = {}) => { const out = {}; const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.json = b; } }; await pack({ method: 'GET', url: '/api/income-skills?pack=income-skills', headers }, res); return out; };
+const nine = await ask();
+assert.equal(nine.status, 402);
+assert.equal(nine.json.accepts[0].amount, '9000000');
+assert.equal(nine.json.promo, undefined);
+const cheap = Buffer.from(JSON.stringify({ x402Version: 2, accepted: { ...nine.json.accepts[0], amount: PROMO.amount }, payload: {} })).toString('base64');
+assert.match((await ask({ 'payment-signature': cheap })).json.error, /terms do not match/);
 console.log(`x402-promo: ok (${on ? 'launch price on' : 'regular prices'}, ${SERVICES.length} services)`);
