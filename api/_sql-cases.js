@@ -183,3 +183,9 @@ export const NOTE = 'label comes from the rows that changed when Postgres ran th
 export async function runCases(seed) {
   return { delivered: true, body: { ...(await buildCases(seed)), note: NOTE } };
 }
+
+// ?health=1 builds the free sample set: proves Postgres starts here and returns the same rows as the published file.
+export async function ready() {
+  const t = Date.now();
+  try { const s = await buildCases('sample'); return { ready: true, postgres: s.postgres, sample_sha256: s.sha256, ms: Date.now() - t }; } catch (e) { return { ready: false, error: String(e.message).slice(0, 200), ms: Date.now() - t }; }
+}

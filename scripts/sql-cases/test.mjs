@@ -55,6 +55,9 @@ assert.equal(verifies + settles, 0, 'bad input never reaches a facilitator');
 const paid = await call('?seed=my-eval-1', pay);
 assert.equal(paid.status, 200); assert.equal(settles, 1); assert.equal(paid.json.count, CASES);
 
+const health = (await call('?health=1')).json;
+assert.equal(health.ready, true); assert.equal(health.sample_sha256, JSON.parse(sample).sha256);
+
 // The example in the 402 is a piece of the real answer, and OpenAPI names every field.
 const example = terms.json.extensions.bazaar.info.output.example;
 for (const k of ['seed', 'postgres', 'count', 'labels']) assert.deepEqual(paid.json[k], example[k], k);
