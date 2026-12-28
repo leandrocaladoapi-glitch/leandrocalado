@@ -10,7 +10,7 @@ globalThis.fetch = async (url) => {
   const j = (o) => ({ ok: true, status: 200, json: async () => o });
   if (/\/verify$/.test(url)) { facilitator++; return j({ isValid: true, payer: '0xabc' }); }
   if (/\/settle$/.test(url)) { facilitator++; return j(settle ? { success: true, transaction: '0xtx', network: 'eip155:8453', payer: '0xabc' } : { success: false, errorReason: 'insufficient_funds' }); }
-  if (/radar\.json$/.test(url)) return j({ data_through: '2026-12-21', items: [{ name: 'ChatGPT', category: 'AI tools', history: [1, 2] }] });
+  if (/radar\.json$/.test(url)) return j({ data_through: '2026-12-21', generated_at: '2026-12-22T16:40:50+00:00', items: [{ name: 'ChatGPT', category: 'AI tools', history: [1, 2] }] });
   if (/osv\.dev/.test(url)) return j({});
   if (/deps\.dev.*versions/.test(url)) return j({ licenses: ['MIT'] });
   if (/deps\.dev/.test(url)) return j({ versions: [{ versionKey: { version: '1.0.0' }, isDefault: true }] });

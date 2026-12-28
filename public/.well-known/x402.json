@@ -281,7 +281,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Daily 28-day public-attention forecast for one topic (AI tools, data/AI engineering tools, crypto coins, stocks, apps, games, gadgets): last 28 days of Wikipedia pageviews, TimesFM 2.5 forecast with 10-90% band, expected change and rising/falling signal, plus public backtest error. Free topic list at ?list=1. Attention, not price; not financial advice.",
+   "description": "Daily 28-day public-attention forecast for one topic (AI tools, data/AI engineering tools, crypto coins, stocks, apps, games, gadgets): last 28 days of Wikipedia pageviews, TimesFM 2.5 forecast with 10-90% band, expected change and a rising, steady or cooling signal, plus public backtest error. Free topic list at ?list=1. Attention, not price; not financial advice.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -501,7 +501,7 @@
     "currency": "USD"
    },
    "resource": {
-    "description": "Daily 28-day public-attention forecast for one topic (AI tools, data/AI engineering tools, crypto coins, stocks, apps, games, gadgets): last 28 days of Wikipedia pageviews, TimesFM 2.5 forecast with 10-90% band, expected change and rising/falling signal, plus public backtest error. Free topic list at ?list=1. Attention, not price; not financial advice.",
+    "description": "Daily 28-day public-attention forecast for one topic (AI tools, data/AI engineering tools, crypto coins, stocks, apps, games, gadgets): last 28 days of Wikipedia pageviews, TimesFM 2.5 forecast with 10-90% band, expected change and a rising, steady or cooling signal, plus public backtest error. Free topic list at ?list=1. Attention, not price; not financial advice.",
     "mimeType": "application/json",
     "url": "https://leandrocaladoferreira.com/api/attention-forecast"
    },
@@ -800,7 +800,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Daily 28-day public-attention forecast for one topic (AI tools, data/AI engineering tools, crypto coins, stocks, apps, games, gadgets): last 28 days of Wikipedia pageviews, TimesFM 2.5 forecast with 10-90% band, expected change and rising/falling signal, plus public backtest error. Free topic list at ?list=1. Attention, not price; not financial advice.",
+   "description": "Daily 28-day public-attention forecast for one topic (AI tools, data/AI engineering tools, crypto coins, stocks, apps, games, gadgets): last 28 days of Wikipedia pageviews, TimesFM 2.5 forecast with 10-90% band, expected change and a rising, steady or cooling signal, plus public backtest error. Free topic list at ?list=1. Attention, not price; not financial advice.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
