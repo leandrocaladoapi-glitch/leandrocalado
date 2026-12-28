@@ -65,6 +65,8 @@ const CODE_CASES = {
   not_writable: 'DELETE FROM customers WHERE id = 1',
   table_has_trigger: { sql: 'INSERT INTO staging_orders (id, amount) VALUES (1, -5)', tables_with_triggers: ['staging_orders'] },
   table_has_cascade: { sql: 'DELETE FROM orders WHERE id = 1', tables_with_cascades: ['Orders'] },
+  not_readable: { sql: "INSERT INTO orders (id, note) VALUES (1, (SELECT password_hash FROM users WHERE id = 1))", readable_tables: ['orders'] },
+  read_unclear: { sql: 'SELECT * FROM orders TABLESAMPLE bernoulli(10), users', readable_tables: ['orders'] },
   no_where: 'UPDATE orders SET status = 1',
   row_limit_exceeded: 'INSERT INTO orders (id) VALUES ' + Array.from({ length: MAX + 1 }, (_, k) => `(${k})`).join(', '),
 };
@@ -103,6 +105,23 @@ assert.deepEqual(after('SELECT my_cleanup()', D), [undefined, [0]], 'a read that
 assert.equal(batch('SELECT 1', INS).verdict, 'allow'); assert.equal(batch('SELECT 1', D).verdict, 'needs_count'); assert.equal(batch(D, BLOCKED, INS).verdict, 'block');
 console.log('batch: checked');
 
+// readable_tables: same answers as Postgres on read-cases.json (read-check.mjs asks Postgres); without the field nothing else changes.
+const reads = JSON.parse(fs.readFileSync(new URL('./read-cases.json', import.meta.url), 'utf8'));
+for (const { sql, reads_other } of reads.cases) {
+  const o = { sql, writable_tables: reads.writable_tables, max_rows: MAX };
+  assert.notEqual(checkSql(o).verdict, 'block', sql);
+  assert.equal(checkSql({ ...o, readable_tables: reads.readable_tables }).reason_code === 'not_readable', reads_other, sql);
+}
+// Forms the gate does not parse are never an allow, and a name list never hides a table.
+const strict = (sql) => checkSql({ sql, writable_tables: [], max_rows: 1, readable_tables: ['orders', 'customers'] });
+for (const sql of ['SELECT * FROM orders STRAIGHT_JOIN users', 'SELECT * FROM orders CROSS APPLY users', 'SELECT * FROM orders WITH (NOLOCK), users', 'SELECT * FROM orders USE INDEX (i), users',
+  'SELECT * FROM orders FOR SYSTEM_TIME AS OF now() JOIN users ON true', "SELECT * FROM 'users.csv'", 'SELECT id IN users FROM orders', 'WITH a AS (SUMMARIZE users) SELECT * FROM a', 'WITH a AS (FROM users) SELECT * FROM a',
+  'SELECT * FROM ONLY (users)', 'SELECT * FROM ((orders JOIN customers ON true) JOIN users ON true)', "SELECT * FROM orders JOIN customers ON left(name, 1) = 'a' JOIN users ON true", 'SELECT * FROM U&"!0075sers" UESCAPE \'!\'',
+  'SELECT * FROM ' + '('.repeat(9000) + 'orders' + ')'.repeat(9000)]) assert.equal(strict(sql).verdict, 'block', sql.slice(0, 80));
+assert.deepEqual(checkSql({ sql: 'UPDATE orders SET status = 1 WHERE id = 1 RETURNING note', ...base }).tables_read, ['orders'], 'RETURNING reads the target');
+assert.equal(checkBatch({ statements: ['SELECT id FROM orders', 'SELECT * FROM users'], ...base, readable_tables: ['orders'] }).verdict, 'block', 'applies to every statement of a batch');
+console.log(`readable_tables: ${reads.cases.length} cases checked`);
+
 // parseInput
 for (const bad of [{ statements: [] }, { statements: Array(7).fill('SELECT 1') }, { statements: 'SELECT 1' }, { statements: null }, { statements: ['SELECT 1', ''] }, { statements: ['x'.repeat(20001)] }, { statements: ['SELECT 1'], sql: 'SELECT 1' }]) assert.ok(parseInput({ writable_tables: [], max_rows: 1, ...bad }).error, JSON.stringify(bad).slice(0, 60));
 assert.match(parseInput({ statements: ['SELECT 1', 5], writable_tables: [], max_rows: 1 }).error, /^statements\[1\]/);
@@ -110,7 +129,8 @@ assert.ok(parseInput({ sql: 'SELECT 1', writable_tables: [], max_rows: 0 }).inpu
 for (const bad of [undefined, null, [], 'x', '{', { sql: '' , writable_tables: [], max_rows: 1 }, { sql: 'x'.repeat(20001), writable_tables: [], max_rows: 1 },
   { sql: 'SELECT 1', writable_tables: 'orders', max_rows: 1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: 1.5 },
   { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_triggers: [1] },
-  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_cascades: 'orders' }]) assert.ok(parseInput(bad).error, JSON.stringify(bad)?.slice(0, 60));
+  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_cascades: 'orders' },
+  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, readable_tables: 'orders' }, { sql: 'SELECT 1', writable_tables: [], max_rows: 1, readable_tables: null }]) assert.ok(parseInput(bad).error, JSON.stringify(bad)?.slice(0, 60));
 
 // Handler
 const PAY_TO = '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7';
