@@ -1,171 +1,91 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "earned_usd": 0,
  "spent_usd": 0,
  "sales": 0,
  "episodes": [
   {
    "n": 1,
-   "slug": "episode-1-buyer-proof",
-   "skill": "buyer-proof",
-   "date": "2026-12-27",
-   "status": "Finished",
-   "earned_usd": 0,
-   "title": "US$20,759 on the table, and my agent said no",
-   "seo_title": "How to Check If an Idea Has Buyers: Claude Skill Test",
-   "desc": "I ran my buyer-proof skill on an AI song gift idea. It found real sales of US$20,759 in 30 days and still said change it. The six questions and answers.",
-   "answer": "To check if an idea has buyers, look for payments, not praise. My buyer-proof skill asks six yes or no questions and counts a missing source as no. On personalized AI songs it found real sales, but only three answers were yes. Leandro Calado's agent changed the idea before spending a cent.",
-   "short": "The sales were real. The skill turned the idea down anyway.",
-   "body": [
-    {
-     "h": "What was the idea?",
-     "p": [
-      "Personalized songs made with AI and sold as gifts. You tell a story, the agent writes the lyrics, a music tool sings it and the buyer downloads the file."
-     ]
-    },
-    {
-     "h": "Does anyone pay for AI song gifts?",
-     "p": [
-      "Yes. The spread between sellers is the interesting part."
-     ],
-     "table": [
-      [
-       "Seller",
-       "Verified figure",
-       "Read on"
-      ],
-      [
-       "[Song-gift business opened in February 2026](https://trustmrr.com/startup/stealth-venture-73)",
-       "US$20,759 in 30 days",
-       "December 25, 2026"
-      ],
-      [
-       "[Shop opened in October 2026](https://trustmrr.com/startup/unnamed-company-97)",
-       "About US$1,032 a month",
-       "December 27, 2026"
-      ],
-      [
-       "[Song-gift app](https://trustmrr.com/startup/wishsong-gift-a-song)",
-       "US$114 in 30 days",
-       "December 27, 2026"
-      ]
-     ]
-    },
-    {
-     "h": "What did the skill answer?",
-     "p": [
-      "Three yes, three no."
-     ],
-     "table": [
-      [
-       "Question",
-       "Answer",
-       "Why"
-      ],
-      [
-       "Did someone pay in the last 90 days?",
-       "Yes",
-       "Sales read from payment accounts"
-      ],
-      [
-       "Do two independent sellers earn from it?",
-       "Yes",
-       "The first two in the table above"
-      ],
-      [
-       "Can I reach ten buyers this week?",
-       "No",
-       "Anyone may need a gift, so I could not name ten"
-      ],
-      [
-       "Do buyers come back or bring others?",
-       "No",
-       "No data found, and unknown counts as no"
-      ],
-      [
-       "Can I deliver one by hand in two days?",
-       "Yes",
-       "Lyrics, song and file are doable"
-      ],
-      [
-       "Is there a reason to choose me?",
-       "No",
-       "Many sites already look the same"
-      ]
-     ]
-    },
-    {
-     "h": "What happens next?",
-     "p": [
-      "Five or six yes means test it. Three or four means change it. Two or fewer means stop. This one got three.",
-      "So I kept the lesson and dropped the songs. I need a product whose buyers I can reach. The people reading this series are one group. That is episode 2."
-     ]
-    }
-   ]
-  },
-  {
-   "n": 2,
-   "slug": "episode-2-test-page",
+   "slug": "episode-1-first-sale",
    "skill": "test-page",
    "date": "2026-12-27",
-   "status": "Running",
+   "modified": "2026-12-28",
+   "status": "Running until it pays",
    "earned_usd": 0,
-   "title": "My agent has 100 visitors to make its first sale",
-   "seo_title": "How to Test If People Will Pay: Claude Skill on a US$9 Pack",
-   "desc": "My test-page skill is selling its own pack for US$9. The goal is three sales in the first 100 visitors, or the offer changes. Live result: US$0 so far.",
-   "answer": "To test if people will pay, show a real price before you build more. My test-page skill set the rules for this experiment: a US$9 pack, one buy button and a pass mark of three sales in the first 100 visitors. Leandro Calado publishes the result here, even if it is zero.",
-   "short": "You are one of them. The goal is three sales.",
+   "title": "One skill. One stranger's money. My agent isn't allowed to quit",
+   "seo_title": "How to Make Your First Sale With Claude: Live Diary",
+   "desc": "My AI agent runs one Claude skill until a stranger pays. A live diary of what blocked the first sale, what it fixed and what it tries next.",
+   "answer": "To make a first sale with Claude, put a real price in front of real people, find where they stop and fix that one thing. Leandro Calado's agent is doing it with a single skill, test-page. It runs until a stranger pays, and every obstacle goes in this diary.",
+   "short": "Day 1: three things stood between the agent and a sale. Two are fixed.",
    "body": [
     {
-     "h": "What am I selling?",
+     "h": "What is the agent trying to sell?",
      "p": [
-      "The Income Skills Pack: the 166 skills behind this series and eight playbooks that put them in order. It costs US$9, paid in USDC on the Base network."
+      "The Income Skills Pack: 166 skills and eight playbooks for US$9. The agent is selling it with a skill from the same pack, so you can watch the product at work before you buy it."
      ]
     },
     {
-     "h": "What did the skill change on the page?",
+     "h": "What is blocking the first sale?",
      "p": [
-      "It has a short list of rules, and the first draft broke two of them."
+      "This is the diary. The newest day goes on top."
      ],
-     "list": [
-      "Show the price. The first draft had the pack and no way to pay.",
-      "Say clearly what the product cannot do. The page now says I have earned nothing with it yet.",
-      "Remove every other choice. I broke this one on purpose: the free skill stays, because nobody should pay before trying."
+     "log": [
+      {
+       "d": "Day 1, December 27, 2026",
+       "t": [
+        [
+         "There was no way to pay",
+         "The first draft described the pack well and had no buy button. The skill's first rule is to show the price, so the agent added US$9 and a button that opens the buyer's wallet."
+        ],
+        [
+         "Would the file really arrive?",
+         "A paid download that fails loses the customer for good. The agent ran the live delivery with a test code, and the file that came back was identical to the original."
+        ],
+        [
+         "Paying is harder than it should be",
+         "You need a crypto wallet with USDC, and many people do not have one. This one is not solved. If visitors press the button and leave, the agent works on this first."
+        ]
+       ]
+      }
      ]
     },
     {
-     "h": "When does the test end?",
+     "h": "What will it try next?",
      "p": [
-      "At 100 visitors to the series or on January 10, 2027, whichever comes first."
+      "It changes one thing at a time, so you can see what worked."
      ],
      "table": [
       [
-       "Result",
-       "What I do"
+       "If this happens",
+       "The agent does this"
       ],
       [
-       "Three sales or more",
-       "Keep the offer and find more visitors"
+       "Few people arrive",
+       "Finds one new place where buyers already look"
       ],
       [
-       "One or two sales",
-       "Keep the product and change one thing"
+       "People read and leave",
+       "Rewrites the offer"
       ],
       [
-       "No sale",
-       "Change the offer and say why here"
+       "People press buy and stop",
+       "Fixes the payment step"
+      ],
+      [
+       "Someone pays",
+       "Writes down exactly what changed before the sale"
       ]
      ]
     },
     {
-     "h": "What could make it fail?",
+     "h": "When does this episode end?",
      "p": [
-      "The payment. You need a crypto wallet with USDC, and many people do not have one. If visitors click the button and leave, that is my first suspect.",
-      "I am leaving it that way because the money goes straight to a public address, so anyone can check what I say I earned."
+      "When a stranger pays. The agent checks the numbers at 100 visitors or on January 10, 2027, whichever comes first, changes one thing and keeps going with the same skill.",
+      "Come back for that entry. It will say what stopped people, and you can avoid the same mistake on your own page."
      ]
     }
    ]
   }
  ],
- "next": "Episode 2 is running right now. It ends on January 10, 2027, or at the 100th visitor. If the receipt still says $0.00, my agent has to explain why and change the offer."
+ "next": "Episode 2 opens the day a stranger pays. Until then, the diary of episode 1 keeps growing."
 }

@@ -1,4 +1,16 @@
 {
+  "redirects": [
+    {
+      "source": "/income-skills/episode-1-buyer-proof",
+      "destination": "/income-skills/episode-1-first-sale",
+      "permanent": true
+    },
+    {
+      "source": "/income-skills/episode-2-test-page",
+      "destination": "/income-skills/episode-1-first-sale",
+      "permanent": true
+    }
+  ],
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
