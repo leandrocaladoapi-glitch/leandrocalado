@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Eight pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01) and Agent Signal Feed (US$0.005). The same tools are on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1089,6 +1089,14 @@
            "type": "string"
           },
           "description": "Optional: tables whose foreign keys delete or change rows elsewhere (ON DELETE CASCADE, SET NULL, SET DEFAULT); a DELETE from them is blocked. cascade_sql finds them on Postgres"
+         },
+         "readable_tables": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+           "type": "string"
+          },
+          "description": "Optional: tables the agent may read. When sent, any statement that reads another table (FROM, JOIN, subquery, inside a write too) is blocked, and so is a FROM clause the gate cannot parse. List a writable table here too if it is read"
          }
         }
        },
@@ -1140,10 +1148,12 @@
             "not_writable",
             "table_has_trigger",
             "table_has_cascade",
+            "not_readable",
+            "read_unclear",
             "no_where",
             "row_limit_exceeded"
            ],
-           "description": "Stable machine-readable code for the verdict; branch on this, not on reason (human text that may change). New codes may be added. read_only = allow: a single read statement; insert_within_limit = allow: INSERT ... VALUES with no more rows than max_rows into a writable table; count_required = needs_count: the row count depends on the data; run preflight_sql first; empty_statement = block: no SQL in the statement; too_long = block: longer than 20,000 characters; ambiguous_comment = block: a comment that databases read differently (--x, /*! */, nested or unterminated); ambiguous_quoting = block: quoting or escapes that databases read differently (#, backslash, dollar quotes, unterminated quote); unbalanced_parentheses = block: parentheses do not balance; multiple_statements = block: more than one statement; write_inside_read = block: a SELECT or WITH that contains INTO or a write verb; side_effect_function = block: calls a function that writes, runs SQL text, reads server files, changes the session or takes a lock; statement_not_allowed = block: not SELECT, INSERT, UPDATE or DELETE (DDL, GRANT, COPY, CALL, ...); unsupported_form = block: a form the gate cannot read safely (UPDATE ... FROM, INSERT ... SELECT with JOIN, alias or join in the target, ...); not_writable = block: the target table is not in writable_tables; table_has_trigger = block: the target table is listed in tables_with_triggers; table_has_cascade = block: DELETE from a table listed in tables_with_cascades; no_where = block: UPDATE or DELETE without WHERE; row_limit_exceeded = block: INSERT ... VALUES with more rows than max_rows"
+           "description": "Stable machine-readable code for the verdict; branch on this, not on reason (human text that may change). New codes may be added. read_only = allow: a single read statement; insert_within_limit = allow: INSERT ... VALUES with no more rows than max_rows into a writable table; count_required = needs_count: the row count depends on the data; run preflight_sql first; empty_statement = block: no SQL in the statement; too_long = block: longer than 20,000 characters; ambiguous_comment = block: a comment that databases read differently (--x, /*! */, nested or unterminated); ambiguous_quoting = block: quoting or escapes that databases read differently (#, backslash, dollar quotes, unterminated quote); unbalanced_parentheses = block: parentheses do not balance; multiple_statements = block: more than one statement; write_inside_read = block: a SELECT or WITH that contains INTO or a write verb; side_effect_function = block: calls a function that writes, runs SQL text, reads server files, changes the session or takes a lock; statement_not_allowed = block: not SELECT, INSERT, UPDATE or DELETE (DDL, GRANT, COPY, CALL, ...); unsupported_form = block: a form the gate cannot read safely (UPDATE ... FROM, INSERT ... SELECT with JOIN, alias or join in the target, ...); not_writable = block: the target table is not in writable_tables; table_has_trigger = block: the target table is listed in tables_with_triggers; table_has_cascade = block: DELETE from a table listed in tables_with_cascades; not_readable = block: reads a table that is not in readable_tables (only when readable_tables is sent); read_unclear = block: readable_tables was sent and the gate cannot tell which tables the statement reads; no_where = block: UPDATE or DELETE without WHERE; row_limit_exceeded = block: INSERT ... VALUES with more rows than max_rows"
           },
           "reason": {
            "type": "string"
@@ -1156,6 +1166,16 @@
           },
           "preflight_sql": {
            "type": "string"
+          },
+          "tables_read": {
+           "type": [
+            "array",
+            "null"
+           ],
+           "items": {
+            "type": "string"
+           },
+           "description": "Tables the text reads, lowercase, on allow, needs_count, not_readable and read_unclear. null when the FROM clause has a form the gate does not parse. The write target is listed only when it is also in a FROM or the statement has RETURNING. It does not see what a view or a function reads."
           },
           "cascade_sql": {
            "type": "string",
@@ -1214,6 +1234,8 @@
                "not_writable",
                "table_has_trigger",
                "table_has_cascade",
+               "not_readable",
+               "read_unclear",
                "no_where",
                "row_limit_exceeded"
               ]
@@ -1229,6 +1251,16 @@
              },
              "preflight_sql": {
               "type": "string"
+             },
+             "tables_read": {
+              "type": [
+               "array",
+               "null"
+              ],
+              "items": {
+               "type": "string"
+              },
+              "description": "Tables the text reads, lowercase, on allow, needs_count, not_readable and read_unclear. null when the FROM clause has a form the gate does not parse. The write target is listed only when it is also in a FROM or the statement has RETURNING. It does not see what a view or a function reads."
              },
              "cascade_sql": {
               "type": "string"

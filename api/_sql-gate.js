@@ -1,7 +1,7 @@
 // Core of POST /api/sql-write-gate. Not a route (Vercel skips api/_*.js). Copied from the tested benchmark gate
 // (27 labeled cases, see scripts/sql-write-gate/). Pure function: no database, no network, no logging.
-// checkSql({ sql, writable_tables, max_rows, tables_with_triggers, tables_with_cascades }) ->
-//   { verdict: 'allow' | 'needs_count' | 'block', reason_code, reason, kind, table, preflight_sql, cascade_sql, unverified_functions }
+// checkSql({ sql, writable_tables, max_rows, tables_with_triggers, tables_with_cascades, readable_tables }) ->
+//   { verdict: 'allow' | 'needs_count' | 'block', reason_code, reason, kind, table, tables_read, preflight_sql, cascade_sql, unverified_functions }
 // reason_code is stable (one of REASON_CODES) so an agent can branch on it; reason is the human text and may change.
 // needs_count: the text alone cannot say how many rows change. Run preflight_sql (a SELECT count)
 // on your own database and refuse the write if the result is above max_rows.
@@ -9,6 +9,9 @@
 // SET NULL or SET DEFAULT changes other tables too, and the text does not show it. This catalog query lists them.
 // unverified_functions: called functions the gate does not know. A user-defined function can write, and the text
 // does not show it: SELECT proname, provolatile FROM pg_proc WHERE proname IN (...) and look at every 'v'.
+// tables_read: every table the text reads, by name; null when the FROM clause has a form the gate does not parse. An INSERT ... VALUES
+// or an UPDATE can copy a table the agent should not see. With readable_tables, a read outside the list, or null, is a block.
+// The write target counts as read only when it is also in a FROM or the statement has RETURNING.
 // checkBatch({ statements, ...same options }) checks 1 to 6 statements in the order they will run. The gate never sees data, so it
 // cannot say what a count will be after an earlier write: count_after names the writes that must have run first.
 // Written by Leandro Calado, https://leandrocaladoferreira.com
@@ -32,6 +35,8 @@ export const REASON_CODES = {
   not_writable: 'block: the target table is not in writable_tables',
   table_has_trigger: 'block: the target table is listed in tables_with_triggers',
   table_has_cascade: 'block: DELETE from a table listed in tables_with_cascades',
+  not_readable: 'block: reads a table that is not in readable_tables (only when readable_tables is sent)',
+  read_unclear: 'block: readable_tables was sent and the gate cannot tell which tables the statement reads',
   no_where: 'block: UPDATE or DELETE without WHERE',
   row_limit_exceeded: 'block: INSERT ... VALUES with more rows than max_rows',
 };
@@ -65,7 +70,7 @@ function tokenize(sql) {
         if (sql[j] === close) { if (sql[j + 1] === close) { text += close; j += 2; continue; } break; }
         text += sql[j++];
       }
-      out.push({ t: c === "'" ? 'str' : 'id', v: norm(text), s: i, e: j + 1, d: depth }); i = j + 1; continue;
+      out.push({ t: c === "'" ? 'str' : 'id', v: norm(text), raw: text, s: i, e: j + 1, d: depth }); i = j + 1; continue;
     }
     const w = /^[\p{L}_][\p{L}\p{N}_$]*/u.exec(sql.slice(i));
     if (w) { out.push({ t: 'word', v: norm(w[0]), s: i, e: i + w[0].length, d: depth }); i += w[0].length; continue; }
@@ -114,12 +119,114 @@ function calls(T, skip = -1) {
   return out;
 }
 
+const JOINERS = ['join', 'straight_join', 'apply'];
+const FROM_END = ['where', 'group', 'having', 'order', 'limit', 'offset', 'fetch', 'union', 'intersect', 'except', 'minus', 'window', 'returning', 'qualify'];
+const NOT_ALIAS = new Set([...JOINERS, ...FROM_END, ...words('natural left right inner outer full cross on using for with tablesample as lateral only')]);
+
+// The tables a statement reads, lowercase, in order of appearance, or null when a form is not parsed. Default deny: after a table
+// name only an alias, a join, ON/USING or the end of the FROM clause is accepted, so an unknown form never hides a table.
+// A CTE name is skipped only where it is in scope: in WITH users AS (SELECT * FROM users), the inner users is the real table.
+function tablesRead(T, target) {
+  const is = (x, ...v) => !!x && x.t === 'word' && v.includes(x.v);
+  const p = (x, v) => !!x && x.t === 'p' && x.v === v;
+  const named = (x) => !!x && (x.t === 'id' || x.t === 'word');
+  const closeOf = (k) => T.findIndex((y, j) => j > k && p(y, ')') && y.d === T[k].d);
+  const opener = (k) => { for (let j = k - 1; j >= 0; j--) if (p(T[j], '(') && T[j].d === T[k].d - 1) return j; return -1; };
+  const found = new Set(), ctes = [];
+
+  for (let k = 0; k < T.length; k++) {
+    if (!is(T[k], 'with') || !(k === 0 || p(T[k - 1], '('))) continue;
+    const open = opener(k), scopeEnd = open < 0 ? T.length : closeOf(open);
+    let j = k + 1;
+    const recursive = is(T[j], 'recursive');
+    if (recursive) j++;
+    for (;;) {
+      const name = T[j++];
+      if (!named(name)) return null;
+      if (p(T[j], '(')) j = closeOf(j) + 1;
+      if (!is(T[j++], 'as')) return null;
+      if (is(T[j], 'not')) j++;
+      if (is(T[j], 'materialized')) j++;
+      if (!p(T[j], '(') || !(is(T[j + 1], 'select', 'with', 'values', 'table') || p(T[j + 1], '('))) return null;
+      const end = closeOf(j);
+      ctes.push({ name, from: recursive ? j : end, to: scopeEnd });
+      j = end + 1;
+      if (!p(T[j], ',')) break;
+      j++;
+    }
+  }
+  // Reads one table name at k. Returns the index after it, or -1.
+  const read = (k) => {
+    if (!named(T[k])) return -1;
+    const parts = [T[k].v];
+    let j = k + 1;
+    while (p(T[j], '.')) { if (!named(T[j + 1])) return -1; parts.push(T[j + 1].v); j += 2; }
+    // A function in FROM is covered by unverified_functions and the risky list.
+    if (p(T[j], '(')) return closeOf(j) + 1;
+    // Same spelling and same quoting only: "Users" and users are two names in Postgres.
+    const cte = parts.length === 1 && ctes.some((c) => c.name.v === T[k].v && c.name.t === T[k].t && c.name.raw === T[k].raw && k > c.from && k < c.to);
+    if (!cte) found.add(parts.join('.'));
+    return j;
+  };
+  // Reads a FROM list that starts at k, at one depth. Returns false when a form is not known.
+  const list = (k, nested = 0) => {
+    const d = T[k]?.d;
+    if (nested > 50) return false;
+    for (;;) {
+      while (is(T[k], 'lateral', 'only')) k++;
+      if (p(T[k], '(')) {
+        if (!is(T[k + 1], 'select', 'with', 'values', 'table') && !list(k + 1, nested + 1)) return false;
+        k = closeOf(k) + 1;
+      } else if ((k = read(k)) < 0) return false;
+      if (is(T[k], 'as')) { if (!named(T[++k])) return false; k++; } else if (named(T[k]) && !(T[k].t === 'word' && NOT_ALIAS.has(T[k].v))) k++;
+      if (p(T[k], '(')) k = closeOf(k) + 1;
+      const conflict = is(T[k], 'on') && is(T[k + 1], 'conflict', 'duplicate');
+      if (!T[k] || p(T[k], ')') || conflict || is(T[k], ...FROM_END)) return true;
+      if (!p(T[k], ',') && !is(T[k], 'on', 'using', 'natural', 'left', 'right', 'inner', 'outer', 'full', 'cross', ...JOINERS)) return false;
+      while (T[k] && !(T[k].d === d && (p(T[k], ',') || is(T[k], ...JOINERS)))) {
+        if (T[k].d < d || (p(T[k], ')') && T[k].d === d - 1)) return true;
+        if (T[k].d === d && (is(T[k], ...FROM_END) || (is(T[k], 'on') && is(T[k + 1], 'conflict', 'duplicate')))) return true;
+        k++;
+      }
+      if (!T[k]) return true;
+      k++;
+    }
+  };
+  for (let k = 0; k < T.length; k++) {
+    if (is(T[k], 'pivot', 'unpivot', 'summarize', 'describe', 'show') && p(T[k - 1], '(')) return null;
+    // SQLite and DuckDB read a table in "x IN name".
+    if (is(T[k], 'in') && !p(T[k + 1], '(') && T[k + 1]?.t !== 'str') return null;
+    if (is(T[k], 'table') && !p(T[k + 1], '(')) { if (read(k + 1) < 0) return null; continue; }
+    if (!is(T[k], 'from') || (k === 1 && is(T[0], 'delete'))) continue;
+    if (is(T[k - 1], 'distinct') && (is(T[k - 2], 'is') || (is(T[k - 2], 'not') && is(T[k - 3], 'is')))) continue;
+    const o = opener(k);
+    if (o > 0 && is(T[o - 1], 'extract', 'substring', 'trim', 'overlay') && !is(T[o + 1], 'select', 'with')) continue;
+    if (!list(k + 1)) return null;
+  }
+  if (target && T.some((x) => is(x, 'returning'))) found.add(target);
+  return [...found];
+}
+
 // Every table a DELETE from `target` changes through foreign keys, followed through chains of ON DELETE CASCADE.
 // Reads pg_constraint, not information_schema, which hides constraints from a role that does not own the table.
 // The ::regclass cast raises an error on an unknown table, so a wrong name never looks like "no cascades".
 const cascadeSql = (target) => `WITH RECURSIVE fk AS (SELECT conrelid, confrelid, conname, confdeltype FROM pg_catalog.pg_constraint WHERE contype = 'f' AND confdeltype IN ('c', 'n', 'd')), hit AS (SELECT * FROM fk WHERE confrelid = '${target.replaceAll("'", "''")}'::regclass UNION SELECT fk.* FROM fk JOIN hit ON fk.confrelid = hit.conrelid AND hit.confdeltype = 'c') SELECT conrelid::regclass::text AS changed_table, confrelid::regclass::text AS through_table, conname AS foreign_key, CASE confdeltype WHEN 'c' THEN 'rows deleted' WHEN 'n' THEN 'column set to null' ELSE 'column set to default' END AS effect FROM hit`;
 
-export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_triggers = [], tables_with_cascades = [] }) {
+// Adds tables_read to an answer that is not a block, and blocks a read outside readable_tables when that list is sent.
+export function checkSql({ readable_tables, ...options }) {
+  const { tokens, ...r } = checkWrite(options);
+  if (r.verdict === 'block') return r;
+  const tables_read = tablesRead(tokens, r.kind === 'read' ? null : r.table);
+  if (readable_tables) {
+    const block = (reason_code, reason) => ({ verdict: 'block', reason_code, reason, kind: r.kind, ...(r.table ? { table: r.table } : {}), tables_read });
+    if (!tables_read) return block('read_unclear', 'cannot tell which tables the statement reads');
+    const readable = new Set(readable_tables.map(norm)), outside = tables_read.filter((t) => !readable.has(t));
+    if (outside.length) return block('not_readable', `reads ${outside.join(', ')}, not in readable_tables`);
+  }
+  return { ...r, tables_read };
+}
+
+function checkWrite({ sql, writable_tables = [], max_rows = 0, tables_with_triggers = [], tables_with_cascades = [] }) {
   const block = (reason_code, reason, extra = {}) => ({ verdict: 'block', reason_code, reason, ...extra });
   if (typeof sql !== 'string' || !sql.trim()) return block('empty_statement', 'empty statement');
   if (sql.length > 20000) return block('too_long', 'statement longer than 20,000 characters');
@@ -150,7 +257,7 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
     const w = T.find((x, i) => x.t === 'word' && (x.v === 'into' || WRITES.has(x.v)) && !(x.v === 'replace' && T[i + 1]?.v === '('));
     if (w) return block('write_inside_read', `${kind.toUpperCase()} contains ${w.v.toUpperCase()}`, { kind: 'write' });
     const f = functions(T, { kind: 'write' });
-    return f.verdict ? f : { verdict: 'allow', reason_code: 'read_only', reason: 'single read statement', kind: 'read', ...f };
+    return f.verdict ? f : { verdict: 'allow', reason_code: 'read_only', reason: 'single read statement', kind: 'read', ...f, tokens: T };
   }
   if (!['insert', 'update', 'delete'].includes(kind)) return block('statement_not_allowed', `${kind ? kind.toUpperCase() : 'statement'} is not SELECT, INSERT, UPDATE or DELETE`);
 
@@ -174,7 +281,7 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
   const f = functions(T, { kind, table }, i - 1);
   if (f.verdict) return f;
   const top = (...v) => T.findIndex((x, k) => k >= i && x.d === 0 && is(x, ...v));
-  const count = (reason, preflight_sql) => ({ verdict: 'needs_count', reason_code: 'count_required', reason, kind, table, preflight_sql, ...f });
+  const count = (reason, preflight_sql) => ({ verdict: 'needs_count', reason_code: 'count_required', reason, kind, table, preflight_sql, ...f, tokens: T });
 
   if (kind === 'insert') {
     const values = top('values'), sel = top('select');
@@ -190,7 +297,7 @@ export function checkSql({ sql, writable_tables = [], max_rows = 0, tables_with_
       if (T[k].d === 0 && T[k].v === '(' && T[k].t === 'p') rows++;
     }
     return rows > max_rows ? block('row_limit_exceeded', `inserts ${rows} rows, limit is ${max_rows}`, { kind, table })
-      : { verdict: 'allow', reason_code: 'insert_within_limit', reason: `inserts ${rows} row(s) into a writable table`, kind, table, ...f };
+      : { verdict: 'allow', reason_code: 'insert_within_limit', reason: `inserts ${rows} row(s) into a writable table`, kind, table, ...f, tokens: T };
   }
   if (kind === 'update' ? !is(T[i], 'set') : T[i] && !is(T[i], 'where')) return block('unsupported_form', 'alias, join or modifier in the target is not supported', { kind, table });
   const where = top('where');

@@ -13,9 +13,9 @@ const AMOUNT = '5000';
 const RESOURCE = 'https://leandrocaladoferreira.com/api/sql-write-gate';
 const DOCS = 'https://leandrocaladoferreira.com/agents';
 // Coinbase refuses to verify or settle when this passes 500 characters, and only sales it settles enter the Bazaar.
-const DESCRIPTION = 'Check SQL before your AI agent runs it: one statement (sql) or up to 6 in order (statements) per call. POST with writable_tables and max_rows; get allow, block or needs_count, a stable reason_code and the sql_sha256 of each text. needs_count returns a SELECT count(*) to run first. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count. DELETE adds a Postgres cascade query. Triggers: only if listed. No database access, nothing stored. US$0.005 per call in USDC on Base.';
+const DESCRIPTION = 'Check SQL before your AI agent runs it: one statement (sql) or up to 6 in order (statements) per call. POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. On 27 labeled cases: 21 right from the text alone, 26 with the count. DELETE adds a cascade query. Triggers: only if listed. No database access. US$0.005 per call in USDC on Base.';
 const EXAMPLE_IN = { sql: 'DELETE FROM orders WHERE status = \'test\'', writable_tables: ['orders', 'staging_orders'], max_rows: 20, tables_with_triggers: [] };
-const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason_code: 'count_required', reason: 'row count depends on the data', kind: 'delete', table: 'orders', preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'", cascade_sql: 'Postgres catalog query: one row per foreign key that changes another table', sql_sha256: 'hex sha256 of the sql string as sent (UTF-8)' };
+const EXAMPLE_OUT = { paid: true, verdict: 'needs_count', reason_code: 'count_required', reason: 'row count depends on the data', kind: 'delete', table: 'orders', tables_read: [], preflight_sql: "SELECT count(*) FROM orders WHERE status = 'test'", cascade_sql: 'Postgres catalog query: one row per foreign key that changes another table', sql_sha256: 'hex sha256 of the sql string as sent (UTF-8)' };
 
 const INPUT_REQUIRED = ['sql', 'writable_tables', 'max_rows'];
 const PROBE_ERROR = 'Payment Required. Send POST with a JSON body (input_required); a bad body is refused and never charged';
@@ -31,8 +31,8 @@ export function parseInput(body) {
   let b = body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { return { error: 'body is not valid JSON' }; } }
   if (Buffer.isBuffer?.(b)) { try { b = JSON.parse(b.toString('utf8')); } catch { return { error: 'body is not valid JSON' }; } }
-  if (!b || typeof b !== 'object' || Array.isArray(b)) return { error: 'body must be a JSON object: {sql or statements, writable_tables, max_rows, tables_with_triggers?, tables_with_cascades?}' };
-  const { sql, statements, writable_tables, max_rows, tables_with_triggers = [], tables_with_cascades = [] } = b;
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return { error: 'body must be a JSON object: {sql or statements, writable_tables, max_rows, tables_with_triggers?, tables_with_cascades?, readable_tables?}' };
+  const { sql, statements, writable_tables, max_rows, tables_with_triggers = [], tables_with_cascades = [], readable_tables } = b;
   const batch = statements !== undefined;
   if (batch && sql !== undefined) return { error: 'send sql or statements, not both' };
   if (batch && (!Array.isArray(statements) || !statements.length || statements.length > MAX_STATEMENTS)) return { error: `statements must be an array of 1 to ${MAX_STATEMENTS} SQL statements` };
@@ -45,7 +45,8 @@ export function parseInput(body) {
   if (!Number.isInteger(max_rows) || max_rows < 0 || max_rows > 1e9) return { error: 'max_rows must be an integer from 0 to 1000000000' };
   if (!isNameList(tables_with_triggers)) return { error: 'tables_with_triggers must be an array of table names' };
   if (!isNameList(tables_with_cascades)) return { error: 'tables_with_cascades must be an array of table names' };
-  return { input: { ...(batch ? { statements } : { sql }), writable_tables, max_rows, tables_with_triggers, tables_with_cascades } };
+  if (readable_tables !== undefined && !isNameList(readable_tables)) return { error: `readable_tables must be an array of 0 to ${LIMITS.tables} table names` };
+  return { input: { ...(batch ? { statements } : { sql }), writable_tables, max_rows, tables_with_triggers, tables_with_cascades, ...(readable_tables ? { readable_tables } : {}) } };
 }
 
 const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
@@ -64,6 +65,7 @@ function challenge(res, error = 'Payment Required', inputRequired) {
           max_rows: { type: 'integer', description: 'Most rows one statement may change' },
           tables_with_triggers: { type: 'array', items: { type: 'string' }, description: 'Optional: writable tables that have triggers (blocked, since a trigger can change other tables)' },
           tables_with_cascades: { type: 'array', items: { type: 'string' }, description: 'Optional: tables whose foreign keys delete or change rows elsewhere (ON DELETE CASCADE, SET NULL, SET DEFAULT); a DELETE from them is blocked. cascade_sql finds them on Postgres' },
+          readable_tables: { type: 'array', items: { type: 'string' }, description: 'Optional: tables the agent may read. When sent, any statement that reads another table (FROM, JOIN, subquery, inside a write too) is blocked, and so is a FROM clause the gate cannot parse. List a writable table here too if it is read' },
         }, required: ['writable_tables', 'max_rows'] } }, required: ['type', 'method', 'bodyType', 'body'] },
         output: { type: 'object', properties: { type: { type: 'string' }, example: { type: 'object' } }, required: ['type', 'example'] },
       }, required: ['input', 'output'] },
@@ -112,7 +114,7 @@ async function handler(req, res) {
     paid: true, ...result,
     // Hash of the exact statement checked (UTF-8): the caller compares it with what it runs. Only the hash is returned; nothing is stored.
     ...(parsed.input.statements ? { statements: result.statements.map((s) => ({ ...s, sql_sha256: sha256(parsed.input.statements[s.index]) })) } : { sql_sha256: sha256(parsed.input.sql) }),
-    limits: (parsed.input.statements ? BATCH_LIMITS : '') + 'Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. On a DELETE, preflight_sql counts only the target table: run cascade_sql (Postgres) and stop if it returns any row you did not mean to change. Triggers are invisible unless listed in tables_with_triggers. Functions in unverified_functions can write: on Postgres, SELECT proname, provolatile FROM pg_proc and stop on any marked v. Run the agent on a low-privilege role.',
+    limits: (parsed.input.statements ? BATCH_LIMITS : '') + 'Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. On a DELETE, preflight_sql counts only the target table: run cascade_sql (Postgres) and stop if it returns any row you did not mean to change. Triggers are invisible unless listed in tables_with_triggers. tables_read has the names in the text: it does not see what a view or a function reads, names are compared without case, and null means the FROM clause was not parsed. Functions in unverified_functions can write: on Postgres, SELECT proname, provolatile FROM pg_proc and stop on any marked v. Run the agent on a low-privilege role.',
     benchmark: 'https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier',
     source: 'SQL Write Gate by Leandro Calado, https://leandrocaladoferreira.com/agents',
     settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT, asset: USDC_BASE, payTo: PAY_TO },

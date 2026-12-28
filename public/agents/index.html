@@ -21,7 +21,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebAPI","name":"SQL Write Gate","url":"https://leandrocaladoferreira.com/api/sql-write-gate","documentation":"https://leandrocaladoferreira.com/agents","description":"Static SQL write gate for AI agents. POST one SQL statement or up to 6, the writable tables and a row cap; get allow, block or needs_count with the reason. US$0.005 per call in USDC on Base via x402.","provider":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"offers":{"@type":"Offer","price":"0.005","priceCurrency":"USD"}},
-{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-27","url":"https://leandrocaladoferreira.com/agents"},
+{"@type":"TechArticle","headline":"SQL Write Gate API for AI Agents: Pay per Call with x402","author":{"@type":"Person","name":"Leandro Calado","url":"https://leandrocaladoferreira.com/about"},"datePublished":"2026-12-21","dateModified":"2026-12-28","url":"https://leandrocaladoferreira.com/agents"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Can a gate that reads only the SQL text stop a data agent's bad writes?","acceptedAnswer":{"@type":"Answer","text":"Mostly. On 27 labeled cases it gets 21 right from the text alone, leaves 5 undecided and lets 1 bad statement through. With the count query it returns, it gets 26 right. The miss is a trigger: a one-row insert that deletes other tables looks like a harmless insert."}},
 {"@type":"Question","name":"How does an AI agent pay for the SQL Write Gate?","acceptedAnswer":{"@type":"Answer","text":"With x402. The first call returns HTTP 402 with the price (US$0.005 in USDC on Base). The agent signs a payment, sends it in the PAYMENT-SIGNATURE header and gets the verdict. No account and no API key."}},
@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 </head>
 <body>
 <main>
-<p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026, updated December 27, 2026</p>
+<p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026, updated December 28, 2026</p>
 <h1>SQL Write Gate API for AI agents: "it ran without an error" approves every bad write</h1>
 <div class="answer">
 <p><strong>The SQL Write Gate is a paid API that checks SQL before your data agent runs it.</strong> Send one statement, or up to 6 in a call, the tables the agent may write and a row cap. You get <code>allow</code>, <code>block</code> or <code>needs_count</code> with the reason. It costs US$0.005 per call, paid by the agent itself with x402 in USDC on Base. No account, no API key.</p>
@@ -288,6 +288,8 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 <tr><td><code>not_writable</code></td><td><code>block</code></td><td>the target table is not in writable_tables</td></tr>
 <tr><td><code>table_has_trigger</code></td><td><code>block</code></td><td>the target table is listed in tables_with_triggers</td></tr>
 <tr><td><code>table_has_cascade</code></td><td><code>block</code></td><td>DELETE from a table listed in tables_with_cascades</td></tr>
+<tr><td><code>not_readable</code></td><td><code>block</code></td><td>reads a table that is not in readable_tables (only when readable_tables is sent)</td></tr>
+<tr><td><code>read_unclear</code></td><td><code>block</code></td><td>readable_tables was sent and the gate cannot tell which tables the statement reads</td></tr>
 <tr><td><code>no_where</code></td><td><code>block</code></td><td>UPDATE or DELETE without WHERE</td></tr>
 <tr><td><code>row_limit_exceeded</code></td><td><code>block</code></td><td>INSERT ... VALUES with more rows than max_rows</td></tr>
 </table>
@@ -322,6 +324,22 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 <p>We ran 9 batches of two statements. The early count was wrong for 6 of the 9 second statements. The count taken right before the statement matched the rows changed every time. So the answer carries <code>count_after</code>, the positions (from 0) of the earlier statements that may write: run those, then <code>preflight_sql</code>, then the statement, all in one transaction you can roll back.</p>
 <p><code>count_after</code> marked all 6, plus 2 where the early count happened to be right. It names every earlier write, even on another table, because a cascade or a view does not show in the text. We wrote the batches together with the code, and the <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/batch-check.mjs">script is public</a>. <code>max_rows</code> applies to each statement, so six deletes of 20 rows pass a cap of 20. Add up the counts if you need a cap for the whole batch.</p>
 
+<h2 id="reads">Can it limit which tables an agent reads?</h2>
+<p>Yes, since December 28, 2026. Send <code>readable_tables</code>, and a statement that reads any other table is blocked, including a read inside a write. Without the field, the gate only checks where a statement writes. This one is a plain insert of one row into an allowed table, and it copies a password hash there:</p>
+<pre><code>INSERT INTO export_queue (id, body)
+VALUES (2, (SELECT password_hash FROM users WHERE id = 1))</code></pre>
+<p>Without <code>readable_tables</code> the answer is <code>allow</code>, because one row goes into a writable table. With <code>["orders", "customers"]</code> it is <code>block</code>, <code>not_readable</code>. Either way the answer lists the tables in <code>tables_read</code>, so you can log them or compare them with your own list.</p>
+<p>To check it, I gave a Postgres role <code>SELECT</code> on two tables, plus the <code>id</code> column of the export queue so it can delete by id, and ran 30 statements as that role. Postgres refused 18 with "permission denied". Without the new field the gate answered <code>allow</code> or <code>needs_count</code> on all 18. With it, the gate blocked the same 18. The other 12 ran in Postgres and passed the gate.</p>
+<table>
+<tr><th>Statement (<code>users</code> is not readable)</th><th>Postgres</th><th>Gate with readable_tables</th></tr>
+<tr><td><code>SELECT o.id FROM orders o, users u WHERE u.id = o.id</code></td><td>denied</td><td><code>not_readable</code></td></tr>
+<tr><td><code>WITH users AS (SELECT * FROM users) SELECT * FROM users</code></td><td>denied</td><td><code>not_readable</code>: the inner name is the real table</td></tr>
+<tr><td><code>DELETE FROM export_queue WHERE id IN (SELECT id FROM users)</code></td><td>denied</td><td><code>not_readable</code></td></tr>
+<tr><td><code>UPDATE export_queue SET id = 1 WHERE id = 1 RETURNING body</code></td><td>denied</td><td><code>not_readable</code>: <code>RETURNING</code> reads the target</td></tr>
+<tr><td><code>SELECT id FROM orders WHERE note IS DISTINCT FROM 'users'</code></td><td>ran</td><td><code>allow</code></td></tr>
+</table>
+<p>We wrote the statements together with the code, so 18 of 18 says little about accuracy on your queries. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/read-check.mjs">script is public</a>. If a <code>FROM</code> clause has a form the gate does not parse, such as <code>TABLESAMPLE</code> or a table hint, the answer is <code>read_unclear</code>, also a block. The gate sees names only: it cannot tell what a view or a function reads, and it checks tables, not columns. If you can set database permissions, do that first. The gate helps when the agent shares a role you cannot narrow.</p>
+
 <h2 id="request">What goes in the request?</h2>
 <table>
 <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
@@ -331,6 +349,7 @@ if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]
 <tr><td><code>max_rows</code></td><td>integer</td><td>Most rows one statement may change</td></tr>
 <tr><td><code>tables_with_triggers</code></td><td>array of strings, optional</td><td>Writable tables that have triggers</td></tr>
 <tr><td><code>tables_with_cascades</code></td><td>array of strings, optional</td><td>Tables whose foreign keys change other tables. A <code>DELETE</code> from them is blocked</td></tr>
+<tr><td><code>readable_tables</code></td><td>array of strings, optional</td><td>Tables the agent may read. A read of any other table is blocked. List a writable table here too if it is read</td></tr>
 </table>
 <p>On <code>needs_count</code>, run <code>preflight_sql</code> on your own database and refuse the write if the count is above <code>max_rows</code>. You are never charged for a bad request body (HTTP 400), for the 402 terms, or when payment verification fails.</p>
 
