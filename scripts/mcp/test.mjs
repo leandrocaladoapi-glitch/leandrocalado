@@ -119,5 +119,13 @@ for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate'
     assert.equal(r.structuredContent, undefined, 'a bad call must not ask for payment');
   }
 }
+// An empty call, the way directories open a tool, learns the price and gets a call that works; the example is accepted.
+for (const t of (await rpc('tools/list')).result.tools.filter((x) => !['get_agent_signal_feed', 'list_forecast_topics'].includes(x.name))) {
+  const r = await call(t.name, {}), said = JSON.parse(r.content[0].text);
+  assert.equal(r.structuredContent, undefined, t.name);
+  assert.equal(said.charged, false, t.name);
+  const due = (await call(t.name, said.example_arguments)).structuredContent;
+  assert.equal(said.price_usd, usdOf(due.accepts[0].amount), t.name);
+}
 assert.equal(facilitator, 0);
 console.log('mcp: ok');

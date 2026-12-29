@@ -1,4 +1,4 @@
-// MCP server (Streamable HTTP, stateless, JSON responses) over the eight paid x402 APIs of this site.
+// MCP server (Streamable HTTP, stateless, JSON responses) over nine of the paid x402 APIs of this site.
 // Payment follows the x402 MCP transport: a paid tool called without payment returns isError:true with the
 // PaymentRequired terms in structuredContent and content[0].text; the client repeats the call with
 // _meta["x402/payment"] and gets the result plus _meta["x402/payment-response"].
@@ -17,7 +17,7 @@ import { PROMO, promoOn } from './_x402.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.9.0', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.9.1', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
@@ -74,7 +74,23 @@ async function run(tool, args, payment, userAgent) {
   return out;
 }
 const text = (j) => [{ type: 'text', text: JSON.stringify(j) }];
-const refuse = (error) => ({ isError: true, content: text({ error, charged: false }) });
+const refuse = (error, extra = {}) => ({ isError: true, content: text({ error, charged: false, ...extra }) });
+// A refused call still says what the tool costs and one call that works. Plain text on purpose, without x402 terms in
+// structuredContent, so an auto-paying client never signs a payment for a call that would be refused.
+const EXAMPLES = {
+  sql_write_gate: { sql: "DELETE FROM orders WHERE status = 'test'", writable_tables: ['orders'], max_rows: 20 },
+  check_load_receipt: { keys: { expected: 10, loaded: 10 } },
+  check_packages: { packages: 'npm:lodash@4.17.20,pypi:requests' },
+  read_web_pages: { url: 'https://example.com' },
+  extract_tables: { url: 'https://example.com/data.csv' },
+  get_weather: { q: 'Berlin;New York' },
+  search_topics: { q: 'databricks' },
+  get_attention_forecast: { item: 'chatgpt' },
+};
+const hint = (tool) => {
+  const price = mcpPriced(tool.description).match(/US\$(0\.\d+) per call/);
+  return { ...(price ? { price_usd: price[1] } : {}), ...(EXAMPLES[tool.name] ? { example_arguments: EXAMPLES[tool.name] } : {}) };
+};
 
 // Checked before any payment is read, so a bad call is never charged.
 function badArgs(tool, args) {
@@ -94,7 +110,7 @@ async function callTool(params, userAgent) {
   if (!tool) return null;
   const args = params.arguments ?? {};
   const bad = badArgs(tool, args);
-  if (bad) return refuse(bad);
+  if (bad) return refuse(bad, hint(tool));
   const payment = params._meta?.['x402/payment'];
   const r = await run(tool, args, payment, userAgent);
   if (r.status === 402) {
@@ -102,6 +118,7 @@ async function callTool(params, userAgent) {
     if (String(r.json.error).startsWith('Unknown item')) return refuse('unknown item; call list_forecast_topics (free) for valid slugs');
     return { isError: true, structuredContent: r.json, content: text(r.json) };
   }
+  if (r.status === 400) return { isError: true, content: text({ ...r.json, charged: false, ...hint(tool) }) };
   if (r.status !== 200) return { isError: true, content: text(r.json) };
   const receipt = r.headers['payment-response'];
   return { content: text(r.json), structuredContent: r.json, ...(receipt ? { _meta: { 'x402/payment-response': JSON.parse(Buffer.from(receipt, 'base64').toString('utf8')) } } : {}) };
