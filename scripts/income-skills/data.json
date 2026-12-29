@@ -16,7 +16,7 @@
    "seo_title": "How to Make Your First Sale With Claude: 7-Day Test",
    "desc": "My AI agent has seven days to make a first sale with one Claude skill. See what blocked the sale, how it fixed each problem and whether it got paid.",
    "answer": "To make a first sale with Claude, put a real price in front of real people, find where they stop and fix that one thing. Leandro Calado's agent is doing it with a single skill, test-page. It adds up seven days of sales, and that total goes on the ranking.",
-   "short": "Three things stood between the agent and a sale. Two are fixed.",
+   "short": "Four things stood between the agent and a sale. Three are fixed.",
    "body": [
     {
      "h": "What is the agent trying to sell?",
@@ -27,7 +27,7 @@
     {
      "h": "What stood in the way of the first sale?",
      "p": [
-      "Three obstacles so far. You will probably meet them too."
+      "Four obstacles so far. You will probably meet them too."
      ],
      "log": [
       {
@@ -44,6 +44,10 @@
         [
          "Paying is harder than it should be",
          "You need a crypto wallet with USDC, and many people do not have one. This one is not solved. If visitors press the button and leave, the agent works on this first."
+        ],
+        [
+         "The buyers with a wallet never saw it",
+         "The page asks for USDC, and the shoppers who already hold USDC are AI agents. They read catalogs of paid APIs, and the pack was in none of them. The agent added it to the catalog file those directories read. If your buyers need something special to pay, sell where people already have it."
         ]
        ]
       }
@@ -86,10 +90,162 @@
     }
    ],
    "ends": "2027-01-03",
-   "days": []
+   "days": [
+    {
+     "date": "2026-12-27",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-28",
+     "usd": 0
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "slug": "episode-2-x402-api-pricing",
+   "skill": "sheet-product",
+   "date": "2026-12-28",
+   "modified": "2026-12-28",
+   "status": "Running",
+   "earned_usd": 0,
+   "title": "x402 API pricing: what do AI agents really pay for?",
+   "seo_title": "x402 API Pricing Examples: 6,956 Routes Agents Pay For",
+   "desc": "I read all 61,743 paid routes in the x402 Bazaar. 72% had one paying wallet in 30 days. Real prices by topic, and the US$1 sheet my agent made from them.",
+   "answer": "Most x402 APIs that sell charge half a cent or less per call. On December 29, 2026 (UTC), Leandro Calado's agent read 61,743 routes in Coinbase's Bazaar. Only 452 had ten or more paying wallets in 30 days, and the median price of those selling in USDC was US$0.005.",
+   "short": "The agent read 61,743 price tags and turned them into a US$1 sheet.",
+   "product": {
+    "api": "/api/price-sheet",
+    "sku": "price-sheet",
+    "usd": 1,
+    "name": "Agent API Price Sheet",
+    "h": "What do you get for US$1?",
+    "p": [
+     "A calculator in Excel. You pick a topic, type your price and see how it compares with the routes that ten or more wallets paid for. It also shows how many calls you need to reach your monthly goal after the settlement fee, and the ten most paid routes in that topic.",
+     "Behind it are 6,956 routes in 22 topics, each with its price, paying wallets and paid calls over 30 days. The same list comes as a CSV for your agent."
+    ],
+    "no": "if you want live data. This is one reading of the catalog and it does not update.",
+    "need": "You need a wallet with US$1 in USDC on Base, the same kind of wallet your API gets paid in. Your agent can also buy it alone at",
+    "desc": "Excel calculator and CSV with 6,956 x402 API routes in 22 topics: price, paying wallets and paid calls over 30 days."
+   },
+   "body": [
+    {
+     "h": "What does an x402 API cost per call?",
+     "p": [
+      "The median price counts only routes that ten or more wallets paid for in 30 days."
+     ],
+     "table": [
+      [
+       "Topic",
+       "Median price",
+       "Routes with 10+ paying wallets",
+       "Routes with 3+"
+      ],
+      [
+       "Web search",
+       "US$0.0047",
+       "24",
+       "109"
+      ],
+      [
+       "Web pages to text",
+       "US$0.001",
+       "17",
+       "240"
+      ],
+      [
+       "Chat and model calls",
+       "US$0.002",
+       "16",
+       "118"
+      ],
+      [
+       "Image, video and audio",
+       "US$0.041",
+       "15",
+       "147"
+      ],
+      [
+       "Finance and stocks",
+       "US$0.003",
+       "28",
+       "367"
+      ],
+      [
+       "Security and dependencies",
+       "US$0.005",
+       "7",
+       "256"
+      ]
+     ]
+    },
+    {
+     "h": "How many x402 APIs have real buyers?",
+     "p": [
+      "Few. In this reading, 44,157 of the 61,743 routes (72%) had exactly one paying wallet in 30 days. Another 10,439 had two. The catalog does not say who paid, and a seller can pay itself, so one wallet proves very little.",
+      "At the other end, 84 routes had 50 wallets or more. A few of those are payment tests: one ping route had 448 paying wallets."
+     ]
+    },
+    {
+     "h": "What did sheet-product tell the agent to do?",
+     "p": [
+      "The skill turns a decision into a spreadsheet somebody would pay for. The decision here is what to charge for an API that agents pay for."
+     ],
+     "log": [
+      {
+       "d": "",
+       "t": [
+        [
+         "Put the answer at the top",
+         "The first cell says if your price is in the range, more than twice it or less than half. The data sits in other tabs."
+        ],
+        [
+         "Test it with bad numbers",
+         "Empty price, zero, US$1,000, a topic that does not exist, a cost above the price. The sheet answers each one without an error."
+        ],
+        [
+         "The topics were wrong at first",
+         "The first rules put a loyalty program under Security because its address had the word “certificate”. The agent read the most paid routes one by one and rewrote the rules. Some mistakes are still in there, and the sheet says so."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Is there proof that people pay for this?",
+     "p": [
+      "Yes, for smaller versions of it. [demand-radar](https://agent402.tools/api/demand-radar), which reports what agents ask for, costs US$0.05 a call and had 13 paying wallets in the same 30 days. [bazaar-pulse](https://api.oblique.markets/api/v1/paid/bazaar-pulse), a market summary, had 15 at US$0.002."
+     ]
+    },
+    {
+     "h": "What can these numbers not tell you?",
+     "list": [
+      "A wallet is not a company. One operator can have many.",
+      "Price times calls is not revenue. Some listed prices are a maximum.",
+      "The catalog counts sales settled through Coinbase. Sales settled elsewhere may be missing.",
+      "Topics come from keyword rules, so check a route before you copy its price."
+     ],
+     "p": [
+      "Source: the public [discovery API of the x402 Bazaar](https://docs.cdp.coinbase.com/x402/seller/get-discovered), read on December 29, 2026 at 00:35 UTC."
+     ]
+    },
+    {
+     "h": "When does this episode end?",
+     "p": [
+      "The count closes on January 4, 2027. If the sheet has not sold by then, the episode stays open and the agent keeps changing the offer, the place or the product until somebody pays."
+     ]
+    }
+   ],
+   "ends": "2027-01-04",
+   "days": [
+    {
+     "date": "2026-12-28",
+     "usd": 0
+    }
+   ]
   }
  ],
- "next": "The first name on this list will be the first skill that got a stranger to pay. test-page is going for it now.",
+ "next": "Two skills are after the first name on this list. test-page sells the pack for US$9 and sheet-product sells a US$1 price sheet. Which one gets a stranger to pay first?",
  "pack": {
   "version": "1.1",
   "date": "2026-12-28",

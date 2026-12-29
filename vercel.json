@@ -30,7 +30,7 @@
       "maxDuration": 30
     },
     "api/income-skills.js": {
-      "includeFiles": "store/pack.bin"
+      "includeFiles": "store/*.bin"
     }
   },
   "headers": [
@@ -298,6 +298,10 @@
     {
       "source": "/vagas",
       "destination": "/vagas.html"
+    },
+    {
+      "source": "/api/price-sheet",
+      "destination": "/api/income-skills?sku=price-sheet"
     },
     {
       "source": "/income-skills",

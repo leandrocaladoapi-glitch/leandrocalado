@@ -9,9 +9,9 @@ const T = { type: 'string' };
 // parse(value) returns { input } or { error }. run(input) returns { delivered, body }; delivered:false is never charged.
 // ready() is optional: extra fields for ?health=1 that prove the paid work can run on this server, without the work itself.
 // launchPrice: true only for the per-call services in the US$0.001 launch offer; anything else always charges its own price.
-export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, paramSchema, example, exampleOut, parse, run, ready }) {
+export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, paramSchema, example, exampleOut, parse, run, ready, docs = `${SITE}/agents#${service}` }) {
   const price = () => (launchPrice ? priceNow(regular) : regular);
-  const path = `/api/${service}`, resource = SITE + path, docs = `${SITE}/agents#${service}`;
+  const path = `/api/${service}`, resource = SITE + path;
   const requirement = (amount = price()) => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
   const usage = `GET ${path}?${param}=${example}`;
   const challenge = (res, error = 'Payment Required', inputRequired) => {
@@ -41,7 +41,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET, HEAD'); return free(res, 405, 'Method not allowed, use GET'); }
     const header = req.headers['payment-signature'] || req.headers['x-payment'];
     const value = String(q.get(param) || '').trim();
-    if (!value && !header && !req.x402Channel) return challenge(res, 'Payment Required', `${param}: ${paramSchema.description}`);
+    if (!value && !header && !req.x402Channel) return challenge(res, 'Payment Required', parse('').error && `${param}: ${paramSchema.description}`);
     const parsed = parse(value);
     if (parsed.error) return free(res, 400, parsed.error);
     if (!header) return challenge(res);

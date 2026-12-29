@@ -2,8 +2,8 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.14.0",
-  "description": "Launch price: every paid call except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Nine pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
+  "version": "1.15.0",
+  "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Nine pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. GET /api/price-sheet and GET /api/income-skills?pack=income-skills each sell one file, returned as zip_base64. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -2040,6 +2040,214 @@
       "mode": "fixed",
       "currency": "USD",
       "amount": "0.005"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  },
+  "/api/income-skills": {
+   "get": {
+    "operationId": "buyIncomeSkillsPack",
+    "summary": "Income Skills Pack: 166 skills and 8 playbooks, one download",
+    "description": "Eight routes to a first sale for people who use AI agents: 8 step-by-step playbooks with prompts and stop rules, and 166 original skills by Leandro Calado, from checking if an idea has buyers to pricing, sales pages, YouTube, shops, apps, freelancing and selling to companies. Text only, with an offline installer. No income promise. US$9 once, in USDC on Base. Returns a zip as base64. The answer has a receipt code that downloads the file again: ?receipt=<code>.",
+    "tags": [
+     "agent-skills",
+     "claude",
+     "marketing",
+     "business",
+     "download"
+    ],
+    "parameters": [
+     {
+      "name": "pack",
+      "in": "query",
+      "required": true,
+      "description": "Always income-skills",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "income-skills"
+       ]
+      },
+      "example": "income-skills"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "filename": {
+           "type": "string"
+          },
+          "sha256": {
+           "type": "string",
+           "description": "sha256 of the zip"
+          },
+          "zip_base64": {
+           "type": "string",
+           "description": "The zip file, base64"
+          },
+          "receipt": {
+           "type": "string",
+           "description": "Downloads the file again, no new payment"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "The file could not be read; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "9.00"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  },
+  "/api/price-sheet": {
+   "get": {
+    "operationId": "buyPriceSheet",
+    "summary": "Agent API Price Sheet: 6,956 x402 routes with price and paying wallets, one download",
+    "description": "What x402 APIs charge and how many wallets pay them: 6,956 routes from the Coinbase Bazaar with price, paying wallets and paid calls over 30 days, grouped in 22 topics. Excel calculator plus CSV. Use it before you set or change the price of an API that agents pay for. One reading, taken on 2026-12-29. US$1 once, in USDC on Base. Returns a zip as base64. The answer has a receipt code that downloads the file again: ?receipt=<code>.",
+    "tags": [
+     "x402",
+     "pricing",
+     "market-research",
+     "dataset",
+     "bazaar"
+    ],
+    "parameters": [
+     {
+      "name": "pack",
+      "in": "query",
+      "required": false,
+      "description": "Always price-sheet",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "price-sheet"
+       ]
+      },
+      "example": "price-sheet"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "filename": {
+           "type": "string"
+          },
+          "sha256": {
+           "type": "string",
+           "description": "sha256 of the zip"
+          },
+          "zip_base64": {
+           "type": "string",
+           "description": "The zip file, base64"
+          },
+          "receipt": {
+           "type": "string",
+           "description": "Downloads the file again, no new payment"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "The file could not be read; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "1.00"
      },
      "protocols": [
       {
