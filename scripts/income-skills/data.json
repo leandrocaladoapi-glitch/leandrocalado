@@ -222,6 +222,7 @@
      "h": "What can these numbers not tell you?",
      "list": [
       "A wallet is not a company. One operator can have many.",
+      "Some routes show one call per wallet, which looks like a new wallet for each payment. The sheet has a column for that.",
       "Price times calls is not revenue. Some listed prices are a maximum.",
       "The catalog counts sales settled through Coinbase. Sales settled elsewhere may be missing.",
       "Topics come from keyword rules, so check a route before you copy its price."
