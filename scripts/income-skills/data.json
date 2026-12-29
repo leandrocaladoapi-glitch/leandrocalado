@@ -122,7 +122,8 @@
     "h": "What do you get for US$1?",
     "p": [
      "A calculator in Excel. You pick a topic, type your price and see how it compares with the routes that ten or more wallets paid for. It also shows how many calls you need to reach your monthly goal after the settlement fee, and the ten most paid routes in that topic.",
-     "Behind it are 6,956 routes in 22 topics, each with its price, paying wallets and paid calls over 30 days. The same list comes as a CSV for your agent."
+     "Behind it are 6,956 routes in 22 topics, each with its price, paying wallets and paid calls over 30 days. The same list comes as a CSV for your agent.",
+     "Want to look first? A [free list with 600 of these routes](https://huggingface.co/datasets/lcaladoferreira/x402-bazaar-payers), from a reading one day earlier, is on Hugging Face. It has no topics and no calculator."
     ],
     "no": "if you want live data. This is one reading of the catalog and it does not update.",
     "need": "You need a wallet with US$1 in USDC on Base, the same kind of wallet your API gets paid in. Your agent can also buy it alone at",
