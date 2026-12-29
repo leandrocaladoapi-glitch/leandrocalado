@@ -30,6 +30,7 @@ for (const x of Object.values(now)) {
 const amounts = (o, ctx, out = []) => {
   if (Array.isArray(o)) o.forEach((x) => amounts(x, ctx, out));
   else if (o && typeof o === 'object') {
+    if (o.pricing?.base) out.push([String(o.endpoint), String(Math.round(Number(o.pricing.base) * 1e6))]);
     const url = String(typeof o.url === 'string' ? o.url : typeof o.endpoint === 'string' ? o.endpoint : ctx).replace(/^(GET|POST) /, '').split('?')[0];
     for (const [k, v] of Object.entries(o)) {
       if (/^(amount_atomic|maxAmountRequired)$/.test(k) || (k === 'amount' && /^\d+$/.test(v))) out.push([url, String(v)]);
@@ -40,7 +41,7 @@ const amounts = (o, ctx, out = []) => {
   return out;
 };
 let seen = 0;
-for (const f of ['.well-known/x402', '.well-known/x402.json', 'x402market-manifest.json', 'licensing/agent-pricing.json', 'agents/signal.json', 'agents/sql-write-gate.json']) {
+for (const f of ['.well-known/x402', '.well-known/x402.json', 'x402market-manifest.json', 'licensing/agent-pricing.json', 'agents/signal.json', 'agents/sql-write-gate.json', '.well-known/x402-service.json']) {
   for (const [url, amount] of amounts(JSON.parse(fs.readFileSync(`public/${f}`, 'utf8')), '')) if (now[url]) { seen++; assert.equal(amount, now[url].amount, `${f}: ${url}`); }
 }
 assert.ok(seen >= 40, `only ${seen} amounts compared`);
