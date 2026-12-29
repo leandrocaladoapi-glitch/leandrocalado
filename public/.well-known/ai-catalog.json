@@ -115,7 +115,7 @@
     {
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/attention-forecast",
-      "note": "x402: US$0.01 per topic forecast in USDC on Base; free topic list at ?list=1"
+      "note": "Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.001 per call until 2027-01-10 (then US$0.01) in USDC on Base. Free topic list: ?list=1."
     },
     {
       "type": "agent-payable-endpoint",

@@ -1,6 +1,7 @@
 // Launch price: every paid 402 asks US$0.001 until PROMO.ends, says the regular price and the end date, keeps the
 // description under 500 characters (Coinbase limit), and the regular price comes back by itself after the date.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { PROMO, priceNow, pricedText, promoInfo } from '../../api/_x402.js';
 import { mcpPriced } from '../../api/mcp.js';
 import { live, SERVICES } from './apply.mjs';
@@ -24,6 +25,25 @@ for (const x of Object.values(now)) {
     assert.ok(x.description.includes(`US$0.001 per call until ${PROMO.ends.slice(0, 10)} (then US$`), x.service);
   } else assert.notEqual(x.amount, PROMO.amount, x.service);
 }
+// Every offer file an agent can build a payment from asks what the live 402 asks. An old amount there is refused as
+// "Payment terms do not match". Fails after the launch price ends until apply.mjs runs again.
+const amounts = (o, ctx, out = []) => {
+  if (Array.isArray(o)) o.forEach((x) => amounts(x, ctx, out));
+  else if (o && typeof o === 'object') {
+    const url = String(typeof o.url === 'string' ? o.url : typeof o.endpoint === 'string' ? o.endpoint : ctx).replace(/^(GET|POST) /, '').split('?')[0];
+    for (const [k, v] of Object.entries(o)) {
+      if (/^(amount_atomic|maxAmountRequired)$/.test(k) || (k === 'amount' && /^\d+$/.test(v))) out.push([url, String(v)]);
+      else if (/^price(Usdc|_usd)?(_per_(request|call))?$/.test(k) && ['string', 'number'].includes(typeof v)) out.push([url, String(Math.round(Number(String(v).replace('$', '')) * 1e6))]);
+      else amounts(v, url, out);
+    }
+  }
+  return out;
+};
+let seen = 0;
+for (const f of ['.well-known/x402', '.well-known/x402.json', 'x402market-manifest.json', 'licensing/agent-pricing.json', 'agents/signal.json', 'agents/sql-write-gate.json']) {
+  for (const [url, amount] of amounts(JSON.parse(fs.readFileSync(`public/${f}`, 'utf8')), '')) if (now[url]) { seen++; assert.equal(amount, now[url].amount, `${f}: ${url}`); }
+}
+assert.ok(seen >= 40, `only ${seen} amounts compared`);
 // The US$9 pack is not one of the launch-price services: always US$9, no promo field, and a US$0.001 payment is refused.
 const pack = (await import('../../api/income-skills.js')).default;
 const ask = async (headers = {}) => { const out = {}; const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.json = b; } }; await pack({ method: 'GET', url: '/api/income-skills?pack=income-skills', headers }, res); return out; };
