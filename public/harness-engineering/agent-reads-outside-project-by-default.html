@@ -29,7 +29,7 @@
 <p>Then do the same thinking for the other two boundaries:</p>
 <ul>
 <li><strong>Filesystem</strong> — block outside reads, deny the folders that hold your life (Downloads, Documents, <code>~/.ssh</code>, cloud credential dirs), start in the project.</li>
-<li><strong>Network / egress</strong> — an agent that can read a secret and reach the internet can exfiltrate it. Sandbox the network, allowlist destinations, log egress.</li>
+<li><strong>Network / egress</strong> — an agent that can read a secret and reach the internet can exfiltrate it. Sandbox the network, <a href="/harness-engineering/browser-agent-domain-allowlist-not-working">allowlist destinations without trailing wildcards</a>, log egress.</li>
 <li><strong>Credentials</strong> — least privilege, scoped and short-lived. The agent should inherit the smallest identity that can do the job, never yours.</li>
 </ul>
 <h2 id="inherited-credentials">AI agent environment variables: which secrets does yours inherit?</h2>
