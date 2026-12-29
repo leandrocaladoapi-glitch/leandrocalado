@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Nine pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1184,7 +1184,7 @@
    "post": {
     "operationId": "sqlWriteGate",
     "summary": "Check SQL before an agent writes, 1 to 6 statements per call (allow / block / needs_count)",
-    "description": "Static default-deny check of one SQL statement (sql), or of up to 6 in the order they will run (statements, same price), against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. On a DELETE, cascade_sql is a Postgres catalog query that lists the tables changed through foreign keys (ON DELETE CASCADE, SET NULL, SET DEFAULT), which the count does not see. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. With statements, the answer has one entry per statement, verdict is the strictest of them, and count_after names the earlier writes that must run before a statement is counted. max_rows applies to each statement. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
+    "description": "Static default-deny check of one SQL statement (sql), or of up to 6 in the order they will run (statements, same price), against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. On a DELETE, cascade_sql is a Postgres catalog query that lists the tables changed through foreign keys (ON DELETE CASCADE, SET NULL, SET DEFAULT), which the count does not see. view_sql is a Postgres catalog query that lists the tables behind any view the statement names, following views over views; send the views you know in views and a write into one is blocked. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. With statements, the answer has one entry per statement, verdict is the strictest of them, and count_after names the earlier writes that must run before a statement is counted. max_rows applies to each statement. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -1258,6 +1258,14 @@
            "type": "string"
           },
           "description": "Optional: tables the agent may read. When sent, any statement that reads another table (FROM, JOIN, subquery, inside a write too) is blocked, and so is a FROM clause the gate cannot parse. List a writable table here too if it is read"
+         },
+         "views": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+           "type": "string"
+          },
+          "description": "Optional: names that are views. A write into one is blocked, since it changes the table behind it. view_sql finds them on Postgres"
          }
         }
        },
@@ -1309,12 +1317,13 @@
             "not_writable",
             "table_has_trigger",
             "table_has_cascade",
+            "writes_through_view",
             "not_readable",
             "read_unclear",
             "no_where",
             "row_limit_exceeded"
            ],
-           "description": "Stable machine-readable code for the verdict; branch on this, not on reason (human text that may change). New codes may be added. read_only = allow: a single read statement; insert_within_limit = allow: INSERT ... VALUES with no more rows than max_rows into a writable table; count_required = needs_count: the row count depends on the data; run preflight_sql first; empty_statement = block: no SQL in the statement; too_long = block: longer than 20,000 characters; ambiguous_comment = block: a comment that databases read differently (--x, /*! */, nested or unterminated); ambiguous_quoting = block: quoting or escapes that databases read differently (#, backslash, dollar quotes, unterminated quote); unbalanced_parentheses = block: parentheses do not balance; multiple_statements = block: more than one statement; write_inside_read = block: a SELECT or WITH that contains INTO or a write verb; side_effect_function = block: calls a function that writes, runs SQL text, reads server files, changes the session or takes a lock; statement_not_allowed = block: not SELECT, INSERT, UPDATE or DELETE (DDL, GRANT, COPY, CALL, ...); unsupported_form = block: a form the gate cannot read safely (UPDATE ... FROM, INSERT ... SELECT with JOIN, alias or join in the target, ...); not_writable = block: the target table is not in writable_tables; table_has_trigger = block: the target table is listed in tables_with_triggers; table_has_cascade = block: DELETE from a table listed in tables_with_cascades; not_readable = block: reads a table that is not in readable_tables (only when readable_tables is sent); read_unclear = block: readable_tables was sent and the gate cannot tell which tables the statement reads; no_where = block: UPDATE or DELETE without WHERE; row_limit_exceeded = block: INSERT ... VALUES with more rows than max_rows"
+           "description": "Stable machine-readable code for the verdict; branch on this, not on reason (human text that may change). New codes may be added. read_only = allow: a single read statement; insert_within_limit = allow: INSERT ... VALUES with no more rows than max_rows into a writable table; count_required = needs_count: the row count depends on the data; run preflight_sql first; empty_statement = block: no SQL in the statement; too_long = block: longer than 20,000 characters; ambiguous_comment = block: a comment that databases read differently (--x, /*! */, nested or unterminated); ambiguous_quoting = block: quoting or escapes that databases read differently (#, backslash, dollar quotes, unterminated quote); unbalanced_parentheses = block: parentheses do not balance; multiple_statements = block: more than one statement; write_inside_read = block: a SELECT or WITH that contains INTO or a write verb; side_effect_function = block: calls a function that writes, runs SQL text, reads server files, changes the session or takes a lock; statement_not_allowed = block: not SELECT, INSERT, UPDATE or DELETE (DDL, GRANT, COPY, CALL, ...); unsupported_form = block: a form the gate cannot read safely (UPDATE ... FROM, INSERT ... SELECT with JOIN, alias or join in the target, ...); not_writable = block: the target table is not in writable_tables; table_has_trigger = block: the target table is listed in tables_with_triggers; table_has_cascade = block: DELETE from a table listed in tables_with_cascades; writes_through_view = block: the target is listed in views, so the write changes another table; not_readable = block: reads a table that is not in readable_tables (only when readable_tables is sent); read_unclear = block: readable_tables was sent and the gate cannot tell which tables the statement reads; no_where = block: UPDATE or DELETE without WHERE; row_limit_exceeded = block: INSERT ... VALUES with more rows than max_rows"
           },
           "reason": {
            "type": "string"
@@ -1336,11 +1345,15 @@
            "items": {
             "type": "string"
            },
-           "description": "Tables the text reads, lowercase, on allow, needs_count, not_readable and read_unclear. null when the FROM clause has a form the gate does not parse. The write target is listed only when it is also in a FROM or the statement has RETURNING. It does not see what a view or a function reads."
+           "description": "Tables the text reads, lowercase, on allow, needs_count, not_readable and read_unclear. null when the FROM clause has a form the gate does not parse. The write target is listed only when it is also in a FROM or the statement has RETURNING. It does not see what a function reads; for views, run view_sql."
           },
           "cascade_sql": {
            "type": "string",
            "description": "On needs_count for a DELETE: a Postgres query on pg_constraint that lists every table the DELETE changes through foreign keys, following chains. No rows means no foreign key action. Not returned for backtick or bracket names. It does not cover triggers."
+          },
+          "view_sql": {
+           "type": "string",
+           "description": "On allow and needs_count: a Postgres query on the catalog (pg_rewrite, pg_depend) with one row per relation read by a view the statement names, following views over views and materialized views. Columns: name_in_sql, view, reads, reads_kind, reads_with_rights_of. No rows means no name is a view. Not returned when no table is named, when tables_read is null, or for backtick or bracket names. It does not list system tables or tables read inside a function."
           },
           "function": {
            "type": "string",
@@ -1395,6 +1408,7 @@
                "not_writable",
                "table_has_trigger",
                "table_has_cascade",
+               "writes_through_view",
                "not_readable",
                "read_unclear",
                "no_where",
@@ -1421,9 +1435,12 @@
               "items": {
                "type": "string"
               },
-              "description": "Tables the text reads, lowercase, on allow, needs_count, not_readable and read_unclear. null when the FROM clause has a form the gate does not parse. The write target is listed only when it is also in a FROM or the statement has RETURNING. It does not see what a view or a function reads."
+              "description": "Tables the text reads, lowercase, on allow, needs_count, not_readable and read_unclear. null when the FROM clause has a form the gate does not parse. The write target is listed only when it is also in a FROM or the statement has RETURNING. It does not see what a function reads; for views, run view_sql."
              },
              "cascade_sql": {
+              "type": "string"
+             },
+             "view_sql": {
               "type": "string"
              },
              "function": {

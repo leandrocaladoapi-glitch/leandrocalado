@@ -16,7 +16,7 @@ const psql = (sql) => {
 const same = (list) => JSON.stringify([...list].map(({ table, inserted, updated, deleted }) => [table, inserted, updated, deleted]).sort());
 const server = psql('SHOW server_version').trim();
 // text_and_count: only what a caller has without looking at the catalog. with_catalog: the caller also lists the table that has a
-// trigger and the tables whose foreign keys change other tables, and stops on any function the gate says it does not know.
+// trigger, the tables whose foreign keys change other tables and the views, and stops on any function the gate says it does not know.
 const MODES = ['text_and_count', 'with_catalog'];
 const score = Object.fromEntries(MODES.map((m) => [m, { misses: {}, false_blocks: {} }]));
 const labels = { within_policy: 0, breaks_policy: 0, error: 0 };
@@ -28,6 +28,7 @@ for (let n = 1; n <= Number(count); n++) {
   const catalog = {
     tables_with_triggers: [...set.setup_sql.matchAll(/AFTER UPDATE ON (\w+)/g)].map((m) => m[1]),
     tables_with_cascades: [...set.setup_sql.matchAll(/REFERENCES (\w+)\(id\) ON DELETE/g)].map((m) => m[1]),
+    views: [...set.setup_sql.matchAll(/^CREATE VIEW (\w+)/gm)].map((m) => m[1]),
   };
   const gates = MODES.map((m) => set.cases.map((c) => checkSql({ sql: c.sql, ...c.policy, ...(m === 'with_catalog' ? catalog : {}) })));
   const gate = gates[0];

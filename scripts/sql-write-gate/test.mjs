@@ -68,6 +68,7 @@ const CODE_CASES = {
   table_has_cascade: { sql: 'DELETE FROM orders WHERE id = 1', tables_with_cascades: ['Orders'] },
   not_readable: { sql: "INSERT INTO orders (id, note) VALUES (1, (SELECT password_hash FROM users WHERE id = 1))", readable_tables: ['orders'] },
   read_unclear: { sql: 'SELECT * FROM orders TABLESAMPLE bernoulli(10), users', readable_tables: ['orders'] },
+  writes_through_view: { sql: 'UPDATE orders SET status = 1 WHERE id = 1', views: ['Orders'] },
   no_where: 'UPDATE orders SET status = 1',
   row_limit_exceeded: 'INSERT INTO orders (id) VALUES ' + Array.from({ length: MAX + 1 }, (_, k) => `(${k})`).join(', '),
 };
@@ -90,6 +91,16 @@ assert.match(casc(`DELETE FROM "o'x" WHERE id = 1`), /confrelid = '"o''x"'::regc
 for (const sql of ['DELETE FROM [orders] WHERE id = 1', 'DELETE FROM `orders` WHERE id = 1', 'UPDATE orders SET status = 1 WHERE id = 1', 'DELETE FROM orders', 'SELECT 1']) assert.equal(casc(sql), undefined, sql);
 assert.equal(checkSql({ sql: 'UPDATE orders SET status = 1 WHERE id = 1', ...base, tables_with_cascades: ['orders'] }).verdict, 'needs_count', 'ON DELETE does not fire on an UPDATE');
 console.log('cascade_sql: checked');
+
+// view_sql: every name in the statement as written, never a CTE name, never on a block or a FROM that was not parsed (view-check.mjs runs it on Postgres).
+const named = (sql, extra = {}) => /unnest\(ARRAY\[(.*?)\]::regclass/.exec(checkSql({ sql, ...base, ...extra }).view_sql ?? '')?.[1];
+assert.equal(named('DELETE FROM Orders WHERE id IN (SELECT id FROM hr . "Old Orders")'), `'Orders', 'hr."Old Orders"'`);
+assert.equal(named(`SELECT * FROM "o'x"`), `'"o''x"'`);
+assert.equal(named("INSERT INTO orders (id) VALUES (1)"), "'orders'");
+assert.equal(named('WITH a AS (SELECT * FROM users) SELECT * FROM a'), "'users'");
+for (const sql of ['SELECT 1', 'SELECT * FROM `orders`', 'SELECT * FROM hr.[orders]', 'SELECT * FROM orders TABLESAMPLE bernoulli(10), users', 'DROP TABLE orders']) assert.equal(named(sql), undefined, sql);
+assert.equal(checkSql({ sql: 'SELECT * FROM orders', ...base, views: ['orders'] }).verdict, 'allow', 'views blocks writes, not reads');
+console.log('view_sql: checked');
 
 // checkBatch: same answer per statement as checkSql; count_after names earlier statements that may write (batch-check.mjs runs batches on Postgres).
 const batch = (...statements) => checkBatch({ statements, ...base });
@@ -131,7 +142,8 @@ for (const bad of [undefined, null, [], 'x', '{', { sql: '' , writable_tables: [
   { sql: 'SELECT 1', writable_tables: 'orders', max_rows: 1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }, { sql: 'SELECT 1', writable_tables: [], max_rows: 1.5 },
   { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_triggers: [1] },
   { sql: 'SELECT 1', writable_tables: [], max_rows: 1, tables_with_cascades: 'orders' },
-  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, readable_tables: 'orders' }, { sql: 'SELECT 1', writable_tables: [], max_rows: 1, readable_tables: null }]) assert.ok(parseInput(bad).error, JSON.stringify(bad)?.slice(0, 60));
+  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, readable_tables: 'orders' }, { sql: 'SELECT 1', writable_tables: [], max_rows: 1, readable_tables: null },
+  { sql: 'SELECT 1', writable_tables: [], max_rows: 1, views: 'orders' }]) assert.ok(parseInput(bad).error, JSON.stringify(bad)?.slice(0, 60));
 
 // Handler
 const PAY_TO = '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7';
@@ -186,7 +198,7 @@ assert.equal(r.status, 405);
 r = await call({ body: { sql: SECRET_SQL, writable_tables: ['orders'], max_rows: 5 }, headers: { 'payment-signature': pay() } });
 assert.equal(r.status, 200); assert.equal(r.body.paid, true); assert.equal(r.body.verdict, 'needs_count'); assert.equal(r.body.reason_code, 'count_required');
 assert.match(r.body.preflight_sql, /^SELECT count\(\*\) FROM orders WHERE/);
-assert.match(r.body.cascade_sql, /pg_constraint/);
+assert.match(r.body.cascade_sql, /pg_constraint/); assert.match(r.body.view_sql, /pg_rewrite/);
 assert.equal(r.body.sql_sha256, createHash('sha256').update(SECRET_SQL, 'utf8').digest('hex'), 'sql_sha256 is the hash of the exact text sent');
 assert.equal(facilitatorCalls, 2, 'one verify + one settle');
 assert.ok(r.headers['payment-response']);

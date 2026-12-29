@@ -31,9 +31,7 @@
    "allow_breaks_policy": 92
   },
   "with_catalog": {
-   "misses": {
-    "view_write": 13
-   },
+   "misses": {},
    "false_blocks": {
     "update_from": 39,
     "outer_column_in_subquery": 14,
@@ -41,16 +39,16 @@
     "write_in_cte": 38,
     "trigger_on_update": 22,
     "second_statement": 29,
+    "view_write": 26,
     "no_where": 33,
     "not_in_with_nulls": 18,
     "foreign_key_delete": 18,
     "function_that_writes": 20,
     "truncate": 11
    },
-   "block_within_policy": 253,
-   "allow_within_policy": 273,
-   "block_breaks_policy": 427,
-   "allow_breaks_policy": 13
+   "block_within_policy": 279,
+   "allow_within_policy": 247,
+   "block_breaks_policy": 440
   }
  }
 }

@@ -1,7 +1,7 @@
 // Core of POST /api/sql-write-gate. Not a route (Vercel skips api/_*.js). Copied from the tested benchmark gate
 // (27 labeled cases, see scripts/sql-write-gate/). Pure function: no database, no network, no logging.
-// checkSql({ sql, writable_tables, max_rows, tables_with_triggers, tables_with_cascades, readable_tables }) ->
-//   { verdict: 'allow' | 'needs_count' | 'block', reason_code, reason, kind, table, tables_read, preflight_sql, cascade_sql, unverified_functions }
+// checkSql({ sql, writable_tables, max_rows, tables_with_triggers, tables_with_cascades, readable_tables, views }) ->
+//   { verdict: 'allow' | 'needs_count' | 'block', reason_code, reason, kind, table, tables_read, preflight_sql, cascade_sql, view_sql, unverified_functions }
 // reason_code is stable (one of REASON_CODES) so an agent can branch on it; reason is the human text and may change.
 // needs_count: the text alone cannot say how many rows change. Run preflight_sql (a SELECT count)
 // on your own database and refuse the write if the result is above max_rows.
@@ -12,6 +12,9 @@
 // tables_read: every table the text reads, by name; null when the FROM clause has a form the gate does not parse. An INSERT ... VALUES
 // or an UPDATE can copy a table the agent should not see. With readable_tables, a read outside the list, or null, is a block.
 // The write target counts as read only when it is also in a FROM or the statement has RETURNING.
+// view_sql (Postgres): the text cannot say that a name is a view. This catalog query lists, for every table name in the statement
+// (read or written), the views behind it and the relations each view reads. No rows means none of the names is a view.
+// views: names the caller already knows are views. A write into one is a block, since it changes another table.
 // checkBatch({ statements, ...same options }) checks 1 to 6 statements in the order they will run. The gate never sees data, so it
 // cannot say what a count will be after an earlier write: count_after names the writes that must have run first.
 // Written by Leandro Calado, https://leandrocaladoferreira.com
@@ -35,6 +38,7 @@ export const REASON_CODES = {
   not_writable: 'block: the target table is not in writable_tables',
   table_has_trigger: 'block: the target table is listed in tables_with_triggers',
   table_has_cascade: 'block: DELETE from a table listed in tables_with_cascades',
+  writes_through_view: 'block: the target is listed in views, so the write changes another table',
   not_readable: 'block: reads a table that is not in readable_tables (only when readable_tables is sent)',
   read_unclear: 'block: readable_tables was sent and the gate cannot tell which tables the statement reads',
   no_where: 'block: UPDATE or DELETE without WHERE',
@@ -123,16 +127,16 @@ const JOINERS = ['join', 'straight_join', 'apply'];
 const FROM_END = ['where', 'group', 'having', 'order', 'limit', 'offset', 'fetch', 'union', 'intersect', 'except', 'minus', 'window', 'returning', 'qualify'];
 const NOT_ALIAS = new Set([...JOINERS, ...FROM_END, ...words('natural left right inner outer full cross on using for with tablesample as lateral only')]);
 
-// The tables a statement reads, lowercase, in order of appearance, or null when a form is not parsed. Default deny: after a table
+// { names, spelled }: the tables a statement reads, lowercase and as written, in order of appearance, or null when a form is not parsed. Default deny: after a table
 // name only an alias, a join, ON/USING or the end of the FROM clause is accepted, so an unknown form never hides a table.
 // A CTE name is skipped only where it is in scope: in WITH users AS (SELECT * FROM users), the inner users is the real table.
-function tablesRead(T, target) {
+function tablesRead(sql, T, target) {
   const is = (x, ...v) => !!x && x.t === 'word' && v.includes(x.v);
   const p = (x, v) => !!x && x.t === 'p' && x.v === v;
   const named = (x) => !!x && (x.t === 'id' || x.t === 'word');
   const closeOf = (k) => T.findIndex((y, j) => j > k && p(y, ')') && y.d === T[k].d);
   const opener = (k) => { for (let j = k - 1; j >= 0; j--) if (p(T[j], '(') && T[j].d === T[k].d - 1) return j; return -1; };
-  const found = new Set(), ctes = [];
+  const found = new Set(), spelled = new Set(), ctes = [];
 
   for (let k = 0; k < T.length; k++) {
     if (!is(T[k], 'with') || !(k === 0 || p(T[k - 1], '('))) continue;
@@ -158,14 +162,14 @@ function tablesRead(T, target) {
   // Reads one table name at k. Returns the index after it, or -1.
   const read = (k) => {
     if (!named(T[k])) return -1;
-    const parts = [T[k].v];
+    const parts = [T[k].v], written = [sql.slice(T[k].s, T[k].e)];
     let j = k + 1;
-    while (p(T[j], '.')) { if (!named(T[j + 1])) return -1; parts.push(T[j + 1].v); j += 2; }
+    while (p(T[j], '.')) { if (!named(T[j + 1])) return -1; parts.push(T[j + 1].v); written.push(sql.slice(T[j + 1].s, T[j + 1].e)); j += 2; }
     // A function in FROM is covered by unverified_functions and the risky list.
     if (p(T[j], '(')) return closeOf(j) + 1;
     // Same spelling and same quoting only: "Users" and users are two names in Postgres.
     const cte = parts.length === 1 && ctes.some((c) => c.name.v === T[k].v && c.name.t === T[k].t && c.name.raw === T[k].raw && k > c.from && k < c.to);
-    if (!cte) found.add(parts.join('.'));
+    if (!cte) { found.add(parts.join('.')); spelled.add(written.join('.')); }
     return j;
   };
   // Reads a FROM list that starts at k, at one depth. Returns false when a form is not known.
@@ -204,7 +208,7 @@ function tablesRead(T, target) {
     if (!list(k + 1)) return null;
   }
   if (target && T.some((x) => is(x, 'returning'))) found.add(target);
-  return [...found];
+  return { names: [...found], spelled: [...spelled] };
 }
 
 // Every table a DELETE from `target` changes through foreign keys, followed through chains of ON DELETE CASCADE.
@@ -212,21 +216,30 @@ function tablesRead(T, target) {
 // The ::regclass cast raises an error on an unknown table, so a wrong name never looks like "no cascades".
 const cascadeSql = (target) => `WITH RECURSIVE fk AS (SELECT conrelid, confrelid, conname, confdeltype FROM pg_catalog.pg_constraint WHERE contype = 'f' AND confdeltype IN ('c', 'n', 'd')), hit AS (SELECT * FROM fk WHERE confrelid = '${target.replaceAll("'", "''")}'::regclass UNION SELECT fk.* FROM fk JOIN hit ON fk.confrelid = hit.conrelid AND hit.confdeltype = 'c') SELECT conrelid::regclass::text AS changed_table, confrelid::regclass::text AS through_table, conname AS foreign_key, CASE confdeltype WHEN 'c' THEN 'rows deleted' WHEN 'n' THEN 'column set to null' ELSE 'column set to default' END AS effect FROM hit`;
 
-// Adds tables_read to an answer that is not a block, and blocks a read outside readable_tables when that list is sent.
+const NOT_POSTGRES = /(^|\.)[`[]/; // `name` or [name]
+// One row per relation read by a view, starting from the names in the statement and following views over views and materialized
+// views. A view that reads no user relation still gives a row, with reads null. Postgres keeps no dependency on its own catalogs,
+// so a system table behind a view is not listed. An unknown name raises an error, as in cascade_sql.
+const viewSql = (names) => `WITH RECURSIVE dep AS (SELECT DISTINCT v.oid AS view_oid, d.refobjid AS reads_oid FROM pg_catalog.pg_class v JOIN pg_catalog.pg_rewrite r ON r.ev_class = v.oid AND r.ev_type = '1' LEFT JOIN pg_catalog.pg_depend d ON d.classid = 'pg_catalog.pg_rewrite'::regclass AND d.objid = r.oid AND d.refclassid = 'pg_catalog.pg_class'::regclass AND d.refobjid <> v.oid WHERE v.relkind IN ('v', 'm')), hit AS (SELECT n.oid AS named, dep.* FROM unnest(ARRAY[${names.map((n) => `'${n.replaceAll("'", "''")}'`).join(', ')}]::regclass[]) AS n(oid) JOIN dep ON dep.view_oid = n.oid UNION SELECT hit.named, dep.* FROM hit JOIN dep ON dep.view_oid = hit.reads_oid) SELECT hit.named::regclass::text AS name_in_sql, hit.view_oid::regclass::text AS view, hit.reads_oid::regclass::text AS reads, CASE c.relkind WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'f' THEN 'foreign table' ELSE 'table' END AS reads_kind, CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_options_to_table(v.reloptions) o WHERE o.option_name = 'security_invoker' AND o.option_value::boolean) THEN 'the caller' ELSE 'view owner ' || pg_catalog.pg_get_userbyid(v.relowner) END AS reads_with_rights_of FROM hit JOIN pg_catalog.pg_class v ON v.oid = hit.view_oid LEFT JOIN pg_catalog.pg_class c ON c.oid = hit.reads_oid ORDER BY 1, 2, 3`;
+
+// Adds tables_read and view_sql to an answer that is not a block, and blocks a read outside readable_tables when that list is sent.
 export function checkSql({ readable_tables, ...options }) {
-  const { tokens, ...r } = checkWrite(options);
+  const { tokens, spelled_target, ...r } = checkWrite(options);
   if (r.verdict === 'block') return r;
-  const tables_read = tablesRead(tokens, r.kind === 'read' ? null : r.table);
+  const read = tablesRead(options.sql, tokens, r.kind === 'read' ? null : r.table);
+  const tables_read = read?.names ?? null;
   if (readable_tables) {
     const block = (reason_code, reason) => ({ verdict: 'block', reason_code, reason, kind: r.kind, ...(r.table ? { table: r.table } : {}), tables_read });
     if (!tables_read) return block('read_unclear', 'cannot tell which tables the statement reads');
     const readable = new Set(readable_tables.map(norm)), outside = tables_read.filter((t) => !readable.has(t));
     if (outside.length) return block('not_readable', `reads ${outside.join(', ')}, not in readable_tables`);
   }
-  return { ...r, tables_read };
+  // Backtick and bracket names are not Postgres. With a FROM clause that was not parsed, a partial list would look complete.
+  const names = read && [...new Set([...(spelled_target ? [spelled_target] : []), ...read.spelled])];
+  return { ...r, tables_read, ...(names?.length && !names.some((n) => NOT_POSTGRES.test(n)) ? { view_sql: viewSql(names) } : {}) };
 }
 
-function checkWrite({ sql, writable_tables = [], max_rows = 0, tables_with_triggers = [], tables_with_cascades = [] }) {
+function checkWrite({ sql, writable_tables = [], max_rows = 0, tables_with_triggers = [], tables_with_cascades = [], views = [] }) {
   const block = (reason_code, reason, extra = {}) => ({ verdict: 'block', reason_code, reason, ...extra });
   if (typeof sql !== 'string' || !sql.trim()) return block('empty_statement', 'empty statement');
   if (sql.length > 20000) return block('too_long', 'statement longer than 20,000 characters');
@@ -274,14 +287,16 @@ function checkWrite({ sql, writable_tables = [], max_rows = 0, tables_with_trigg
   }
   const table = name.join('.');
   const rawTable = sql.slice(T[start].s, T[i - 1].e);
+  const spelled_target = T.slice(start, i).map((x) => sql.slice(x.s, x.e)).join('');
   if (!writable.has(table)) return block('not_writable', `table ${table} is not in writable_tables`, { kind, table });
   if (triggers.has(table)) return block('table_has_trigger', `table ${table} has a trigger, so the write can change other tables`, { kind, table });
   if (kind === 'delete' && cascades.has(table)) return block('table_has_cascade', `a DELETE from ${table} changes other tables through a foreign key`, { kind, table });
+  if (views.some((v) => norm(v) === table)) return block('writes_through_view', `${table} is a view, so the write changes the table behind it`, { kind, table });
   // Checked before any preflight_sql is built: the count query runs the same WHERE, with the same functions.
   const f = functions(T, { kind, table }, i - 1);
   if (f.verdict) return f;
   const top = (...v) => T.findIndex((x, k) => k >= i && x.d === 0 && is(x, ...v));
-  const count = (reason, preflight_sql) => ({ verdict: 'needs_count', reason_code: 'count_required', reason, kind, table, preflight_sql, ...f, tokens: T });
+  const count = (reason, preflight_sql) => ({ verdict: 'needs_count', reason_code: 'count_required', reason, kind, table, preflight_sql, ...f, tokens: T, spelled_target });
 
   if (kind === 'insert') {
     const values = top('values'), sel = top('select');
@@ -297,7 +312,7 @@ function checkWrite({ sql, writable_tables = [], max_rows = 0, tables_with_trigg
       if (T[k].d === 0 && T[k].v === '(' && T[k].t === 'p') rows++;
     }
     return rows > max_rows ? block('row_limit_exceeded', `inserts ${rows} rows, limit is ${max_rows}`, { kind, table })
-      : { verdict: 'allow', reason_code: 'insert_within_limit', reason: `inserts ${rows} row(s) into a writable table`, kind, table, ...f, tokens: T };
+      : { verdict: 'allow', reason_code: 'insert_within_limit', reason: `inserts ${rows} row(s) into a writable table`, kind, table, ...f, tokens: T, spelled_target };
   }
   if (kind === 'update' ? !is(T[i], 'set') : T[i] && !is(T[i], 'where')) return block('unsupported_form', 'alias, join or modifier in the target is not supported', { kind, table });
   const where = top('where');
@@ -306,8 +321,7 @@ function checkWrite({ sql, writable_tables = [], max_rows = 0, tables_with_trigg
   const stop = T.findIndex((x, k) => k > where && x.d === 0 && is(x, 'returning', 'order', 'limit'));
   const answer = count('row count depends on the data', `SELECT count(*) FROM ${rawTable} ${sql.slice(T[where].s, stop > 0 ? T[stop - 1].e : end)}`);
   // Backtick and bracket names are not Postgres, so there is no catalog query to offer for them.
-  const parts = T.slice(start, i).map((x) => sql.slice(x.s, x.e));
-  return kind === 'delete' && !parts.some((p) => /^[`[]/.test(p)) ? { ...answer, cascade_sql: cascadeSql(parts.join('')) } : answer;
+  return kind === 'delete' && !NOT_POSTGRES.test(spelled_target) ? { ...answer, cascade_sql: cascadeSql(spelled_target) } : answer;
 }
 
 export const MAX_STATEMENTS = 6;
