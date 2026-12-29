@@ -32,9 +32,10 @@ async function headersFor(base, method, path) {
 // ok(result) decides whether an answer is final. A decided refusal (HTTP 200 with isValid:false or success:false)
 // is not: the signed authorization is portable, so the next facilitator gets a try. `first` is tried before the others
 // (settle starts with the facilitator that verified).
-async function facilitator(path, payload, reqs, version, ok, first) {
+async function facilitator(path, payload, reqs, version, ok, first, onlyFirst = false) {
   let last;
-  const order = first ? [first, ...FACILITATORS.filter((b) => b !== first)] : FACILITATORS;
+  if (onlyFirst && !first) return { error: 'no facilitator for this network' };
+  const order = onlyFirst ? [first] : first ? [first, ...FACILITATORS.filter((b) => b !== first)] : FACILITATORS;
   for (const base of order) {
     try {
       const r = await fetch(base + path, { method: 'POST', headers: await headersFor(base, 'POST', path), body: JSON.stringify({ x402Version: version, paymentPayload: payload, paymentRequirements: reqs }), signal: AbortSignal.timeout(8000) });
@@ -45,8 +46,67 @@ async function facilitator(path, payload, reqs, version, ok, first) {
   }
   return last || { error: 'no facilitator' };
 }
-export const verifyPayment = (payload, reqs, version = 2) => facilitator('/verify', payload, reqs, version, (j) => j.isValid === true);
-export const settlePayment = (payload, reqs, version = 2, first) => facilitator('/settle', payload, reqs, version, (j) => j.success === true, first);
+// A Solana payment is a transaction whose fee payer is one facilitator's own address (extra.feePayer), so only that
+// facilitator can verify and settle it: no fallback for Solana.
+const onSolana = (reqs) => String(reqs?.network || '').startsWith('solana:');
+export const verifyPayment = async (payload, reqs, version = 2) => facilitator('/verify', payload, reqs, version, (j) => j.isValid === true, onSolana(reqs) ? (await solanaKind())?.base : undefined, onSolana(reqs));
+export const settlePayment = async (payload, reqs, version = 2, first) => facilitator('/settle', payload, reqs, version, (j) => j.success === true, onSolana(reqs) ? (await solanaKind())?.base : first, onSolana(reqs));
+
+// Second way to pay (order of 29/12/2026): USDC on Solana mainnet, to a public receiving address only.
+// Off when X402_SOLANA_PAY_TO is set to an empty string, or when no facilitator offers exact on Solana.
+export const SOLANA_NETWORK = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
+export const USDC_SOLANA = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+export const SOLANA_PAY_TO = process.env.X402_SOLANA_PAY_TO ?? 'F5jwNNmAHj1yAjk5jMbJ7iAVwprbxrPxj2Wq1jRZnKtX';
+let solCache = null;
+export function resetSolanaCache() { solCache = null; }
+// The first facilitator (CDP first, as for Base) whose /supported lists exact on Solana mainnet with a fee payer.
+// Kept for an hour; a failed lookup is kept for 5 minutes, and then the 402 offers Base only.
+export async function solanaKind(now = Date.now()) {
+  if (!SOLANA_PAY_TO) return null;
+  if (solCache && now - solCache.at < (solCache.v ? 36e5 : 3e5)) return solCache.v;
+  let v = null;
+  for (const base of FACILITATORS) {
+    try {
+      const r = await fetch(`${base}/supported`, { headers: await headersFor(base, 'GET', '/supported'), signal: AbortSignal.timeout(5000) });
+      if (!r.ok) continue;
+      const j = await r.json();
+      const k = (j.kinds || []).find((x) => x.scheme === 'exact' && x.network === SOLANA_NETWORK && Number(x.x402Version ?? 2) === 2 && typeof x.extra?.feePayer === 'string');
+      if (k) { v = { base, feePayer: k.extra.feePayer }; break; }
+    } catch { /* next facilitator */ }
+  }
+  // The facilitator does not create the receiver's USDC account: offer Solana only once it exists.
+  if (v && !(await hasUsdcAccount(SOLANA_PAY_TO))) { solState = 'waiting-usdc-account'; v = null; } else solState = v ? 'on' : 'no-facilitator';
+  solCache = { at: now, v };
+  return v;
+}
+let solState = 'off';
+export const solanaState = () => (SOLANA_PAY_TO ? solState : 'off');
+const SOLANA_RPC = process.env.X402_SOLANA_RPC || 'https://api.mainnet-beta.solana.com';
+async function hasUsdcAccount(owner) {
+  try {
+    const r = await fetch(SOLANA_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(5000),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTokenAccountsByOwner', params: [owner, { mint: USDC_SOLANA }, { encoding: 'base64' }] }) });
+    const j = await r.json();
+    return Array.isArray(j?.result?.value) && j.result.value.length > 0;
+  } catch { return false; }
+}
+
+// The payment options a 402 offers for an atomic USDC amount: Base always, Solana when it is on.
+export async function acceptsFor(amount) {
+  const base = { scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount, payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } };
+  const sol = await solanaKind();
+  return sol ? [base, { scheme: 'exact', network: SOLANA_NETWORK, asset: USDC_SOLANA, amount, payTo: SOLANA_PAY_TO, maxTimeoutSeconds: 300, extra: { feePayer: sol.feePayer } }] : [base];
+}
+
+// The offered option the buyer's `accepted` matches, or null. EVM addresses ignore case; Solana addresses do not.
+export function matchAccepted(a, list) {
+  const same = (x, y, evm) => (evm ? String(x).toLowerCase() === String(y).toLowerCase() : String(x) === String(y));
+  return list.find((r) => {
+    const evm = r.network.startsWith('eip155:');
+    return a?.scheme === r.scheme && a.network === r.network && String(a.amount) === r.amount && same(a.asset, r.asset, evm) && same(a.payTo, r.payTo, evm)
+      && (evm || a.extra?.feePayer === r.extra.feePayer);
+  }) || null;
+}
 
 // Public health check: is the Coinbase facilitator configured, and does it accept our key? Never returns a secret.
 export async function health(res, service, extra = {}) {
@@ -57,7 +117,8 @@ export async function health(res, service, extra = {}) {
       cdpAuthOk = r.ok;
     } catch { cdpAuthOk = false; }
   }
-  res.status(200).json({ service, payTo: PAY_TO, facilitators: FACILITATORS.map((u) => new URL(u).host), cdpConfigured: CDP_ON, cdpAuthOk, ...extra });
+  const sol = await solanaKind();
+  res.status(200).json({ service, payTo: PAY_TO, facilitators: FACILITATORS.map((u) => new URL(u).host), cdpConfigured: CDP_ON, cdpAuthOk, solana: { state: solanaState(), payTo: SOLANA_PAY_TO || null, ...(sol ? { facilitator: new URL(sol.base).host, feePayer: sol.feePayer } : {}) }, ...extra });
 }
 
 // Paid-call instrumentation (23/12/2026, after first US$0.005 settlement arrived unidentified):

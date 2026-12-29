@@ -4,7 +4,7 @@
 // Never charged: wrong method (405), POST without payment (402 terms), invalid body (400), ?health=1.
 // Privacy: the statement is checked in memory and returned to the caller only. Nothing from the request body is
 // logged or stored. Public payTo only; no private key or seed here.
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf, acceptsFor, matchAccepted } from './_x402.js';
 import { counted } from './_count.js';
 import { checkSql, checkBatch, MAX_STATEMENTS } from './_sql-gate.js';
 import { createHash } from 'node:crypto';
@@ -52,11 +52,11 @@ export function parseInput(body) {
 }
 
 const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT_NOW(), payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
-function challenge(res, error = 'Payment Required', inputRequired) {
+async function challenge(res, error = 'Payment Required', inputRequired) {
   const body = {
     x402Version: 2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}),
     resource: { url: RESOURCE, description: pricedText(DESCRIPTION, REGULAR), serviceName: 'SQL Write Gate', tags: ['sql', 'guardrails', 'ai-agents', 'data-engineering', 'text-to-sql'], mimeType: 'application/json' },
-    accepts: [requirement()],
+    accepts: await acceptsFor(AMOUNT_NOW()),
     extensions: { bazaar: {
       info: { input: { type: 'http', method: 'POST', bodyType: 'json', body: EXAMPLE_IN }, output: { type: 'json', example: EXAMPLE_OUT } },
       schema: { type: 'object', properties: {
@@ -101,9 +101,9 @@ async function handler(req, res) {
   if (!header) return challenge(res);
   let payload;
   try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, 'Invalid payment header encoding'); }
-  const reqs = requirement();
+  const reqs = payload?.x402Version === 2 ? matchAccepted(payload.accepted, await acceptsFor(AMOUNT_NOW())) : null;
   const a = payload.accepted || {};
-  if (payload.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT_NOW() || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
+  if (!reqs) return challenge(res, 'Payment terms do not match current requirements');
   // Compute first: the check is pure and cannot fail after payment.
   let result;
   try { result = parsed.input.statements ? checkBatch(parsed.input) : checkSql(parsed.input); } catch { return res.status(500).json({ error: 'gate error; nothing was charged' }); }
@@ -120,7 +120,7 @@ async function handler(req, res) {
     limits: (parsed.input.statements ? BATCH_LIMITS : '') + 'Static check of the SQL text only. needs_count: run preflight_sql on your database and refuse the write if the count is above max_rows. On a DELETE, preflight_sql counts only the target table: run cascade_sql (Postgres) and stop if it returns any row you did not mean to change. Triggers are invisible unless listed in tables_with_triggers. tables_read has the names in the text: it does not see what a function reads, and for views run view_sql (Postgres), which lists the tables behind any view the statement names. Names are compared without case, and null means the FROM clause was not parsed. Functions in unverified_functions can write: on Postgres, SELECT proname, provolatile FROM pg_proc and stop on any marked v. Run the agent on a low-privilege role.',
     benchmark: 'https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier',
     source: 'SQL Write Gate by Leandro Calado, https://leandrocaladoferreira.com/agents',
-    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: USDC_BASE, payTo: PAY_TO },
+    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: reqs.asset, payTo: reqs.payTo },
   });
 }
 

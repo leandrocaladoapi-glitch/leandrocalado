@@ -3,7 +3,7 @@
 // Free: GET ?list=1 returns the topic slugs. Paid: GET ?item=<slug>.
 // Facilitators: Coinbase CDP first when its keys exist (Bazaar / Agentic.Market indexing), then PayAI, then 0xGasless.
 // Settle starts with the facilitator that verified (see _x402.js). Public payTo only; no private key or seed here.
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall, priceNow, pricedText, promoInfo, usdOf, acceptsFor, matchAccepted } from './_x402.js';
 import { counted } from './_count.js';
 
 const REGULAR = '10000';
@@ -41,12 +41,12 @@ export function forecastToday(data, hit) {
 }
 
 const requirement = () => ({ scheme: 'exact', network: 'eip155:8453', asset: USDC_BASE, amount: AMOUNT_NOW(), payTo: PAY_TO, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } });
-function challenge(res, item, error = 'Payment Required', data = cache.data) {
+async function challenge(res, item, error = 'Payment Required', data = cache.data) {
   const today = forecastToday(data, item && (data?.items || []).find((i) => slug(i.name) === item));
   const body = {
     x402Version: 2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}),
     resource: { url: item ? `${RESOURCE}?item=${encodeURIComponent(item)}` : RESOURCE, description: pricedText(DESCRIPTION, REGULAR), serviceName: 'Attention Forecast API', tags: ['forecast', 'trends', 'time-series', 'ai-tools', 'crypto'], mimeType: 'application/json' },
-    accepts: [requirement()],
+    accepts: await acceptsFor(AMOUNT_NOW()),
     extensions: { bazaar: {
       info: { input: { type: 'http', method: 'GET', queryParams: { item: 'chatgpt' } },
               output: { type: 'json', example: EXAMPLE_OUT } },
@@ -85,9 +85,9 @@ async function handler(req, res) {
   if (!header) return challenge(res, want);
   let payload;
   try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, want, 'Invalid payment header encoding'); }
-  const reqs = requirement();
+  const reqs = payload?.x402Version === 2 ? matchAccepted(payload.accepted, await acceptsFor(AMOUNT_NOW())) : null;
   const a = payload.accepted || {};
-  if (payload.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT_NOW() || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, want, 'Payment terms do not match current requirements');
+  if (!reqs) return challenge(res, want, 'Payment terms do not match current requirements');
   const verify = await verifyPayment(payload, reqs);
   if (!verify.isValid) return challenge(res, want, verify.invalidReason || verify.errorReason || 'Payment verification failed');
   const settlement = await settlePayment(payload, reqs, 2, verify.base);
@@ -100,7 +100,7 @@ async function handler(req, res) {
     generated_at: data.generated_at, data_through: data.data_through, horizon_days: data.horizon_days, ...covers(data), model: data.model,
     metric: data.metric, backtest: data.backtest, disclaimer: 'Public attention (Wikipedia pageviews), not price or sales. Not financial advice.',
     source: 'Trend Radar by Leandro Calado, https://leandrocaladoferreira.com/trend-radar',
-    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: USDC_BASE, payTo: PAY_TO },
+    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: reqs.asset, payTo: reqs.payTo },
   });
 }
 

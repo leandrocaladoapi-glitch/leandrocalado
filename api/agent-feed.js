@@ -4,7 +4,7 @@
 // success:false) now falls through to the next facilitator instead of returning 402 to a
 // paying robot; each facilitator call has a timeout; the feed is fetched before settlement;
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf, acceptsFor, matchAccepted } from './_x402.js';
 import { counted } from './_count.js';
 import { latestFile, freshness, feedToday, paidFeed, STALE_HOURS } from './_agent-signal.js';
 // Facilitator order, timeouts and fallback live in _x402.js.
@@ -17,7 +17,7 @@ const requirementV1 = () => ({ scheme:'exact', network:'base', maxAmountRequired
 const DESCRIPTION = 'Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call in USDC on Base.';
 async function challenge(res, error='Payment Required') {
   const today = feedToday((await latestFile()).file);
-  const body = { x402Version:2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}), resource:{url:RESOURCE, description:pricedText(DESCRIPTION, REGULAR), serviceName:'Agent Signal Feed', tags:['security','cve','ai-agents','arxiv','data-feed'], mimeType:'application/json'}, accepts:[requirement()], extensions:{bazaar:{"info": {"input": {"type": "http", "method": "GET"}, "output": {"type": "json", "example": {"paid": true, "feed": {"feed": "agent-signal-feed", "generated_at": "2026-12-25T11:55:20Z", "risk": {"kev_total": 1867, "kev_recent": [{"cve": "CVE-2026-156442", "vendor": "Quantum", "product": "CatDV", "date_added": "2026-12-23", "due": "2026-12-26"}], "agent_packages_osv": [{"ecosystem": "PyPI", "package": "mcp", "advisory_count": 17, "lookup_ok": true}]}, "research": {"arxiv_recent": [{"title": "RSIBench: Can AI Agents Improve Their Own Harnesses?", "id": "http://arxiv.org/abs/2612.41450v1", "published": "2026-12-24T18:59:37Z"}]}, "attention": {"count": 178, "topics": [{"item": "chatgpt", "change": -0.0911, "signal": "steady"}]}}}}}, "schema": {"type": "object", "properties": {"input": {"type": "object", "properties": {"type": {"type": "string"}, "method": {"type": "string"}}, "required": ["type", "method"]}, "output": {"type": "object", "properties": {"type": {"type": "string"}, "example": {"type": "object"}}, "required": ["type", "example"]}}, "required": ["input", "output"]}}}, pricing:'https://leandrocaladoferreira.com/licensing/agent-pricing.json', sample:'https://leandrocaladoferreira.com/agent-signal/feed.json', ...(today ? { today } : {}) };
+  const body = { x402Version:2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}), resource:{url:RESOURCE, description:pricedText(DESCRIPTION, REGULAR), serviceName:'Agent Signal Feed', tags:['security','cve','ai-agents','arxiv','data-feed'], mimeType:'application/json'}, accepts:await acceptsFor(AMOUNT_NOW()), extensions:{bazaar:{"info": {"input": {"type": "http", "method": "GET"}, "output": {"type": "json", "example": {"paid": true, "feed": {"feed": "agent-signal-feed", "generated_at": "2026-12-25T11:55:20Z", "risk": {"kev_total": 1867, "kev_recent": [{"cve": "CVE-2026-156442", "vendor": "Quantum", "product": "CatDV", "date_added": "2026-12-23", "due": "2026-12-26"}], "agent_packages_osv": [{"ecosystem": "PyPI", "package": "mcp", "advisory_count": 17, "lookup_ok": true}]}, "research": {"arxiv_recent": [{"title": "RSIBench: Can AI Agents Improve Their Own Harnesses?", "id": "http://arxiv.org/abs/2612.41450v1", "published": "2026-12-24T18:59:37Z"}]}, "attention": {"count": 178, "topics": [{"item": "chatgpt", "change": -0.0911, "signal": "steady"}]}}}}}, "schema": {"type": "object", "properties": {"input": {"type": "object", "properties": {"type": {"type": "string"}, "method": {"type": "string"}}, "required": ["type", "method"]}, "output": {"type": "object", "properties": {"type": {"type": "string"}, "example": {"type": "object"}}, "required": ["type", "example"]}}, "required": ["input", "output"]}}}, pricing:'https://leandrocaladoferreira.com/licensing/agent-pricing.json', sample:'https://leandrocaladoferreira.com/agent-signal/feed.json', ...(today ? { today } : {}) };
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
 }
@@ -40,9 +40,9 @@ async function handler(req, res) {
     const version = payload.x402Version===1 ? 1 : 2;
     let reqs;
     if (version===2) {
-      reqs=requirement();
+      reqs=matchAccepted(payload.accepted, await acceptsFor(AMOUNT_NOW()));
       const a=payload.accepted||{};
-      if (a.scheme!=='exact' || a.network!==reqs.network || String(a.asset).toLowerCase()!==USDC_BASE.toLowerCase() || String(a.amount)!==AMOUNT_NOW() || String(a.payTo).toLowerCase()!==PAY_TO.toLowerCase()) return challenge(res,'Payment terms do not match current requirements');
+      if (!reqs) return challenge(res,'Payment terms do not match current requirements');
     } else {
       reqs=requirementV1();
       const az=(payload.payload||{}).authorization||{};
@@ -57,7 +57,7 @@ async function handler(req, res) {
     settlement=await settlePayment(payload,reqs,version,verify.base);
     if (settlement.success) logPaidCall({ endpoint: '/api/agent-feed', req, payload, settlement, amount: AMOUNT_NOW() });
     if (!settlement.success) return challenge(res, settlement.errorReason||settlement.invalidReason||settlement.error||'Payment settlement failed');
-    const receipt={success:true,transaction:settlement.transaction||settlement.txHash||null,network:settlement.network||reqs.network,payer:settlement.payer||null,amount:AMOUNT_NOW(),asset:USDC_BASE,payTo:PAY_TO};
+    const receipt={success:true,transaction:settlement.transaction||settlement.txHash||null,network:settlement.network||reqs.network,payer:settlement.payer||null,amount:AMOUNT_NOW(),asset:reqs.asset,payTo:reqs.payTo};
     res.setHeader(version===1?'X-PAYMENT-RESPONSE':'PAYMENT-RESPONSE', Buffer.from(JSON.stringify(receipt)).toString('base64'));
     res.status(200).json({paid:true, settlement:receipt, feed, sample:'https://leandrocaladoferreira.com/agent-signal/feed.json', docs:'https://leandrocaladoferreira.com/licensing.html', rights:'Non-exclusive internal training/RAG/grounding/answer display with attribution. No raw-feed redistribution.'});
     return;
