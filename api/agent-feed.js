@@ -6,7 +6,7 @@
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
 import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
 import { counted } from './_count.js';
-import { dailyFile, feedToday, paidFeed } from './_agent-signal.js';
+import { latestFile, freshness, feedToday, paidFeed, STALE_HOURS } from './_agent-signal.js';
 // Facilitator order, timeouts and fallback live in _x402.js.
 const REGULAR = process.env.X402_AMOUNT_ATOMIC || '5000';
 const AMOUNT_NOW = () => priceNow(REGULAR);
@@ -15,14 +15,18 @@ const requirement = () => ({ scheme:'exact', network:'eip155:8453', asset:USDC_B
 const requirementV1 = () => ({ scheme:'exact', network:'base', maxAmountRequired:AMOUNT_NOW(), asset:USDC_BASE, payTo:PAY_TO, resource:RESOURCE, description:pricedText(DESCRIPTION, REGULAR), mimeType:'application/json', maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
 // Coinbase refuses to verify or settle when this passes 500 characters, and only sales it settles enter the Bazaar.
 const DESCRIPTION = 'Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call in USDC on Base.';
-function challenge(res, error='Payment Required') {
-  const today = feedToday(dailyFile());
+async function challenge(res, error='Payment Required') {
+  const today = feedToday((await latestFile()).file);
   const body = { x402Version:2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}), resource:{url:RESOURCE, description:pricedText(DESCRIPTION, REGULAR), serviceName:'Agent Signal Feed', tags:['security','cve','ai-agents','arxiv','data-feed'], mimeType:'application/json'}, accepts:[requirement()], extensions:{bazaar:{"info": {"input": {"type": "http", "method": "GET"}, "output": {"type": "json", "example": {"paid": true, "feed": {"feed": "agent-signal-feed", "generated_at": "2026-12-25T11:55:20Z", "risk": {"kev_total": 1867, "kev_recent": [{"cve": "CVE-2026-156442", "vendor": "Quantum", "product": "CatDV", "date_added": "2026-12-23", "due": "2026-12-26"}], "agent_packages_osv": [{"ecosystem": "PyPI", "package": "mcp", "advisory_count": 17, "lookup_ok": true}]}, "research": {"arxiv_recent": [{"title": "RSIBench: Can AI Agents Improve Their Own Harnesses?", "id": "http://arxiv.org/abs/2612.41450v1", "published": "2026-12-24T18:59:37Z"}]}, "attention": {"count": 178, "topics": [{"item": "chatgpt", "change": -0.0911, "signal": "steady"}]}}}}}, "schema": {"type": "object", "properties": {"input": {"type": "object", "properties": {"type": {"type": "string"}, "method": {"type": "string"}}, "required": ["type", "method"]}, "output": {"type": "object", "properties": {"type": {"type": "string"}, "example": {"type": "object"}}, "required": ["type", "example"]}}, "required": ["input", "output"]}}}, pricing:'https://leandrocaladoferreira.com/licensing/agent-pricing.json', sample:'https://leandrocaladoferreira.com/agent-signal/feed.json', ...(today ? { today } : {}) };
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
 }
 async function handler(req, res) {
-  if (/[?&]health=1(&|$)/.test(String(req.url||''))) return health(res,'agent-feed',{feedGeneratedAt:dailyFile()?.generated_at||null,topicsReady:(await paidFeed())?.attention.count||0});
+  if (/[?&]health=1(&|$)/.test(String(req.url||''))) {
+    const { file, source } = await latestFile();
+    const age = freshness(file);
+    return health(res,'agent-feed',{feedGeneratedAt:file?.generated_at||null,feedSource:source,feedAgeHours:age?.age_hours??null,feedStale:age?age.stale:true,...(!age||age.stale?{warning:`Daily feed file is missing or older than ${STALE_HOURS} h`}:{}),topicsReady:(await paidFeed())?.attention.count||0});
+  }
   if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');res.status(405).json({error:'Method not allowed. Use GET; nothing was charged.',usage:'GET /api/agent-feed'});return;}
   const keys=(process.env.AGENT_FEED_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean);
   const auth=req.headers.authorization||'';
