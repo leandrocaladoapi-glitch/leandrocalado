@@ -42,11 +42,29 @@
 // Conta visitas por página, por dia e no total, e cliques em links da Amazon e do Hugging Face.
 // Cliques para a Amazon também são contados por página de origem e por canal de chegada
 // (utm_source da visita ou o site de onde ela veio), para o time saber o que traz leitores aos livros.
-// Não grava nada no navegador e não envia dados pessoais: só incrementa contadores.
+// Não usa cookies e não envia dados pessoais: só incrementa contadores. Guarda no sessionStorage
+// (apagado ao fechar a aba) quais contadores esta aba já somou, para contar no máximo 1 visita por sessão.
+// Filtro (desde o PR do filtro de robôs): não conta robôs e navegadores automatizados (webdriver,
+// user-agent de robô, headless), páginas pré-carregadas ou em segundo plano que ninguém viu (só conta
+// depois de 1,5 s visível ou de um clique/tecla/rolagem), recarregamentos, nem quem abriu o site com ?nocount.
+// Chaves de visita (1 por sessão): total, dia-*, visita-src-*, visita-dia-*-src-*.
+// Chaves de visualização (1 por página por sessão): pv-total, pg-*, visita-pg-*-src-*.
+// A soma dos pg-* nunca passa de pv-total; se passar, alguém chamou o contador sem abrir o site.
 (function () {
   try {
     if (navigator.webdriver) return;
-    try { if (localStorage.getItem("lc-nocount") === "1") return; } catch (e) {}
+    try {
+      // ?nocount / ?count=1 lidos aqui também: este bloco roda antes do bloco do GA4/Umami que grava a escolha.
+      var qs = location.search + location.hash;
+      if (/[?&#]count=1\b/.test(qs)) localStorage.removeItem("lc-nocount");
+      else if (/[?&#]nocount\b/.test(qs)) localStorage.setItem("lc-nocount", "1");
+      if (localStorage.getItem("lc-nocount") === "1") return;
+    } catch (e) {}
+    var ROBO = /(?:bot|crawler|spider)[\/;)-]|\bbot\b|crawl|slurp|scrap|headless|phantom|puppeteer|playwright|selenium|webdriver|lighthouse|pagespeed|gtmetrix|pingdom|uptime|preview|facebookexternalhit|embedly|curl\/|wget|python|httpx|axios|node-fetch|go-http|java\/|okhttp|libwww|apache-httpclient|google-inspectiontool|mediapartners|feedfetcher|semrush|ahrefs|bytespider|chatgpt|claude|anthropic|perplexity|ccbot|meta-external/i;
+    var ua = navigator.userAgent || "";
+    if (!ua || ROBO.test(ua)) return;
+    if (!navigator.languages || navigator.languages.length === 0) return; // headless antigo
+    if (window.outerWidth === 0 && window.outerHeight === 0) return;    // headless antigo
     var NS = "leandrocaladoferreira-com";
     var BASE = "https://abacus.jasoncameron.dev/hit/" + NS + "/";
     var limpa = function (key) {
@@ -76,13 +94,43 @@
       var espaco = 64 - prefixo.length - sufixo.length;
       return prefixo + pagina.slice(0, Math.max(0, espaco)) + sufixo;
     };
-    hit("total");
-    hit("dia-" + dia);
-    hit(chavePg("pg-"));
-    // Visita por canal de chegada (utm_source ou referrer), mesmo padrão dos cliques da Amazon.
-    hit("visita-src-" + canal);
-    hit("visita-dia-" + dia + "-src-" + canal);
-    hit(chavePg("visita-pg-", "-src-" + canal));
+    var marcado = function (k) { try { return sessionStorage.getItem("lc-" + k) === "1"; } catch (e) { return false; } };
+    var marcar = function (k) { try { sessionStorage.setItem("lc-" + k, "1"); } catch (e) {} };
+    var visto = false;
+    var contarVisita = function () {
+      if (visto) return;
+      visto = true;
+      if (!marcado("visita")) {
+        marcar("visita");
+        hit("total");
+        hit("dia-" + dia);
+        // Visita por canal de chegada (utm_source ou referrer), mesmo padrão dos cliques da Amazon.
+        hit("visita-src-" + canal);
+        hit("visita-dia-" + dia + "-src-" + canal);
+      }
+      var pg = limpa(chavePg("pg-"));
+      if (!marcado(pg)) {
+        marcar(pg);
+        hit("pv-total");
+        hit(pg);
+        hit(chavePg("visita-pg-", "-src-" + canal));
+      }
+    };
+    var timer = null;
+    var agendar = function () {
+      if (visto || timer) return;
+      if (document.prerendering || document.visibilityState !== "visible") return;
+      timer = setTimeout(contarVisita, 1500);
+    };
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") agendar();
+      else if (timer) { clearTimeout(timer); timer = null; }
+    });
+    document.addEventListener("prerenderingchange", agendar);
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) {
+      window.addEventListener(ev, function () { if (document.visibilityState === "visible") contarVisita(); }, { passive: true, once: true });
+    });
+    agendar();
     // Cadastro só conta quando o MailerLite aceita: bloco de sucesso visível
     // ("Your kit is ready" na página do kit). Envio sem reCAPTCHA ou recusado
     // não conta. No máximo 1 vez por carregamento de página. Envio aceito ainda
@@ -115,6 +163,7 @@
     document.addEventListener("click", function (e) {
       var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
       if (!a) return;
+      contarVisita(); // quem clica viu a página
       var m = a.href.match(/amazon\.[a-z.]+\/(?:[^\/]+\/)?dp\/([A-Z0-9]{10})/i);
       var autor = /amazon\.[a-z.]+\/(?:-\/[a-z]+\/)?(?:author|stores)\//i.test(a.href);
       if (m || autor) {
