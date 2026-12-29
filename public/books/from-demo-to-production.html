@@ -262,6 +262,11 @@ def deploy(prompt_version):
 <p>The check that runs before a production write is the one most often done badly. <a href="/bounties/sql-write-gate">Bounty #1 on the bounty board</a> publishes 29 tests for a SQL write gate, from stacked statements to a trigger that deletes from a read-only table; a regex gate passes 19 of them.</p>
 <p>If you cannot tick all six, you do not have a production agent. You have a very good demo. That is fine — as long as you know which one it is, and as long as you do not ship it as if it were production.</p>
 
+<div class="cta">
+<p><strong>Want a demo-to-production runbook to start from?</strong></p>
+<p>One is in <a href="/go/bundle?src=pocketbook3-ch6"><strong>Production Data Agents: Field Bundle</strong></a>, my paid pack on Gumroad (US$ 49). It also has an agent security checklist, an MCP config pack and a remote-job prep pack. You do not need it to follow this pocketbook, which stays free.</p>
+</div>
+
 <h2 id="chapter-7">Chapter 7. The 30-Day Playbook: From Demo to a Boring, Reliable Agent</h2>
 <p>You do not need a platform team to close the production gap. You need thirty days, one agent, and the discipline to stop at each gate.</p>
 <p><strong>Days 1–7: Measure the gap.</strong> Pick the agent that matters most — the one a human babysits, or the one users already complain about. Do not change anything yet. Just measure it: run your eval set, log the score, count the escalations, and write down the cost per run. That baseline is your business case. Without it, every later change is a guess.</p>
@@ -955,6 +960,7 @@ def deploy(prompt_version):
 <p><strong>Keep reading — the full books are on Amazon.</strong></p>
 <p><a href="/go/B0HHZXPJV1?src=books-from-demo-to-production"><strong>Continue with <em>Harness Engineering for Data Agents on Databricks</em> on Amazon →</strong></a></p>
 <p>Or <a href="https://www.amazon.com/author/leandrocalado">browse all books by Leandro Calado Ferreira on Amazon</a>.</p>
+<p>Templates to copy: <a href="/go/bundle?src=pocketbook3">Production Data Agents: Field Bundle, US$ 49 on Gumroad</a> (agent security checklist, MCP config pack, demo-to-production runbook, remote-job prep pack).</p>
 <p>Also free on this site: <a href="/books/harness-engineering-ai-coding-agents">Harness Engineering for AI Coding Agents</a></p>
 </div>
 
@@ -964,6 +970,5 @@ def deploy(prompt_version):
 </footer>
 </main>
 <script defer src="/contador.js"></script>
-<p>Next step, copy-paste layer: <a href="https://leandrocaladoferreira.com/go/bundle?src=pocketbook3">Production Data Agents — Field Bundle — US$ 49</a> (agent security checklist, MCP config pack, demo-to-production runbook, remote-job prep pack). This pocketbook stays free.</p>
 </body>
 </html>
