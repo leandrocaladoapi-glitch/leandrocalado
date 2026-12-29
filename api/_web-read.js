@@ -26,7 +26,7 @@ export function isPublic(ip) {
   const f = net.isIP(ip);
   return f === 4 ? !blocked.check(ip, 'ipv4') : f === 6 ? global6.check(ip, 'ipv6') && !blocked.check(ip, 'ipv6') : false;
 }
-const lookup = (host, opts, cb) => dns.lookup(host, { all: true }, (e, list) => {
+export const lookup = (host, opts, cb) => dns.lookup(host, { all: true }, (e, list) => {
   if (e) return cb(e);
   if (!list.length || !list.every((a) => isPublic(a.address))) return cb(new Error('address is not public'));
   return opts.all ? cb(null, list) : cb(null, list[0].address, list[0].family);

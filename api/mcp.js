@@ -12,7 +12,7 @@ import agentFeed from './agent-feed.js';
 import packageCheck, { PARAM as PACKAGES } from './package-check.js';
 import webRead, { PARAM as PAGE_URL } from './web-read.js';
 import tableExtract, { PARAM as TABLE_URL } from './table-extract.js';
-import weather, { PARAM as PLACES } from './weather.js';
+import weather, { PARAM as PLACES } from './_weather-svc.js';
 import { PROMO, promoOn } from './_x402.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];

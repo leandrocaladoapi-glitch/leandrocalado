@@ -1,0 +1,12 @@
+// One Vercel function for several small paid GET endpoints (the plan allows 12 functions). vercel.json rewrites
+// /api/<service> to /api/data?service=<service>; the path is read first, because Vercel keeps the original URL here.
+import weather from './_weather-svc.js';
+import checks from './_web-checks-svc.js';
+
+const SERVICES = { weather, ...checks };
+export default function handler(req, res) {
+  const u = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
+  const run = SERVICES[u.pathname.split('/').pop()] || SERVICES[u.searchParams.get('service')];
+  if (!run) return res.status(404).json({ error: 'unknown service', services: Object.keys(SERVICES).map((s) => `/api/${s}`) });
+  return run(req, res);
+}

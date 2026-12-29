@@ -300,6 +300,22 @@
       "destination": "/vagas.html"
     },
     {
+      "source": "/api/weather",
+      "destination": "/api/data?service=weather"
+    },
+    {
+      "source": "/api/uptime-check",
+      "destination": "/api/data?service=uptime-check"
+    },
+    {
+      "source": "/api/name-check",
+      "destination": "/api/data?service=name-check"
+    },
+    {
+      "source": "/api/exchange-rate",
+      "destination": "/api/data?service=exchange-rate"
+    },
+    {
       "source": "/api/price-sheet",
       "destination": "/api/income-skills?sku=price-sheet"
     },

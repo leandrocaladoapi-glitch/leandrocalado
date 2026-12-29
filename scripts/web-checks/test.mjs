@@ -1,0 +1,56 @@
+// node scripts/web-checks/test.mjs — uptime-check, name-check and exchange-rate, with the network mocked.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { parseUptime, uptime, parseName, nameCheck, parsePairs, parseEcb, exchange } from '../../api/_web-checks.js';
+import checks from '../../api/_web-checks-svc.js';
+import data from '../../api/data.js';
+
+// Uptime
+for (const bad of ['', 'http://127.0.0.1/', 'http://localhost', 'http://[::1]/', 'http://169.254.169.254/latest/', 'ftp://a.com', 'https://a.com https://b.com', 'http://user:pw@a.com']) assert.ok(parseUptime(bad).error, bad);
+assert.equal(parseUptime('example.com/x').input, 'https://example.com/x');
+const tls = { valid: true }, site = (map) => async (u) => { const r = map[u.href]; if (r instanceof Error) throw r; return { headers: {}, tls, ms: 5, ...r }; };
+const err = (code) => Object.assign(new Error(code), { code });
+const run = async (map, u = 'https://a.com/') => uptime(u, { get: site(map) });
+assert.deepEqual([(await run({ 'https://a.com/': { status: 200 } })).body.up, (await run({ 'https://a.com/': { status: 404 } })).body.ok, (await run({ 'https://a.com/': { status: 404 } })).body.up], [true, false, true]);
+assert.equal((await run({ 'https://a.com/': { status: 503 } })).body.reason, 'server_error');
+assert.equal((await run({ 'https://a.com/': { status: 200, tls: { valid: false } } })).body.reason, 'invalid_certificate');
+for (const [c, r] of [['ENOTFOUND', 'dns_not_found'], ['ECONNREFUSED', 'connection_refused'], ['TIMEOUT', 'timeout']]) assert.equal((await run({ 'https://a.com/': err(c) })).body.reason, r);
+const inside = await run({ 'https://a.com/': new Error('address is not public') }); assert.equal(inside.delivered, false, 'private address: not charged');
+const hop = await run({ 'https://a.com/': { status: 301, headers: { location: 'http://10.0.0.1/' } } }); assert.equal(hop.body.reason, 'redirect_refused'); assert.equal(hop.body.redirects[0].to, null);
+assert.equal((await run({ 'https://a.com/': { status: 302, headers: { location: '/' } } })).body.reason, 'too_many_redirects');
+
+// Name
+assert.equal(parseName('Acme Robotics, Inc.').input.slug, 'acmerobotics'); assert.equal(parseName('Café & Co').input.slug, 'cafeand'); assert.equal(parseName('Cisco').input.slug, 'cisco'); assert.ok(parseName('!').error);
+const io = { ns: async (d) => { if (d === 'acme.com') return ['ns1']; throw err('ENOTFOUND'); }, fetch: async (u) => ({ status: /acme\.net$/.test(u) || /github/.test(u) ? 200 : /acme\.dev$/.test(u) ? 500 : 404 }) };
+const n = (await nameCheck(parseName('Acme').input, io)).body, st = Object.fromEntries(n.domains.map((d) => [d.domain, d.status]));
+assert.deepEqual([st['acme.com'], st['acme.net'], st['acme.org'], st['acme.io'], st['acme.dev']], ['registered', 'registered', 'available', 'likely_available', 'likely_available']);
+assert.equal(n.handles[0].status, 'taken'); assert.equal(n.first_free, 'acme.ai');
+assert.equal((await nameCheck(parseName('Acme').input, { ns: async () => { throw err('ESERVFAIL'); }, fetch: async () => { throw err('x'); } })).delivered, false, 'nothing read, nothing charged');
+
+// Rates
+const xml = `<Cube time='2026-12-29'>${['USD', 'JPY', 'GBP', 'BRL', 'CHF', 'CAD', 'AUD', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF', 'RON', 'TRY', 'CNY', 'HKD', 'IDR', 'ILS', 'INR'].map((c, i) => `<Cube currency='${c}' rate='${i + 2}'/>`).join('')}</Cube>`;
+assert.equal(parseEcb(xml).rates.USD, 2); assert.throws(() => parseEcb('<html>'));
+const x = (await exchange(parsePairs('eur-usd,USD/JPY,USD-XXX').input, { fetch: async () => ({ ok: true, text: async () => xml }) })).body;
+assert.deepEqual(x.results.map((r) => r.rate), [2, 1.5, undefined]); assert.ok(parsePairs('USD').error); assert.ok(parsePairs(Array(21).fill('USD-EUR').join()).error);
+
+// Every service through the shared function: the 402, the catalogs and OpenAPI agree; never on the launch price.
+const read = (p) => JSON.parse(fs.readFileSync(new URL(`../../public/${p}`, import.meta.url)));
+const x402 = read('.well-known/x402'), openapi = read('openapi.json'), market = read('x402market-manifest.json'), rewrites = JSON.parse(fs.readFileSync(new URL('../../vercel.json', import.meta.url))).rewrites;
+const ask = async (url) => { const o = {}; const res = { setHeader() {}, status(c) { o.status = c; return res; }, json(b) { o.json = b; } }; await data({ method: 'GET', url, headers: {} }, res); return o; };
+for (const [s, price] of [['uptime-check', '10000'], ['name-check', '20000'], ['exchange-rate', '10000'], ['weather', null]]) {
+  assert.ok(checks[s] || s === 'weather'); assert.ok(rewrites.some((r) => r.source === `/api/${s}` && r.destination === `/api/data?service=${s}`));
+  for (const url of [`/api/${s}`, `/api/data?service=${s}`]) {
+    const r = await ask(url), url402 = `https://leandrocaladoferreira.com/api/${s}`;
+    assert.equal(r.status, 402); assert.equal(r.json.resource.url, url402); assert.ok(r.json.input_required);
+    assert.ok(r.json.resource.description.length <= 500 && r.json.resource.tags.length <= 5 && r.json.resource.serviceName.length <= 32);
+    if (!price) continue;
+    const usd = Number(price) / 1e6, entry = x402.resources.find((e) => e.url === url402), op = openapi.paths[`/api/${s}`].get;
+    assert.equal(r.json.accepts[0].amount, price); assert.equal(r.json.promo, undefined);
+    assert.equal(entry.accepts[0].amount, price); assert.equal(Number(entry.price.amount), usd); assert.equal(entry.description, r.json.resource.description);
+    assert.equal(Number(op['x-payment-info'].price.amount), usd); assert.equal(Number(market.tools.find((e) => e.url === url402).price), usd);
+    const fields = op.responses['200'].content['application/json'].schema.properties;
+    for (const k of Object.keys(r.json.extensions.bazaar.info.output.example)) assert.ok(fields[k], `${s}: ${k}`);
+  }
+}
+assert.equal((await ask('/api/data')).status, 404);
+console.log('web-checks: ok');

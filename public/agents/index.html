@@ -410,6 +410,16 @@ VALUES (1, (SELECT ref FROM people_short WHERE id = 1))</code></pre>
 <p>Each place comes back with <code>now</code>, the next 24 hours in <code>hourly</code> and up to 8 days in <code>daily</code>. Hours are in UTC. Days follow the local calendar of the place, so the maximum for Sydney is the maximum of a Sydney day. <code>partial</code> marks a day with fewer than 18 hours covered, such as the rest of today.</p>
 <p>The forecast is from <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0) and the city names are from GeoNames (CC BY 4.0). I reshape the data and do not run a weather model. Far from now the source has 6-hour steps, and <code>precip_hours</code> tells you which amount you got.</p>
 <p>Limits: no official warnings, so do not use it for safety decisions. If the source is down you may get a forecast up to 3 hours past its refresh time, marked <code>stale</code>. If no place can be answered, you pay nothing.</p>
+<h2 id="uptime-check">How does an agent check if a website is up?</h2>
+<p><code>GET /api/uptime-check?url=https://example.com</code> costs US$0.01 per call. It makes one live request from the server and returns <code>up</code>, the HTTP status, the latency, every redirect, the final address and the TLS certificate with the days left. When the site is down, <code>reason</code> says why: <code>dns_not_found</code>, <code>connection_refused</code>, <code>timeout</code>, <code>invalid_certificate</code>, <code>server_error</code> and a few others.</p>
+<p><code>up</code> is false for a 5xx answer or a bad certificate. A 404 or a 403 comes from a working server, so <code>up</code> stays true and <code>ok</code>, the strict 2xx test, is false. A down site is a valid answer and is charged. A private address is refused and is not.</p>
+<p>Limits: one location and one request, so it can miss an outage in another region. It does not run on a schedule; your agent decides when to call.</p>
+<h2 id="name-check">How does an agent check if a company name is free?</h2>
+<p><code>GET /api/name-check?company_name=Acme Robotics</code> costs US$0.02 per call. It checks nine domain endings, three variants on <code>.com</code> (<code>get</code>, <code>try</code>, <code>hq</code>), a hyphenated <code>.com</code> when the name has two words, and the name on GitHub, npm and PyPI.</p>
+<p><code>registered</code> means the domain has DNS or a registry record. <code>available</code> means the registry has no record right now. For <code>.io</code> and <code>.co</code> there is no public registry lookup in the list I use, so a name with no DNS is only <code>likely_available</code>. A registrar can still ask a premium price, and this is not a trademark search. No owner data is returned.</p>
+<h2 id="exchange-rate">How does an agent get official exchange rates?</h2>
+<p><code>GET /api/exchange-rate?pair=USD-EUR,GBP-JPY</code> costs US$0.01 per call for up to 20 pairs. The rates are the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">European Central Bank reference rates</a>, which the ECB publishes free on its site. You pay for the pairs calculated and returned as JSON. Pairs without the euro are calculated through it.</p>
+<p>There is one rate per working day, for the euro and 29 other currencies. The ECB publishes them for information only, so do not use them to trade.</p>
 <h2 id="sql-cases">How do I test a SQL agent on statements it has never seen?</h2>
 <p><code>GET /api/sql-cases?seed=my-eval-1</code> costs US$0.005 per call and returns 40 labeled SQL statements. Pick any seed: a new one gives you a new database and new statements, and the same one gives you the same set again, so you can compare two versions of an agent.</p>
 <p>Each call builds a small Postgres database, runs every statement in a transaction, compares each table before and after, and rolls back. The label comes from that comparison.</p>
@@ -765,6 +775,9 @@ EVM_PRIVATE_KEY=0x... npx tsx gate-mcp-client.ts    # pays US$0.005</code></pre>
 <li><a href="#web-read">/api/web-read</a>: up to 5 web pages as Markdown per call, US$0.002.</li>
 <li><a href="#table-extract">/api/table-extract</a>: every table on up to 5 pages as typed JSON per call, US$0.002.</li>
 <li><a href="#weather">/api/weather</a>: weather for up to 10 places per call, US$0.002.</li>
+<li><a href="#uptime-check">/api/uptime-check</a>: is a website up, with the reason when it is not, US$0.01 per call.</li>
+<li><a href="#name-check">/api/name-check</a>: domains and code sites for a company name, US$0.02 per call.</li>
+<li><a href="#exchange-rate">/api/exchange-rate</a>: official daily rates for up to 20 pairs per call, US$0.01.</li>
 <li><a href="#sql-cases">/api/sql-cases</a>: 40 labeled SQL statements measured on Postgres, a new set per seed, US$0.005 per call.</li>
 <li><a href="#price-sheet">/api/price-sheet</a>: 6,956 x402 routes with price and paying wallets, one file, US$1.</li>
 <li><a href="/income-skills#pack">/api/income-skills</a>: 166 skills for a first sale, one file, US$9.</li>
