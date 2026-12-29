@@ -1,5 +1,5 @@
 AI JOB KIT: REMOTE DATA AND AI JOBS
-Read on December 28, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
+Read on December 29, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
 
 How to use: open Claude, ChatGPT or Gemini, send this file and your resume in the same chat, and paste the prompt below. First, delete your home address, phone and any ID number from the resume.
 
@@ -37,7 +37,7 @@ This kit was made by Leandro Calado, a data engineer who also writes books. The 
 At the end, ask which job I want to tailor my full resume for. And remind me that the kit changes every day: the new version is at leandrocaladoferreira.com/remote-data-engineer-jobs
 
 ============================================================
-DATA ENGINEERING JOBS (30)
+DATA ENGINEERING JOBS (28)
 ============================================================
 - Sr. Data Engineer | phData | accepts: India | location text: India - Remote; India - Remote | asks for: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Snowflake, Databricks, Kafka, BigQuery, CI/CD, Java, Scala | 5+ years | posted 2026-12-27
   https://www.phdata.io/jobs?gh_jid=8154775
@@ -95,13 +95,9 @@ DATA ENGINEERING JOBS (30)
   https://jobs.ashbyhq.com/instructure/af01c88f-fb94-420b-85e8-2afbfb5b0213
 - Lead Data Engineer | Oddball | accepts: Check the posting | location text: Remote; Remote | asks for: SQL, Python, Spark, Azure, Databricks | pay: $110,000 – $145,000 | posted 2026-11-06 | WARNING: may require US work authorization or clearance
   https://job-boards.greenhouse.io/oddball/jobs/8197764003
-- Data Engineer Senior - Databricks | Mutt Data | accepts: LATAM | location text: Remote (remote) | asks for: Python, Spark, AWS, GCP, Azure, Databricks, Tableau, Looker, MCP | posted 2026-10-29
-  https://jobs.lever.co/muttdata/fc857e57-d162-455e-87fe-64c324c9708a
-- Data Engineer Senior - Databricks - Mexico | Mutt Data | accepts: LATAM | location text: Mexico (remote) | asks for: Python, Spark, AWS, GCP, Azure, Databricks, Tableau, Looker, MCP | posted 2026-10-29
-  https://jobs.lever.co/muttdata/7388c097-3764-41e9-8d50-f7e4354c2b2d
 
 ============================================================
-AI AND ML ENGINEERING JOBS (47)
+AI AND ML ENGINEERING JOBS (41)
 ============================================================
 - Senior Machine Learning Engineer, Pricing & Customization | Hopper | accepts: US, Canada, Europe, UK | location text: New York - Remote; Austin - Remote; United States - Remote (remote) | asks for: SQL, Python, Scala, ML | 7+ years | pay: CA$200K – CA$230K | posted 2026-12-21
   https://jobs.ashbyhq.com/hopper/01542fac-7e6c-4148-82b7-797bfd0e6e41
@@ -155,16 +151,6 @@ AI AND ML ENGINEERING JOBS (47)
   https://jobs.ashbyhq.com/constructor/351e841f-c45b-4486-963a-92a996b28ad3
 - Senior Machine Learning Engineer | Nubank | accepts: LATAM | location text: Bogota (remote) | asks for: SQL, Python, AWS, GCP, Azure, Airflow, Kubernetes, Power BI, Tableau, Looker, ML | posted 2026-12-03
   https://jobs.ashbyhq.com/nubank/dae314f1-2a29-4819-9f79-fdcc22b8a308
-- Staff AI Engineer, Grafana AI/ML / Germany / Remote | Grafana Labs | accepts: UK, Europe, Asia-Pacific | location text: Germany (Remote); Australia (Remote); Germany (Remote); Ireland (Remote); Spain (Remote);  | asks for: AWS, GCP, Azure, Terraform, Docker, Kubernetes, LLM/AI | pay: EUR 113,000 - EUR 141,251 | posted 2026-12-02
-  https://job-boards.greenhouse.io/grafanalabs/jobs/6278546004
-- Staff AI Engineer, Grafana AI/ML / Ireland / Remote | Grafana Labs | accepts: UK, Europe, Asia-Pacific | location text: Republic of Ireland (Remote); Australia (Remote); Germany (Remote); Ireland (Remote); Spai | asks for: AWS, GCP, Azure, Terraform, Docker, Kubernetes, LLM/AI | pay: EUR 121,128 - EUR 151,410 | posted 2026-12-02
-  https://job-boards.greenhouse.io/grafanalabs/jobs/6278548004
-- Staff AI Engineer, Grafana AI/ML / Spain / Remote | Grafana Labs | accepts: UK, Europe, Asia-Pacific | location text: Spain (Remote); Australia (Remote); Germany (Remote); Ireland (Remote); Spain (Remote); Sw | asks for: AWS, GCP, Azure, Terraform, Docker, Kubernetes, LLM/AI | pay: EUR 96,846 - EUR 121,058 | posted 2026-12-02
-  https://job-boards.greenhouse.io/grafanalabs/jobs/6278549004
-- Staff AI Engineer, Grafana AI/ML / Sweden / Remote | Grafana Labs | accepts: UK, Europe, Asia-Pacific | location text: Sweden (Remote); Australia (Remote); Germany (Remote); Ireland (Remote); Spain (Remote); S | asks for: AWS, GCP, Azure, Terraform, Docker, Kubernetes, LLM/AI | posted 2026-12-02
-  https://job-boards.greenhouse.io/grafanalabs/jobs/6278542004
-- Staff AI Engineer, Grafana AI/ML / United Kingdom / Remote | Grafana Labs | accepts: UK, Europe, Asia-Pacific | location text: United Kingdom (Remote); Australia (Remote); Germany (Remote); Ireland (Remote); Spain (Re | asks for: AWS, GCP, Azure, Terraform, Docker, Kubernetes, LLM/AI | posted 2026-12-02
-  https://job-boards.greenhouse.io/grafanalabs/jobs/6278552004
 - Senior MLOps Engineer - Advertising | Truelogic | accepts: LATAM | location text: LatAm (remote) | asks for: Python, AWS, GCP, Azure, Kafka, Terraform, Docker, Kubernetes, CI/CD, ML, LLM/AI | 5+ years | posted 2026-12-02
   https://jobs.ashbyhq.com/truelogic/445e9d35-821d-4e2b-b6ce-64cc77a04f15
 - Senior AI Engineer (Conversational AI) | Remofirst | accepts: Middle East & Africa, Europe | location text: Egypt; Egypt (remote) | asks for: CI/CD, LLM/AI | 5+ years | posted 2026-12-02
@@ -195,11 +181,9 @@ AI AND ML ENGINEERING JOBS (47)
   https://jobs.ashbyhq.com/nerdwallet/5c82a235-f685-4b98-9a38-8203122f4b06
 - Staff Data Product Manager (Machine Learning) - Canada | Nerdwallet | accepts: Canada | location text: NerdWallet Canada (remote) | asks for: AWS, Snowflake, Databricks | 7+ years | pay: CA$164K – CA$248K | posted 2026-11-04
   https://jobs.ashbyhq.com/nerdwallet/607b43fe-2a13-4f41-a1f7-28a070e604ed
-- Staff Machine Learning Engineer, Ads Forecasting & Scenarios | Reddit | accepts: US | location text: Remote - United States; Remote - United States | asks for: ML | pay: $230,000 — $322,000 USD In select roles an | posted 2026-10-29
-  https://job-boards.greenhouse.io/reddit/jobs/8334138
 
 ============================================================
-DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (18)
+DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (17)
 ============================================================
 - Staff, Applied Data Scientist | Twilio | accepts: US | location text: Remote - US; Remote - US | asks for: SQL, Python, Spark, ML, LLM/AI | 7+ years | pay: $159,120 - $198,900 Based in New York (out | posted 2026-12-14
   https://job-boards.greenhouse.io/twilio/jobs/8405793
@@ -235,8 +219,6 @@ DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (18)
   https://job-boards.greenhouse.io/mercury/jobs/6248646004
 - Staff Data Scientist, SEO & AEO | Headway | accepts: US | location text: New York, NY; San Francisco, CA; Seattle, WA; Remote (remote) | asks for: SQL, Python, Spark, dbt | pay: $212K – $265K | posted 2026-11-02
   https://jobs.ashbyhq.com/headway/6c392811-80da-44cb-a54e-630914cdb6da
-- Senior Data Scientist | Veeva Systems | accepts: US | location text: New York - New York City (remote) | asks for: ML | 5+ years | pay: $95,000 - $175,000 The salary range listed | posted 2026-10-29
-  https://jobs.lever.co/veeva/b26fc3c4-e72d-4974-8c4a-3b3e8d59c4cf
 
 ============================================================
 COMPANIES WITH REMOTE WORK (844)
