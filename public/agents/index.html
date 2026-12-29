@@ -735,7 +735,7 @@ EVM_PRIVATE_KEY=0x... npx tsx gate-mcp-client.ts    # pays US$0.005</code></pre>
 
 <h2 id="price-sheet">What should I charge for an API that agents pay for?</h2>
 <p>Among the 451 x402 routes that ten or more wallets paid in USDC in 30 days, the median price is US$0.005 per call. For reading web pages it is US$0.001, and for images, video and audio it is US$0.041. I read the 61,743 routes in the Coinbase Bazaar on December 29, 2026 to get these numbers.</p>
-<p><a href="/income-skills/episode-2-x402-api-pricing?src=agents">The summary by topic is free</a>. The full table has 6,956 routes in 22 topics, with a calculator for your own price. It costs US$1 once: <a href="/api/price-sheet">/api/price-sheet</a>.</p>
+<p><a href="/income-skills/episode-2-x402-api-pricing?src=agents">The summary by topic is free</a>. The full table has 6,956 routes in 22 topics, with a calculator for your own price. It costs US$1 once: <code>GET /api/price-sheet</code>.</p>
 
 <h2 id="counting">What do you count when my agent calls?</h2>
 <p>One number per API, result and day: price shown, paid, or refused with the reason (wrong terms, not enough USDC, or no answer from the payment facilitator). The counter gets that label and nothing else, so it never sees your SQL, IP, wallet or user agent. A settled payment also leaves one server log line with the payer address, transaction, user agent and referrer. The transaction itself is public on Base.</p>
