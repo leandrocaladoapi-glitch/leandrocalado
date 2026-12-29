@@ -77,7 +77,7 @@ export async function apply() {
           else if (/^price(Usdc)?$/.test(k) && /^\$?0\.\d+$/.test(val)) o[k] = val.startsWith('$') ? `$${svc.usd}` : svc.usd;
         }
       } else if (typeof val === 'number' && svc && /^price(_usd)?(_per_(request|call))?$/.test(k)) o[k] = Number(svc.usd);
-      else walk(val, svc ? url : ctx);
+      else walk(val, url); // a service outside the launch price (SQL Cases) must not inherit its parent's price
     }
   };
   // OpenAPI: x-payment-info sits under paths[path][method]; the path key gives the service.
