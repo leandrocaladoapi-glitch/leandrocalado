@@ -1,7 +1,7 @@
 {
  "x402": "1.0",
  "name": "SQL Write Gate",
- "description": "Check SQL before an AI agent runs it: allow, block or needs_count, with the reason. One statement or up to 6 per call. Default deny, no database access. Nine more pay-per-call APIs on the same domain: see services.",
+ "description": "Check SQL before an AI agent runs it: allow, block or needs_count, with the reason. One statement or up to 6 per call. Default deny, no database access. Twelve more pay-per-call APIs on the same domain: see services.",
  "capabilities": [
   "sql",
   "guardrails",
@@ -89,6 +89,60 @@
    ],
    "method": "GET",
    "endpoint": "https://leandrocaladoferreira.com/api/weather",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "uptime-check",
+   "name": "Uptime Check",
+   "capabilities": [
+    "uptime",
+    "monitoring",
+    "status",
+    "ssl",
+    "website"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/uptime-check",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "name-check",
+   "name": "Company Name Check",
+   "capabilities": [
+    "domain-availability",
+    "startup",
+    "branding",
+    "naming",
+    "business"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/name-check",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "exchange-rate",
+   "name": "Exchange Rate",
+   "capabilities": [
+    "exchange-rate",
+    "currency",
+    "forex",
+    "conversion",
+    "finance"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/exchange-rate",
    "pricing": {
     "currency": "USDC",
     "base": "0.001",
