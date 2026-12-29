@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Nine pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -574,6 +574,360 @@
      },
      "502": {
       "description": "No table found or no page could be read; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.001"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  },
+  "/api/weather": {
+   "get": {
+    "operationId": "getWeather",
+    "summary": "Weather now, next 24 hours and daily forecast for up to 10 places",
+    "description": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "tags": [
+     "weather",
+     "forecast",
+     "temperature",
+     "batch",
+     "data"
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "One place or up to 10 separated by \";\": a city (15,000 people or more), \"City, CC\" with a 2-letter country code (US states work too: \"Portland, ME\"), or lat,lon",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Berlin"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "places_ok": {
+           "type": "integer"
+          },
+          "places_failed": {
+           "type": "integer"
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "query": {
+              "type": "string"
+             },
+             "ok": {
+              "type": "boolean"
+             },
+             "error": {
+              "type": "string"
+             },
+             "place": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "country": {
+                "type": "string"
+               },
+               "region": {
+                "type": "string"
+               },
+               "lat": {
+                "type": "number"
+               },
+               "lon": {
+                "type": "number"
+               },
+               "other_matches": {
+                "type": "integer",
+                "description": "Other cities with the same name; the biggest one was used"
+               }
+              }
+             },
+             "timezone": {
+              "type": "string"
+             },
+             "forecast_updated_at": {
+              "type": "string"
+             },
+             "stale": {
+              "type": "boolean"
+             },
+             "now": {
+              "type": "object",
+              "properties": {
+               "time": {
+                "type": "string"
+               },
+               "temp_c": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "temp_f": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "feels_like_c": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "humidity_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "wind_ms": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "wind_from_deg": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "cloud_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "pressure_hpa": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "precip_mm": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "precip_hours": {
+                "type": [
+                 "integer",
+                 "null"
+                ],
+                "description": "Hours the amount covers: 1, or 6 far from now"
+               },
+               "condition": {
+                "type": [
+                 "string",
+                 "null"
+                ],
+                "description": "MET Norway symbol code, e.g. lightrain"
+               }
+              }
+             },
+             "hourly": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "time": {
+                 "type": "string"
+                },
+                "temp_c": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "temp_f": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "feels_like_c": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "humidity_pct": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "wind_ms": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "wind_from_deg": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "cloud_pct": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "pressure_hpa": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "precip_mm": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "precip_hours": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Hours the amount covers: 1, or 6 far from now"
+                },
+                "condition": {
+                 "type": [
+                  "string",
+                  "null"
+                 ],
+                 "description": "MET Norway symbol code, e.g. lightrain"
+                }
+               }
+              }
+             },
+             "daily": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "date": {
+                 "type": "string"
+                },
+                "min_c": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "max_c": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "min_f": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "max_f": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "precip_mm": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "max_wind_ms": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "partial": {
+                 "type": "boolean",
+                 "description": "Fewer than 18 hours of that local day are covered, for example the rest of today"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "attribution": {
+           "type": "string"
+          },
+          "note": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "No place could be answered; nothing charged"
      }
     },
     "x-payment-info": {

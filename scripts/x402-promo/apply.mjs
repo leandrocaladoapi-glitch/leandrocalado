@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 process.env.X402_FACILITATOR_URLS ||= 'http://127.0.0.1:9';
 const SITE = 'https://leandrocaladoferreira.com';
 export const SERVICES = [
-  ['package-check', 'GET'], ['web-read', 'GET'], ['table-extract', 'GET'], ['sql-write-gate', 'POST'],
+  ['package-check', 'GET'], ['web-read', 'GET'], ['table-extract', 'GET'], ['weather', 'GET'], ['sql-write-gate', 'POST'],
   ['load-receipt', 'POST'], ['agent-search', 'GET'], ['agent-feed', 'GET'], ['attention-forecast', 'GET'],
 ];
 const FILES = ['public/.well-known/x402.json', 'public/.well-known/x402', 'public/openapi.json', 'public/x402market-manifest.json',
@@ -57,7 +57,7 @@ export async function apply() {
   const walk = (o, ctx) => {
     if (Array.isArray(o)) return o.forEach((x) => walk(x, ctx));
     if (!o || typeof o !== 'object') return;
-    const url = o.url || o.resource || o.endpoint || (o.path && SITE + o.path) || ctx;
+    const url = o.url || (typeof o.resource === 'string' ? o.resource : o.resource?.url) || o.endpoint || (o.path && SITE + o.path) || ctx;
     const svc = now[url] || byPath[o.path];
     for (const [k, val] of Object.entries(o)) {
       if (typeof val === 'string') {

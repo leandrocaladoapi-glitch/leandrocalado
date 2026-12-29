@@ -12,11 +12,12 @@ import agentFeed from './agent-feed.js';
 import packageCheck, { PARAM as PACKAGES } from './package-check.js';
 import webRead, { PARAM as PAGE_URL } from './web-read.js';
 import tableExtract, { PARAM as TABLE_URL } from './table-extract.js';
+import weather, { PARAM as PLACES } from './weather.js';
 import { PROMO, promoOn } from './_x402.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.8.0', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.9.0', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
@@ -41,6 +42,9 @@ export const TOOLS = [
   { name: 'extract_tables', title: 'Table Extract', handler: tableExtract, method: 'GET', path: '/api/table-extract',
     description: `Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. Values with leading zeros stay text. Plain HTTP fetch, no JavaScript; robots.txt is respected. Costs US$0.002 per call, not per page, ${PAY}. No table found, no charge.`,
     inputSchema: obj({ url: { ...TABLE_URL, minLength: 1, maxLength: 10000 } }, ['url']) },
+  { name: 'get_weather', title: 'Weather', handler: weather, method: 'GET', path: '/api/weather',
+    description: `Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. Costs US$0.002 per call, not per place, ${PAY}. If no place can be answered, nothing is charged.`,
+    inputSchema: obj({ q: { ...PLACES, minLength: 1, maxLength: 1100 } }, ['q']) },
   { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
     description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
     inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },

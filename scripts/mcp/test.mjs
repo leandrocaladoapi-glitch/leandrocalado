@@ -30,7 +30,7 @@ const call = async (name, args, payment) => (await rpc('tools/call', { name, arg
 
 assert.equal((await rpc('initialize', { protocolVersion: '2025-06-18' })).result.protocolVersion, '2025-06-18');
 assert.equal((await rpc('initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-11-25');
-assert.equal((await rpc('tools/list')).result.tools.length, 9);
+assert.equal((await rpc('tools/list')).result.tools.length, 10);
 assert.equal((await rpc('nope')).error.code, -32601);
 assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
 assert.equal((await send(undefined, 'GET')).status, 405);
@@ -94,6 +94,13 @@ assert.ok(te.resource.description.length <= 500 && te.resource.tags.length <= 5)
 assert.equal(x402.resources.find((r) => r.url === te.resource.url).price.amount, usdOf(priceNow('2000')));
 assert.equal(openapi.paths['/api/table-extract'].get['x-payment-info'].price.amount, usdOf(priceNow('2000')));
 assert.equal(market.tools.find((r) => r.url === te.resource.url).price, usdOf(priceNow('2000')));
+
+// Weather: same price everywhere, terms only (the paid path is in scripts/weather/test.mjs).
+const we = (await call('get_weather', { q: 'Berlin' })).structuredContent;
+assert.equal(we.accepts[0].amount, priceNow('2000'));
+assert.equal(x402.resources.find((r) => r.url === we.resource.url).price.amount, usdOf(priceNow('2000')));
+assert.equal(openapi.paths['/api/weather'].get['x-payment-info'].price.amount, usdOf(priceNow('2000')));
+assert.equal(market.tools.find((r) => r.url === we.resource.url).price, usdOf(priceNow('2000')));
 
 // Web Read: same price everywhere, checked on the terms only (the paid path opens real sockets).
 const wr = (await call('read_web_pages', { url: 'https://example.com' })).structuredContent;
