@@ -13,7 +13,8 @@ export const SERVICES = [
   ['load-receipt', 'POST'], ['agent-search', 'GET'], ['agent-feed', 'GET'], ['attention-forecast', 'GET'],
 ];
 const FILES = ['public/.well-known/x402.json', 'public/.well-known/x402', 'public/openapi.json', 'public/x402market-manifest.json',
-  'public/.well-known/ai-catalog.json', 'public/.well-known/agent-card.json', 'public/licensing/agent-pricing.json'];
+  'public/.well-known/ai-catalog.json', 'public/.well-known/agent-card.json', 'public/licensing/agent-pricing.json',
+  'public/agents/signal.json', 'public/agents/sql-write-gate.json', 'public/.well-known/x402-service.json'];
 
 const fake = () => ({ h: {}, statusCode: 0, setHeader(k, v) { this.h[k] = v; }, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; }, end() { return this; } });
 
@@ -27,7 +28,10 @@ export async function live() {
     await m.default({ method, url, headers: {}, query: s === 'attention-forecast' ? { item: 'chatgpt' } : {}, body: method === 'POST' ? {} : undefined }, res);
     if (res.statusCode !== 402) throw new Error(`${s}: expected 402, got ${res.statusCode}`);
     const amount = res.body.accepts[0].amount;
-    out[`${SITE}/api/${s}`] = { service: s, amount, usd: String(Number(amount) / 1e6), description: res.body.resource.description };
+    const description = res.body.resource.description;
+    const [priceText] = description.match(/US\$0\.\d+ per call(?: until \d{4}-\d\d-\d\d \(then US\$0\.\d+\))?/) || [];
+    if (!priceText) throw new Error(`${s}: the 402 description does not state the price`);
+    out[`${SITE}/api/${s}`] = { service: s, amount, usd: String(Number(amount) / 1e6), description, priceText };
   }
   return out;
 }
@@ -54,21 +58,25 @@ export async function apply() {
     for (const [u, list] of Object.entries(known)) for (const t of list) if (str === t) return now[u].description;
     return str;
   };
+  // Any other text about one service that states its price: "US$0.005 per call" or the launch-price wording.
+  const samePrice = (str, svc) => str.replace(/US\$0\.\d+ per call(?: until \d{4}-\d\d-\d\d \(then US\$(0\.\d+)\))?/g, () => svc.priceText);
   const walk = (o, ctx) => {
     if (Array.isArray(o)) return o.forEach((x) => walk(x, ctx));
     if (!o || typeof o !== 'object') return;
-    const url = o.url || (typeof o.resource === 'string' ? o.resource : o.resource?.url) || o.endpoint || (o.path && SITE + o.path) || ctx;
-    const svc = now[url] || byPath[o.path];
+    const url = o.url || (typeof o.resource === 'string' ? o.resource : o.resource?.url) || (typeof o.endpoint === 'string' && o.endpoint.replace(/^(GET|POST) /, '')) || (o.path && SITE + o.path) || ctx;
+    const svc = now[String(url || '').split('?')[0]] || byPath[o.path];
     for (const [k, val] of Object.entries(o)) {
       if (typeof val === 'string') {
         o[k] = swapText(val);
         if (svc) {
+          if (o[k] === val) o[k] = samePrice(val, svc);
+          if (k === 'base' && o.currency && o.unit) o[k] = svc.usd;
           if (k === 'amount' && /^\d+$/.test(val) && val.length >= 4) o[k] = svc.amount;
           else if (k === 'amount' && /^0\.\d+$/.test(val)) o[k] = svc.usd;
           else if (k === 'maxAmountRequired' || k === 'amount_atomic') o[k] = svc.amount;
-          else if (k === 'price' && /^\$?0\.\d+$/.test(val)) o[k] = val.startsWith('$') ? `$${svc.usd}` : svc.usd;
+          else if (/^price(Usdc)?$/.test(k) && /^\$?0\.\d+$/.test(val)) o[k] = val.startsWith('$') ? `$${svc.usd}` : svc.usd;
         }
-      } else if (typeof val === 'number' && svc && /^price(_usd)?(_per_request)?$/.test(k)) o[k] = Number(svc.usd);
+      } else if (typeof val === 'number' && svc && /^price(_usd)?(_per_(request|call))?$/.test(k)) o[k] = Number(svc.usd);
       else walk(val, svc ? url : ctx);
     }
   };
@@ -94,7 +102,7 @@ export async function apply() {
         const svc = Object.values(now).find((x) => line.includes(`/api/${x.service}"`));
         if (!svc) return line;
         return line.replace(/("(?:amount|maxAmountRequired|amount_atomic)": ")\d{4,}"/g, `$1${svc.amount}"`)
-          .replace(/("(?:amount|price|price_usd)": ")\$?0\.\d+"/g, (m, k) => `${k}${m.includes('$0') ? '$' : ''}${svc.usd}"`)
+          .replace(/("(?:amount|price|priceUsdc|price_usd)": ")\$?0\.\d+"/g, (m, k) => `${k}${m.includes('$0') ? '$' : ''}${svc.usd}"`)
           .replace(/("(?:price|price_usd|price_usd_per_request)": )0\.\d+/g, `$1${svc.usd}`);
       }).join('\n');
       JSON.parse(after);
