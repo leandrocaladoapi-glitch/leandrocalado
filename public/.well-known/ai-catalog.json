@@ -20,6 +20,11 @@
     },
     {
       "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/weather",
+      "note": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.001 per call until 2027-01-10 (then US$0.002), not per place, in USDC on Base. If no place can be answered, no charge."
+    },
+    {
+      "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/sql-cases",
       "note": "Test set for text-to-SQL agents, SQL guardrails and evals: 40 fresh labeled statements per seed. Each one is run on Postgres in a transaction, so the label comes from the rows that really changed, cascades, triggers, views and writes inside a SELECT included. You get setup_sql, the statements, a write policy (tables, row cap), rows changed per table and a sha256. New seed, new set. GET ?seed=my-eval-1. US$0.005 per call in USDC on Base. Synthetic. Free set: /agents/sql-cases-sample.json"
     },
