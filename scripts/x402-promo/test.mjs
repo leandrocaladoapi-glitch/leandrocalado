@@ -40,9 +40,11 @@ const amounts = (o, ctx, out = []) => {
   }
   return out;
 };
+// SQL Cases is outside the launch price: always US$0.005 in every file.
+const expected = { ...now, 'https://leandrocaladoferreira.com/api/sql-cases': { amount: '5000' } };
 let seen = 0;
 for (const f of ['.well-known/x402', '.well-known/x402.json', 'x402market-manifest.json', 'licensing/agent-pricing.json', 'agents/signal.json', 'agents/sql-write-gate.json', '.well-known/x402-service.json']) {
-  for (const [url, amount] of amounts(JSON.parse(fs.readFileSync(`public/${f}`, 'utf8')), '')) if (now[url]) { seen++; assert.equal(amount, now[url].amount, `${f}: ${url}`); }
+  for (const [url, amount] of amounts(JSON.parse(fs.readFileSync(`public/${f}`, 'utf8')), '')) if (expected[url]) { seen++; assert.equal(amount, expected[url].amount, `${f}: ${url}`); }
 }
 assert.ok(seen >= 40, `only ${seen} amounts compared`);
 // The US$9 pack is not one of the launch-price services: always US$9, no promo field, and a US$0.001 payment is refused.
