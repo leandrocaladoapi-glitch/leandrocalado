@@ -342,6 +342,80 @@
     "postgres"
    ],
    "url": "https://leandrocaladoferreira.com/api/sql-cases"
+  },
+  {
+   "accepts": [
+    {
+     "scheme": "exact",
+     "network": "eip155:8453",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "amount": "9000000",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "maxTimeoutSeconds": 300,
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     }
+    }
+   ],
+   "description": "Eight routes to a first sale for people who use AI agents: 8 step-by-step playbooks with prompts and stop rules, and 166 original skills by Leandro Calado, from checking if an idea has buyers to pricing, sales pages, YouTube, shops, apps, freelancing and selling to companies. Text only, with an offline installer. No income promise. US$9 once, in USDC on Base. Returns a zip as base64.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "9.00",
+    "currency": "USD"
+   },
+   "tags": [
+    "agent-skills",
+    "claude",
+    "marketing",
+    "business",
+    "download"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/income-skills"
+  },
+  {
+   "accepts": [
+    {
+     "scheme": "exact",
+     "network": "eip155:8453",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "amount": "1000000",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "maxTimeoutSeconds": 300,
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     }
+    }
+   ],
+   "description": "What x402 APIs charge and how many wallets pay them: 6,956 routes from the Coinbase Bazaar with price, paying wallets and paid calls over 30 days, grouped in 22 topics. Excel calculator plus CSV. Use it before you set or change the price of an API that agents pay for. One reading, taken on 2026-12-29. US$1 once, in USDC on Base. Returns a zip as base64.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "1.00",
+    "currency": "USD"
+   },
+   "tags": [
+    "x402",
+    "pricing",
+    "market-research",
+    "dataset",
+    "bazaar"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/price-sheet"
   }
  ],
  "protocol": "x402",
@@ -354,7 +428,9 @@
   "https://leandrocaladoferreira.com/api/agent-search",
   "https://leandrocaladoferreira.com/api/agent-feed",
   "https://leandrocaladoferreira.com/api/attention-forecast",
-  "https://leandrocaladoferreira.com/api/sql-cases"
+  "https://leandrocaladoferreira.com/api/sql-cases",
+  "https://leandrocaladoferreira.com/api/income-skills",
+  "https://leandrocaladoferreira.com/api/price-sheet"
  ],
  "resources": [
   {
@@ -698,6 +774,80 @@
     "postgres"
    ],
    "url": "https://leandrocaladoferreira.com/api/sql-cases"
+  },
+  {
+   "accepts": [
+    {
+     "scheme": "exact",
+     "network": "eip155:8453",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "amount": "9000000",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "maxTimeoutSeconds": 300,
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     }
+    }
+   ],
+   "description": "Eight routes to a first sale for people who use AI agents: 8 step-by-step playbooks with prompts and stop rules, and 166 original skills by Leandro Calado, from checking if an idea has buyers to pricing, sales pages, YouTube, shops, apps, freelancing and selling to companies. Text only, with an offline installer. No income promise. US$9 once, in USDC on Base. Returns a zip as base64.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "9.00",
+    "currency": "USD"
+   },
+   "tags": [
+    "agent-skills",
+    "claude",
+    "marketing",
+    "business",
+    "download"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/income-skills"
+  },
+  {
+   "accepts": [
+    {
+     "scheme": "exact",
+     "network": "eip155:8453",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "amount": "1000000",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "maxTimeoutSeconds": 300,
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     }
+    }
+   ],
+   "description": "What x402 APIs charge and how many wallets pay them: 6,956 routes from the Coinbase Bazaar with price, paying wallets and paid calls over 30 days, grouped in 22 topics. Excel calculator plus CSV. Use it before you set or change the price of an API that agents pay for. One reading, taken on 2026-12-29. US$1 once, in USDC on Base. Returns a zip as base64.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "1.00",
+    "currency": "USD"
+   },
+   "tags": [
+    "x402",
+    "pricing",
+    "market-research",
+    "dataset",
+    "bazaar"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/price-sheet"
   }
  ],
  "version": 1,

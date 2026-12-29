@@ -36,7 +36,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <main>
 <p class="by">By <a href="/about">Leandro Calado</a>, data engineer and author · December 21, 2026, updated December 28, 2026</p>
 <h1>SQL Write Gate API for AI agents: "it ran without an error" approves every bad write</h1>
-<p class="promo"><strong>Launch price until January 10, 2027:</strong> every paid API and MCP tool on this page except <a href="#sql-cases">SQL Cases</a> costs US$0.001 per call in USDC on Base (regular: US$0.002 to US$0.01). The 402 answer shows the price, the regular price and the end date, so a buyer agent can check before it pays. From January 11 the regular prices below apply again.</p>
+<p class="promo"><strong>Launch price until January 10, 2027:</strong> every paid API and MCP tool on this page except <a href="#sql-cases">SQL Cases</a> and the <a href="#price-sheet">files sold once</a> costs US$0.001 per call in USDC on Base (regular: US$0.002 to US$0.01). The 402 answer shows the price, the regular price and the end date, so a buyer agent can check before it pays. From January 11 the regular prices below apply again.</p>
 <div class="answer">
 <p><strong>The SQL Write Gate is a paid API that checks SQL before your data agent runs it.</strong> Send one statement, or up to 6 in a call, the tables the agent may write and a row cap. You get <code>allow</code>, <code>block</code> or <code>needs_count</code> with the reason. It costs US$0.005 per call, paid by the agent itself with x402 in USDC on Base. No account, no API key.</p>
 </div>
@@ -733,6 +733,10 @@ EVM_PRIVATE_KEY=0x... npx tsx gate-mcp-client.ts    # pays US$0.005</code></pre>
 <h2>Is my SQL stored?</h2>
 <p>No. The check is a pure function in memory with no database and no network. Nothing from the request body is logged or stored. The payment goes straight to the public address in <a href="/.well-known/x402">/.well-known/x402</a>.</p>
 
+<h2 id="price-sheet">What should I charge for an API that agents pay for?</h2>
+<p>Among the 451 x402 routes that ten or more wallets paid in USDC in 30 days, the median price is US$0.005 per call. For reading web pages it is US$0.001, and for images, video and audio it is US$0.041. I read the 61,743 routes in the Coinbase Bazaar on December 29, 2026 to get these numbers.</p>
+<p><a href="/income-skills/episode-2-x402-api-pricing?src=agents">The summary by topic is free</a>. The full table has 6,956 routes in 22 topics, with a calculator for your own price. It costs US$1 once: <code>GET /api/price-sheet</code>.</p>
+
 <h2 id="counting">What do you count when my agent calls?</h2>
 <p>One number per API, result and day: price shown, paid, or refused with the reason (wrong terms, not enough USDC, or no answer from the payment facilitator). The counter gets that label and nothing else, so it never sees your SQL, IP, wallet or user agent. A settled payment also leaves one server log line with the payer address, transaction, user agent and referrer. The transaction itself is public on Base.</p>
 <p>The code is <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/api/_count.js">api/_count.js</a>.</p>
@@ -743,6 +747,8 @@ EVM_PRIVATE_KEY=0x... npx tsx gate-mcp-client.ts    # pays US$0.005</code></pre>
 <li><a href="#web-read">/api/web-read</a>: up to 5 web pages as Markdown per call, US$0.002.</li>
 <li><a href="#table-extract">/api/table-extract</a>: every table on up to 5 pages as typed JSON per call, US$0.002.</li>
 <li><a href="#sql-cases">/api/sql-cases</a>: 40 labeled SQL statements measured on Postgres, a new set per seed, US$0.005 per call.</li>
+<li><a href="#price-sheet">/api/price-sheet</a>: 6,956 x402 routes with price and paying wallets, one file, US$1.</li>
+<li><a href="/income-skills#pack">/api/income-skills</a>: 166 skills for a first sale, one file, US$9.</li>
 <li><a href="/api/agent-search">/api/agent-search</a>: topic search over the Trend Radar catalog, US$0.005 per call.</li>
 <li><a href="/api/attention-forecast">/api/attention-forecast</a>: 28-day attention forecast for one topic, US$0.01 per call. Attention, not price; not financial advice.</li>
 <li><a href="/api/agent-feed">/api/agent-feed</a>: daily KEV, OSV, arXiv and attention-forecast feed, US$0.005 per call.</li>
