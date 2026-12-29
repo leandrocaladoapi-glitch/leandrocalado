@@ -2,16 +2,17 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import handler from '../../api/agent-feed.js';
-import { feedToday, markLookups } from '../../api/_agent-signal.js';
+import { feedToday, markLookups, latestFile, freshness, resetLatestCache, STALE_HOURS } from '../../api/_agent-signal.js';
 import { sampleJson, sampleHtml, ROWS } from './open-sample.mjs';
 import { priceNow, usdOf } from '../../api/_x402.js';
 
 const full = JSON.parse(fs.readFileSync('public/agent-signal/feed.json', 'utf8'));
-let settles = 0, radarOk = true;
+let settles = 0, radarOk = true, daily = null;
 globalThis.fetch = async (url) => {
   const j = (o, ok = true) => ({ ok, status: ok ? 200 : 500, json: async () => o });
   if (/\/verify$/.test(url)) return j({ isValid: true });
   if (/\/settle$/.test(url)) { settles++; return j({ success: true, transaction: '0xtx' }); }
+  if (/agent-signal\/feed\.json$/.test(url)) { if (!daily) throw new Error('offline'); return j(daily); }
   if (/radar\.json$/.test(url)) return j({ data_through: '2026-12-22', items: [{ name: 'Apache Spark', category: 'x', change: 0.1, history: [1] }, { name: 'ChatGPT', category: 'y' }] }, radarOk);
   throw new Error(`unexpected fetch ${url}`);
 };
@@ -60,4 +61,24 @@ assert.equal(s.risk.kev_recent.length, ROWS);
 assert.equal(s.full_feed.rows['risk.kev_recent'].full, full.risk.kev_recent.length);
 const h = sampleHtml(fs.readFileSync('public/agent-signal.html', 'utf8'));
 assert.ok((h.match(/<li>/g) || []).length <= 3 * ROWS);
+// 29/12/2026: the daily file comes from the trend-data branch; the deploy copy is the fallback.
+const bump = (iso, h) => new Date(Date.parse(iso) + h * 36e5).toISOString();
+resetLatestCache();
+assert.equal((await latestFile()).source, 'deploy', 'branch offline: deploy copy');
+const newer = { ...full, generated_at: bump(full.generated_at, 24), risk: { ...full.risk, kev_total: full.risk.kev_total + 1 } };
+daily = newer; resetLatestCache();
+const got = await latestFile();
+assert.equal(got.source, 'trend-data');
+assert.equal(got.file.risk.kev_total, newer.risk.kev_total);
+resetLatestCache(); radarOk = true;
+assert.equal((await call(pay)).json.feed.generated_at, newer.generated_at, 'paid call sells the branch file');
+assert.equal((await call()).json.today.generated_at, newer.generated_at, '402 describes the branch file');
+daily = { ...full, generated_at: bump(full.generated_at, -24) }; resetLatestCache();
+assert.equal((await latestFile()).source, 'deploy', 'an older branch file never replaces a newer deploy copy');
+daily = { generated_at: 'nope' }; resetLatestCache();
+assert.equal((await latestFile()).source, 'deploy', 'a broken branch file is ignored');
+const t0 = Date.parse(full.generated_at);
+assert.equal(freshness(full, t0 + 12 * 36e5).stale, false);
+assert.equal(freshness(full, t0 + (STALE_HOURS + 1) * 36e5).stale, true);
+assert.equal(freshness(null), null);
 console.log('agent-signal: ok');

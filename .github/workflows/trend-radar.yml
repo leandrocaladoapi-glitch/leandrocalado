@@ -1,7 +1,8 @@
 # Trend Radar: every day, forecasts the next 28 days of public attention for ~190
 # products, AI tools, games, apps and assets (Wikipedia pageviews + TimesFM 2.5).
 # The result goes to the "trend-data" branch (never to main) and the page
-# /trend-radar reads it from there. No secrets needed.
+# /trend-radar reads it from there. The same run writes the Agent Signal Feed
+# (agent-signal/feed.json), which /api/agent-feed reads. No secrets needed.
 name: Trend Radar
 
 on:
@@ -38,6 +39,10 @@ jobs:
           key: hf-timesfm-2.5-200m
       - name: Forecast
         run: python3 scripts/trend-radar/forecast.py "$RUNNER_TEMP/radar"
+      - name: Agent Signal Feed (daily file for /api/agent-feed)
+        # A failure here must not stop the radar: the API keeps the last file and ?health=1 flags it after 36 h.
+        continue-on-error: true
+        run: python3 scripts/agent-signal/pipeline.py
       - name: Publish to trend-data branch
         env:
           OUT: ${{ runner.temp }}/radar
@@ -55,6 +60,12 @@ jobs:
           mkdir -p history
           cp "$OUT/radar.json" radar.json
           cp "$OUT"/history/*.json history/
+          FEED="$GITHUB_WORKSPACE/scripts/agent-signal/out/agent-signal/feed.json"
+          if [ -s "$FEED" ] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["risk"]["kev_recent"]' "$FEED"; then
+            mkdir -p agent-signal && cp "$FEED" agent-signal/feed.json
+          else
+            echo "::warning::Agent Signal Feed not generated today; the API keeps the previous file"
+          fi
           printf 'Data for https://leandrocaladoferreira.com/trend-radar (generated daily by .github/workflows/trend-radar.yml on main).\n' > README.md
           git add -A
           git commit -qm "Trend Radar $(date -u +%F)" || { echo "No change"; exit 0; }
