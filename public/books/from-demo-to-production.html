@@ -94,7 +94,7 @@ footer{border-top:1px solid #ffffff1a;margin-top:56px;padding-top:24px;color:#8f
 <p>That is the production gap. It is not a model problem. The models are good enough. It is a reliability problem: a demo has to work once, for one person, on clean data, while you are watching. A production agent has to work a thousand times, for people you do not know, on data you did not clean, at 3 a.m., without you watching.</p>
 <p>Industry reports in 2026 tell the same story from different angles: most enterprises can build an agentic demo, fewer than one in five have one running reliably in production, and analysts warn that a large share of agentic projects will be cancelled — not because the models are weak, but because the cost is unclear, the business value is unclear, or the risk controls are weak.</p>
 <p>This pocketbook is about closing that gap. It is short on purpose. You will not learn a new framework here. You will learn the four things that separate a demo from a production agent — a harness, evals, observability, and rollback — and how to put them together in thirty days.</p>
-<p>By the end, you will have an evaluation set you can run every day, a harness that catches failures before your users do, logs you can actually read, and a rollback that takes minutes, not a weekend.</p>
+<p>By the end, you will have an evaluation set you can run every day, a harness that catches failures before your users do, logs you can actually read, and a rollback that takes minutes, not a weekend. To see the failures before you read about them, run the <a href="/books/ai-agent-reliability-engineering">free Python lab on agent reliability</a>; it needs no API key.</p>
 <div class="cta">
 <p><strong>Want the full version of this story?</strong></p>
 <p>The harness in depth, the evaluation patterns, and the production controls are in the author’s full books on Amazon. This pocketbook is the taste. The books are the meal.</p>
@@ -119,7 +119,7 @@ footer{border-top:1px solid #ffffff1a;margin-top:56px;padding-top:24px;color:#8f
 
 <h2 id="chapter-2">Chapter 2. Reliability Is a System, Not a Model</h2>
 <p>The most common mistake in agent work is trying to fix reliability by changing the model.</p>
-<p>A bigger model will not fix a missing timeout. A newer model will not fix a tool that fails silently. A better prompt will not fix data that changed yesterday and nobody noticed.</p>
+<p>A bigger model will not fix a missing timeout. A newer model will not fix a tool that fails silently. A better prompt will not fix data that changed yesterday and nobody noticed. A worker that dies after its action already happened needs a <a href="/ai-agent-reliability/recovering-agent-after-timeout">restart test that never repeats the action</a>.</p>
 <p>Reliability is a system, and a system has four parts. This book gives one chapter to each of the last three, and this chapter to the first — because the first is the one teams skip.</p>
 <p><strong>1. A harness.</strong> The small, boring machine that runs the agent the same way every time: plan, act, observe, correct, stop. No harness, no production. You met the shape in Pocketbook #1:</p>
 <pre><code># run_agent.py — the shape, not the whole system
@@ -165,14 +165,14 @@ def run_agent(request, run_id, max_attempts=3, timeout=30):
     return escalate_to_human(run_id, None, error="max attempts reached")</code></pre>
 <p>Three details make this harness safe, and all three are easy to skip when you are excited:</p>
 <p><strong>A budget.</strong> Maximum attempts, maximum tool calls, maximum cost per run. Set it in code, not in a prompt. An agent without a budget is a loop that can run until your cloud bill notices.</p>
-<p><strong>A timeout and a retry policy.</strong> Every tool call gets a timeout, a retry with backoff, and a clear failure mode. A tool that fails should return “I could not do this, here is why” — never a confident guess.</p>
+<p><strong>A timeout and a retry policy.</strong> Every tool call gets a timeout, a retry with backoff, and a clear failure mode. A tool that fails should return “I could not do this, here is why” — never a confident guess. Retries have a trap of their own: a timeout does not prove the call failed, which is <a href="/ai-agent-reliability/retries-duplicate-agent-actions">why retries create duplicate agent actions</a>.</p>
 <p><strong>An escalation rule.</strong> Decide in advance what “I don’t know” looks like. A missing table, a schema change, a permission error — these are things to stop on, and hand to a human with the evidence attached.</p>
 <p>In practice, the harness lives where the work lives. On Databricks, it is a notebook or a job, with Unity Catalog as the governance layer (<a href="/books/harness-engineering-data-agents-databricks">test whether your Databricks data agent is production-ready</a>). In n8n, it is a workflow you can see: trigger, agent node, Databricks job, checks, then promote or escalate. Through MCP, it is the server that owns the tools, the credentials, and the permissions — the agent only sees the tool, never the secret.</p>
 <p><strong>Try it:</strong> take the agent from Chapter 1 and wrap it in this harness. Run it ten times. Count how many runs escalated, and why. That count — not the demo — is your reliability score.</p>
 
 <h2 id="chapter-4">Chapter 4. Evals: How to Know If Your Agent Is Still Good</h2>
 <p>An eval is a small, repeatable test that answers one question: “Is the agent still good at this?”</p>
-<p>Keep a small evaluation set — ten to twenty real examples, with the right answer attached. Run it every day, or every time you change a prompt, a model, or a tool. If the score drops, stop and look. Do not ship a prompt change because it “felt better in the demo.”</p>
+<p>Keep a small evaluation set — ten to twenty real examples, with the right answer attached. Run it every day, or every time you change a prompt, a model, or a tool. If the score drops, stop and look. Do not ship a prompt change because it “felt better in the demo.” For a starting point, here are <a href="/ai-agent-reliability/python-agent-evaluation-dataset">six contract cases for a Python agent</a>, with what their score can and cannot prove.</p>
 <p>A useful eval for an agent is not “did it sound smart?” It is three concrete checks:</p>
 <ol>
 <li><strong>Did it answer?</strong> Not a refusal, not a hallucinated guess, not an empty result.</li>

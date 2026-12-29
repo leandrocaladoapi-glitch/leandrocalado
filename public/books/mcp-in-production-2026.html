@@ -117,7 +117,7 @@ footer{border-top:1px solid #ffffff1a;margin-top:56px;padding-top:24px;color:#8f
 <p><strong>3. Authorization was hardened, and the deprecation clock started.</strong></p>
 <p>Authorization moved toward deployed OAuth 2.1 practice across several specification proposals. Dynamic Client Registration is deprecated in favor of CIMD — client ID metadata documents — and the protocol gained a formal deprecation lifecycle. Roots, Sampling, Logging, and Dynamic Client Registration became eligible for removal no earlier than a revision released on or after July 28, 2027.</p>
 <p>In practice, that means: if you shipped against the 2025-11-25 experimental Tasks API, you have a migration to do. If you relied on mid-request callbacks from the server back to the client — sampling the model, eliciting input, querying roots — that pattern is gone, replaced by Multi Round-Trip Requests: the server returns a result, and the client makes a follow-up call.</p>
-<p><strong>The rule for this book:</strong> treat MCP like a public API you operate, not like a plugin you installed. Version it, scope it, log it, and be able to turn one tool off without turning the whole server off.</p>
+<p><strong>The rule for this book:</strong> treat MCP like a public API you operate, not like a plugin you installed. Version it, scope it, log it, and be able to turn one tool off without turning the whole server off. Coding agents make this harder: they still <a href="/harness-engineering/archived-mcp-servers-ai-coding-agents">pick MCP servers that were archived</a> months ago, because their training data remembers them.</p>
 
 <h2 id="chapter-2">Chapter 2. Stateless by Design: Architecture That Scales Like a Web Service</h2>
 <p>You do not need a new platform to ship a stateless MCP server. You need to stop keeping state where the protocol used to keep it for you.</p>
@@ -266,7 +266,7 @@ function authorize(call: ToolCall): "allow" | "deny" {
 <p>For a database write tool, that check can be tested. <a href="/bounties/sql-write-gate">Bounty #1</a> is an open problem with a 29-case pytest file for a SQL write gate: stacked statements, quoted names, writes inside a CTE, trigger side effects and a row cap.</p>
 <h3>Try it: audit one server in an hour</h3>
 <p>List every tool on one MCP server. For each tool, write down: who can call it, what scope it needs, what data it can reach, and whether it writes, deletes, or exports anything.</p>
-<p>If you cannot answer one of those questions for one tool, that tool is not ready for production. Fix that answer before you add another tool.</p>
+<p>If you cannot answer one of those questions for one tool, that tool is not ready for production. Fix that answer before you add another tool. The <a href="/harness-engineering/ai-agent-security-checklist">ten harness checks before an agent ships</a> extend the same audit to skills, sandboxing, memory and rollback.</p>
 
 <div class="cta">
 <p><strong>Setting up an MCP server this week?</strong></p>
@@ -278,7 +278,7 @@ function authorize(call: ToolCall): "allow" | "deny" {
 <p>Evaluation and observability are how you find out before your users do.</p>
 <p><strong>Evals: is the server still good at this?</strong></p>
 <p>Keep a small evaluation set — ten to twenty real examples, with the right answer attached. Run it every day, or every time you change a prompt, a model, a tool, or a Skill. If the score drops, stop and look. Do not ship a change because it “felt better in the demo.”</p>
-<p>A useful eval for an MCP server is not “did it sound smart?” It is: did it call the right tool, with the right arguments, did it cite the source it used, and did it stay in scope? If it cannot cite its source, it is guessing. If it called a write tool when a read tool would do, it is not just wrong — it is dangerous.</p>
+<p>A useful eval for an MCP server is not “did it sound smart?” It is: did it call the right tool, with the right arguments, did it cite the source it used, and did it stay in scope? If it cannot cite its source, it is guessing. If it called a write tool when a read tool would do, it is not just wrong — it is dangerous. For the first question, here is how to <a href="/ai-agent-reliability/testing-ai-agent-tool-calls">test an agent's tool calls in Python</a> before any state changes.</p>
 <p><strong>Observability: what did the server actually do?</strong></p>
 <p>Log three things for every call, and keep them together:</p>
 <ul>
