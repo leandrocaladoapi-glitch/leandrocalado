@@ -53,7 +53,7 @@ globalThis.fetch = async (u, o) => {
   if (/\/settle$/.test(u)) { settled++; return { ok: true, status: 200, json: async () => ({ success: true, transaction: '0xtx' }) }; }
   return fetcher(u, o);
 };
-const { default: handler } = await import('../../api/weather.js');
+const { default: handler } = await import('../../api/_weather-svc.js');
 const ask = async (q, payment) => { const out = {}; const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.json = b; } }; await handler({ method: 'GET', url: `/api/weather?q=${encodeURIComponent(q)}`, headers: payment ? { 'payment-signature': payment } : {} }, res); return out; };
 const due = await ask('Berlin');
 assert.equal(due.status, 402); assert.ok(due.json.resource.description.length <= 500 && due.json.resource.tags.length <= 5);

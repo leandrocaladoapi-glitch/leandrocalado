@@ -12,6 +12,8 @@ export const SERVICES = [
   ['package-check', 'GET'], ['web-read', 'GET'], ['table-extract', 'GET'], ['weather', 'GET'], ['sql-write-gate', 'POST'],
   ['load-receipt', 'POST'], ['agent-search', 'GET'], ['agent-feed', 'GET'], ['attention-forecast', 'GET'],
 ];
+// Services whose code is not api/<service>.js because they share one Vercel function (api/data.js).
+const fileOf = (s) => (s === 'weather' ? 'api/_weather-svc.js' : `api/${s}.js`);
 const FILES = ['public/.well-known/x402.json', 'public/.well-known/x402', 'public/openapi.json', 'public/x402market-manifest.json',
   'public/.well-known/ai-catalog.json', 'public/.well-known/agent-card.json', 'public/licensing/agent-pricing.json',
   'public/agents/signal.json', 'public/agents/sql-write-gate.json', 'public/.well-known/x402-service.json'];
@@ -22,7 +24,7 @@ const fake = () => ({ h: {}, statusCode: 0, setHeader(k, v) { this.h[k] = v; }, 
 export async function live() {
   const out = {};
   for (const [s, method] of SERVICES) {
-    const m = await import(pathToFileURL(`api/${s}.js`).href + `?t=${process.env.X402_PROMO_ENDS || ''}`);
+    const m = await import(pathToFileURL(fileOf(s)).href + `?t=${process.env.X402_PROMO_ENDS || ''}`);
     const url = s === 'attention-forecast' ? `/api/${s}?item=chatgpt` : `/api/${s}`;
     const res = fake();
     await m.default({ method, url, headers: {}, query: s === 'attention-forecast' ? { item: 'chatgpt' } : {}, body: method === 'POST' ? {} : undefined }, res);
@@ -41,7 +43,7 @@ async function variants() {
   const { pricedText, PROMO } = await import(pathToFileURL('api/_x402.js').href);
   const v = {};
   for (const [s] of SERVICES) {
-    const src = fs.readFileSync(`api/${s}.js`, 'utf8');
+    const src = fs.readFileSync(fileOf(s), 'utf8');
     const m = src.match(/DESCRIPTION = '((?:[^'\\]|\\.)*)'/);
     const reg = src.match(/(?:REGULAR|amount): (?:process\.env\.X402_AMOUNT_ATOMIC \|\| )?'(\d+)'|const REGULAR = (?:process\.env\.X402_AMOUNT_ATOMIC \|\| )?'(\d+)'/);
     const regular = reg[1] || reg[2];
