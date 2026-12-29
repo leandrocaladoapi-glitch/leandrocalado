@@ -1,13 +1,15 @@
 {
  "x402": "1.0",
- "name": "Agent Topic Search",
- "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base via x402. No results, no charge.",
+ "name": "SQL Write Gate",
+ "description": "Check SQL before an AI agent runs it: allow, block or needs_count, with the reason. One statement or up to 6 per call. Default deny, no database access. Nine more pay-per-call APIs on the same domain: see services.",
  "capabilities": [
-  "search",
-  "topic-search",
-  "forecast",
-  "trends",
-  "ai-agents"
+  "sql",
+  "guardrails",
+  "ai-agents",
+  "data-engineering",
+  "text-to-sql",
+  "security",
+  "verifier"
  ],
  "pricing": {
   "currency": "USDC",
@@ -19,5 +21,196 @@
   "chain": "base-mainnet",
   "facilitator": "https://facilitator.payai.network"
  },
- "endpoint": "https://leandrocaladoferreira.com/api/agent-search"
+ "endpoint": "https://leandrocaladoferreira.com/api/sql-write-gate",
+ "services": [
+  {
+   "id": "package-check",
+   "name": "Package Check",
+   "capabilities": [
+    "security",
+    "vulnerabilities",
+    "packages",
+    "npm",
+    "pypi"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/package-check",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "web-read",
+   "name": "Web Read",
+   "capabilities": [
+    "web-scraping",
+    "markdown",
+    "web-reader",
+    "rag",
+    "extract"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/web-read",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "table-extract",
+   "name": "Table Extract",
+   "capabilities": [
+    "table-extraction",
+    "csv",
+    "json",
+    "data-pipeline",
+    "etl"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/table-extract",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "weather",
+   "name": "Weather",
+   "capabilities": [
+    "weather",
+    "forecast",
+    "temperature",
+    "batch",
+    "data"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/weather",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "sql-write-gate",
+   "name": "SQL Write Gate",
+   "capabilities": [
+    "sql",
+    "guardrails",
+    "ai-agents",
+    "data-engineering",
+    "text-to-sql",
+    "security",
+    "verifier"
+   ],
+   "method": "POST",
+   "endpoint": "https://leandrocaladoferreira.com/api/sql-write-gate",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "load-receipt",
+   "name": "Load Receipt",
+   "capabilities": [
+    "data-quality",
+    "data-engineering",
+    "etl",
+    "ai-agents",
+    "verification"
+   ],
+   "method": "POST",
+   "endpoint": "https://leandrocaladoferreira.com/api/load-receipt",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "agent-search",
+   "name": "Agent Topic Search",
+   "capabilities": [
+    "search",
+    "ai-agents",
+    "trends",
+    "forecast",
+    "ai-tools"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/agent-search",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "agent-feed",
+   "name": "Agent Signal Feed",
+   "capabilities": [
+    "data",
+    "security",
+    "cve",
+    "kev",
+    "osv",
+    "arxiv",
+    "ai-agents",
+    "trend-forecast",
+    "mcp"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/agent-feed",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "attention-forecast",
+   "name": "Attention Forecast",
+   "capabilities": [
+    "data",
+    "forecast",
+    "trends",
+    "ai-tools",
+    "crypto",
+    "stocks",
+    "time-series",
+    "timesfm"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/attention-forecast",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "sql-cases",
+   "name": "SQL Cases",
+   "capabilities": [
+    "evals",
+    "text-to-sql",
+    "test-data",
+    "guardrails",
+    "postgres"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/sql-cases",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.001",
+    "unit": "request"
+   }
+  }
+ ]
 }
