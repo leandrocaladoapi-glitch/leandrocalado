@@ -4,7 +4,7 @@
 // success:false) now falls through to the next facilitator instead of returning 402 to a
 // paying robot; each facilitator call has a timeout; the feed is fetched before settlement;
 // v1 payloads (X-PAYMENT, scheme/network at top level) are accepted and settled as v1.
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, logPaidCall, priceNow, pricedText, promoInfo, usdOf, acceptsFor, matchAccepted } from './_x402.js';
 import { counted } from './_count.js';
 import { latestFile } from './_agent-signal.js';
 // Facilitator order, timeouts and fallback live in _x402.js.
@@ -15,8 +15,8 @@ const DESCRIPTION = 'Topic search for AI agents: GET ?q=words over about 180 tra
 // The x402 Bazaar drops a serviceName over 32 characters or outside ASCII, and keeps only the first 5 tags.
 const requirement = () => ({ scheme:'exact', network:'eip155:8453', asset:USDC_BASE, amount:AMOUNT_NOW(), payTo:PAY_TO, maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
 const requirementV1 = () => ({ scheme:'exact', network:'base', maxAmountRequired:AMOUNT_NOW(), asset:USDC_BASE, payTo:PAY_TO, resource:RESOURCE, description:pricedText(DESCRIPTION, REGULAR), mimeType:'application/json', maxTimeoutSeconds:300, extra:{name:'USD Coin', version:'2'} });
-function challenge(res, error='Payment Required', inputRequired) {
-  const body = { x402Version:2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}), resource:{url:RESOURCE, description:pricedText(DESCRIPTION, REGULAR), serviceName:'Agent Topic Search', tags:['search','ai-agents','trends','forecast','ai-tools'], mimeType:'application/json'}, accepts:[requirement()], extensions:{bazaar:{"info": {"input": {"type": "http", "method": "GET", "queryParams": {"q": "databricks"}}, "output": {"type": "json", "example": {"paid": true, "feed": {"query": "databricks", "count": 1, "results": [{"title": "Databricks", "category": "Data and AI engineering", "url": "https://leandrocaladoferreira.com/trend-radar/databricks", "forecast": "https://leandrocaladoferreira.com/api/attention-forecast?item=databricks", "score": 1}]}}}}, "schema": {"type": "object", "properties": {"input": {"type": "object", "properties": {"type": {"type": "string"}, "method": {"type": "string"}, "queryParams": {"type": "object", "properties": {"q": {"type": "string", "description": "Search words, matched against topic names and categories"}}, "required": ["q"]}}, "required": ["type", "method"]}, "output": {"type": "object", "properties": {"type": {"type": "string"}, "example": {"type": "object"}}, "required": ["type", "example"]}}, "required": ["input", "output"]}}}, pricing:'https://leandrocaladoferreira.com/licensing/agent-pricing.json', sample:'https://leandrocaladoferreira.com/licensing/sample.json' };
+async function challenge(res, error='Payment Required', inputRequired) {
+  const body = { x402Version:2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}), resource:{url:RESOURCE, description:pricedText(DESCRIPTION, REGULAR), serviceName:'Agent Topic Search', tags:['search','ai-agents','trends','forecast','ai-tools'], mimeType:'application/json'}, accepts:await acceptsFor(AMOUNT_NOW()), extensions:{bazaar:{"info": {"input": {"type": "http", "method": "GET", "queryParams": {"q": "databricks"}}, "output": {"type": "json", "example": {"paid": true, "feed": {"query": "databricks", "count": 1, "results": [{"title": "Databricks", "category": "Data and AI engineering", "url": "https://leandrocaladoferreira.com/trend-radar/databricks", "forecast": "https://leandrocaladoferreira.com/api/attention-forecast?item=databricks", "score": 1}]}}}}, "schema": {"type": "object", "properties": {"input": {"type": "object", "properties": {"type": {"type": "string"}, "method": {"type": "string"}, "queryParams": {"type": "object", "properties": {"q": {"type": "string", "description": "Search words, matched against topic names and categories"}}, "required": ["q"]}}, "required": ["type", "method"]}, "output": {"type": "object", "properties": {"type": {"type": "string"}, "example": {"type": "object"}}, "required": ["type", "example"]}}, "required": ["input", "output"]}}}, pricing:'https://leandrocaladoferreira.com/licensing/agent-pricing.json', sample:'https://leandrocaladoferreira.com/licensing/sample.json' };
   if (inputRequired) body.input_required = inputRequired;
   res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
   res.status(402).json(body);
@@ -51,9 +51,9 @@ async function handler(req, res) {
     const version = payload.x402Version===1 ? 1 : 2;
     let reqs;
     if (version===2) {
-      reqs=requirement();
+      reqs=matchAccepted(payload.accepted, await acceptsFor(AMOUNT_NOW()));
       const a=payload.accepted||{};
-      if (a.scheme!=='exact' || a.network!==reqs.network || String(a.asset).toLowerCase()!==USDC_BASE.toLowerCase() || String(a.amount)!==AMOUNT_NOW() || String(a.payTo).toLowerCase()!==PAY_TO.toLowerCase()) return challenge(res,'Payment terms do not match current requirements');
+      if (!reqs) return challenge(res,'Payment terms do not match current requirements');
     } else {
       reqs=requirementV1();
       const az=(payload.payload||{}).authorization||{};
@@ -69,7 +69,7 @@ async function handler(req, res) {
     settlement=await settlePayment(payload,reqs,version,verify.base);
     if (settlement.success) logPaidCall({ endpoint: '/api/agent-search', req, payload, settlement, amount: AMOUNT_NOW() });
     if (!settlement.success) return challenge(res, settlement.errorReason||settlement.invalidReason||settlement.error||'Payment settlement failed');
-    const receipt={success:true,transaction:settlement.transaction||settlement.txHash||null,network:settlement.network||reqs.network,payer:settlement.payer||null,amount:AMOUNT_NOW(),asset:USDC_BASE,payTo:PAY_TO};
+    const receipt={success:true,transaction:settlement.transaction||settlement.txHash||null,network:settlement.network||reqs.network,payer:settlement.payer||null,amount:AMOUNT_NOW(),asset:reqs.asset,payTo:reqs.payTo};
     res.setHeader(version===1?'X-PAYMENT-RESPONSE':'PAYMENT-RESPONSE', Buffer.from(JSON.stringify(receipt)).toString('base64'));
     res.status(200).json({paid:true, settlement:receipt, feed, sample:'https://leandrocaladoferreira.com/licensing/sample.json', docs:'https://leandrocaladoferreira.com/licensing.html', rights:'Non-exclusive internal training/RAG/grounding/answer display with attribution. No raw-feed redistribution.'});
     return;

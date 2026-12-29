@@ -157,7 +157,7 @@ function call({ method = 'POST', body, headers = {}, url = '/api/sql-write-gate'
 let facilitatorCalls = 0;
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, opt) => {
-  facilitatorCalls++;
+  if (/\/(verify|settle)$/.test(new URL(u).pathname)) facilitatorCalls++; // the /supported lookup for Solana is not a payment call
   const path = new URL(u).pathname;
   const ok = path.endsWith('/verify') ? { isValid: true, payer: '0xpayer' } : { success: true, transaction: '0xtx', network: 'eip155:8453', payer: '0xpayer' };
   return new Response(JSON.stringify(ok), { status: 200, headers: { 'content-type': 'application/json' } });

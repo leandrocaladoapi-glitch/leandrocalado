@@ -108,7 +108,7 @@ function call({ method = 'POST', body, headers = {}, url = '/api/load-receipt' }
   });
 }
 let facilitator = 0, valid = true;
-globalThis.fetch = async () => { facilitator++; return new Response(JSON.stringify(valid ? { isValid: true, success: true, transaction: '0xtx', network: 'eip155:8453', payer: '0xabc' } : { isValid: false, invalidReason: 'insufficient_funds' }), { status: 200 }); };
+globalThis.fetch = async (u) => { if (/\/supported$/.test(String(u))) return new Response('{}', { status: 404 }); facilitator++; return new Response(JSON.stringify(valid ? { isValid: true, success: true, transaction: '0xtx', network: 'eip155:8453', payer: '0xabc' } : { isValid: false, invalidReason: 'insufficient_funds' }), { status: 200 }); };
 const logged = [], log = console.log;
 for (const k of ['log', 'info', 'warn', 'error']) console[k] = (...a) => logged.push(a.join(' '));
 const pay = (amount = priceNow('5000')) => ({ 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: { scheme: 'exact', network: 'eip155:8453', asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amount, payTo: '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7' }, payload: {} })).toString('base64') });

@@ -5,7 +5,7 @@
 // Privacy: checked in memory and returned to the caller only. Nothing from the request body is logged or stored.
 // Public payTo only; no private key or seed here.
 import { createHash } from 'node:crypto';
-import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf } from './_x402.js';
+import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, usdOf, acceptsFor, matchAccepted } from './_x402.js';
 import { counted } from './_count.js';
 import { checkLoad, CHECKS } from './_load-receipt.js';
 
@@ -70,11 +70,11 @@ export const INPUT_PROPERTIES = {
   open_points: L(O({ name: T, count: N, resolution: T }, ['name', 'count']), 'Optional: ambiguities counted in the source and how each was resolved; a count above 0 with no resolution fails'),
   waive: L({ type: 'string', enum: CHECKS }, 'Optional: checks to skip on purpose; reported as waived, not as passed'),
 };
-function challenge(res, error = 'Payment Required', inputRequired) {
+async function challenge(res, error = 'Payment Required', inputRequired) {
   const body = {
     x402Version: 2, error, ...(promoInfo(REGULAR) ? { promo: promoInfo(REGULAR) } : {}),
     resource: { url: RESOURCE, description: pricedText(DESCRIPTION, REGULAR), serviceName: 'Load Receipt', tags: ['data-quality', 'data-engineering', 'etl', 'ai-agents', 'verification'], mimeType: 'application/json' },
-    accepts: [requirement()],
+    accepts: await acceptsFor(AMOUNT_NOW()),
     extensions: { bazaar: {
       info: { input: { type: 'http', method: 'POST', bodyType: 'json', body: EXAMPLE_IN }, output: { type: 'json', example: EXAMPLE_OUT } },
       schema: O({
@@ -110,9 +110,9 @@ async function handler(req, res) {
   if (!header) return challenge(res);
   let payload;
   try { payload = JSON.parse(Buffer.from(String(header), 'base64').toString('utf8')); } catch { return challenge(res, 'Invalid payment header encoding'); }
-  const reqs = requirement();
+  const reqs = payload?.x402Version === 2 ? matchAccepted(payload.accepted, await acceptsFor(AMOUNT_NOW())) : null;
   const a = payload?.accepted || {};
-  if (payload?.x402Version !== 2 || a.scheme !== 'exact' || a.network !== reqs.network || String(a.asset).toLowerCase() !== USDC_BASE.toLowerCase() || String(a.amount) !== AMOUNT_NOW() || String(a.payTo).toLowerCase() !== PAY_TO.toLowerCase()) return challenge(res, 'Payment terms do not match current requirements');
+  if (!reqs) return challenge(res, 'Payment terms do not match current requirements');
   // Compute first: the check is pure and cannot fail after payment.
   let result;
   try { result = checkLoad(parsed.input); } catch { return res.status(500).json({ error: 'check error; nothing was charged' }); }
@@ -128,7 +128,7 @@ async function handler(req, res) {
     limits: 'Arithmetic on the numbers you send. It cannot tell whether they were measured correctly, so measure them outside the agent that ran the load.',
     benchmark: BENCHMARK,
     source: `Load Receipt by Leandro Calado, ${DOCS}`,
-    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: USDC_BASE, payTo: PAY_TO },
+    settlement: { transaction: settlement.transaction, network: settlement.network, payer: settlement.payer, amount: AMOUNT_NOW(), asset: reqs.asset, payTo: reqs.payTo },
   });
 }
 
