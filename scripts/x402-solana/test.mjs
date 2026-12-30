@@ -23,9 +23,9 @@ const call = async (handler, { method = 'POST', body, headers = {}, url = '/api/
 
 assert.equal(SOLANA_PAY_TO, 'F5jwNNmAHj1yAjk5jMbJ7iAVwprbxrPxj2Wq1jRZnKtX');
 resetSolanaCache();
-const offer = await acceptsFor('1000');
+const offer = await acceptsFor('5000');
 assert.equal(offer.length, 2);
-assert.deepEqual(offer[1], { scheme: 'exact', network: SOLANA_NETWORK, asset: USDC_SOLANA, amount: '1000', payTo: SOLANA_PAY_TO, maxTimeoutSeconds: 300, extra: { feePayer: FEE } });
+assert.deepEqual(offer[1], { scheme: 'exact', network: SOLANA_NETWORK, asset: USDC_SOLANA, amount: '5000', payTo: SOLANA_PAY_TO, maxTimeoutSeconds: 300, extra: { feePayer: FEE } });
 assert.equal(offer[0].payTo, PAY_TO);
 
 // Matching: Solana addresses keep their case; a wrong fee payer, amount or receiver is refused.
