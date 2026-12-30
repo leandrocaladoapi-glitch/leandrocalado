@@ -23,8 +23,9 @@ export function parseChain(value) {
 }
 
 const defaultIo = {
+  // The holders list of a big token takes the explorer up to ~8 s (WETH: 7.7 s on 2026-12-30), so it gets 15 s; the rest 6 s.
   get: async (url) => {
-    const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': UA }, signal: AbortSignal.timeout(6000) });
+    const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': UA }, signal: AbortSignal.timeout(url.endsWith('/holders') ? 15000 : 6000) });
     return { status: r.status, json: r.ok ? await r.json() : null };
   },
   rpc: async (url, body) => {
