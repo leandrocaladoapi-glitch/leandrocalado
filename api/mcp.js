@@ -1,4 +1,4 @@
-// MCP server (Streamable HTTP, stateless, JSON responses) over twelve of the paid x402 APIs of this site.
+// MCP server (Streamable HTTP, stateless, JSON responses) over thirteen of the paid x402 APIs of this site.
 // Payment follows the x402 MCP transport: a paid tool called without payment returns isError:true with the
 // PaymentRequired terms in structuredContent and content[0].text; the client repeats the call with
 // _meta["x402/payment"] and gets the result plus _meta["x402/payment-response"].
@@ -14,11 +14,12 @@ import webRead, { PARAM as PAGE_URL } from './web-read.js';
 import tableExtract, { PARAM as TABLE_URL } from './table-extract.js';
 import weather, { PARAM as PLACES } from './_weather-svc.js';
 import { uptimeCheck, nameCheckApi, exchangeRate } from './_web-checks-svc.js';
+import tokenRisk from './_token-risk-svc.js';
 import { PROMO, promoOn } from './_x402.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.10.0', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.11.0', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
@@ -56,6 +57,9 @@ export const TOOLS = [
   { name: 'get_exchange_rates', title: 'Exchange Rate', handler: exchangeRate, fullPrice: true, method: 'GET', path: '/api/exchange-rate',
     description: `Official daily exchange rates for up to 20 currency pairs in one call: the rate, the inverse and the rate date, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. Costs US$0.01 per call, not per pair, ${PAY}. An unreadable pair is not charged.`,
     inputSchema: obj({ pair: str('One pair or up to 20 separated by commas, ISO 4217 codes, e.g. USD-EUR,GBP-JPY', 400) }, ['pair']) },
+  { name: 'get_token_risk', title: 'Token Risk', handler: tokenRisk, fullPrice: true, method: 'GET', path: '/api/token-risk',
+    description: `Public on-chain facts about one ERC-20 token on Base, read live from the Blockscout explorer and the public Base RPC: name, symbol, decimals, supply, holder count, verified source, upgradeable proxy with implementation and admin, owner() state (active, renounced or none), contract age, mint, pause, blacklist, fee, limit and trading-switch functions in the verified ABI, and the share of the 10 largest holders. Stable flag codes (owner_can_mint, upgradeable_proxy, unverified_source, top10_over_50pct, ...) each with evidence. Facts only: no score, no buy or sell opinion, not financial advice. No DEX liquidity. Costs US$0.02 per call ${PAY}. An invalid address or another chain is not charged, and neither is a token the explorer cannot read.`,
+    inputSchema: obj({ token: str('One ERC-20 contract address on Base: 0x followed by 40 hex characters', 42), chain: str('Optional; only base in this version', 20) }, ['token']) },
   { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
     description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
     inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },
@@ -98,6 +102,7 @@ const EXAMPLES = {
   check_uptime: { url: 'https://example.com' },
   check_company_name: { company_name: 'Acme Robotics' },
   get_exchange_rates: { pair: 'USD-EUR,GBP-JPY' },
+  get_token_risk: { token: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' },
   search_topics: { q: 'databricks' },
   get_attention_forecast: { item: 'chatgpt' },
 };

@@ -2,8 +2,9 @@
 // /api/<service> to /api/data?service=<service>; the path is read first, because Vercel keeps the original URL here.
 import weather from './_weather-svc.js';
 import checks from './_web-checks-svc.js';
+import tokenRisk from './_token-risk-svc.js';
 
-const SERVICES = { weather, ...checks };
+const SERVICES = { weather, ...checks, 'token-risk': tokenRisk };
 export default function handler(req, res) {
   const u = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   const run = SERVICES[u.pathname.split('/').pop()] || SERVICES[u.searchParams.get('service')];

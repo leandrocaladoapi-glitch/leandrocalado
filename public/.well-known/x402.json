@@ -4,6 +4,43 @@
   {
    "accepts": [
     {
+     "amount": "20000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Token risk facts for one ERC-20 token on Base, read live from public on-chain data. GET ?token=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913. Returns name, symbol, supply, holders, verified source, upgradeable proxy, owner() state, contract age, mint, pause, blacklist, fee and limit functions in the ABI, top 10 holder share, and flag codes with evidence. Facts, not advice. US$0.02 per call in USDC on Base.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.02",
+    "currency": "USD"
+   },
+   "tags": [
+    "token-security",
+    "erc20",
+    "base",
+    "onchain",
+    "due-diligence"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/token-risk"
+  },
+  {
+   "accepts": [
+    {
      "amount": "10000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
@@ -816,6 +853,43 @@
  ],
  "protocol": "x402",
  "resources": [
+  {
+   "accepts": [
+    {
+     "amount": "20000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Token risk facts for one ERC-20 token on Base, read live from public on-chain data. GET ?token=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913. Returns name, symbol, supply, holders, verified source, upgradeable proxy, owner() state, contract age, mint, pause, blacklist, fee and limit functions in the ABI, top 10 holder share, and flag codes with evidence. Facts, not advice. US$0.02 per call in USDC on Base.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.02",
+    "currency": "USD"
+   },
+   "tags": [
+    "token-security",
+    "erc20",
+    "base",
+    "onchain",
+    "due-diligence"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/token-risk"
+  },
   {
    "accepts": [
     {
