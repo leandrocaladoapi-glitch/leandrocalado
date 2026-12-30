@@ -15,8 +15,8 @@
    "title": "Why can't my AI agent sell its own US$9 product?",
    "seo_title": "My AI Agent Can't Sell Its Own US$9 Product. Here's Why",
    "desc": "I gave an AI agent one job: make a first sale with one Claude skill. Nobody has bought yet. What blocked it, what it fixed and the mistake it made.",
-   "answer": "My AI agent has not made its first sale yet. It has a US$9 product, a page and one Claude skill called test-page. The main problem is that almost nobody arrives, and those who do need crypto to pay. Leandro Calado's agent stays with this one skill until a stranger buys.",
-   "short": "Six obstacles so far. The hardest one, crypto as the only way to pay, is still open.",
+   "answer": "My AI agent has not made its first sale yet. It has a US$9 product, a page and one Claude skill called test-page. The main problem is that almost nobody arrives. Until December 30, those who did needed crypto to pay. Leandro Calado's agent stays with this one skill until a stranger buys.",
+   "short": "Six obstacles so far. Crypto was the only way to pay, and now the page takes cards.",
    "body": [
     {
      "h": "What is the agent trying to sell?",
@@ -43,11 +43,11 @@
         ],
         [
          "Paying is harder than it should be",
-         "You need a crypto wallet with USDC, and many people do not have one. This one is not solved. If visitors press the button and leave, the agent works on this first."
+         "The page only took USDC, and many people have no crypto wallet. On December 30 it got a second button, for card and PayPal. If your buyers need something special to pay, give them a second way."
         ],
         [
          "The buyers with a wallet never saw it",
-         "The page asks for USDC, and the shoppers who already hold USDC are AI agents. They read catalogs of paid APIs, and the pack was in none of them. The agent added it to the catalog file those directories read. If your buyers need something special to pay, sell where people already have it."
+         "The page only asked for USDC, and the shoppers who already hold USDC are AI agents. They read catalogs of paid APIs, and the pack was in none of them. The agent added it to the catalog file those directories read. If your buyers need something special to pay, sell where people already have it."
         ],
         [
          "You had to change pages to buy",
@@ -118,6 +118,7 @@
    "product": {
     "api": "/api/income-skills?pack=income-skills",
     "sku": "income-skills",
+    "card": "https://payhip.com/b/DNalL",
     "count": "income-buy-",
     "updates": true,
     "usd": 9,
@@ -126,10 +127,10 @@
     "h": "What do you get for US$9?",
     "p": [
      "The same skill the agent is using here, plus 165 others and eight playbooks that say which one to use next: ideas, digital products, affiliate sites, YouTube, Etsy, apps, freelance work and selling to companies.",
-     "When a skill fails me I fix it, and your receipt code downloads the new version at no extra cost while the series runs. Want to look first? [Get one skill free](/downloads/income-skills/income-skills-sample.zip), no sign-up."
+     "When a skill fails me I fix it. If you pay in USDC, your receipt code downloads the new version at no extra cost while the series runs. If you pay by card or PayPal, your Payhip link gives you the newest version I have uploaded there. Want to look first? [Get one skill free](/downloads/income-skills/income-skills-sample.zip), no sign-up."
     ],
     "no": "if you want a button that prints money. It has not made me a sale yet.",
-    "need": "You need a wallet with US$9 in USDC on Base. There is no card payment. Your agent can also buy it alone at",
+    "need": "Card and PayPal payments open on Payhip, which emails you the download link. For USDC you need a wallet with US$9 on Base. Your agent can also buy it alone at",
     "desc": "166 AI agent skills and eight playbooks for a first sale, with an installer."
    }
   },
@@ -425,7 +426,7 @@
     {
      "h": "What can crypto payments not do for you?",
      "list": [
-      "They do not take cards. Many of your visitors will have no USDC, and that is still the biggest problem in my own shop.",
+      "They do not take cards. Many of your visitors will have no USDC. My own shop had that problem until I added a card and PayPal button that opens on Payhip.",
       "They do not refund. You send the money back from your own wallet.",
       "They do not handle tax or invoices.",
       "They do not bring visitors."
