@@ -10,6 +10,16 @@
     },
     {
       "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/base64",
+      "note": "Fetch one public file and get it back as base64 for a vision model, an email attachment or an inline embed. GET ?url=https://example.com/logo.png. Returns base64, a data URI, mime type, size in bytes and sha256, in the count/items shape used by other base64-encode-url APIs. Files up to 3 MB (the 4.5 MB response cap); data URI up to 1.5 MB. Public addresses only, redirects checked. Nothing is stored. US$0.02 per call in USDC on Base. Failed download, no charge."
+    },
+    {
+      "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/tech-stack",
+      "note": "Detect what a website runs on from one public page: CMS, ecommerce, JavaScript framework, analytics, tag manager, CDN, hosting, web server, payments, chat and consent tools. GET ?url=https://example.com or ?domain=example.com. Returns technologies with category, version when shown, confidence and evidence. 140 technologies; no JavaScript is run. Cookie names only, never values. robots.txt respected. US$0.02 per call in USDC on Base. Unreachable site, no charge."
+    },
+    {
+      "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/uptime-check",
       "note": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. One location, one request, no cache. US$0.01 per call in USDC on Base. No subscription, no key."
     },

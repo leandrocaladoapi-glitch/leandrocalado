@@ -41,6 +41,80 @@
   {
    "accepts": [
     {
+     "amount": "20000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Fetch one public file and get it back as base64 for a vision model, an email attachment or an inline embed. GET ?url=https://example.com/logo.png. Returns base64, a data URI, mime type, size in bytes and sha256, in the count/items shape used by other base64-encode-url APIs. Files up to 3 MB (the 4.5 MB response cap); data URI up to 1.5 MB. Public addresses only, redirects checked. Nothing is stored. US$0.02 per call in USDC on Base. Failed download, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.02",
+    "currency": "USD"
+   },
+   "tags": [
+    "base64",
+    "encoding",
+    "data-uri",
+    "image",
+    "file"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/base64"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "20000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Detect what a website runs on from one public page: CMS, ecommerce, JavaScript framework, analytics, tag manager, CDN, hosting, web server, payments, chat and consent tools. GET ?url=https://example.com or ?domain=example.com. Returns technologies with category, version when shown, confidence and evidence. 140 technologies; no JavaScript is run. Cookie names only, never values. robots.txt respected. US$0.02 per call in USDC on Base. Unreachable site, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.02",
+    "currency": "USD"
+   },
+   "tags": [
+    "tech-stack",
+    "technology-detection",
+    "website",
+    "lead-enrichment",
+    "web-intelligence"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/tech-stack"
+  },
+  {
+   "accepts": [
+    {
      "amount": "10000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
@@ -643,6 +717,8 @@
  "protocol": "x402",
  "resourceUrls": [
   "https://leandrocaladoferreira.com/api/token-risk",
+  "https://leandrocaladoferreira.com/api/base64",
+  "https://leandrocaladoferreira.com/api/tech-stack",
   "https://leandrocaladoferreira.com/api/uptime-check",
   "https://leandrocaladoferreira.com/api/name-check",
   "https://leandrocaladoferreira.com/api/exchange-rate",
@@ -697,6 +773,80 @@
     "due-diligence"
    ],
    "url": "https://leandrocaladoferreira.com/api/token-risk"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "20000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Fetch one public file and get it back as base64 for a vision model, an email attachment or an inline embed. GET ?url=https://example.com/logo.png. Returns base64, a data URI, mime type, size in bytes and sha256, in the count/items shape used by other base64-encode-url APIs. Files up to 3 MB (the 4.5 MB response cap); data URI up to 1.5 MB. Public addresses only, redirects checked. Nothing is stored. US$0.02 per call in USDC on Base. Failed download, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.02",
+    "currency": "USD"
+   },
+   "tags": [
+    "base64",
+    "encoding",
+    "data-uri",
+    "image",
+    "file"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/base64"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "20000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Detect what a website runs on from one public page: CMS, ecommerce, JavaScript framework, analytics, tag manager, CDN, hosting, web server, payments, chat and consent tools. GET ?url=https://example.com or ?domain=example.com. Returns technologies with category, version when shown, confidence and evidence. 140 technologies; no JavaScript is run. Cookie names only, never values. robots.txt respected. US$0.02 per call in USDC on Base. Unreachable site, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.02",
+    "currency": "USD"
+   },
+   "tags": [
+    "tech-stack",
+    "technology-detection",
+    "website",
+    "lead-enrichment",
+    "web-intelligence"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/tech-stack"
   },
   {
    "accepts": [
