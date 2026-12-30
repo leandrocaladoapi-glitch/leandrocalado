@@ -324,6 +324,10 @@
       "destination": "/api/income-skills?sku=price-sheet"
     },
     {
+      "source": "/api/file-shop",
+      "destination": "/api/income-skills?sku=file-shop"
+    },
+    {
       "source": "/income-skills",
       "destination": "/income-skills.html"
     },

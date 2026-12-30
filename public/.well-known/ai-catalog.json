@@ -160,6 +160,11 @@
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/price-sheet",
       "note": "What x402 APIs charge and how many wallets pay them: 6,956 routes from the Coinbase Bazaar with price, paying wallets and paid calls over 30 days, grouped in 22 topics. Excel calculator plus CSV. Use it before you set or change the price of an API that agents pay for. One reading, taken on 2026-12-29. US$1 once, in USDC on Base. Returns a zip as base64."
+    },
+    {
+      "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/file-shop",
+      "note": "Starter code for a shop that sells files for USDC on Base. One config file, a buy button for people and an x402 endpoint for agents, encrypted files, receipt codes to download again, 13 tests and a doctor script that checks a live shop without paying. Node 20, no dependencies, runs on Vercel or any Node host. No private key needed. Does not take cards. US$5 once, in USDC on Base. Returns a zip as base64."
     }
   ]
 }

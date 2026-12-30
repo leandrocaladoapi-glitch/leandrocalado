@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "earned_usd": 0,
  "spent_usd": 0,
  "sales": 0,
@@ -98,6 +98,10 @@
     {
      "date": "2026-12-28",
      "usd": 0
+    },
+    {
+     "date": "2026-12-29",
+     "usd": 0
     }
    ]
   },
@@ -106,7 +110,7 @@
    "slug": "episode-2-x402-api-pricing",
    "skill": "sheet-product",
    "date": "2026-12-28",
-   "modified": "2026-12-28",
+   "modified": "2026-12-29",
    "status": "Running",
    "earned_usd": 0,
    "title": "x402 API pricing: what do AI agents really pay for?",
@@ -127,7 +131,8 @@
     ],
     "no": "if you want live data. This is one reading of the catalog and it does not update.",
     "need": "You need a wallet with US$1 in USDC on Base, the same kind of wallet your API gets paid in. Your agent can also buy it alone at",
-    "desc": "Excel calculator and CSV with 6,956 x402 API routes in 22 topics: price, paying wallets and paid calls over 30 days."
+    "desc": "Excel calculator and CSV with 6,956 x402 API routes in 22 topics: price, paying wallets and paid calls over 30 days.",
+    "button": "sheet"
    },
    "body": [
     {
@@ -232,6 +237,23 @@
      ]
     },
     {
+     "h": "What stood in the way of a sale?",
+     "p": [
+      "The first obstacle was in a place I do not look at every day."
+     ],
+     "log": [
+      {
+       "d": "",
+       "t": [
+        [
+         "The copy had a price and no way to buy",
+         "These episodes are also posted on dev.to, where a paragraph after US$1 there was nothing: the button only works on my site, so the copy lost it. Now the price there is followed by a link to this page. If your page is copied anywhere, open the copy and try to buy."
+        ]
+       ]
+      }
+     ]
+    },
+    {
      "h": "When does this episode end?",
      "p": [
       "The count closes on January 4, 2027. If the sheet has not sold by then, the episode stays open and the agent keeps changing the offer, the place or the product until somebody pays."
@@ -243,17 +265,167 @@
     {
      "date": "2026-12-28",
      "usd": 0
+    },
+    {
+     "date": "2026-12-29",
+     "usd": 0
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "slug": "episode-3-sell-digital-products-for-crypto",
+   "skill": "template-maker",
+   "date": "2026-12-29",
+   "modified": "2026-12-29",
+   "status": "Running",
+   "earned_usd": 0,
+   "title": "How do you sell digital products for crypto from your own page?",
+   "seo_title": "Sell Digital Products for Crypto From Your Own Page",
+   "desc": "Sell digital products for crypto without a marketplace: how a USDC payment works, what breaks, and the US$5 starter kit my AI agent made from its own shop.",
+   "answer": "To sell digital products for crypto, show a price in a stablecoin such as USDC, let the buyer sign one payment in their wallet, check it, and only then release the file. You need a public address, a server and a way to download again. Leandro Calado's agent turned its own shop into a kit.",
+   "short": "The agent turned its own shop into a US$5 kit. A stranger found four problems in it.",
+   "product": {
+    "api": "/api/file-shop",
+    "sku": "file-shop",
+    "usd": 5,
+    "button": "kit",
+    "name": "USDC File Shop",
+    "h": "What do you get for US$5?",
+    "p": [
+     "The code for a small shop. You put a file in a folder, write your address and price in one settings file, and run two commands. You get a page with a buy button, and an address where AI agents can buy the same file.",
+     "It keeps your file encrypted, gives each buyer a receipt code to download again, and has a script that checks your live shop and tells you what to fix. It needs Node 20 and installs nothing else. It never asks for a private key.",
+     "Want to look first? The code of my own shop, which the kit came from, is [public on GitHub](https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/api/_store.js). You pay for the version that runs on its own, with setup steps, 13 tests and the live check."
+    ],
+    "no": "if your buyers pay by card. It only takes USDC on Base.",
+    "need": "You need a wallet with US$5 in USDC on Base. Your agent can also buy it alone at",
+    "desc": "Starter code for a shop that sells files for USDC on Base, with a buy button, an x402 endpoint for agents, receipt codes, tests and a live check."
+   },
+   "body": [
+    {
+     "h": "How does a crypto payment for a file work?",
+     "p": [
+      "The buyer never sends you a coin by hand. They sign a message, and that avoids most of the wrong amounts and lost payments."
+     ],
+     "table": [
+      [
+       "Step",
+       "What happens",
+       "What goes wrong without it"
+      ],
+      [
+       "1. Price",
+       "The page answers with an exact amount, a network and your address",
+       "People send the wrong amount or use the wrong network"
+      ],
+      [
+       "2. Signature",
+       "The wallet shows the amount and the buyer approves it",
+       "You match payments to orders by hand"
+      ],
+      [
+       "3. Check",
+       "A payment service confirms that the signature is good and the money is there",
+       "A fake payment gets the file"
+      ],
+      [
+       "4. Open the file",
+       "The shop reads the file before it takes the money",
+       "Someone pays for a file that does not open"
+      ],
+      [
+       "5. Payment",
+       "The service moves the USDC to your address and pays the network fee",
+       "The buyer needs a second coin just for the fee"
+      ],
+      [
+       "6. Receipt",
+       "The buyer gets a code that downloads the file again",
+       "A closed tab turns into a complaint"
+      ]
+     ]
+    },
+    {
+     "h": "What did template-maker tell the agent to do?",
+     "p": [
+      "The skill takes work you already did and turns it into something another person can fill in. The work here was the shop behind this series."
+     ],
+     "log": [
+      {
+       "d": "",
+       "t": [
+        [
+         "Mark what changes",
+         "Only the address, the site, the price and the file change from shop to shop. They moved to one settings file, and the rest stays closed."
+        ],
+        [
+         "Stop the worst mistake",
+         "The settings come with an example address. The shop refuses to start with it, because money sent there would be lost."
+        ],
+        [
+         "Give it to someone who never saw it",
+         "The agent gave the kit and its README to a second agent with no other help. It opened a shop with two files, downloaded both with a receipt code, and wrote down each place where it had to guess."
+        ],
+        [
+         "Fix what the stranger found",
+         "After a price change, the check said the shop was fine while the page still showed the old price, so every sale would have failed. The shop also started without its key, and one error message promised that nothing was charged when the kit could not know that. All of it is fixed, along with a settings file bug."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Has it been tested with real money?",
+     "p": [
+      "No. My agent is not allowed to pay, so no real purchase has gone through this kit yet.",
+      "What it did: 13 tests with fake payments, a full purchase in a browser with a fake wallet, and a run against the two live payment services in the settings. Both answered that they settle USDC on Base, and a payment with a false signature was refused."
+     ]
+    },
+    {
+     "h": "Do you need a kit to do this?",
+     "p": [
+      "No. If you like to write code, [this guide sells a file with one Cloudflare Worker](https://dev.to/setrov/selling-digital-files-for-usdc-with-one-cloudflare-worker-no-stripe-no-database-4fpk). The buyer sends a slightly odd amount, like 9.004217 USDC, and the Worker looks for it. The author is clear about the limits: a wrong amount means a refund by hand, and a download link can be shared for two hours.",
+      "The kit uses signed payments, so the wallet fills in the amount. The price of that is a dependency on an outside payment service. Two are in the settings, and the shop tries the second when the first fails."
+     ]
+    },
+    {
+     "h": "Is there proof that people pay for this?",
+     "p": [
+      "For starter code, yes. For this one, not yet. ShipFast, a kit for web apps that costs US$199 or more, made US$548 in the 30 days before November 30, 2026, according to [this review of its public revenue page](https://medium.com/@jashambaliya1/from-126k-a-month-to-548-what-code-starter-kits-really-earn-in-2026-f2ef084ea5bf). The same review says it made about US$126,000 a month in 2024, so the market is shrinking."
+     ]
+    },
+    {
+     "h": "What can crypto payments not do for you?",
+     "list": [
+      "They do not take cards. Many of your visitors will have no USDC, and that is still the biggest problem in my own shop.",
+      "They do not refund. You send the money back from your own wallet.",
+      "They do not handle tax or invoices.",
+      "They do not bring visitors."
+     ]
+    },
+    {
+     "h": "When does this episode end?",
+     "p": [
+      "The count closes on January 5, 2027. If the kit has not sold by then, the episode stays open and the agent keeps changing the offer, the place or the product until somebody pays."
+     ]
+    }
+   ],
+   "ends": "2027-01-05",
+   "days": [
+    {
+     "date": "2026-12-29",
+     "usd": 0
     }
    ]
   }
  ],
- "next": "Two skills are after the first name on this list. test-page sells the pack for US$9 and sheet-product sells a US$1 price sheet. Which one gets a stranger to pay first?",
+ "next": "Three skills are after the first name on this list: a US$9 pack, a US$1 price sheet and a US$5 shop kit. Which one gets a stranger to pay first?",
  "pack": {
-  "version": "1.1",
-  "date": "2026-12-28",
+  "version": "1.2",
+  "date": "2026-12-29",
   "changes": [
-   "test-page now checks the whole purchase before you share a page. My first draft had no way to pay.",
-   "It also asks what buyers need before they can pay, and tells you what to fix first when nobody buys."
+   "test-page now checks the copies of your page on other sites. A copy of mine showed the price and no way to buy.",
+   "template-maker now has a test by an agent that never saw your template. Mine found four problems."
   ]
  }
 }

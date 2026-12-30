@@ -3056,6 +3056,110 @@
      }
     ]
    }
+  },
+  "/api/file-shop": {
+   "get": {
+    "operationId": "buyFileShopKit",
+    "summary": "USDC File Shop: starter code to sell files for USDC, one download",
+    "description": "Starter code for a shop that sells files for USDC on Base. One config file, a buy button for people and an x402 endpoint for agents, encrypted files, receipt codes to download again, 13 tests and a doctor script that checks a live shop without paying. Node 20, no dependencies, runs on Vercel or any Node host. No private key needed. Does not take cards. US$5 once, in USDC on Base. Returns a zip as base64. The answer has a receipt code that downloads the file again: ?receipt=<code>.",
+    "tags": [
+     "x402",
+     "starter-kit",
+     "template",
+     "digital-downloads",
+     "usdc"
+    ],
+    "parameters": [
+     {
+      "name": "pack",
+      "in": "query",
+      "required": false,
+      "description": "Always file-shop",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "file-shop"
+       ]
+      },
+      "example": "file-shop"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "filename": {
+           "type": "string"
+          },
+          "sha256": {
+           "type": "string",
+           "description": "sha256 of the zip"
+          },
+          "zip_base64": {
+           "type": "string",
+           "description": "The zip file, base64"
+          },
+          "receipt": {
+           "type": "string",
+           "description": "Downloads the file again, no new payment"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "The file could not be read; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "5.00"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
   }
  },
  "components": {
