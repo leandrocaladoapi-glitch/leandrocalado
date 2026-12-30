@@ -320,6 +320,10 @@
       "destination": "/api/data?service=exchange-rate"
     },
     {
+      "source": "/api/token-risk",
+      "destination": "/api/data?service=token-risk"
+    },
+    {
       "source": "/api/price-sheet",
       "destination": "/api/income-skills?sku=price-sheet"
     },

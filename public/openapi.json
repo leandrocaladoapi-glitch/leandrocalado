@@ -2,8 +2,8 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.20.0",
-  "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
+  "version": "1.21.0",
+  "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02, full price, outside the launch offer) returns public on-chain facts about one ERC-20 token on Base. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. GET /api/price-sheet and GET /api/income-skills?pack=income-skills each sell one file, returned as zip_base64. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/token-risk?token=0x... returns on-chain facts and flag codes for one ERC-20 token on Base (US$0.02, facts only, not financial advice). GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. GET /api/price-sheet and GET /api/income-skills?pack=income-skills each sell one file, returned as zip_base64. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -1106,6 +1106,357 @@
       "mode": "fixed",
       "currency": "USD",
       "amount": "0.01"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  },
+  "/api/token-risk": {
+   "get": {
+    "operationId": "getTokenRisk",
+    "summary": "Public on-chain risk facts for one ERC-20 token on Base",
+    "description": "Token risk facts for one ERC-20 token on Base, read live from public on-chain data. GET ?token=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913. Returns name, symbol, supply, holders, verified source, upgradeable proxy, owner() state, contract age, mint, pause, blacklist, fee and limit functions in the ABI, top 10 holder share, and flag codes with evidence. Facts, not advice. US$0.02 per call in USDC on Base. Without input and without payment you get the 402 terms and input_required. Not charged: bad address or chain (400), token not found or explorer down (502).",
+    "tags": [
+     "token-security",
+     "erc20",
+     "base",
+     "onchain",
+     "due-diligence"
+    ],
+    "parameters": [
+     {
+      "name": "token",
+      "in": "query",
+      "required": true,
+      "description": "One ERC-20 contract address on Base: 0x followed by 40 hex characters",
+      "schema": {
+       "type": "string",
+       "pattern": "^0x[0-9a-fA-F]{40}$"
+      },
+      "example": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+     },
+     {
+      "name": "chain",
+      "in": "query",
+      "required": false,
+      "description": "Only base (eip155:8453) in this version; any other value is a free 400",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "base",
+        "8453",
+        "eip155:8453"
+       ],
+       "default": "base"
+      }
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "chain": {
+           "type": "string"
+          },
+          "network": {
+           "type": "string"
+          },
+          "token": {
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          },
+          "symbol": {
+           "type": "string"
+          },
+          "decimals": {
+           "type": "integer"
+          },
+          "total_supply": {
+           "type": "string",
+           "description": "Raw integer, divide by 10^decimals"
+          },
+          "holders_count": {
+           "type": "integer"
+          },
+          "contract": {
+           "type": "object",
+           "properties": {
+            "verified": {
+             "type": "boolean"
+            },
+            "name": {
+             "type": "string"
+            },
+            "verified_at": {
+             "type": "string"
+            },
+            "proxy": {
+             "type": [
+              "object",
+              "null"
+             ],
+             "properties": {
+              "type": {
+               "type": "string"
+              },
+              "implementation": {
+               "type": "string"
+              },
+              "implementation_verified": {
+               "type": [
+                "boolean",
+                "null"
+               ]
+              },
+              "admin": {
+               "type": [
+                "string",
+                "null"
+               ]
+              }
+             }
+            },
+            "owner": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "owner_state": {
+             "type": "string",
+             "enum": [
+              "active",
+              "renounced",
+              "no_owner_function",
+              "unknown"
+             ]
+            },
+            "created_at": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "age_days": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "creator": {
+             "type": [
+              "string",
+              "null"
+             ]
+            }
+           }
+          },
+          "functions": {
+           "type": [
+            "object",
+            "null"
+           ],
+           "description": "Non-view function names in the verified ABI, grouped; null when the source is not verified",
+           "properties": {
+            "mint": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "pause": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "blacklist": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "fee": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "limits": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "trading_switch": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "upgrade": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "ownership": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "holders": {
+           "type": [
+            "object",
+            "null"
+           ],
+           "properties": {
+            "top10_pct": {
+             "type": "number"
+            },
+            "top10_contracts": {
+             "type": "integer"
+            },
+            "burned_pct_in_top50": {
+             "type": "number"
+            },
+            "top10": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "address": {
+                "type": "string"
+               },
+               "pct": {
+                "type": "number"
+               },
+               "is_contract": {
+                "type": "boolean"
+               },
+               "label": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          },
+          "flags": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "code": {
+              "type": "string",
+              "enum": [
+               "unverified_source",
+               "upgradeable_proxy",
+               "implementation_unverified",
+               "owner_active",
+               "owner_can_mint",
+               "mint_function",
+               "pause_function",
+               "blacklist_function",
+               "fee_function",
+               "transfer_limit_function",
+               "trading_switch_function",
+               "top10_over_50pct",
+               "few_holders",
+               "new_contract",
+               "explorer_scam_label",
+               "explorer_reputation"
+              ]
+             },
+             "evidence": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "flag_codes": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "unavailable": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "sources": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "checked_at": {
+           "type": "string"
+          },
+          "note": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object",
+           "properties": {}
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "Token not found on Base, not ERC-20, or the explorer did not answer; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.02"
      },
      "protocols": [
       {

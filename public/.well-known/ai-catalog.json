@@ -5,6 +5,11 @@
   "resources": [
     {
       "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/token-risk",
+      "note": "Token risk facts for one ERC-20 token on Base, read live from public on-chain data. GET ?token=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913. Returns name, symbol, supply, holders, verified source, upgradeable proxy, owner() state, contract age, mint, pause, blacklist, fee and limit functions in the ABI, top 10 holder share, and flag codes with evidence. Facts, not advice. US$0.02 per call in USDC on Base."
+    },
+    {
+      "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/uptime-check",
       "note": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. One location, one request, no cache. US$0.01 per call in USDC on Base. No subscription, no key."
     },
@@ -86,7 +91,7 @@
     {
       "type": "mcp-server",
       "url": "https://leandrocaladoferreira.com/api/mcp",
-      "note": "MCP server (Streamable HTTP, no account) with twelve of the paid APIs as tools: check_uptime, check_company_name, get_exchange_rates, check_packages, read_web_pages, extract_tables, get_weather, sql_write_gate, check_load_receipt, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
+      "note": "MCP server (Streamable HTTP, no account) with thirteen of the paid APIs as tools: get_token_risk, check_uptime, check_company_name, get_exchange_rates, check_packages, read_web_pages, extract_tables, get_weather, sql_write_gate, check_load_receipt, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
     },
     {
       "type": "agent-payable-endpoint",

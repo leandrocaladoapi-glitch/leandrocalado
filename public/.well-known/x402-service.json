@@ -1,7 +1,7 @@
 {
  "x402": "1.0",
  "name": "SQL Write Gate",
- "description": "Check SQL before an AI agent runs it: allow, block or needs_count, with the reason. One statement or up to 6 per call. Default deny, no database access. Twelve more pay-per-call APIs on the same domain: see services.",
+ "description": "Check SQL before an AI agent runs it: allow, block or needs_count, with the reason. One statement or up to 6 per call. Default deny, no database access. Thirteen more pay-per-call APIs on the same domain: see services.",
  "capabilities": [
   "sql",
   "guardrails",
@@ -23,6 +23,24 @@
  },
  "endpoint": "https://leandrocaladoferreira.com/api/sql-write-gate",
  "services": [
+  {
+   "id": "token-risk",
+   "name": "Token Risk",
+   "capabilities": [
+    "token-security",
+    "erc20",
+    "base",
+    "onchain",
+    "due-diligence"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/token-risk",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.02",
+    "unit": "request"
+   }
+  },
   {
    "id": "package-check",
    "name": "Package Check",
@@ -109,7 +127,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/uptime-check",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.01",
     "unit": "request"
    }
   },
@@ -127,7 +145,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/name-check",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.02",
     "unit": "request"
    }
   },
@@ -145,7 +163,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/exchange-rate",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.01",
     "unit": "request"
    }
   },
