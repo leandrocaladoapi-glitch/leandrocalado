@@ -3,7 +3,7 @@
 // bad calls that must never reach a facilitator, and every public catalog agreeing with the price in the 402.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import handler, { TOOLS, mcpPriced } from '../../api/mcp.js';
+import handler, { TOOLS, mcpPriced, probeTool } from '../../api/mcp.js';
 import { priceNow, usdOf } from '../../api/_x402.js';
 
 let facilitator = 0, settle = true;
@@ -19,10 +19,10 @@ globalThis.fetch = async (url) => {
   if (/feed\.json$/.test(url)) return j({ feed: 'agent-signal-feed', risk: { kev_total: 1 } });
   throw new Error(`unexpected fetch ${url}`);
 };
-async function send(body, method = 'POST') {
+async function send(body, method = 'POST', headers = {}) {
   const out = { status: 200, headers: {} };
   const res = { setHeader(k, v) { out.headers[k] = v; return res; }, status(c) { out.status = c; return res; }, json(j) { out.json = j; return res; }, end() { return res; } };
-  await handler({ method, headers: {}, body }, res);
+  await handler({ method, headers, body }, res);
   return out;
 }
 const rpc = async (method, params) => (await send({ jsonrpc: '2.0', id: 1, method, params })).json;
@@ -33,7 +33,31 @@ assert.equal((await rpc('initialize', { protocolVersion: '1999-01-01' })).result
 assert.equal((await rpc('tools/list')).result.tools.length, 14);
 assert.equal((await rpc('nope')).error.code, -32601);
 assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
-assert.equal((await send(undefined, 'GET')).status, 405);
+// Payment-gated registries probe with a GET or an empty POST: both get the x402 terms of the cheapest paid tool and
+// how to call tools/list. An SSE GET keeps the 405 of the MCP spec. Nothing reaches a facilitator without payment.
+{
+  const cheap = probeTool(), usd = (t) => Number(mcpPriced(t.description).match(/US\$(0\.\d+) per call/)[1]);
+  assert.ok(TOOLS.every((t) => !/US\$0\.\d+ per call/.test(t.description) || usd(t) >= usd(cheap)), cheap.name);
+  for (const [body, method] of [[undefined, 'GET'], [undefined, 'POST'], ['', 'POST'], [Buffer.alloc(0), 'POST'], [{}, 'POST']]) {
+    const r = await send(body, method);
+    assert.equal(r.status, 402, `${method} ${JSON.stringify(body)}`);
+    assert.equal(r.json.x402Version, 2);
+    assert.equal(r.json.accepts[0].network, 'eip155:8453');
+    assert.equal(r.json.accepts[0].payTo, '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7');
+    assert.equal(r.json.accepts[0].amount, String(Math.round(usd(cheap) * 1e6)));
+    assert.ok(r.headers['PAYMENT-REQUIRED']);
+    assert.deepEqual(r.json.mcp.list_tools, { jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  }
+  assert.equal(facilitator, 0);
+  assert.equal((await send(undefined, 'GET', { accept: 'text/event-stream' })).status, 405);
+  // Paying the probe terms buys the cheapest tool's example call.
+  const terms = (await send(undefined, 'POST')).json.accepts[0];
+  const paid = await send(undefined, 'POST', { 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: terms, payload: {} })).toString('base64') });
+  assert.equal(paid.status, 200, JSON.stringify(paid.json));
+  assert.equal(paid.json.paid, true);
+  assert.ok(paid.headers['PAYMENT-RESPONSE']);
+  facilitator = 0;
+}
 assert.equal((await send('{')).status, 400);
 assert.equal((await send({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
 assert.equal((await call('list_forecast_topics', {})).structuredContent.count, 1);

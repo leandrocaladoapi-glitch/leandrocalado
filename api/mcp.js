@@ -143,11 +143,43 @@ async function callTool(params, userAgent) {
   return { content: text(r.json), structuredContent: r.json, ...(receipt ? { _meta: { 'x402/payment-response': JSON.parse(Buffer.from(receipt, 'base64').toString('utf8')) } } : {}) };
 }
 
+// The cheapest paid tool (first one on a tie). A GET or an empty POST to the endpoint answers with its x402 terms, so
+// payment-gated registries see a 402. Paying those terms buys that tool's example call, nothing else.
+export const probeTool = () => TOOLS.map((tool) => ({ tool, usd: Number((toolText(tool).match(/US\$(0\.\d+) per call/) || [])[1]) }))
+  .filter((x) => x.usd > 0 && EXAMPLES[x.tool.name]).reduce((a, b) => (b.usd < a.usd ? b : a)).tool;
+const isEmpty = (b) => b === undefined || b === null || (typeof b === 'string' && !b.trim()) || (Buffer.isBuffer(b) && !b.toString().trim())
+  || (typeof b === 'object' && !Buffer.isBuffer(b) && !Array.isArray(b) && Object.keys(b).length === 0);
+const RPC_HELP = {
+  transport: 'MCP Streamable HTTP, stateless, JSON responses. No account or API key.',
+  how: `POST ${SITE}/mcp with Content-Type: application/json and a JSON-RPC 2.0 body. tools/list and initialize are free.`,
+  list_tools: { jsonrpc: '2.0', id: 1, method: 'tools/list' },
+  call_tool: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: '<tool name from tools/list>', arguments: {} } },
+  payment: 'A paid tool answers its first tools/call with x402 terms (isError, PaymentRequired in structuredContent). Repeat the call with _meta["x402/payment"].',
+  docs: `${SITE}/agents`,
+};
+async function probe(req, res) {
+  const tool = probeTool();
+  const header = req.headers?.['payment-signature'] || req.headers?.['x-payment'];
+  const args = EXAMPLES[tool.name], get = tool.method === 'GET', query = get ? { ...args } : {};
+  const out = { status: 200, headers: {}, json: null };
+  const inner = { setHeader(k, v) { out.headers[k.toLowerCase()] = v; return inner; }, status(c) { out.status = c; return inner; }, json(j) { out.json = j; return inner; } };
+  await tool.handler({ x402Channel: 'mcp', method: tool.method, url: get ? `${tool.path}?${new URLSearchParams(query)}` : tool.path, query,
+    body: get ? undefined : JSON.parse(JSON.stringify(args)),
+    headers: { ...(header ? { 'payment-signature': header } : {}), ...(req.headers?.['user-agent'] ? { 'user-agent': req.headers['user-agent'] } : {}) } }, inner);
+  for (const k of ['payment-required', 'payment-response']) if (out.headers[k]) res.setHeader(k.toUpperCase(), out.headers[k]);
+  const mcp = { ...RPC_HELP, this_answer: `x402 terms of the cheapest paid tool, ${tool.name}. Paying them here returns its example call (${JSON.stringify(args)}); for your own arguments use tools/call.` };
+  return res.status(out.status).json({ ...out.json, mcp });
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const fail = (code, message, id = null, status = 200) => res.status(status).json({ jsonrpc: '2.0', id, error: { code, message } });
+  const accept = String(req.headers?.accept || '');
+  // A client that opens an SSE stream with GET gets the 405 the MCP spec asks for; any other GET gets the 402 probe.
+  if ((req.method === 'GET' || req.method === 'HEAD') && !(accept.includes('text/event-stream') && !accept.includes('application/json'))) return probe(req, res);
+  if (req.method === 'POST' && isEmpty(req.body)) return probe(req, res);
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+    res.setHeader('Allow', 'GET, POST');
     return fail(-32000, `Stateless MCP server: send JSON-RPC with POST. Docs: ${SITE}/agents`, null, 405);
   }
   let m;
