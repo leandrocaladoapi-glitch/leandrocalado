@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.21.0",
+  "version": "1.22.0",
   "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02, full price, outside the launch offer) returns public on-chain facts about one ERC-20 token on Base. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1532,7 +1532,24 @@
               "type": "string"
              },
              "status": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+               "registered",
+               "available",
+               "likely_available",
+               "unknown"
+              ]
+             },
+             "may_be_reserved": {
+              "type": "boolean",
+              "description": "Present and true when the name looks free but matches a published reservation rule; first_free skips it"
+             },
+             "reserved_reason": {
+              "type": "string",
+              "enum": [
+               "registry_operations_name",
+               "two_character_name"
+              ]
              }
             }
            }
