@@ -1,5 +1,5 @@
 AI JOB KIT: REMOTE DATA AND AI JOBS
-Read on December 29, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
+Read on December 30, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
 
 How to use: open Claude, ChatGPT or Gemini, send this file and your resume in the same chat, and paste the prompt below. First, delete your home address, phone and any ID number from the resume.
 
@@ -37,8 +37,16 @@ This kit was made by Leandro Calado, a data engineer who also writes books. The 
 At the end, ask which job I want to tailor my full resume for. And remind me that the kit changes every day: the new version is at leandrocaladoferreira.com/remote-data-engineer-jobs
 
 ============================================================
-DATA ENGINEERING JOBS (28)
+DATA ENGINEERING JOBS (32)
 ============================================================
+- Senior Data Engineer (TypeScript) - Real Estate - Mexico | Truelogic | accepts: LATAM | location text: Mexico City (remote) | asks for: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ years | posted 2026-12-30
+  https://jobs.ashbyhq.com/truelogic/69045578-5500-42ae-8a79-1b003c8c5838
+- Senior Data Engineer (TypeScript) - Real Estate | Truelogic | accepts: LATAM | location text: LatAm (remote) | asks for: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ years | posted 2026-12-30
+  https://jobs.ashbyhq.com/truelogic/a018d9a2-ab8f-49e5-8935-31d033358a8d
+- Senior Data Engineer (TypeScript) - Real Estate - Colombia | Truelogic | accepts: LATAM | location text: Bogota (remote) | asks for: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ years | posted 2026-12-30
+  https://jobs.ashbyhq.com/truelogic/4e553160-b668-4c9e-bcd7-00757ff049f5
+- Senior Data Engineer (TypeScript) - Real Estate - Brazil | Truelogic | accepts: LATAM | location text: Brazil (remote) | asks for: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ years | posted 2026-12-30
+  https://jobs.ashbyhq.com/truelogic/0ff8e76b-30c1-4a3e-8ae5-698ba76979c7
 - Sr. Data Engineer | phData | accepts: India | location text: India - Remote; India - Remote | asks for: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Snowflake, Databricks, Kafka, BigQuery, CI/CD, Java, Scala | 5+ years | posted 2026-12-27
   https://www.phdata.io/jobs?gh_jid=8154775
 - Staff Data Engineer | Alpaca | accepts: Check the posting | location text: Remote - Americas ; Remote - North America  | asks for: SQL, Python, Spark | 10+ years | posted 2026-12-22
@@ -99,6 +107,8 @@ DATA ENGINEERING JOBS (28)
 ============================================================
 AI AND ML ENGINEERING JOBS (41)
 ============================================================
+- AI Engineer | Netguru | accepts: Europe | location text: Poland; Poland (remote) | asks for: Python, AWS, Azure, Snowflake, ML, LLM/AI | 4+ years | posted 2026-12-30
+  https://apply.workable.com/j/19158158A5
 - Senior Machine Learning Engineer, Pricing & Customization | Hopper | accepts: US, Canada, Europe, UK | location text: New York - Remote; Austin - Remote; United States - Remote (remote) | asks for: SQL, Python, Scala, ML | 7+ years | pay: CA$200K – CA$230K | posted 2026-12-21
   https://jobs.ashbyhq.com/hopper/01542fac-7e6c-4148-82b7-797bfd0e6e41
 - Senior AI/ML Engineer (GenAI, AWS) | Provectus | accepts: Europe, LATAM | location text: Serbia; North Macedonia (remote) | asks for: Python, Spark, AWS, GCP, Azure, Airflow, Kubernetes, CI/CD, TypeScript, MCP, LLM/AI | 5+ years | posted 2026-12-21
@@ -143,8 +153,6 @@ AI AND ML ENGINEERING JOBS (41)
   https://jobs.ashbyhq.com/quora/0cf73c29-e74b-4eaf-8dd4-e864d88bcc35
 - AI Engineer – Forward Deployed Engineering (AI FDE), U.S. Public Sector (Federal Focus) | Databricks | accepts: US | location text: Maryland; Virginia; Washington, D.C.; Remote - Washington D.C. | asks for: Spark, AWS, GCP, Azure, Databricks, ML, LLM/AI | pay: $182,000 — $250,208 USD About Databricks D | posted 2026-12-08 | WARNING: may require US work authorization or clearance
   https://databricks.com/company/careers/open-positions/job?gh_jid=8931449002
-- AI Engineer | Netguru | accepts: Europe | location text: Poland; Poland (remote) | asks for: Python, AWS, Azure, Snowflake, ML, LLM/AI | 4+ years | posted 2026-12-07
-  https://apply.workable.com/j/19158158A5
 - Lead Machine Learning Engineer | Thoughtworks | accepts: Asia-Pacific | location text: Singapore (remote) | asks for: Python, AWS, GCP, Azure, Databricks, CI/CD, ML | posted 2026-12-07 | WARNING: may require US work authorization or clearance
   https://jobs.ashbyhq.com/thoughtworks/d5036bc2-c8b7-4f60-9a57-97296ece1cb8
 - Senior Machine Learning Engineer: ML Recall | Constructor TECH | accepts: Europe | location text: Remote - EMEA (remote) | asks for: Python, Spark, Airflow, ML | 4+ years | posted 2026-12-05
@@ -183,8 +191,12 @@ AI AND ML ENGINEERING JOBS (41)
   https://jobs.ashbyhq.com/nerdwallet/607b43fe-2a13-4f41-a1f7-28a070e604ed
 
 ============================================================
-DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (17)
+DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (18)
 ============================================================
+- Principal Full-Stack Data Scientist  - Foundational Models | Stitch Fix | accepts: US | location text: Remote, USA; San Francisco, CA | asks for: SQL, Python, Spark, ML, LLM/AI | 3+ years | pay: $200,000 — $237,000 USD This link leads to | posted 2026-12-29
+  https://www.stitchfix.com/careers/jobs?gh_jid=8521715&gh_jid=8521715
+- Lead Data Scientist | Thoughtworks | accepts: LATAM | location text: Lima; Santiago; Sao Paulo; Quito (remote) | asks for: Python, ML | posted 2026-12-29
+  https://jobs.ashbyhq.com/thoughtworks/a2abe129-22a6-410c-9fd4-cc972141fc85
 - Staff, Applied Data Scientist | Twilio | accepts: US | location text: Remote - US; Remote - US | asks for: SQL, Python, Spark, ML, LLM/AI | 7+ years | pay: $159,120 - $198,900 Based in New York (out | posted 2026-12-14
   https://job-boards.greenhouse.io/twilio/jobs/8405793
 - Senior Data Scientist - Risk ML and AI | Mercury | accepts: US, Canada | location text: San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States; A | asks for: SQL, Python, dbt, ML, LLM/AI | 5+ years | pay: $200,700 — $250,900 USD Canadian employees | posted 2026-12-11
@@ -201,8 +213,6 @@ DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (17)
   https://job-boards.greenhouse.io/gitlab/jobs/8963786002
 - Staff Data Scientist - Prevenção a Fraude (Remoto) | StoneCo | accepts: LATAM | location text: Sao Paulo, Sao Paulo, Brasil; STONE - EXECUTIVE SEARCH | asks for: SQL, Python, Spark, Databricks, Power BI, Tableau, Looker | posted 2026-11-26
   https://job-boards.greenhouse.io/stone/jobs/8217376003
-- Principal Full-Stack Data Scientist  - Foundational Models | Stitch Fix | accepts: US | location text: Remote, USA; San Francisco, CA | asks for: SQL, Python, Spark, ML, LLM/AI | 3+ years | pay: $200,000 — $237,000 USD This link leads to | posted 2026-11-24
-  https://www.stitchfix.com/careers/jobs?gh_jid=8415439&gh_jid=8415439
 - Data Scientist | Stitch Fix | accepts: US | location text: Remote, USA; San Francisco, CA | asks for: SQL, Python, Looker, ML | pay: $170,000 — $196,000 USD This link leads to | posted 2026-11-20
   https://www.stitchfix.com/careers/jobs?gh_jid=8406513&gh_jid=8406513
 - Senior Data Scientist, Research | Alpaca | accepts: Check the posting | location text: Remote - Americas ; Remote - North America  | asks for: SQL, Python, Spark, LLM/AI | 10+ years | posted 2026-11-19
