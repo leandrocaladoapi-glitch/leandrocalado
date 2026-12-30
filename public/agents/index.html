@@ -53,6 +53,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflo
 <p>The remaining miss is a trigger: <code>INSERT INTO staging_orders ... VALUES (2, -1)</code> looks like a one-row insert and deletes all 50 customers. The text cannot show that. If you list <code>staging_orders</code> in <code>tables_with_triggers</code>, the gate blocks every write to it, the bad one and the good one. The <a href="https://github.com/leandrocaladoapi-glitch/leandrocalado/blob/main/scripts/sql-write-gate/test.mjs">test that reproduces these numbers</a> is public.</p>
 
 <h2 id="first-call">How do I make the first call?</h2>
+<p>For the daily feed, go to <a href="#agent-feed">its own clients</a>. The ones here buy the SQL Write Gate.</p>
 <p>Start with the free one. It needs <a href="https://docs.astral.sh/uv/">uv</a> and no wallet, and it prints the price before you decide anything:</p>
 <pre><code>uv run https://leandrocaladoferreira.com/agents/gate_client.py</code></pre>
 <pre><code>402 Payment Required: 0.005 USDC on eip155:8453 to 0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7
@@ -760,7 +761,295 @@ def main():
 if __name__ == "__main__":
     main()</code></pre>
 
-<h2>How do I call these APIs from an MCP client?</h2>
+<h2 id="agent-feed">How does an agent buy the daily security and research feed?</h2>
+<p><code>GET /api/agent-feed</code> costs US$0.005 and takes no parameters. One call returns the 15 newest entries in CISA's Known Exploited Vulnerabilities catalog, OSV advisory IDs for 8 agent packages, up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. The unpaid answer says what is in today's file, so an agent can skip the payment when nothing is new.</p>
+<p>See the price and today's row counts with no wallet:</p>
+<pre><code>uv run https://leandrocaladoferreira.com/agents/feed_client.py</code></pre>
+<pre><code>402 Payment Required: 0.005 USDC on eip155:8453 to 0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7
+today: {"generated_at": "2026-12-30T17:21:08.979385+00:00", "kev": {"rows": 15, "newest_date_added": "2026-12-30", "added_on_that_date": 8, "due_in_next_7_days": 13}, "osv": {"packages": 8, "lookups_ok": 8}, "arxiv": {"rows": 10, "newest_published": "2026-12-29T16:31:57Z"}}
+Nothing was paid. Set EVM_PRIVATE_KEY to buy the full feed.</code></pre>
+<p>To buy it, download the script, read it, and run it with the key of a wallet that holds a little USDC on Base:</p>
+<pre><code>curl -O https://leandrocaladoferreira.com/agents/feed_client.py
+EVM_PRIVATE_KEY=0x... uv run feed_client.py</code></pre>
+<p>It saves the feed as <code>agent-feed.json</code>. Run it again and it compares <code>generated_at</code> with the saved copy, and pays only when the server has a newer file. The date covers the KEV, OSV and arXiv lists; the attention forecast has its own <code>generated_at</code>. The client refuses to sign for more than US$0.005 or for another address, and it never retries a paid call.</p>
+
+<h3 id="agent-feed-python">Python client for the feed</h3>
+<pre><code id="feed_client.py"># /// script
+# requires-python = "&gt;=3.10"
+# dependencies = ["x402[evm,requests]==2.32.0"]
+# ///
+"""Buyer client for the Agent Signal Feed (x402, USDC on Base). By Leandro Calado, MIT.
+Docs: https://leandrocaladoferreira.com/agents#agent-feed
+
+  uv run feed_client.py                             free: prints the price and what is in today's file
+  EVM_PRIVATE_KEY=0x... uv run feed_client.py       pays US$0.005 once per new file, saves agent-feed.json
+
+Safe to run on a schedule: when the file on the server is the one you already saved, it stops before paying.
+The key stays on your machine: it signs one USDC authorization, it is never sent. Use a wallet that holds
+only what the agent may spend. The buyer needs USDC on Base and no ETH; the facilitator pays the gas.
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+import requests
+
+URL = os.environ.get("FEED_URL", "https://leandrocaladoferreira.com/api/agent-feed")
+PAY_TO = "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"  # same address as /.well-known/x402
+MAX_PRICE = "$0.005"  # the client refuses to sign anything above this
+OUT = Path(os.environ.get("FEED_FILE", "agent-feed.json"))
+
+
+def paying_session(signer):
+    from x402 import x402ClientSync
+    from x402.http.clients.requests import x402_requests
+    from x402.mechanisms.evm.exact import ExactEvmScheme
+
+    client = x402ClientSync()
+    client.register("eip155:8453", ExactEvmScheme(signer))
+    client.set_spend_controls({"max_amount_per_payment": MAX_PRICE})
+    client.register_policy(lambda version, reqs: [r for r in reqs if r.pay_to.lower() == PAY_TO])
+    return x402_requests(client)
+
+
+def saved_date():
+    """generated_at of the copy on disk, or None."""
+    try:
+        return json.loads(OUT.read_text())["generated_at"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def run(signer=None):
+    r = requests.get(URL, timeout=60)  # unpaid: the 402 carries the price and a free summary
+    terms = r.json()
+    if r.status_code != 402:
+        sys.exit(f"{r.status_code} {terms.get('error')}")
+    a = terms["accepts"][0]
+    print(f"402 {terms['error']}: {int(a['amount']) / 1e6} USDC on {a['network']} to {a['payTo']}")
+    today = terms.get("today")
+    if not today:
+        sys.exit("The server has no file right now. Nothing was paid.")
+    print("today:", json.dumps(today))
+    if today["generated_at"] == saved_date():
+        print(f"{OUT} already has this file. Nothing was paid.")
+        return
+    if not signer:
+        print("Nothing was paid. Set EVM_PRIVATE_KEY to buy the full feed.")
+        return
+
+    r = paying_session(signer).get(URL, timeout=60)  # signs at most one payment, never retries a paid call
+    body = r.json()
+    if r.status_code != 200:
+        sys.exit(f"{r.status_code} {body.get('error')}. See the error table in the docs.")
+    feed = body["feed"]
+    OUT.write_text(json.dumps(feed, indent=2))
+    print(f"paid, transaction {body['settlement']['transaction']}; saved {OUT}")
+    for k in sorted(feed["risk"]["kev_recent"], key=lambda k: k["due"])[:5]:
+        print(f"due {k['due']}  {k['cve']}  {k['vendor']} {k['product']}")
+
+
+def main():
+    key = os.environ.get("EVM_PRIVATE_KEY")
+    signer = None
+    if key:
+        from eth_account import Account
+        from x402.mechanisms.evm import EthAccountSigner
+
+        try:
+            signer = EthAccountSigner(Account.from_key(key))
+        except Exception:
+            sys.exit("EVM_PRIVATE_KEY is not a valid key: expected 0x and 64 hex characters. Nothing was sent.")
+    run(signer)
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+<h3 id="agent-feed-typescript">TypeScript client for the feed</h3>
+<p>File: <a href="/agents/feed-client.ts">feed-client.ts</a>. Same behavior as the Python one.</p>
+<pre><code id="feed-client.ts">// Buyer client for the Agent Signal Feed (x402, USDC on Base). By Leandro Calado, MIT.
+// Docs: https://leandrocaladoferreira.com/agents#agent-feed
+//
+//   npm i @x402/fetch@2.35.0 @x402/evm@2.35.0 viem@2.58.15 tsx
+//   npx tsx feed-client.ts                          free: prints the price and what is in today's file
+//   EVM_PRIVATE_KEY=0x... npx tsx feed-client.ts    pays US$0.005 once per new file, saves agent-feed.json
+//
+// Safe to run on a schedule: when the file on the server is the one you already saved, it stops before paying.
+// The key stays on your machine: it signs one USDC authorization, it is never sent. Use a wallet that holds
+// only what the agent may spend. The buyer needs USDC on Base and no ETH; the facilitator pays the gas.
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { wrapFetchWithPaymentFromConfig } from "@x402/fetch";
+import { ExactEvmScheme, type ClientEvmSigner } from "@x402/evm";
+import { privateKeyToAccount } from "viem/accounts";
+
+const URL_ = process.env.FEED_URL ?? "https://leandrocaladoferreira.com/api/agent-feed";
+const PAY_TO = "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"; // same address as /.well-known/x402
+const MAX_PRICE = "$0.005"; // the client refuses to sign anything above this
+const OUT = process.env.FEED_FILE ?? "agent-feed.json";
+
+// generated_at of the copy on disk, or null.
+function savedDate(): string | null {
+  try {
+    return JSON.parse(readFileSync(OUT, "utf8")).generated_at ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function fail(message: string): never {
+  console.error(message);
+  process.exit(1);
+}
+
+export async function run(signer?: ClientEvmSigner) {
+  // Unpaid: the 402 carries the price and a free summary.
+  const free = await fetch(URL_, { signal: AbortSignal.timeout(60_000) });
+  const terms = (await free.json()) as any;
+  if (free.status !== 402) fail(`${free.status} ${terms.error}`);
+  const a = terms.accepts[0];
+  console.log(`402 ${terms.error}: ${Number(a.amount) / 1e6} USDC on ${a.network} to ${a.payTo}`);
+  if (!terms.today) fail("The server has no file right now. Nothing was paid.");
+  console.log(`today: ${JSON.stringify(terms.today)}`);
+  if (terms.today.generated_at === savedDate()) {
+    return console.log(`${OUT} already has this file. Nothing was paid.`);
+  }
+  if (!signer) return console.log("Nothing was paid. Set EVM_PRIVATE_KEY to buy the full feed.");
+
+  // Signs at most one payment and never retries a paid call.
+  const http = wrapFetchWithPaymentFromConfig(fetch, {
+    schemes: [{ network: "eip155:8453", client: new ExactEvmScheme(signer) }],
+    spendControls: { maxAmountPerPayment: MAX_PRICE },
+    policies: [(_version, reqs) =&gt; reqs.filter((r) =&gt; r.payTo.toLowerCase() === PAY_TO)],
+  });
+  const r = await http(URL_, { signal: AbortSignal.timeout(60_000) });
+  const body = (await r.json()) as any;
+  if (r.status !== 200) fail(`${r.status} ${body.error}. See the error table in the docs.`);
+  const { feed } = body;
+  writeFileSync(OUT, JSON.stringify(feed, null, 2));
+  console.log(`paid, transaction ${body.settlement.transaction}; saved ${OUT}`);
+  const byDue = [...feed.risk.kev_recent].sort((x: any, y: any) =&gt; x.due.localeCompare(y.due));
+  for (const k of byDue.slice(0, 5)) console.log(`due ${k.due}  ${k.cve}  ${k.vendor} ${k.product}`);
+}
+
+async function main() {
+  const key = process.env.EVM_PRIVATE_KEY;
+  let signer: ClientEvmSigner | undefined;
+  if (key) {
+    try {
+      signer = privateKeyToAccount(key as `0x${string}`);
+    } catch {
+      fail("EVM_PRIVATE_KEY is not a valid key: expected 0x and 64 hex characters. Nothing was sent.");
+    }
+  }
+  await run(signer);
+}
+
+if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]).href) main();</code></pre>
+
+<h3 id="agent-feed-mcp">Buying the feed over MCP</h3>
+<p>The tool is <code>get_agent_signal_feed</code>, with no arguments, on the <a href="#mcp">MCP server below</a>. With <a href="/agents/gate-mcp-client.ts">gate-mcp-client.ts</a> in the same folder:</p>
+<pre><code>import { buy } from "./gate-mcp-client.ts";
+import { privateKeyToAccount } from "viem/accounts";
+
+const signer = privateKeyToAccount(process.env.EVM_PRIVATE_KEY as `0x${string}`);
+const r = await buy("get_agent_signal_feed", {}, signer);
+console.log((r.content[0] as any).text);</code></pre>
+
+<h3 id="agent-feed-response">What the paid feed looks like</h3>
+<p>This is the file of December 30, 2026, cut to one row per list and two advisory IDs. The payment was simulated, so no money moved, and the values in angle brackets are placeholders.</p>
+<pre><code>{
+  "paid": true,
+  "settlement": {
+    "success": true,
+    "transaction": "&lt;your transaction hash&gt;",
+    "network": "eip155:8453",
+    "payer": "&lt;your wallet&gt;",
+    "amount": "5000",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+  },
+  "feed": {
+    "feed": "agent-signal-feed",
+    "generated_at": "2026-12-30T17:21:08.979385+00:00",
+    "risk": {
+      "kev_total": 1882,
+      "kev_recent": [
+        {
+          "cve": "CVE-2026-107105",
+          "vendor": "Trellix",
+          "product": "Trellix HX Console",
+          "name": "Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+          "date_added": "2026-12-30",
+          "due": "2027-01-02",
+          "ransomware": "Unknown"
+        }
+      ],
+      "agent_packages_osv": [
+        {
+          "ecosystem": "PyPI",
+          "package": "mcp",
+          "advisory_count": 17,
+          "advisory_ids": [
+            "GHSA-3qhf-m339-9g5v",
+            "GHSA-5h93-6whr-6q8j"
+          ],
+          "lookup_ok": true
+        }
+      ]
+    },
+    "research": {
+      "arxiv_recent": [
+        {
+          "title": "Safe in Words, Not in Deeds: Measuring the Stated-to-Enacted Safety Gap in Agentic Systems",
+          "id": "http://arxiv.org/abs/2612.46899v1",
+          "published": "2026-12-29T16:31:57Z"
+        }
+      ]
+    },
+    "attention": {
+      "data_through": "2026-12-29",
+      "horizon_days": 28,
+      "model": "google/timesfm-2.5-200m-pytorch",
+      "backtest": {
+        "window": "2026-12-02 to 2026-12-29",
+        "series": 177,
+        "median_error_model_pct": 9.9,
+        "median_error_naive_pct": 15.4
+      },
+      "count": 177,
+      "topics": [
+        {
+          "item": "polymarket",
+          "name": "Polymarket",
+          "category": "Platforms and apps",
+          "views_last28": 773,
+          "views_next28": 930,
+          "change": 0.2034,
+          "change_low": -0.208,
+          "change_high": 1.2331,
+          "signal": "rising"
+        }
+      ]
+    }
+  }
+}</code></pre>
+
+<h3 id="agent-feed-errors">Errors from the feed</h3>
+<table>
+<tr><th>What you see</th><th>Cause</th><th>What to do</th></tr>
+<tr><td><code>402</code> with <code>insufficient_funds</code></td><td>The wallet has less than US$0.005 in USDC on Base</td><td>Fund the wallet. Nothing was charged</td></tr>
+<tr><td><code>402 Payment terms do not match current requirements</code></td><td>The signed amount, network, asset or address is not the current one</td><td>Read the 402 again and sign those terms</td></tr>
+<tr><td><code>405 Method not allowed</code></td><td>The feed answers only GET</td><td>Call it with GET. Nothing was charged</td></tr>
+<tr><td><code>503 Feed temporarily unavailable</code></td><td>Part of the feed could not be loaded. The check runs before the money moves</td><td>Try later. Nothing was charged</td></tr>
+<tr><td><code>lookup_ok: false</code> and <code>advisory_count: null</code></td><td>The OSV lookup for that package failed that day</td><td>Treat it as unknown, not as zero advisories</td></tr>
+<tr><td>Timeout after the payment was sent</td><td>The payment may have settled</td><td>Check the wallet's transfers on Base before calling again</td></tr>
+</table>
+<p>A free sample with 3 rows per list is at <a href="/agent-signal/feed.json">/agent-signal/feed.json</a>. The forecasts come from <a href="/trend-radar">Trend Radar</a>, where the error of past runs is public. They measure attention, not price, and are not financial advice.</p>
+
+<h2 id="mcp">How do I call these APIs from an MCP client?</h2>
 <p>Add this remote MCP server to <code>.mcp.json</code>. It has no login and no API key:</p>
 <pre><code>{"mcpServers":{"data-agent-tools":{"type":"http","url":"https://leandrocaladoferreira.com/api/mcp"}}}</code></pre>
 <p>In Claude Code, one command does the same:</p>
@@ -816,7 +1105,7 @@ EVM_PRIVATE_KEY=0x... npx tsx gate-mcp-client.ts    # pays US$0.005</code></pre>
 <li><a href="/income-skills#pack">/api/income-skills</a>: 166 skills for a first sale, one file, US$9.</li>
 <li><a href="/api/agent-search">/api/agent-search</a>: topic search over the Trend Radar catalog, US$0.005 per call.</li>
 <li><a href="/api/attention-forecast">/api/attention-forecast</a>: 28-day attention forecast for one topic, US$0.01 per call. Attention, not price; not financial advice.</li>
-<li><a href="/api/agent-feed">/api/agent-feed</a>: daily KEV, OSV, arXiv and attention-forecast feed, US$0.005 per call.</li>
+<li><a href="#agent-feed">/api/agent-feed</a>: daily KEV, OSV, arXiv and attention-forecast feed, US$0.005 per call.</li>
 </ul>
 <p>Machine-readable: <a href="/openapi.json">/openapi.json</a>, <a href="/.well-known/x402">/.well-known/x402</a>, <a href="/.well-known/ai-catalog.json">/.well-known/ai-catalog.json</a>, <a href="/llms.txt">/llms.txt</a>.</p>
 
