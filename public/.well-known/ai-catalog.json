@@ -86,7 +86,7 @@
     {
       "type": "mcp-server",
       "url": "https://leandrocaladoferreira.com/api/mcp",
-      "note": "MCP server (Streamable HTTP, no account) with eight of the paid APIs as tools: check_packages, read_web_pages, extract_tables, sql_write_gate, check_load_receipt, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
+      "note": "MCP server (Streamable HTTP, no account) with twelve of the paid APIs as tools: check_uptime, check_company_name, get_exchange_rates, check_packages, read_web_pages, extract_tables, get_weather, sql_write_gate, check_load_receipt, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
     },
     {
       "type": "agent-payable-endpoint",

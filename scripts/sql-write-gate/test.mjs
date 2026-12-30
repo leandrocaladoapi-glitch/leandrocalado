@@ -102,6 +102,16 @@ for (const sql of ['SELECT 1', 'SELECT * FROM `orders`', 'SELECT * FROM hr.[orde
 assert.equal(checkSql({ sql: 'SELECT * FROM orders', ...base, views: ['orders'] }).verdict, 'allow', 'views blocks writes, not reads');
 console.log('view_sql: checked');
 
+// function_sql: one row of VALUES per unknown function as Postgres stores the name; never on a block or for names that are not Postgres.
+const asked = (sql) => /VALUES (.*?)\) SELECT n\.name_in_sql/.exec(checkSql({ sql, ...base }).function_sql ?? '')?.[1];
+assert.equal(asked('SELECT Purge_Order(3)'), "('purge_order'::text, NULL::text, 'purge_order'::text)");
+assert.equal(asked('DELETE FROM orders WHERE "Ops".is_stale(id)'), "('Ops.is_stale'::text, 'Ops'::text, 'is_stale'::text)");
+assert.equal(asked('SELECT "Purge"(1), purge(1), purge(2)'), "('Purge'::text, NULL::text, 'Purge'::text), ('purge'::text, NULL::text, 'purge'::text)");
+assert.equal(asked(`SELECT "it's"(1)`), "('it''s'::text, NULL::text, 'it''s'::text)");
+for (const sql of ['SELECT count(*) FROM orders', 'SELECT `purge`(1)', 'SELECT ops.[purge](1)', "SELECT setval('s', 1), purge(1)", 'DROP TABLE orders']) assert.equal(asked(sql), undefined, sql);
+for (const r of [checkSql({ sql: 'SELECT purge(1)' }), ...checkBatch({ statements: ['SELECT purge(1)'] }).statements]) { assert.ok(r.function_sql); assert.equal(r.unknown_calls, undefined, 'internal field'); }
+console.log('function_sql: checked');
+
 // checkBatch: same answer per statement as checkSql; count_after names earlier statements that may write (batch-check.mjs runs batches on Postgres).
 const batch = (...statements) => checkBatch({ statements, ...base });
 for (let i = 0; i < cases.length; i += 6) {

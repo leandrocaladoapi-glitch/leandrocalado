@@ -1,14 +1,15 @@
 // Core of POST /api/sql-write-gate. Not a route (Vercel skips api/_*.js). Copied from the tested benchmark gate
 // (27 labeled cases, see scripts/sql-write-gate/). Pure function: no database, no network, no logging.
 // checkSql({ sql, writable_tables, max_rows, tables_with_triggers, tables_with_cascades, readable_tables, views }) ->
-//   { verdict: 'allow' | 'needs_count' | 'block', reason_code, reason, kind, table, tables_read, preflight_sql, cascade_sql, view_sql, unverified_functions }
+//   { verdict: 'allow' | 'needs_count' | 'block', reason_code, reason, kind, table, tables_read, preflight_sql, cascade_sql, view_sql, unverified_functions, function_sql }
 // reason_code is stable (one of REASON_CODES) so an agent can branch on it; reason is the human text and may change.
 // needs_count: the text alone cannot say how many rows change. Run preflight_sql (a SELECT count)
 // on your own database and refuse the write if the result is above max_rows.
 // cascade_sql (DELETE only, Postgres): preflight_sql counts rows of the target table. A foreign key with ON DELETE CASCADE,
 // SET NULL or SET DEFAULT changes other tables too, and the text does not show it. This catalog query lists them.
 // unverified_functions: called functions the gate does not know. A user-defined function can write, and the text
-// does not show it: SELECT proname, provolatile FROM pg_proc WHERE proname IN (...) and look at every 'v'.
+// does not show it. function_sql (Postgres) asks the catalog about each one: volatility, whose rights it runs with, language, and
+// stop_because, which is null only when none of those is a reason to stop. Run it BEFORE preflight_sql: the count runs the same WHERE.
 // tables_read: every table the text reads, by name; null when the FROM clause has a form the gate does not parse. An INSERT ... VALUES
 // or an UPDATE can copy a table the agent should not see. With readable_tables, a read outside the list, or null, is a block.
 // The write target counts as read only when it is also in a FROM or the statement has RETURNING.
@@ -74,7 +75,7 @@ function tokenize(sql) {
         if (sql[j] === close) { if (sql[j + 1] === close) { text += close; j += 2; continue; } break; }
         text += sql[j++];
       }
-      out.push({ t: c === "'" ? 'str' : 'id', v: norm(text), raw: text, s: i, e: j + 1, d: depth }); i = j + 1; continue;
+      out.push({ t: c === "'" ? 'str' : 'id', v: norm(text), raw: text, q: c, s: i, e: j + 1, d: depth }); i = j + 1; continue;
     }
     const w = /^[\p{L}_][\p{L}\p{N}_$]*/u.exec(sql.slice(i));
     if (w) { out.push({ t: 'word', v: norm(w[0]), s: i, e: i + w[0].length, d: depth }); i += w[0].length; continue; }
@@ -118,7 +119,9 @@ function calls(T, skip = -1) {
     const close = T.findIndex((y, j) => j > k + 1 && y.t === 'p' && y.v === ')' && y.d === T[k + 1].d);
     if (T[close + 1]?.v === 'as' && (T[close + 2]?.v === '(' || ['not', 'materialized'].includes(T[close + 2]?.v))) return;
     const schema = T[k - 1]?.t === 'p' && T[k - 1].v === '.' ? T[k - 2]?.v : '';
-    out.push({ name: x.v, full: schema ? `${schema}.${x.v}` : x.v, known: KNOWN.has(x.v) && (!schema || schema === 'pg_catalog') });
+    // As Postgres stores the name: folded to lowercase unless quoted. The quote character tells a Postgres name from `name` and [name].
+    const as = (y) => ({ name: y.raw ?? y.v, quote: y.t === 'id' ? y.q : '' });
+    out.push({ parts: schema ? [as(T[k - 2]), as(x)] : [as(x)], name: x.v, full: schema ? `${schema}.${x.v}` : x.v, known: KNOWN.has(x.v) && (!schema || schema === 'pg_catalog') });
   });
   return out;
 }
@@ -222,9 +225,14 @@ const NOT_POSTGRES = /(^|\.)[`[]/; // `name` or [name]
 // so a system table behind a view is not listed. An unknown name raises an error, as in cascade_sql.
 const viewSql = (names) => `WITH RECURSIVE dep AS (SELECT DISTINCT v.oid AS view_oid, d.refobjid AS reads_oid FROM pg_catalog.pg_class v JOIN pg_catalog.pg_rewrite r ON r.ev_class = v.oid AND r.ev_type = '1' LEFT JOIN pg_catalog.pg_depend d ON d.classid = 'pg_catalog.pg_rewrite'::regclass AND d.objid = r.oid AND d.refclassid = 'pg_catalog.pg_class'::regclass AND d.refobjid <> v.oid WHERE v.relkind IN ('v', 'm')), hit AS (SELECT n.oid AS named, dep.* FROM unnest(ARRAY[${names.map((n) => `'${n.replaceAll("'", "''")}'`).join(', ')}]::regclass[]) AS n(oid) JOIN dep ON dep.view_oid = n.oid UNION SELECT hit.named, dep.* FROM hit JOIN dep ON dep.view_oid = hit.reads_oid) SELECT hit.named::regclass::text AS name_in_sql, hit.view_oid::regclass::text AS view, hit.reads_oid::regclass::text AS reads, CASE c.relkind WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'f' THEN 'foreign table' ELSE 'table' END AS reads_kind, CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_options_to_table(v.reloptions) o WHERE o.option_name = 'security_invoker' AND o.option_value::boolean) THEN 'the caller' ELSE 'view owner ' || pg_catalog.pg_get_userbyid(v.relowner) END AS reads_with_rights_of FROM hit JOIN pg_catalog.pg_class v ON v.oid = hit.view_oid LEFT JOIN pg_catalog.pg_class c ON c.oid = hit.reads_oid ORDER BY 1, 2, 3`;
 
-// Adds tables_read and view_sql to an answer that is not a block, and blocks a read outside readable_tables when that list is sent.
+// One row per function that has the name (an overload is another function), or one row with function null when the name is not found:
+// a missing function never looks like a safe one. An unqualified name is looked up through the search_path, as the statement does.
+// The planner trusts provolatile and so does this query: a function declared STABLE can still call one that writes.
+const functionSql = (found) => `WITH named(name_in_sql, in_schema, proname) AS (VALUES ${found.map((parts) => `(${[parts.map((x) => x.name).join('.'), parts.length > 1 ? parts[0].name : null, parts.at(-1).name].map((v) => (v === null ? 'NULL' : `'${v.replaceAll("'", "''")}'`) + '::text').join(', ')})`).join(', ')}) SELECT n.name_in_sql, p.oid::regprocedure::text AS function, CASE p.provolatile WHEN 'v' THEN 'volatile' WHEN 's' THEN 'stable' WHEN 'i' THEN 'immutable' END AS volatility, CASE WHEN p.prosecdef THEN 'function owner ' || pg_catalog.pg_get_userbyid(p.proowner) WHEN NOT p.prosecdef THEN 'the caller' END AS runs_with_rights_of, l.lanname::text AS language, pg_catalog.has_function_privilege(p.oid, 'EXECUTE') AS you_may_call_it, CASE WHEN p.oid IS NULL THEN 'no function with this name was found' WHEN p.provolatile = 'v' THEN 'volatile: it may write' WHEN p.prosecdef THEN 'it runs with the rights of its owner' WHEN p.prokind = 'a' THEN 'aggregate: check its transition function' END AS stop_because FROM named n LEFT JOIN pg_catalog.pg_proc p ON p.proname = n.proname AND CASE WHEN n.in_schema IS NULL THEN pg_catalog.pg_function_is_visible(p.oid) ELSE p.pronamespace = (SELECT s.oid FROM pg_catalog.pg_namespace s WHERE s.nspname = n.in_schema) END LEFT JOIN pg_catalog.pg_language l ON l.oid = p.prolang ORDER BY 1, 2`;
+
+// Adds tables_read, view_sql and function_sql to an answer that is not a block, and blocks a read outside readable_tables when that list is sent.
 export function checkSql({ readable_tables, ...options }) {
-  const { tokens, spelled_target, ...r } = checkWrite(options);
+  const { tokens, spelled_target, unknown_calls, ...r } = checkWrite(options);
   if (r.verdict === 'block') return r;
   const read = tablesRead(options.sql, tokens, r.kind === 'read' ? null : r.table);
   const tables_read = read?.names ?? null;
@@ -236,7 +244,8 @@ export function checkSql({ readable_tables, ...options }) {
   }
   // Backtick and bracket names are not Postgres. With a FROM clause that was not parsed, a partial list would look complete.
   const names = read && [...new Set([...(spelled_target ? [spelled_target] : []), ...read.spelled])];
-  return { ...r, tables_read, ...(names?.length && !names.some((n) => NOT_POSTGRES.test(n)) ? { view_sql: viewSql(names) } : {}) };
+  const f = unknown_calls && !unknown_calls.flat().some((x) => ['`', '['].includes(x.quote)) ? { function_sql: functionSql(unknown_calls) } : {};
+  return { ...r, ...f, tables_read, ...(names?.length && !names.some((n) => NOT_POSTGRES.test(n)) ? { view_sql: viewSql(names) } : {}) };
 }
 
 function checkWrite({ sql, writable_tables = [], max_rows = 0, tables_with_triggers = [], tables_with_cascades = [], views = [] }) {
@@ -254,15 +263,17 @@ function checkWrite({ sql, writable_tables = [], max_rows = 0, tables_with_trigg
   const is = (x, ...v) => !!x && x.t === 'word' && v.includes(x.v);
   const kind = T[0].t === 'word' ? T[0].v : '';
 
-  // Returns a block for a risky function, or { unverified_functions } to add to the answer.
+  // Returns a block for a risky function, or { unverified_functions, unknown_calls } to add to the answer.
   const functions = (tokens, extra, skip) => {
     const found = calls(tokens, skip);
     for (const { name, full } of found) {
       const why = RISKY.find(([, re]) => re.test(name))?.[0] ?? (name === 'nextval' && kind !== 'insert' ? 'changes the server, a session or a sequence' : null);
       if (why) return block('side_effect_function', `calls ${full}(), which ${why}`, { ...extra, function: full });
     }
-    const unknown = [...new Set(found.filter((c) => !c.known).map((c) => c.full))];
-    return unknown.length ? { unverified_functions: unknown } : {};
+    const unknown = found.filter((c) => !c.known);
+    // "Purge" and purge are two functions in Postgres, so they stay two entries here even if unverified_functions shows one name.
+    const unknown_calls = [...new Map(unknown.map((c) => [JSON.stringify(c.parts.map((x) => x.name)), c.parts])).values()];
+    return unknown.length ? { unverified_functions: [...new Set(unknown.map((c) => c.full))], unknown_calls } : {};
   };
 
   if (kind === 'select' || kind === 'with') {

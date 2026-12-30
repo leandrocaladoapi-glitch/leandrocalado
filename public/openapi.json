@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1959,7 +1959,7 @@
    "post": {
     "operationId": "sqlWriteGate",
     "summary": "Check SQL before an agent writes, 1 to 6 statements per call (allow / block / needs_count)",
-    "description": "Static default-deny check of one SQL statement (sql), or of up to 6 in the order they will run (statements, same price), against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. On a DELETE, cascade_sql is a Postgres catalog query that lists the tables changed through foreign keys (ON DELETE CASCADE, SET NULL, SET DEFAULT), which the count does not see. view_sql is a Postgres catalog query that lists the tables behind any view the statement names, following views over views; send the views you know in views and a write into one is blocked. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. With statements, the answer has one entry per statement, verdict is the strictest of them, and count_after names the earlier writes that must run before a statement is counted. max_rows applies to each statement. Nothing from the body is stored. US$0.001 per call until 2027-01-10 (then US$0.005) via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
+    "description": "Static default-deny check of one SQL statement (sql), or of up to 6 in the order they will run (statements, same price), against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. On a DELETE, cascade_sql is a Postgres catalog query that lists the tables changed through foreign keys (ON DELETE CASCADE, SET NULL, SET DEFAULT), which the count does not see. view_sql is a Postgres catalog query that lists the tables behind any view the statement names, following views over views; send the views you know in views and a write into one is blocked. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. function_sql, a Postgres catalog query, says for each one whether it is volatile and whose rights it runs with; run it before preflight_sql, because the count calls the same functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. With statements, the answer has one entry per statement, verdict is the strictest of them, and count_after names the earlier writes that must run before a statement is counted. max_rows applies to each statement. Nothing from the body is stored. US$0.001 per call until 2027-01-10 (then US$0.005) via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -2134,6 +2134,10 @@
            "type": "string",
            "description": "On a block caused by a function with side effects: the function called"
           },
+          "function_sql": {
+           "type": "string",
+           "description": "On allow and needs_count with unverified_functions: a Postgres catalog query (pg_proc) with one row per function that has the name, overloads included. Columns: name_in_sql, function, volatility, runs_with_rights_of, language, you_may_call_it, stop_because. stop_because is null when the catalog gives no reason to stop; a name that is not found gets a reason. Run it before the statement and before preflight_sql. It reads what the catalog declares, not the body: a function declared STABLE can call one that writes. Not returned for backtick or bracket names."
+          },
           "unverified_functions": {
            "type": "array",
            "items": {
@@ -2219,6 +2223,9 @@
               "type": "string"
              },
              "function": {
+              "type": "string"
+             },
+             "function_sql": {
               "type": "string"
              },
              "unverified_functions": {
