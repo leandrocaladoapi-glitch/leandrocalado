@@ -31,6 +31,9 @@
     },
     "api/income-skills.js": {
       "includeFiles": "store/*.bin"
+    },
+    "api/data.js": {
+      "maxDuration": 30
     }
   },
   "headers": [
