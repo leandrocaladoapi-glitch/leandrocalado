@@ -82,3 +82,15 @@ assert.equal(freshness(full, t0 + 12 * 36e5).stale, false);
 assert.equal(freshness(full, t0 + (STALE_HOURS + 1) * 36e5).stale, true);
 assert.equal(freshness(null), null);
 console.log('agent-signal: ok');
+
+// The 402 points to buyer clients that exist, and the code shown on /agents is the code of the files.
+const page = fs.readFileSync('public/agents/index.html', 'utf8');
+for (const [lang, file] of [['python', 'feed_client.py'], ['typescript', 'feed-client.ts']]) {
+  assert.equal(terms.json.clients[lang], `https://leandrocaladoferreira.com/agents/${file}`);
+  const code = fs.readFileSync(`public/agents/${file}`, 'utf8');
+  const shown = page.split(`<code id="${file}">`)[1].split('</code>')[0].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  assert.equal(shown, code.trimEnd(), `${file} differs from /agents`);
+  assert.ok(code.includes(`"$${usdOf('5000')}"`), `${file}: price cap is the regular price`);
+}
+assert.ok(page.includes('id="agent-feed"'), 'docs anchor of the 402');
+console.log('feed clients: 402 links and /agents match the files');
