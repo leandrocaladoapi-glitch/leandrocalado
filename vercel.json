@@ -67,6 +67,10 @@
   ],
   "rewrites": [
     {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
       "source": "/dea-c01-vale-a-pena",
       "destination": "/dea-c01-vale-a-pena.html"
     },
