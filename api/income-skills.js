@@ -1,6 +1,7 @@
 // The store of the Zero Dollar Series: one product and one price per skill, so every dollar has an owner.
 //   /api/income-skills?pack=income-skills  US$9  the skill pack (test-page sells it)
 //   /api/price-sheet                       US$1  the Agent API Price Sheet (made with sheet-product), a rewrite in vercel.json
+//   /api/file-shop                         US$5  the USDC File Shop kit (made with template-maker), a rewrite in vercel.json
 // Lost download: ?receipt=<code from the purchase>. The code cannot be derived from the public transaction.
 import { product } from './_store.js';
 
@@ -19,8 +20,17 @@ export const sheet = product({
   tags: ['x402', 'pricing', 'market-research', 'dataset', 'bazaar'],
 });
 
+export const shop = product({
+  sku: 'file-shop', bin: 'file-shop.bin', filename: 'usdc-file-shop.zip', bare: true, docs: `${DOCS}/episode-3-sell-digital-products-for-crypto`,
+  info: { version: '1.0', node: '>=20', dependencies: 0 },
+  name: 'USDC File Shop', amount: '5000000',
+  description: 'Starter code for a shop that sells files for USDC on Base. One config file, a buy button for people and an x402 endpoint for agents, encrypted files, receipt codes to download again, 13 tests and a doctor script that checks a live shop without paying. Node 20, no dependencies, runs on Vercel or any Node host. No private key needed. Does not take cards. US$5 once, in USDC on Base. Returns a zip as base64.',
+  tags: ['x402', 'starter-kit', 'template', 'digital-downloads', 'usdc'],
+});
+
+const BY_SKU = { 'price-sheet': sheet, 'file-shop': shop };
 export default function handler(req, res) {
   const u = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
-  const wantsSheet = u.pathname.endsWith('/price-sheet') || u.searchParams.get('sku') === 'price-sheet' || u.searchParams.get('pack') === 'price-sheet';
-  return (wantsSheet ? sheet : pack).handler(req, res);
+  const wanted = BY_SKU[u.pathname.split('/').pop()] || BY_SKU[u.searchParams.get('sku')] || BY_SKU[u.searchParams.get('pack')];
+  return (wanted || pack).handler(req, res);
 }
