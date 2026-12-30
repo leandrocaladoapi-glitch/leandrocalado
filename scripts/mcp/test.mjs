@@ -3,7 +3,7 @@
 // bad calls that must never reach a facilitator, and every public catalog agreeing with the price in the 402.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import handler, { TOOLS, mcpPriced, probeTool } from '../../api/mcp.js';
+import handler, { TOOLS, mcpPriced } from '../../api/mcp.js';
 import { priceNow, usdOf } from '../../api/_x402.js';
 
 let facilitator = 0, settle = true;
@@ -33,30 +33,25 @@ assert.equal((await rpc('initialize', { protocolVersion: '1999-01-01' })).result
 assert.equal((await rpc('tools/list')).result.tools.length, 16);
 assert.equal((await rpc('nope')).error.code, -32601);
 assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
-// Payment-gated registries probe with a GET or an empty POST: both get the x402 terms of the cheapest paid tool and
-// how to call tools/list. An SSE GET keeps the 405 of the MCP spec. Nothing reaches a facilitator without payment.
+// No plain HTTP 402 on the MCP address (a registry that buys over HTTP would charge a listing fee for it): GET is 405,
+// an empty POST is 400. A paid tool called with no arguments and no payment, the way directory probers open a session,
+// answers with the x402 terms of its example call; paying with no arguments is refused before any facilitator call.
 {
-  const cheap = probeTool(), usd = (t) => Number(mcpPriced(t.description).match(/US\$(0\.\d+) per call/)[1]);
-  assert.ok(TOOLS.every((t) => !/US\$0\.\d+ per call/.test(t.description) || usd(t) >= usd(cheap)), cheap.name);
-  for (const [body, method] of [[undefined, 'GET'], [undefined, 'POST'], ['', 'POST'], [Buffer.alloc(0), 'POST'], [{}, 'POST']]) {
-    const r = await send(body, method);
-    assert.equal(r.status, 402, `${method} ${JSON.stringify(body)}`);
-    assert.equal(r.json.x402Version, 2);
-    assert.equal(r.json.accepts[0].network, 'eip155:8453');
-    assert.equal(r.json.accepts[0].payTo, '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7');
-    assert.equal(r.json.accepts[0].amount, String(Math.round(usd(cheap) * 1e6)));
-    assert.ok(r.headers['PAYMENT-REQUIRED']);
-    assert.deepEqual(r.json.mcp.list_tools, { jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  assert.equal((await send(undefined, 'GET')).status, 405);
+  assert.equal((await send(undefined, 'POST')).status, 400);
+  assert.equal((await send({}, 'POST')).status, 400);
+  for (const name of ['check_packages', 'sql_write_gate', 'detect_tech_stack', 'encode_url_base64']) {
+    const r = await call(name, {});
+    assert.equal(r.isError, true, name);
+    assert.equal(r.structuredContent.x402Version, 2, name);
+    const a = r.structuredContent.accepts.find((x) => x.network === 'eip155:8453');
+    assert.equal(a.payTo, '0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7');
+    assert.match(r.structuredContent.input_required, /call again with your arguments/);
+    const paid = await call(name, {}, { x402Version: 2, accepted: a, payload: {} });
+    assert.equal(paid.isError, true, `${name}: paying an empty call is refused`);
+    assert.match(paid.content[0].text, /missing argument/);
   }
   assert.equal(facilitator, 0);
-  assert.equal((await send(undefined, 'GET', { accept: 'text/event-stream' })).status, 405);
-  // Paying the probe terms buys the cheapest tool's example call.
-  const terms = (await send(undefined, 'POST')).json.accepts[0];
-  const paid = await send(undefined, 'POST', { 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: terms, payload: {} })).toString('base64') });
-  assert.equal(paid.status, 200, JSON.stringify(paid.json));
-  assert.equal(paid.json.paid, true);
-  assert.ok(paid.headers['PAYMENT-RESPONSE']);
-  facilitator = 0;
 }
 assert.equal((await send('{')).status, 400);
 assert.equal((await send({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
@@ -150,14 +145,16 @@ for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate'
   for (const p of [undefined, pay]) {
     const r = await call(n, a, p);
     assert.equal(r.isError, true);
-    assert.equal(r.structuredContent, undefined, 'a bad call must not ask for payment');
+    // An empty call without payment gets the example terms (see above); paying it, or any bad call, never asks for payment.
+    if (!p && !Object.keys(a).length && r.structuredContent) assert.match(r.structuredContent.input_required, /call again/, n);
+    else assert.equal(r.structuredContent, undefined, 'a bad call must not ask for payment');
   }
 }
-// An empty call, the way directories open a tool, learns the price and gets a call that works; the example is accepted.
+// An empty call, the way directories open a tool, gets the x402 terms of the example call, the price and a call that
+// works; the example is accepted at the same price.
 for (const t of (await rpc('tools/list')).result.tools.filter((x) => !['get_agent_signal_feed', 'list_forecast_topics'].includes(x.name))) {
   const r = await call(t.name, {}), said = JSON.parse(r.content[0].text);
-  assert.equal(r.structuredContent, undefined, t.name);
-  assert.equal(said.charged, false, t.name);
+  assert.equal(r.structuredContent.x402Version, 2, t.name); assert.equal(said.price_usd, usdOf(r.structuredContent.accepts[0].amount), t.name);
   const due = (await call(t.name, said.example_arguments)).structuredContent;
   assert.equal(said.price_usd, usdOf(due.accepts[0].amount), t.name);
 }
