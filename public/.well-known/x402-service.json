@@ -13,7 +13,7 @@
  ],
  "pricing": {
   "currency": "USDC",
-  "base": "0.001",
+  "base": "0.005",
   "unit": "request"
  },
  "payment": {
@@ -55,7 +55,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/package-check",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.002",
     "unit": "request"
    }
   },
@@ -73,7 +73,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/web-read",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.002",
     "unit": "request"
    }
   },
@@ -91,7 +91,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/table-extract",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.002",
     "unit": "request"
    }
   },
@@ -109,7 +109,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/weather",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.002",
     "unit": "request"
    }
   },
@@ -183,7 +183,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/sql-write-gate",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.005",
     "unit": "request"
    }
   },
@@ -201,7 +201,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/load-receipt",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.005",
     "unit": "request"
    }
   },
@@ -219,7 +219,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/agent-search",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.005",
     "unit": "request"
    }
   },
@@ -241,7 +241,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/agent-feed",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.005",
     "unit": "request"
    }
   },
@@ -262,7 +262,7 @@
    "endpoint": "https://leandrocaladoferreira.com/api/attention-forecast",
    "pricing": {
     "currency": "USDC",
-    "base": "0.001",
+    "base": "0.01",
     "unit": "request"
    }
   },

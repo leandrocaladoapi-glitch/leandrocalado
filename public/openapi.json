@@ -3,7 +3,7 @@
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
   "version": "1.22.0",
-  "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02, full price, outside the launch offer) returns public on-chain facts about one ERC-20 token on Base. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
+  "description": "Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02, full price, outside the launch offer) returns public on-chain facts about one ERC-20 token on Base. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -25,7 +25,7 @@
    "get": {
     "operationId": "checkPackages",
     "summary": "Check up to 20 packages before installing them",
-    "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.001 per call until 2027-01-10 (then US$0.002), not per package, in USDC on Base. If a lookup fails, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "security",
      "vulnerabilities",
@@ -234,7 +234,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.002"
      },
      "protocols": [
       {
@@ -256,7 +256,7 @@
    "get": {
     "operationId": "readWebPages",
     "summary": "Read up to 5 public web pages as Markdown",
-    "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.001 per call until 2027-01-10 (then US$0.002), not per page, in USDC on Base. If no page can be read, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "web-scraping",
      "markdown",
@@ -391,7 +391,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.002"
      },
      "protocols": [
       {
@@ -413,7 +413,7 @@
    "get": {
     "operationId": "extractTables",
     "summary": "Extract the tables of up to 5 public pages as typed JSON",
-    "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.001 per call until 2027-01-10 (then US$0.002), not per page, in USDC on Base. No table found, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "table-extraction",
      "csv",
@@ -580,7 +580,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.002"
      },
      "protocols": [
       {
@@ -602,7 +602,7 @@
    "get": {
     "operationId": "getWeather",
     "summary": "Weather now, next 24 hours and daily forecast for up to 10 places",
-    "description": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.001 per call until 2027-01-10 (then US$0.002), not per place, in USDC on Base. If no place can be answered, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "description": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "weather",
      "forecast",
@@ -934,7 +934,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.002"
      },
      "protocols": [
       {
@@ -1756,7 +1756,7 @@
    "get": {
     "operationId": "getAgentFeed",
     "summary": "Daily agent cross-signal feed (JSON)",
-    "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries, OSV advisory IDs for 8 agent packages, up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. No input. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.001 per call until 2027-01-10 (then US$0.005) via x402 (USDC on Base); payment goes in the PAYMENT-SIGNATURE header. The unpaid 402 answer has a free today block: file date, row counts, newest dates. If any part is missing: 503, nothing charged. Any method other than GET is 405 with Allow: GET, HEAD.",
+    "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries, OSV advisory IDs for 8 agent packages, up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. No input. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call via x402 (USDC on Base); payment goes in the PAYMENT-SIGNATURE header. The unpaid 402 answer has a free today block: file date, row counts, newest dates. If any part is missing: 503, nothing charged. Any method other than GET is 405 with Allow: GET, HEAD.",
     "tags": [
      "data",
      "security",
@@ -1790,7 +1790,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.005"
      },
      "protocols": [
       {
@@ -2067,7 +2067,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.01"
      },
      "protocols": [
       {
@@ -2271,7 +2271,7 @@
    "get": {
     "operationId": "agentSearch",
     "summary": "Search tracked topics + forecasts (JSON)",
-    "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base via x402. No results, no charge. Without q and without payment you get the 402 terms and input_required. Not charged: a paid call without q (400), no results (200 with charged:false), index unavailable (503).",
+    "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge. Without q and without payment you get the 402 terms and input_required. Not charged: a paid call without q (400), no results (200 with charged:false), index unavailable (503).",
     "tags": [
      "search",
      "data"
@@ -2316,7 +2316,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.005"
      },
      "protocols": [
       {
@@ -2338,7 +2338,7 @@
    "post": {
     "operationId": "sqlWriteGate",
     "summary": "Check SQL before an agent writes, 1 to 6 statements per call (allow / block / needs_count)",
-    "description": "Static default-deny check of one SQL statement (sql), or of up to 6 in the order they will run (statements, same price), against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. On a DELETE, cascade_sql is a Postgres catalog query that lists the tables changed through foreign keys (ON DELETE CASCADE, SET NULL, SET DEFAULT), which the count does not see. view_sql is a Postgres catalog query that lists the tables behind any view the statement names, following views over views; send the views you know in views and a write into one is blocked. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. function_sql, a Postgres catalog query, says for each one whether it is volatile and whose rights it runs with; run it before preflight_sql, because the count calls the same functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. With statements, the answer has one entry per statement, verdict is the strictest of them, and count_after names the earlier writes that must run before a statement is counted. max_rows applies to each statement. Nothing from the body is stored. US$0.001 per call until 2027-01-10 (then US$0.005) via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
+    "description": "Static default-deny check of one SQL statement (sql), or of up to 6 in the order they will run (statements, same price), against a writable-table list and a row cap. needs_count returns preflight_sql (a SELECT count(*)) to run on your own database. Measured on 27 labeled cases: 21 right from the text alone (5 undecided, 1 wrong allow), 26 with the count query. On a DELETE, cascade_sql is a Postgres catalog query that lists the tables changed through foreign keys (ON DELETE CASCADE, SET NULL, SET DEFAULT), which the count does not see. view_sql is a Postgres catalog query that lists the tables behind any view the statement names, following views over views; send the views you know in views and a write into one is blocked. Triggers are invisible unless listed in tables_with_triggers. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. function_sql, a Postgres catalog query, says for each one whether it is volatile and whose rights it runs with; run it before preflight_sql, because the count calls the same functions. Every answer has a stable reason_code (enum below). The paid answer carries sql_sha256 (hex SHA-256 of the sql string as sent, UTF-8) so the caller can prove it runs the statement that was checked. With statements, the answer has one entry per statement, verdict is the strictest of them, and count_after names the earlier writes that must run before a statement is counted. max_rows applies to each statement. Nothing from the body is stored. US$0.005 per call via x402 (USDC on Base). Not charged: invalid body (400), 402 terms, failed payment verification. Labeled cases: https://huggingface.co/datasets/lcaladoferreira/harness2-data-agent-write-verifier An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -2646,7 +2646,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.005"
      },
      "protocols": [
       {
@@ -2668,7 +2668,7 @@
    "post": {
     "operationId": "loadReceipt",
     "summary": "Check that a warehouse load did what was asked (pass / fail / needs_evidence)",
-    "description": "Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Optional: keys.rows flags keys loaded twice, replay (table hash after loading the batch once and twice) flags a load that a retry would change, and reorder (table hash with the deliveries as they arrived and in reverse order) flags a load where a late or out-of-order event changes the result; when not sent, they are named in not_checked. Arithmetic on the numbers you send: no database access, nothing stored. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base via x402. Bad body: 400, no charge. Benchmark: https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
+    "description": "Load receipt for AI data agents: after a warehouse load, POST the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence, with the check that failed. A check with no evidence comes back with what to measure, never as a pass. Measured on one synthetic load with 8 seeded deviations: 7 passed the usual green signals, the four checks flag 8 of 8, and 4 of 8 when the spec-run diff is waived. Optional: keys.rows flags keys loaded twice, replay (table hash after loading the batch once and twice) flags a load that a retry would change, and reorder (table hash with the deliveries as they arrived and in reverse order) flags a load where a late or out-of-order event changes the result; when not sent, they are named in not_checked. Arithmetic on the numbers you send: no database access, nothing stored. US$0.005 per call in USDC on Base via x402. Bad body: 400, no charge. Benchmark: https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you An unpaid GET, or an unpaid POST with an empty body, returns the 402 terms and input_required; any other method, or a paid GET, is 405 with Allow: POST.",
     "tags": [
      "sql",
      "data"
@@ -2994,7 +2994,7 @@
      "price": {
       "mode": "fixed",
       "currency": "USD",
-      "amount": "0.001"
+      "amount": "0.005"
      },
      "protocols": [
       {

@@ -147,10 +147,10 @@ export function logPaidCall({ endpoint, req, payload, settlement, amount }) {
   } catch { return null; }
 }
 
-// Launch price (order of 28/12/2026): every paid call costs US$0.001 until PROMO.ends, then the regular price comes
+// Launch price (order of 28/12/2026, ended 30/12/2026): every paid call cost US$0.001 until PROMO.ends, then the regular price comes
 // back by itself. Read at request time, so a warm function switches without a deploy. X402_PROMO_ENDS overrides the
 // date (tests set it in the past to check regular prices).
-export const PROMO = { amount: '1000', usd: '0.001', ends: process.env.X402_PROMO_ENDS || '2027-01-10T23:59:59Z' };
+export const PROMO = { amount: '1000', usd: '0.001', ends: process.env.X402_PROMO_ENDS || '2026-12-30T00:00:00Z' };
 export const promoOn = (now = Date.now()) => now <= Date.parse(PROMO.ends);
 export const usdOf = (atomic) => String(Number(atomic) / 1e6);
 // Atomic USDC amount to charge now for a service whose regular price is `regular`.

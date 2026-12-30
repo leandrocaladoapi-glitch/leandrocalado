@@ -152,7 +152,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "2000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -164,7 +164,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.001 per call until 2027-01-10 (then US$0.002), not per package, in USDC on Base. If a lookup fails, no charge.",
+   "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -174,7 +174,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.002",
     "currency": "USD"
    },
    "tags": [
@@ -189,7 +189,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "2000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -201,7 +201,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.001 per call until 2027-01-10 (then US$0.002), not per page, in USDC on Base. If no page can be read, no charge.",
+   "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -211,7 +211,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.002",
     "currency": "USD"
    },
    "tags": [
@@ -226,7 +226,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "2000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -238,7 +238,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.001 per call until 2027-01-10 (then US$0.002), not per page, in USDC on Base. No table found, no charge.",
+   "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -248,7 +248,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.002",
     "currency": "USD"
    },
    "tags": [
@@ -263,7 +263,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "2000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -275,7 +275,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.001 per call until 2027-01-10 (then US$0.002), not per place, in USDC on Base. If no place can be answered, no charge.",
+   "description": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -285,7 +285,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.002",
     "currency": "USD"
    },
    "tags": [
@@ -300,7 +300,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -312,7 +312,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check SQL before your AI agent runs it: 1 statement (sql) or up to 6 in order (statements). POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. 27 labeled cases: 21 right from text alone, 26 with the count. DELETE adds a cascade query. No database access. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+   "description": "Check SQL before your AI agent runs it: 1 statement (sql) or up to 6 in order (statements). POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. 27 labeled cases: 21 right from text alone, 26 with the count. DELETE adds a cascade query. No database access. US$0.005 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -322,7 +322,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "tags": [
@@ -339,7 +339,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -351,7 +351,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+   "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.005 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -361,7 +361,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "tags": [
@@ -376,7 +376,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -388,7 +388,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base via x402. No results, no charge.",
+   "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -398,7 +398,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "tags": [
@@ -413,7 +413,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -425,7 +425,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+   "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call in USDC on Base.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -435,7 +435,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "tags": [
@@ -454,7 +454,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "10000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -466,7 +466,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.001 per call until 2027-01-10 (then US$0.01) in USDC on Base. Free topic list: ?list=1.",
+   "description": "Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.01 per call in USDC on Base. Free topic list: ?list=1.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -476,7 +476,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.01",
     "currency": "USD"
    },
    "tags": [
@@ -644,7 +644,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -664,11 +664,11 @@
     "mimeType": "application/json"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "resource": {
-    "description": "Check SQL before your AI agent runs it: 1 statement (sql) or up to 6 in order (statements). POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. 27 labeled cases: 21 right from text alone, 26 with the count. DELETE adds a cascade query. No database access. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+    "description": "Check SQL before your AI agent runs it: 1 statement (sql) or up to 6 in order (statements). POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. 27 labeled cases: 21 right from text alone, 26 with the count. DELETE adds a cascade query. No database access. US$0.005 per call in USDC on Base.",
     "mimeType": "application/json",
     "url": "https://leandrocaladoferreira.com/api/sql-write-gate"
    },
@@ -686,7 +686,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -706,11 +706,11 @@
     "mimeType": "application/json"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "resource": {
-    "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+    "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.005 per call in USDC on Base.",
     "mimeType": "application/json",
     "url": "https://leandrocaladoferreira.com/api/load-receipt"
    },
@@ -726,7 +726,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -746,11 +746,11 @@
     "mimeType": "application/json"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "resource": {
-    "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base via x402. No results, no charge.",
+    "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge.",
     "mimeType": "application/json",
     "url": "https://leandrocaladoferreira.com/api/agent-search"
    },
@@ -766,7 +766,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -786,11 +786,11 @@
     "mimeType": "application/json"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "resource": {
-    "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+    "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call in USDC on Base.",
     "mimeType": "application/json",
     "url": "https://leandrocaladoferreira.com/api/agent-feed"
    },
@@ -810,7 +810,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "10000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -830,11 +830,11 @@
     "mimeType": "application/json"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.01",
     "currency": "USD"
    },
    "resource": {
-    "description": "Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.001 per call until 2027-01-10 (then US$0.01) in USDC on Base. Free topic list: ?list=1.",
+    "description": "Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.01 per call in USDC on Base. Free topic list: ?list=1.",
     "mimeType": "application/json",
     "url": "https://leandrocaladoferreira.com/api/attention-forecast"
    },
@@ -1004,7 +1004,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "2000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1016,7 +1016,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.001 per call until 2027-01-10 (then US$0.002), not per package, in USDC on Base. If a lookup fails, no charge.",
+   "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1026,7 +1026,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.002",
     "currency": "USD"
    },
    "tags": [
@@ -1041,7 +1041,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "2000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1053,7 +1053,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.001 per call until 2027-01-10 (then US$0.002), not per page, in USDC on Base. If no page can be read, no charge.",
+   "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1063,7 +1063,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.002",
     "currency": "USD"
    },
    "tags": [
@@ -1078,7 +1078,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "2000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1090,7 +1090,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.001 per call until 2027-01-10 (then US$0.002), not per page, in USDC on Base. No table found, no charge.",
+   "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1100,7 +1100,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.002",
     "currency": "USD"
    },
    "tags": [
@@ -1115,7 +1115,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "2000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1127,7 +1127,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.001 per call until 2027-01-10 (then US$0.002), not per place, in USDC on Base. If no place can be answered, no charge.",
+   "description": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1137,7 +1137,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.002",
     "currency": "USD"
    },
    "tags": [
@@ -1152,7 +1152,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1164,7 +1164,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check SQL before your AI agent runs it: 1 statement (sql) or up to 6 in order (statements). POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. 27 labeled cases: 21 right from text alone, 26 with the count. DELETE adds a cascade query. No database access. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+   "description": "Check SQL before your AI agent runs it: 1 statement (sql) or up to 6 in order (statements). POST with writable_tables and max_rows; get allow, block or needs_count (with a SELECT count(*) to run first), a reason_code, tables_read and sql_sha256. Send readable_tables to block other reads. Default deny. 27 labeled cases: 21 right from text alone, 26 with the count. DELETE adds a cascade query. No database access. US$0.005 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -1174,7 +1174,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "tags": [
@@ -1191,7 +1191,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1203,7 +1203,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+   "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.005 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -1213,7 +1213,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "tags": [
@@ -1228,7 +1228,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1240,7 +1240,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base via x402. No results, no charge.",
+   "description": "Topic search for AI agents: GET ?q=words over about 180 tracked topics (AI tools, data tools, coins, stocks, apps, games). Returns up to 10 ranked matches, each with name, category, score and a link to its 28-day attention forecast, plus CISA KEV and OSV agent-package counts. This catalog only, not the open web. US$0.005 per call in USDC on Base via x402. No results, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1250,7 +1250,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "tags": [
@@ -1265,7 +1265,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "5000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1277,7 +1277,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.001 per call until 2027-01-10 (then US$0.005) in USDC on Base.",
+   "description": "Daily JSON for agents that watch security and AI tooling: the 15 newest CISA KEV entries (CVE, vendor, product, due date), OSV advisory IDs for 8 agent packages (langchain, llama-index, openai, anthropic, mcp, transformers and others), up to 10 new arXiv agent papers and a 28-day attention forecast for about 180 topics. Free sample, 3 rows per list: https://leandrocaladoferreira.com/agent-signal/feed.json. US$0.005 per call in USDC on Base.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1287,7 +1287,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.005",
     "currency": "USD"
    },
    "tags": [
@@ -1306,7 +1306,7 @@
   {
    "accepts": [
     {
-     "amount": "1000",
+     "amount": "10000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1318,7 +1318,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.001 per call until 2027-01-10 (then US$0.01) in USDC on Base. Free topic list: ?list=1.",
+   "description": "Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.01 per call in USDC on Base. Free topic list: ?list=1.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1328,7 +1328,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.001",
+    "amount": "0.01",
     "currency": "USD"
    },
    "tags": [
