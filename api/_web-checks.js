@@ -97,15 +97,26 @@ async function handle(site, name, url, io) {
     return { site, name, status: r.status === 200 ? 'taken' : r.status === 404 ? 'free' : 'unknown' };
   } catch { return { site, name, status: 'unknown' }; }
 }
+// A name the registry holds back has no record either, so RDAP answers 404 and it looks free. Two published rules are
+// flagged: ICANN's gTLD registry agreement (Specification 5) withholds NIC, WWW, RDDS and WHOIS at the second level of
+// new gTLDs (.dev, .app and .xyz here), and the same specification withholds two-character names unless released.
+// Other registries keep two-character names back or sell them by separate rules, so those are flagged everywhere.
+const SPEC5_TLDS = new Set(['dev', 'app', 'xyz']), SPEC5 = new Set(['nic', 'www', 'rdds', 'whois']);
+export function reservedReason(label, tld) {
+  if (SPEC5_TLDS.has(tld) && SPEC5.has(label)) return 'registry_operations_name';
+  if (label.length === 2) return 'two_character_name';
+  return null;
+}
+const free = (d) => d.status === 'available' || d.status === 'likely_available';
 export async function nameCheck({ name, slug, dashed }, io = { ns: (d) => dns.resolveNs(d), fetch: (...a) => fetch(...a) }) {
   const list = [...TLDS.map((t) => [slug, t]), ...(dashed !== slug ? [[dashed, 'com']] : []), [`get${slug}`, 'com'], [`try${slug}`, 'com'], [`${slug}hq`, 'com']];
   const [domains, handles] = await Promise.all([
-    Promise.all(list.map(([n, t]) => domain(n, t, io))),
+    Promise.all(list.map(async ([n, t]) => { const d = await domain(n, t, io), why = free(d) && reservedReason(n, t); return why ? { ...d, may_be_reserved: true, reserved_reason: why } : d; })),
     Promise.all([handle('github', dashed, `https://github.com/${dashed}`, io), handle('npm', dashed, `https://registry.npmjs.org/${dashed}`, io), handle('pypi', dashed, `https://pypi.org/pypi/${dashed}/json`, io)]),
   ]);
   const read = domains.filter((d) => d.status !== 'unknown').length;
-  return { delivered: read >= domains.length / 2, body: { company_name: name, slug, domains, handles, first_free: domains.find((d) => d.status === 'available')?.domain || domains.find((d) => d.status === 'likely_available')?.domain || null, checked_at: new Date().toISOString(),
-    note: 'available means the registry has no record right now; a registrar may still ask a premium price. likely_available was not confirmed by the registry. This is not a trademark search.' } };
+  return { delivered: read >= domains.length / 2, body: { company_name: name, slug, domains, handles, first_free: domains.find((d) => d.status === 'available' && !d.may_be_reserved)?.domain || domains.find((d) => d.status === 'likely_available' && !d.may_be_reserved)?.domain || null, checked_at: new Date().toISOString(),
+    note: 'available means the registry has no record right now. A name the registry has reserved or blocked has no record either, so it can show as available: may_be_reserved marks the ones that match a published reservation rule, and first_free skips them. Only a registrar can confirm the sale, and it may ask a premium price. likely_available was not confirmed by the registry. This is not a trademark search.' } };
 }
 
 // ---------- exchange rate ----------

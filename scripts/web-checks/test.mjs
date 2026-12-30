@@ -1,7 +1,7 @@
 // node scripts/web-checks/test.mjs — uptime-check, name-check and exchange-rate, with the network mocked.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseUptime, uptime, parseName, nameCheck, parsePairs, parseEcb, exchange } from '../../api/_web-checks.js';
+import { parseUptime, uptime, parseName, nameCheck, reservedReason, parsePairs, parseEcb, exchange } from '../../api/_web-checks.js';
 import checks from '../../api/_web-checks-svc.js';
 import data from '../../api/data.js';
 
@@ -25,6 +25,19 @@ const io = { ns: async (d) => { if (d === 'acme.com') return ['ns1']; throw err(
 const n = (await nameCheck(parseName('Acme').input, io)).body, st = Object.fromEntries(n.domains.map((d) => [d.domain, d.status]));
 assert.deepEqual([st['acme.com'], st['acme.net'], st['acme.org'], st['acme.io'], st['acme.dev']], ['registered', 'registered', 'available', 'likely_available', 'likely_available']);
 assert.equal(n.handles[0].status, 'taken'); assert.equal(n.first_free, 'acme.ai');
+assert.ok(!n.domains.some((d) => d.may_be_reserved), 'a normal name is not flagged');
+// Reserved names: the registry has no record (404), so they look free. They are flagged and first_free skips them.
+assert.equal(reservedReason('whois', 'dev'), 'registry_operations_name'); assert.equal(reservedReason('whois', 'com'), null); assert.equal(reservedReason('nic', 'app'), 'registry_operations_name'); assert.equal(reservedReason('nic', 'org'), null);
+assert.equal(reservedReason('qx', 'io'), 'two_character_name'); assert.equal(reservedReason('getqx', 'com'), null); assert.equal(reservedReason('acme', 'app'), null);
+const none = { ns: async () => { throw err('ENOTFOUND'); }, fetch: async () => ({ status: 404 }) };
+const q = (await nameCheck(parseName('QX').input, none)).body, qd = Object.fromEntries(q.domains.map((d) => [d.domain, d]));
+assert.equal(qd['qx.com'].status, 'available'); assert.equal(qd['qx.com'].may_be_reserved, true); assert.equal(qd['qx.com'].reserved_reason, 'two_character_name');
+assert.equal(qd['qx.io'].may_be_reserved, true, 'likely_available is flagged too'); assert.equal(qd['getqx.com'].may_be_reserved, undefined);
+assert.equal(q.first_free, 'getqx.com', 'first_free skips names that may be reserved');
+const w = (await nameCheck(parseName('Whois').input, none)).body, wd = Object.fromEntries(w.domains.map((d) => [d.domain, d]));
+assert.equal(wd['whois.dev'].reserved_reason, 'registry_operations_name'); assert.equal(wd['whois.com'].may_be_reserved, undefined); assert.equal(w.first_free, 'whois.com');
+const taken = (await nameCheck(parseName('QX').input, { ns: async () => ['ns1'], fetch: async () => ({ status: 200 }) })).body;
+assert.ok(!taken.domains.some((d) => d.may_be_reserved), 'registered names are not flagged');
 assert.equal((await nameCheck(parseName('Acme').input, { ns: async () => { throw err('ESERVFAIL'); }, fetch: async () => { throw err('x'); } })).delivered, false, 'nothing read, nothing charged');
 
 // Rates
