@@ -1,4 +1,4 @@
-// MCP server (Streamable HTTP, stateless, JSON responses) over nine of the paid x402 APIs of this site.
+// MCP server (Streamable HTTP, stateless, JSON responses) over twelve of the paid x402 APIs of this site.
 // Payment follows the x402 MCP transport: a paid tool called without payment returns isError:true with the
 // PaymentRequired terms in structuredContent and content[0].text; the client repeats the call with
 // _meta["x402/payment"] and gets the result plus _meta["x402/payment-response"].
@@ -13,22 +13,24 @@ import packageCheck, { PARAM as PACKAGES } from './package-check.js';
 import webRead, { PARAM as PAGE_URL } from './web-read.js';
 import tableExtract, { PARAM as TABLE_URL } from './table-extract.js';
 import weather, { PARAM as PLACES } from './_weather-svc.js';
+import { uptimeCheck, nameCheckApi, exchangeRate } from './_web-checks-svc.js';
 import { PROMO, promoOn } from './_x402.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.9.1', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.10.0', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
 const names = (description) => ({ type: 'array', items: { type: 'string' }, maxItems: 200, description });
 
-// During the launch price every paid tool costs US$0.001; the HTTP handler charges that amount, the text says so.
+// During the launch price a paid tool costs US$0.001, except the ones marked fullPrice; the HTTP handler charges that amount, the text says so.
 export const mcpPriced = (text, now = Date.now()) => (promoOn(now)
   ? text.replace(/Costs US\$(0\.\d+) per call/, (all, r) => (r === PROMO.usd ? all : `Costs US$${PROMO.usd} per call until ${PROMO.ends.slice(0, 10)} (then US$${r})`)) : text);
+export const toolText = (tool) => (tool.fullPrice ? tool.description : mcpPriced(tool.description));
 export const TOOLS = [
   { name: 'sql_write_gate', title: 'SQL Write Gate', handler: sqlWriteGate, method: 'POST', path: '/api/sql-write-gate',
-    description: `Check SQL before an agent runs it: one statement (sql) or up to 6 in the order they will run (statements), same price. Returns allow, block or needs_count with the reason; needs_count includes a SELECT count(*) to run on your own database first. Default deny. Static check of the text, no database access: on 27 labeled cases, 21 right from the text alone and 26 with the count query. For a DELETE it also returns cascade_sql, a Postgres catalog query that lists the tables changed by ON DELETE CASCADE or SET NULL, which the count does not see. Triggers are invisible unless listed. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. The answer lists tables_read, and with readable_tables any read outside that list is blocked, also inside a write. view_sql, a Postgres catalog query, lists the tables behind any view the statement names. The answer carries sql_sha256 of the exact text checked. Every answer carries a stable reason_code (no_where, not_writable, side_effect_function, count_required, ...). Costs US$0.005 per call ${PAY}. In a batch every statement gets its own answer, and count_after names the earlier writes that must run before its count is taken. An invalid body is not charged.`,
+    description: `Check SQL before an agent runs it: one statement (sql) or up to 6 in the order they will run (statements), same price. Returns allow, block or needs_count with the reason; needs_count includes a SELECT count(*) to run on your own database first. Default deny. Static check of the text, no database access: on 27 labeled cases, 21 right from the text alone and 26 with the count query. For a DELETE it also returns cascade_sql, a Postgres catalog query that lists the tables changed by ON DELETE CASCADE or SET NULL, which the count does not see. Triggers are invisible unless listed. Functions with side effects called inside a SELECT (setval, dblink, lo_unlink, advisory locks) are blocked, and functions the gate does not know are listed in unverified_functions. function_sql, a Postgres catalog query, says for each one whether it is volatile and whose rights it runs with; run it before preflight_sql, because the count calls the same functions. The answer lists tables_read, and with readable_tables any read outside that list is blocked, also inside a write. view_sql, a Postgres catalog query, lists the tables behind any view the statement names. The answer carries sql_sha256 of the exact text checked. Every answer carries a stable reason_code (no_where, not_writable, side_effect_function, count_required, ...). Costs US$0.005 per call ${PAY}. In a batch every statement gets its own answer, and count_after names the earlier writes that must run before its count is taken. An invalid body is not charged.`,
     inputSchema: obj({ sql: str('Exactly one SQL statement. Send sql or statements', 20000), statements: { type: 'array', items: { type: 'string', maxLength: 20000 }, minItems: 1, maxItems: 6, description: 'Up to 6 SQL statements in the order they will run, instead of sql. One answer per statement, one price' }, writable_tables: names('Tables the agent may write; everything else is blocked'), max_rows: { type: 'integer', minimum: 0, maximum: 1000000000, description: 'Most rows one statement may change' }, tables_with_triggers: names('Optional: writable tables that have triggers; writes to them are blocked'), tables_with_cascades: names('Optional: tables whose foreign keys delete or change rows elsewhere (ON DELETE CASCADE, SET NULL, SET DEFAULT); a DELETE from them is blocked. cascade_sql finds them on Postgres'), readable_tables: names('Optional: tables the agent may read. When sent, any statement that reads another table (FROM, JOIN, subquery, inside a write too) is blocked, and so is a FROM clause the gate cannot parse. List a writable table here too if it is read'), views: names('Optional: names that are views. A write into one is blocked, since it changes the table behind it. view_sql finds them on Postgres') }, ['writable_tables', 'max_rows']) },
   { name: 'check_load_receipt', title: 'Load Receipt', handler: loadReceipt, method: 'POST', path: '/api/load-receipt',
     description: `Check that a finished warehouse load did what was asked, without trusting the loading agent's message. Send the file list, distinct key counts, before/after hashes of tables that must not change and the row diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On one synthetic load with 8 seeded deviations, 7 passed the usual green signals and the four checks flag all 8 (4 of 8 if the spec-run diff is waived). Three optional checks: keys.rows shows keys loaded twice, replay shows whether loading the same batch again changes the table (retry, backfill), and reorder shows whether the same deliveries in reverse order give a different table (late or out-of-order events). No database access, nothing stored. Costs US$0.005 per call ${PAY}. An invalid body is not charged.`,
@@ -45,6 +47,15 @@ export const TOOLS = [
   { name: 'get_weather', title: 'Weather', handler: weather, method: 'GET', path: '/api/weather',
     description: `Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. Costs US$0.002 per call, not per place, ${PAY}. If no place can be answered, nothing is charged.`,
     inputSchema: obj({ q: { ...PLACES, minLength: 1, maxLength: 1100 } }, ['q']) },
+  { name: 'check_uptime', title: 'Uptime Check', handler: uptimeCheck, fullPrice: true, method: 'GET', path: '/api/uptime-check',
+    description: `Check if a website or API is up, live, from the outside. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. One location, one request, no cache. Costs US$0.01 per call ${PAY}. A private or invalid address is not charged.`,
+    inputSchema: obj({ url: str('One public http(s) address, e.g. https://example.com/health. A bare domain is read as https', 2048) }, ['url']) },
+  { name: 'check_company_name', title: 'Company Name Check', handler: nameCheckApi, fullPrice: true, method: 'GET', path: '/api/name-check',
+    description: `Is a startup, company or product name free? Checks .com, .io, .ai, .co, .dev, .app, .xyz, .net and .org, plus get-, try- and -hq .com, in DNS and, for seven of the nine endings, at the registry. Also checks the name on GitHub, npm and PyPI. Per item: registered, available, likely_available or unknown, and the first free domain. Not a trademark search. Costs US$0.02 per call ${PAY}. An invalid name is not charged.`,
+    inputSchema: obj({ company_name: str('The name to check, 2 to 40 letters or digits, e.g. Acme Robotics', 200) }, ['company_name']) },
+  { name: 'get_exchange_rates', title: 'Exchange Rate', handler: exchangeRate, fullPrice: true, method: 'GET', path: '/api/exchange-rate',
+    description: `Official daily exchange rates for up to 20 currency pairs in one call: the rate, the inverse and the rate date, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. Costs US$0.01 per call, not per pair, ${PAY}. An unreadable pair is not charged.`,
+    inputSchema: obj({ pair: str('One pair or up to 20 separated by commas, ISO 4217 codes, e.g. USD-EUR,GBP-JPY', 400) }, ['pair']) },
   { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
     description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
     inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },
@@ -84,11 +95,14 @@ const EXAMPLES = {
   read_web_pages: { url: 'https://example.com' },
   extract_tables: { url: 'https://example.com/data.csv' },
   get_weather: { q: 'Berlin;New York' },
+  check_uptime: { url: 'https://example.com' },
+  check_company_name: { company_name: 'Acme Robotics' },
+  get_exchange_rates: { pair: 'USD-EUR,GBP-JPY' },
   search_topics: { q: 'databricks' },
   get_attention_forecast: { item: 'chatgpt' },
 };
 const hint = (tool) => {
-  const price = mcpPriced(tool.description).match(/US\$(0\.\d+) per call/);
+  const price = toolText(tool).match(/US\$(0\.\d+) per call/);
   return { ...(price ? { price_usd: price[1] } : {}), ...(EXAMPLES[tool.name] ? { example_arguments: EXAMPLES[tool.name] } : {}) };
 };
 
@@ -144,7 +158,7 @@ export default async function handler(req, res) {
         instructions: 'Paid tools answer the first call with x402 payment terms (isError with PaymentRequired). Repeat the call with _meta["x402/payment"] to get the result. No account or API key. list_forecast_topics is free.',
       });
       case 'ping': return ok({});
-      case 'tools/list': return ok({ tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description: mcpPriced(description), inputSchema, annotations: { title, readOnlyHint: true, openWorldHint: name === 'read_web_pages' } })) });
+      case 'tools/list': return ok({ tools: TOOLS.map((tool) => ({ tool, ...tool })).map(({ tool, name, title, inputSchema }) => ({ name, title, description: toolText(tool), inputSchema, annotations: { title, readOnlyHint: true, openWorldHint: ['read_web_pages', 'check_uptime'].includes(name) } })) });
       case 'tools/call': {
         const r = await callTool(m.params, req.headers?.['user-agent']);
         return r ? ok(r) : fail(-32602, 'Unknown tool', m.id);

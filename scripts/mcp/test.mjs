@@ -30,7 +30,7 @@ const call = async (name, args, payment) => (await rpc('tools/call', { name, arg
 
 assert.equal((await rpc('initialize', { protocolVersion: '2025-06-18' })).result.protocolVersion, '2025-06-18');
 assert.equal((await rpc('initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-11-25');
-assert.equal((await rpc('tools/list')).result.tools.length, 10);
+assert.equal((await rpc('tools/list')).result.tools.length, 13);
 assert.equal((await rpc('nope')).error.code, -32601);
 assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
 assert.equal((await send(undefined, 'GET')).status, 405);
@@ -102,6 +102,16 @@ assert.equal(x402.resources.find((r) => r.url === we.resource.url).price.amount,
 assert.equal(openapi.paths['/api/weather'].get['x-payment-info'].price.amount, usdOf(priceNow('2000')));
 assert.equal(market.tools.find((r) => r.url === we.resource.url).price, usdOf(priceNow('2000')));
 
+// Uptime Check, Company Name Check and Exchange Rate: same price everywhere, terms only (paid path in scripts/web-checks/test.mjs).
+for (const [tool, args, path, units] of [['check_uptime', { url: 'https://example.com' }, '/api/uptime-check', '10000'], ['check_company_name', { company_name: 'Acme Robotics' }, '/api/name-check', '20000'], ['get_exchange_rates', { pair: 'USD-EUR' }, '/api/exchange-rate', '10000']]) {
+  const due = (await call(tool, args)).structuredContent, usd = usdOf(units);
+  assert.equal(due.accepts[0].amount, units, tool);
+  assert.equal(due.resource.url, `https://leandrocaladoferreira.com${path}`);
+  assert.equal(x402.resources.find((r) => r.url === due.resource.url).price.amount, usd);
+  assert.equal(openapi.paths[path].get['x-payment-info'].price.amount, usd);
+  assert.equal(market.tools.find((r) => r.url === due.resource.url).price, usd);
+}
+
 // Web Read: same price everywhere, checked on the terms only (the paid path opens real sockets).
 const wr = (await call('read_web_pages', { url: 'https://example.com' })).structuredContent;
 assert.equal(wr.accepts[0].amount, priceNow('2000'));
@@ -112,7 +122,7 @@ assert.equal(market.tools.find((r) => r.url === wr.resource.url).price, usdOf(pr
 
 facilitator = 0; settle = true;
 const pay = { x402Version: 2, accepted: {}, payload: {} };
-for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate', { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }], ['check_load_receipt', {}], ['check_load_receipt', { keys: { expected: 1, loaded: -1 } }], ['search_topics', {}], ['check_packages', { packages: 'lodash' }], ['read_web_pages', { url: 'http://127.0.0.1/' }], ['extract_tables', { url: 'http://127.0.0.1/' }], ['read_web_pages', { url: 'http://[::1]/' }], ['search_topics', { q: ' ' }], ['search_topics', { q: 'x', list: '1' }], ['get_attention_forecast', { item: 'no-such-topic' }], ['get_attention_forecast', []]]) {
+for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate', { sql: 'SELECT 1', writable_tables: [], max_rows: -1 }], ['check_load_receipt', {}], ['check_load_receipt', { keys: { expected: 1, loaded: -1 } }], ['search_topics', {}], ['check_uptime', { url: 'http://127.0.0.1/' }], ['check_company_name', { company_name: '!' }], ['get_exchange_rates', { pair: 'dollars' }], ['check_packages', { packages: 'lodash' }], ['read_web_pages', { url: 'http://127.0.0.1/' }], ['extract_tables', { url: 'http://127.0.0.1/' }], ['read_web_pages', { url: 'http://[::1]/' }], ['search_topics', { q: ' ' }], ['search_topics', { q: 'x', list: '1' }], ['get_attention_forecast', { item: 'no-such-topic' }], ['get_attention_forecast', []]]) {
   for (const p of [undefined, pay]) {
     const r = await call(n, a, p);
     assert.equal(r.isError, true);
