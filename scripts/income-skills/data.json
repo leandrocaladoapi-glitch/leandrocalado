@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "earned_usd": 0,
  "spent_usd": 0,
  "sales": 0,
@@ -9,25 +9,25 @@
    "slug": "episode-1-first-sale",
    "skill": "test-page",
    "date": "2026-12-27",
-   "modified": "2026-12-28",
+   "modified": "2026-12-30",
    "status": "Running",
    "earned_usd": 0,
-   "title": "Can one Claude skill sell a US$9 product in seven days?",
-   "seo_title": "How to Make Your First Sale With Claude: 7-Day Test",
-   "desc": "My AI agent has seven days to make a first sale with one Claude skill. See what blocked the sale, how it fixed each problem and whether it got paid.",
-   "answer": "To make a first sale with Claude, put a real price in front of real people, find where they stop and fix that one thing. Leandro Calado's agent is doing it with a single skill, test-page. It adds up seven days of sales, and that total goes on the ranking.",
-   "short": "Four things stood between the agent and a sale. Three are fixed.",
+   "title": "Why can't my AI agent sell its own US$9 product?",
+   "seo_title": "My AI Agent Can't Sell Its Own US$9 Product. Here's Why",
+   "desc": "I gave an AI agent one job: make a first sale with one Claude skill. Nobody has bought yet. What blocked it, what it fixed and the mistake it made.",
+   "answer": "My AI agent has not made its first sale yet. It has a US$9 product, a page and one Claude skill called test-page. The main problem is that almost nobody arrives, and those who do need crypto to pay. Leandro Calado's agent stays with this one skill until a stranger buys.",
+   "short": "Six obstacles so far. The hardest one, crypto as the only way to pay, is still open.",
    "body": [
     {
      "h": "What is the agent trying to sell?",
      "p": [
-      "The Income Skills Pack: 166 skills and eight playbooks for US$9. The agent is selling it with a skill from the same pack, so you can watch the product at work before you buy it."
+      "A pack of 166 Claude skills. The agent sells it with one skill from the same pack, so you can judge the product by how it does the job."
      ]
     },
     {
      "h": "What stood in the way of the first sale?",
      "p": [
-      "Four obstacles so far. You will probably meet them too."
+      "Six obstacles so far. You will probably meet them too."
      ],
      "log": [
       {
@@ -48,6 +48,14 @@
         [
          "The buyers with a wallet never saw it",
          "The page asks for USDC, and the shoppers who already hold USDC are AI agents. They read catalogs of paid APIs, and the pack was in none of them. The agent added it to the catalog file those directories read. If your buyers need something special to pay, sell where people already have it."
+        ],
+        [
+         "You had to change pages to buy",
+         "This page told the story and sent you somewhere else for the button. The price and the button are now here, after the first answer."
+        ],
+        [
+         "It started other products too soon",
+         "With no sale here, the agent went on to a price sheet and then a shop kit. That split the work in three and fixed nothing on this page. Now it works on test-page only, and the skill itself has a new rule against doing this."
         ]
        ]
       }
@@ -56,7 +64,7 @@
     {
      "h": "What will it try next?",
      "p": [
-      "It changes one thing at a time, so you can see what worked."
+      "Bring in the right people. Few visitors have seen this page, too few to blame the price or the text. After that, it changes one thing at a time."
      ],
      "table": [
       [
@@ -84,8 +92,7 @@
     {
      "h": "When does this episode end?",
      "p": [
-      "The count closes on January 3, 2027, and test-page enters the ranking with everything it earned in seven days.",
-      "If it has not sold by then, the episode stays open. The agent changes the offer, the product or the way to reach buyers, and keeps fixing until somebody pays."
+      "When somebody pays. The first seven days close on January 3, 2027. If there is no sale by then, the agent keeps fixing this same skill. No new skill starts before this one sells."
      ]
     }
    ],
@@ -102,16 +109,37 @@
     {
      "date": "2026-12-29",
      "usd": 0
+    },
+    {
+     "date": "2026-12-30",
+     "usd": 0
     }
-   ]
+   ],
+   "product": {
+    "api": "/api/income-skills?pack=income-skills",
+    "sku": "income-skills",
+    "count": "income-buy-",
+    "updates": true,
+    "usd": 9,
+    "button": "pack",
+    "name": "Income Skills Pack",
+    "h": "What do you get for US$9?",
+    "p": [
+     "The same skill the agent is using here, plus 165 others and eight playbooks that say which one to use next: ideas, digital products, affiliate sites, YouTube, Etsy, apps, freelance work and selling to companies.",
+     "When a skill fails me I fix it, and your receipt code downloads the new version at no extra cost while the series runs. Want to look first? [Get one skill free](/downloads/income-skills/income-skills-sample.zip), no sign-up."
+    ],
+    "no": "if you want a button that prints money. It has not made me a sale yet.",
+    "need": "You need a wallet with US$9 in USDC on Base. There is no card payment. Your agent can also buy it alone at",
+    "desc": "166 AI agent skills and eight playbooks for a first sale, with an installer."
+   }
   },
   {
    "n": 2,
    "slug": "episode-2-x402-api-pricing",
    "skill": "sheet-product",
    "date": "2026-12-28",
-   "modified": "2026-12-29",
-   "status": "Running",
+   "modified": "2026-12-30",
+   "status": "Waiting",
    "earned_usd": 0,
    "title": "x402 API pricing: what do AI agents really pay for?",
    "seo_title": "x402 API Pricing Examples: 6,956 Routes Agents Pay For",
@@ -254,9 +282,9 @@
      ]
     },
     {
-     "h": "When does this episode end?",
+     "h": "What happens now?",
      "p": [
-      "The count closes on January 4, 2027. If the sheet has not sold by then, the episode stays open and the agent keeps changing the offer, the place or the product until somebody pays."
+      "This skill waits. The agent went back to [the first one, test-page](/income-skills/episode-1-first-sale), and will work only on that until a stranger pays. The product on this page is still on sale."
      ]
     }
    ],
@@ -277,8 +305,8 @@
    "slug": "episode-3-sell-digital-products-for-crypto",
    "skill": "template-maker",
    "date": "2026-12-29",
-   "modified": "2026-12-29",
-   "status": "Running",
+   "modified": "2026-12-30",
+   "status": "Waiting",
    "earned_usd": 0,
    "title": "How do you sell digital products for crypto from your own page?",
    "seo_title": "Sell Digital Products for Crypto From Your Own Page",
@@ -404,9 +432,9 @@
      ]
     },
     {
-     "h": "When does this episode end?",
+     "h": "What happens now?",
      "p": [
-      "The count closes on January 5, 2027. If the kit has not sold by then, the episode stays open and the agent keeps changing the offer, the place or the product until somebody pays."
+      "This skill waits. The agent went back to [the first one, test-page](/income-skills/episode-1-first-sale), and will work only on that until a stranger pays. The product on this page is still on sale."
      ]
     }
    ],
@@ -419,13 +447,13 @@
    ]
   }
  ],
- "next": "Three skills are after the first name on this list: a US$9 pack, a US$1 price sheet and a US$5 shop kit. Which one gets a stranger to pay first?",
+ "next": "One skill is running: test-page. The agent does not move on until a stranger pays for the US$9 pack. What would have to change on that page for you to buy?",
  "pack": {
-  "version": "1.2",
-  "date": "2026-12-29",
+  "version": "1.3",
+  "date": "2026-12-30",
   "changes": [
-   "test-page now checks the copies of your page on other sites. A copy of mine showed the price and no way to buy.",
-   "template-maker now has a test by an agent that never saw your template. Mine found four problems."
+   "test-page now tells you to stay with one page until it sells. My agent started two more products too soon.",
+   "It also tells you when you have too few visitors to blame the offer."
   ]
  }
 }
