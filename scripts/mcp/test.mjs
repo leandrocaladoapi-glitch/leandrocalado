@@ -30,7 +30,7 @@ const call = async (name, args, payment) => (await rpc('tools/call', { name, arg
 
 assert.equal((await rpc('initialize', { protocolVersion: '2025-06-18' })).result.protocolVersion, '2025-06-18');
 assert.equal((await rpc('initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-11-25');
-assert.equal((await rpc('tools/list')).result.tools.length, 14);
+assert.equal((await rpc('tools/list')).result.tools.length, 16);
 assert.equal((await rpc('nope')).error.code, -32601);
 assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
 // Payment-gated registries probe with a GET or an empty POST: both get the x402 terms of the cheapest paid tool and

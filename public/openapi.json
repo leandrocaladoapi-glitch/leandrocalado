@@ -3,7 +3,7 @@
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
   "version": "1.22.0",
-  "description": "Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02, full price, outside the launch offer) returns public on-chain facts about one ERC-20 token on Base. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
+  "description": "Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02) returns public on-chain facts about one ERC-20 token on Base, Tech Stack Detect (US$0.02) names the technologies a website runs on, and URL to Base64 (US$0.02) returns one public file as base64 with mime, size and sha256. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -1472,6 +1472,345 @@
       "PAYMENT-SIGNATURE": []
      }
     ]
+   }
+  },
+  "/api/base64": {
+   "get": {
+    "operationId": "getBase64",
+    "summary": "One public file as base64 with mime type, size and sha256",
+    "description": "Fetch one public file and get it back as base64 for a vision model, an email attachment or an inline embed. GET ?url=https://example.com/logo.png. Returns base64, a data URI, mime type, size in bytes and sha256, in the count/items shape used by other base64-encode-url APIs. Files up to 3 MB (the 4.5 MB response cap); data URI up to 1.5 MB. Public addresses only, redirects checked. Nothing is stored. US$0.02 per call in USDC on Base. Failed download, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad or private address (400); download failed, HTTP status other than 200, or file over the cap (502).",
+    "tags": [
+     "base64",
+     "encoding",
+     "data-uri",
+     "image",
+     "file"
+    ],
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "One public http(s) URL of the file, up to 3 MB",
+      "schema": {
+       "type": "string",
+       "maxLength": 2048
+      },
+      "example": "https://www.google.com/favicon.ico"
+     },
+     {
+      "name": "max_bytes",
+      "in": "query",
+      "required": false,
+      "description": "Optional lower size cap in bytes; a bigger file is refused without charge",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 3145728
+      }
+     },
+     {
+      "name": "data_uri",
+      "in": "query",
+      "required": false,
+      "description": "0 leaves the data URI out (it is always left out above 1.5 MB)",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "0",
+        "1"
+       ],
+       "default": "1"
+      }
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "count": {
+           "type": "integer"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string"
+             },
+             "url": {
+              "type": "string"
+             },
+             "final_url": {
+              "type": "string"
+             },
+             "content_type": {
+              "type": "string"
+             },
+             "mime": {
+              "type": "string"
+             },
+             "size_bytes": {
+              "type": "integer"
+             },
+             "sha256": {
+              "type": "string"
+             },
+             "base64": {
+              "type": "string"
+             },
+             "data_uri": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "data_uri_note": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "fetched_at": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input, not charged"
+     },
+     "402": {
+      "description": "Payment required: x402 v2 terms in the body and the PAYMENT-REQUIRED header"
+     },
+     "502": {
+      "description": "Nothing delivered, not charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.02"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    }
+   }
+  },
+  "/api/tech-stack": {
+   "get": {
+    "operationId": "getTechStack",
+    "summary": "Technologies a website runs on, from its HTML, headers and cookie names",
+    "description": "Detect what a website runs on from one public page: CMS, ecommerce, JavaScript framework, analytics, tag manager, CDN, hosting, web server, payments, chat and consent tools. GET ?url=https://example.com or ?domain=example.com. Returns technologies with category, version when shown, confidence and evidence. 140 technologies; no JavaScript is run. Cookie names only, never values. robots.txt respected. US$0.02 per call in USDC on Base. Unreachable site, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad or private address (400); site unreachable, robots.txt refusal, or an error page with nothing detected (502).",
+    "tags": [
+     "tech-stack",
+     "technology-detection",
+     "website",
+     "lead-enrichment",
+     "web-intelligence"
+    ],
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "One public http(s) address, e.g. https://example.com. A bare domain is read as https. Send url or domain",
+      "schema": {
+       "type": "string",
+       "maxLength": 2048
+      },
+      "example": "https://vercel.com"
+     },
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "description": "A domain instead of url, e.g. example.com (read as https)",
+      "schema": {
+       "type": "string",
+       "maxLength": 253
+      },
+      "example": "vercel.com"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "url": {
+           "type": "string"
+          },
+          "final_url": {
+           "type": "string"
+          },
+          "status": {
+           "type": "integer"
+          },
+          "technologies": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "name": {
+              "type": "string"
+             },
+             "category": {
+              "type": "string"
+             },
+             "version": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "confidence": {
+              "type": "string",
+              "enum": [
+               "high",
+               "medium"
+              ]
+             },
+             "evidence": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          },
+          "by_category": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "technologies_detected": {
+           "type": "integer"
+          },
+          "signals": {
+           "type": "object",
+           "properties": {
+            "server": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "x_powered_by": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "generator": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "cookie_names": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "hsts": {
+             "type": "boolean"
+            },
+            "csp": {
+             "type": "boolean"
+            }
+           }
+          },
+          "warnings": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "coverage_note": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input, not charged"
+     },
+     "402": {
+      "description": "Payment required: x402 v2 terms in the body and the PAYMENT-REQUIRED header"
+     },
+     "502": {
+      "description": "Nothing delivered, not charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.02"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    }
    }
   },
   "/api/name-check": {

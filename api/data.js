@@ -3,8 +3,9 @@
 import weather from './_weather-svc.js';
 import checks from './_web-checks-svc.js';
 import tokenRisk from './_token-risk-svc.js';
+import siteFile from './_site-file-svc.js';
 
-const SERVICES = { weather, ...checks, 'token-risk': tokenRisk };
+const SERVICES = { weather, ...checks, 'token-risk': tokenRisk, ...siteFile };
 export default function handler(req, res) {
   const u = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   const run = SERVICES[u.pathname.split('/').pop()] || SERVICES[u.searchParams.get('service')];

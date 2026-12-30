@@ -52,13 +52,15 @@ export function parseUrls(value) {
   return { input };
 }
 
-function requestOnce(url, deadline) {
+// opts (tech-stack and base64 use them): maxBytes, tooLarge (error text), headers (replace the request headers).
+function requestOnce(url, deadline, opts = {}) {
+  const max = opts.maxBytes || MAX_BYTES;
   return new Promise((resolve, reject) => {
     const left = deadline - Date.now();
     if (left <= 0) return reject(new Error('timed out'));
-    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,text/markdown,text/plain,application/json;q=0.9', 'accept-encoding': 'gzip, br', 'accept-language': 'en' } }, (res) => {
+    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, headers: opts.headers || { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,text/markdown,text/plain,application/json;q=0.9', 'accept-encoding': 'gzip, br', 'accept-language': 'en' } }, (res) => {
       const chunks = []; let size = 0;
-      res.on('data', (c) => { size += c.length; if (size > MAX_BYTES) req.destroy(new Error('page is larger than 3 MB')); else chunks.push(c); });
+      res.on('data', (c) => { size += c.length; if (size > max) req.destroy(new Error(opts.tooLarge || 'page is larger than 3 MB')); else chunks.push(c); });
       res.on('end', () => { clearTimeout(timer); resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }); });
       res.on('error', reject);
     });
@@ -66,17 +68,17 @@ function requestOnce(url, deadline) {
     req.on('error', (e) => { clearTimeout(timer); reject(e); });
   });
 }
-async function get(start, deadline, allowed) {
+export async function get(start, deadline, allowed, opts = {}) {
   let url = start;
   for (let hop = 0; hop < 6; hop++) {
     if (allowed) await allowed(url);
-    const r = await requestOnce(url, deadline);
+    const r = await requestOnce(url, deadline, opts);
     if (r.status >= 300 && r.status < 400 && r.headers.location) {
       const c = checkUrl(new URL(r.headers.location, url).href);
       if (c.error) throw new Error(`redirect refused: ${c.error}`);
       url = c.url; continue;
     }
-    const enc = r.headers['content-encoding'], o = { maxOutputLength: MAX_BYTES * 4 };
+    const enc = r.headers['content-encoding'], o = { maxOutputLength: opts.maxBytes || MAX_BYTES * 4 };
     if (enc === 'gzip') r.body = await promisify(zlib.gunzip)(r.body, o);
     else if (enc === 'br') r.body = await promisify(zlib.brotliDecompress)(r.body, o);
     else if (enc && enc !== 'identity') throw new Error(`encoding ${enc} not supported`);

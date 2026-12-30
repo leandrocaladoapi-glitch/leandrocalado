@@ -9,7 +9,9 @@ const T = { type: 'string' };
 // parse(value) returns { input } or { error }. run(input) returns { delivered, body }; delivered:false is never charged.
 // ready() is optional: extra fields for ?health=1 that prove the paid work can run on this server, without the work itself.
 // launchPrice: true only for the per-call services in the US$0.001 launch offer; anything else always charges its own price.
-export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, paramSchema, example, exampleOut, parse, run, ready, docs = `${SITE}/agents#${service}` }) {
+// alias: a second query name read when param is absent (tech-stack takes ?url= or ?domain=, like the API it copies).
+// parse(value, searchParams) may read optional query fields too.
+export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, alias, paramSchema, example, exampleOut, parse, run, ready, docs = `${SITE}/agents#${service}` }) {
   const price = () => (launchPrice ? priceNow(regular) : regular);
   const path = `/api/${service}`, resource = SITE + path;
   const usage = `GET ${path}?${param}=${example}`;
@@ -39,9 +41,9 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
     if (q.get('health') === '1') return health(res, service, ready ? await ready() : {});
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET, HEAD'); return free(res, 405, 'Method not allowed, use GET'); }
     const header = req.headers['payment-signature'] || req.headers['x-payment'];
-    const value = String(q.get(param) || '').trim();
-    if (!value && !header && !req.x402Channel) return challenge(res, 'Payment Required', parse('').error && `${param}: ${paramSchema.description}`);
-    const parsed = parse(value);
+    const value = String(q.get(param) || (alias && q.get(alias)) || '').trim();
+    if (!value && !header && !req.x402Channel) return challenge(res, 'Payment Required', parse('', q).error && `${param}: ${paramSchema.description}`);
+    const parsed = parse(value, q);
     if (parsed.error) return free(res, 400, parsed.error);
     if (!header) return challenge(res);
     let payload;

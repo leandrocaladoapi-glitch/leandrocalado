@@ -331,6 +331,14 @@
       "destination": "/api/data?service=token-risk"
     },
     {
+      "source": "/api/tech-stack",
+      "destination": "/api/data?service=tech-stack"
+    },
+    {
+      "source": "/api/base64",
+      "destination": "/api/data?service=base64"
+    },
+    {
       "source": "/api/price-sheet",
       "destination": "/api/income-skills?sku=price-sheet"
     },
