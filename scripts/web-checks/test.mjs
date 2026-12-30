@@ -14,7 +14,7 @@ const run = async (map, u = 'https://a.com/') => uptime(u, { get: site(map) });
 assert.deepEqual([(await run({ 'https://a.com/': { status: 200 } })).body.up, (await run({ 'https://a.com/': { status: 404 } })).body.ok, (await run({ 'https://a.com/': { status: 404 } })).body.up], [true, false, true]);
 assert.equal((await run({ 'https://a.com/': { status: 503 } })).body.reason, 'server_error');
 assert.equal((await run({ 'https://a.com/': { status: 200, tls: { valid: false } } })).body.reason, 'invalid_certificate');
-for (const [c, r] of [['ENOTFOUND', 'dns_not_found'], ['ECONNREFUSED', 'connection_refused'], ['TIMEOUT', 'timeout']]) assert.equal((await run({ 'https://a.com/': err(c) })).body.reason, r);
+for (const [c, r] of [['ENOTFOUND', 'dns_not_found'], ['EAI_AGAIN', 'dns_error'], ['HPE_INVALID_CONSTANT', 'invalid_response'], ['ECONNREFUSED', 'connection_refused'], ['TIMEOUT', 'timeout']]) assert.equal((await run({ 'https://a.com/': err(c) })).body.reason, r);
 const inside = await run({ 'https://a.com/': new Error('address is not public') }); assert.equal(inside.delivered, false, 'private address: not charged');
 const hop = await run({ 'https://a.com/': { status: 301, headers: { location: 'http://10.0.0.1/' } } }); assert.equal(hop.body.reason, 'redirect_refused'); assert.equal(hop.body.redirects[0].to, null);
 assert.equal((await run({ 'https://a.com/': { status: 302, headers: { location: '/' } } })).body.reason, 'too_many_redirects');

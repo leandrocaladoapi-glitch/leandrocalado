@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "Launch price: every pay-per-call API except SQL Cases costs US$0.001 in USDC on Base until 2027-01-10 23:59 UTC, then the regular prices listed here come back. Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1066,7 +1066,18 @@
            "type": "string"
           },
           "reason": {
-           "type": "string"
+           "type": "string",
+           "description": "Why up is false: dns_not_found, dns_error, connection_refused, connection_reset, unreachable, timeout, tls_error, invalid_certificate, invalid_response, server_error, too_many_redirects, redirect_refused or request_failed"
+          },
+          "stage": {
+           "type": "string",
+           "enum": [
+            "dns",
+            "connect",
+            "tls",
+            "response"
+           ],
+           "description": "When no HTTP answer came: the step that failed"
           },
           "settlement": {
            "type": "object",

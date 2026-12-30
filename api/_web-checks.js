@@ -2,6 +2,7 @@
 import dns from 'node:dns/promises';
 import http from 'node:http';
 import https from 'node:https';
+import { isIP } from 'node:net';
 import { checkUrl, lookup } from './_web-read.js';
 
 const UA = 'Mozilla/5.0 (compatible; LeandroCaladoUptime/1.0; +https://leandrocaladoferreira.com/agents#uptime-check)';
@@ -15,26 +16,29 @@ export function parseUptime(value) {
   return c.error ? c : { input: c.url.href };
 }
 // One request; the body is not downloaded. Every address connected to must be public (same lookup as web-read).
-function head(url, left) {
+// `net` is only for scripts/web-checks/real-servers.mjs, which points names at servers on this machine.
+export function head(url, left, net = {}) {
   return new Promise((resolve, reject) => {
     const t0 = performance.now(); let tls = null, dnsMs = null, connectMs = null;
     const done = (f, x) => { clearTimeout(timer); f(x); req.destroy(); };
-    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, agent: false, rejectUnauthorized: false, headers: { 'user-agent': UA, accept: '*/*' } }, (res) => {
+    // How far the request got before it failed.
+    const failed = (e) => done(reject, Object.assign(e, { stage: connectMs === null ? (dnsMs === null && !isIP(url.hostname.replace(/^\[|\]$/g, '')) ? 'dns' : 'connect') : url.protocol === 'https:' && !tls ? 'tls' : 'response' }));
+    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, agent: false, rejectUnauthorized: false, headers: { 'user-agent': UA, accept: '*/*' }, ...net }, (res) => {
       done(resolve, { status: res.statusCode, headers: res.headers, tls, dnsMs, connectMs, ms: Math.round(performance.now() - t0) });
     });
-    const timer = setTimeout(() => done(reject, Object.assign(new Error('timed out'), { code: 'TIMEOUT' })), left);
+    const timer = setTimeout(() => failed(Object.assign(new Error('timed out'), { code: 'TIMEOUT' })), left);
     req.on('socket', (s) => {
-      s.once('lookup', () => { dnsMs = Math.round(performance.now() - t0); });
+      s.once('lookup', (e) => { if (e) return; dnsMs = Math.round(performance.now() - t0); });
       s.once('connect', () => { connectMs = Math.round(performance.now() - t0); });
       s.once('secureConnect', () => {
         const c = s.getPeerCertificate(), to = Date.parse(c?.valid_to);
         tls = { valid: s.authorized, ...(s.authorized ? {} : { problem: String(s.authorizationError || 'not trusted') }), protocol: s.getProtocol(), issuer: c?.issuer?.O || c?.issuer?.CN || null, expires_at: Number.isFinite(to) ? new Date(to).toISOString() : null, days_left: Number.isFinite(to) ? Math.floor((to - Date.now()) / 864e5) : null };
       });
     });
-    req.on('error', (e) => { clearTimeout(timer); reject(e); });
+    req.on('error', failed);
   });
 }
-const REASONS = [[/not public/, 'private_address'], [/ENOTFOUND|ENODATA|EAI_AGAIN/, 'dns_not_found'], [/ECONNREFUSED/, 'connection_refused'], [/ECONNRESET|EPIPE|socket hang up/, 'connection_reset'], [/TIMEOUT|timed out|ETIMEDOUT/, 'timeout'], [/EHOSTUNREACH|ENETUNREACH/, 'unreachable'], [/SSL|TLS|EPROTO|CERT/, 'tls_error']];
+const REASONS = [[/not public/, 'private_address'], [/ENOTFOUND|ENODATA/, 'dns_not_found'], [/EAI_AGAIN|ESERVFAIL/, 'dns_error'], [/ECONNREFUSED/, 'connection_refused'], [/ECONNRESET|EPIPE|socket hang up/, 'connection_reset'], [/TIMEOUT|timed out|ETIMEDOUT/, 'timeout'], [/EHOSTUNREACH|ENETUNREACH/, 'unreachable'], [/SSL|TLS|EPROTO|CERT/, 'tls_error'], [/HPE_/, 'invalid_response']];
 export async function uptime(href, { get = head, budget = 10000 } = {}) {
   const deadline = Date.now() + budget, redirects = [], checked_at = new Date().toISOString();
   let url = new URL(href), r;
@@ -52,7 +56,7 @@ export async function uptime(href, { get = head, budget = 10000 } = {}) {
     const text = `${e.code || ''} ${e.message || ''}`, reason = REASONS.find(([re]) => re.test(text))?.[1] || 'request_failed';
     // A name that points inside a private network is refused, not reported and not charged.
     if (reason === 'private_address') return { delivered: false, body: { reason } };
-    return { delivered: true, body: { url: href, up: false, reason, status: null, final_url: url.href, redirects, checked_at } };
+    return { delivered: true, body: { url: href, up: false, reason, ...(e.stage ? { stage: e.stage } : {}), status: null, final_url: url.href, redirects, checked_at } };
   }
   const h = (k) => (r.headers[k] ? String(r.headers[k]).slice(0, 200) : null);
   // Up: the server answered and did not say it is broken. 401, 403 and 404 come from a working server; `ok` is the strict 2xx test.
