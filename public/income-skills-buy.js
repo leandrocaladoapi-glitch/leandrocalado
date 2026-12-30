@@ -5,7 +5,7 @@
   if (!b) return;
   var D = b.dataset, API = D.api || '/api/income-skills?pack=income-skills', USD = Number(D.usd || 9), PAGE = D.page || '/income-skills#pack', COUNT = D.count || 'income-buy-';
   function say(t) { m.textContent = t; }
-  // Counts each step of the purchase, once per page load: click, nowallet, connected, paid. Same public counter as
+  // Counts each step of the purchase, once per page load: click, nowallet, connected, paid, card. Same public counter as
   // /contador.js, same opt-outs (?nocount, automated browsers). No personal data, no wallet address, no cookies.
   var seen = {}, day = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
   function count(step) {
@@ -17,6 +17,9 @@
       });
     } catch (e) { /* counting never blocks a purchase */ }
   }
+  // Card and PayPal buyers leave for Payhip; the click is all this page can see.
+  var card = document.getElementById('buy-card');
+  if (card) card.addEventListener('click', function () { count('card'); });
   function save(j) {
     var s = atob(j.zip_base64), a = new Uint8Array(s.length);
     for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);

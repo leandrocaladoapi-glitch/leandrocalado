@@ -12,7 +12,7 @@ h3{font-size:20px;margin:26px 0 4px}p{margin:0 0 14px;max-width:66ch}
 section{margin:72px 0}.lead{font-size:clamp(19px,2.3vw,22px);line-height:1.5;margin-top:22px}
 .hero{display:grid;gap:38px;margin:26px 0 0}.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:24px}
 .btn{display:inline-block;font:600 18px/1.2 "Familjen Grotesk",system-ui,sans-serif;background:var(--ink);color:var(--paper);border:0;padding:16px 22px;text-decoration:none;cursor:pointer}
-.btn:hover,.btn:focus-visible{background:var(--canary);color:var(--ink)}.btn:disabled{opacity:.55;cursor:wait}
+.btn:hover,.btn:focus-visible{background:var(--canary);color:var(--ink)}.btn:disabled{opacity:.55;cursor:wait}.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .receipt{background:var(--paper);padding:30px 22px 40px;font:15px/1.55 "Sometype Mono",ui-monospace,monospace;width:100%;max-width:390px;justify-self:center;--z:9px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--z)),95% 100%,90% calc(100% - var(--z)),85% 100%,80% calc(100% - var(--z)),75% 100%,70% calc(100% - var(--z)),65% 100%,60% calc(100% - var(--z)),55% 100%,50% calc(100% - var(--z)),45% 100%,40% calc(100% - var(--z)),35% 100%,30% calc(100% - var(--z)),25% 100%,20% calc(100% - var(--z)),15% 100%,10% calc(100% - var(--z)),5% 100%,0 calc(100% - var(--z)))}
 .receipt p{margin:0}.shop{font-weight:700}.muted{color:var(--soft);font-size:13.5px}.receipt ol{list-style:none;margin:18px 0;padding:14px 0;border-block:2px dashed var(--line)}
 .receipt li,.receipt li a,.total{display:flex;justify-content:space-between;gap:12px}.receipt li a{flex:1}.receipt li{padding:3px 0}
