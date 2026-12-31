@@ -2,7 +2,7 @@
 // Real MET Norway answers saved on 2026-12-29 (berlin, new-york, sydney), the clock fixed, facilitator mocked.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parsePlaces, findPlace, forecast } from '../../api/_weather.js';
+import { parsePlaces, findPlace, placesFromQuery, forecast } from '../../api/_weather.js';
 
 const saved = { 52.52: 'berlin', 40.71: 'new-york', '-33.87': 'sydney' };
 const file = (n) => JSON.parse(fs.readFileSync(new URL(`${n}.json`, import.meta.url)));
@@ -21,6 +21,14 @@ for (const [q, cc] of [['New York', 'US'], ['Köln', 'DE'], ['Cologne', 'DE'], [
 assert.equal(findPlace('Portland').region, 'OR'); assert.equal(findPlace('Portland').other_matches, 2); assert.equal(findPlace('Portland, ME').region, 'ME');
 assert.ok(findPlace('Nowhereville').error); assert.ok(findPlace('99,1').error);
 assert.ok(parsePlaces('').error); assert.ok(parsePlaces(Array(11).fill('Berlin').join(';')).error); assert.ok(parsePlaces('Nowhereville').error);
+
+for (const [q, want] of [['Paris, France', 'FR'], ['Paris, Texas', 'US'], ['Austin, Texas', 'US'], ['Atlanta, Georgia', 'US'], ['Tbilisi, Georgia', 'GE'], ['Portland, Maine', 'US'], ['London, UK', 'GB'], ['London, England', 'GB'], ['New York, New York, USA', 'US'], ['São Paulo, Brazil', 'BR'], ['Washington, DC', 'US'], ['London, Canada', 'CA']]) assert.equal(findPlace(q).country, want, q);
+assert.equal(findPlace('Portland, Maine').region, 'ME'); assert.ok(findPlace('Paris, Japan').error, 'a wrong country is refused, not guessed');
+
+// The query names other weather APIs use give the same place as q.
+const from = (qs) => placesFromQuery(new URLSearchParams(qs));
+for (const [qs, want] of [['q=Berlin', 'Berlin'], ['city=Paris', 'Paris'], ['city=Paris&country=FR', 'Paris, FR'], ['location=Rome', 'Rome'], ['lat=0&lon=2.35', '0,2.35'], ['latitude=48.85&longitude=2.35', '48.85,2.35'], ['lat=1&lon=2&city=Paris', '1,2'], ['q=Berlin&city=Paris', 'Berlin'], ['city=Berlin;Rome&country=DE', 'Berlin;Rome'], ['units=metric', '']]) assert.equal(from(qs), want, qs);
+assert.ok(parsePlaces(from('lat=48.85')).error);
 
 // Shape
 const { input } = parsePlaces('Berlin; New York; -33.87,151.21; Nowhereville');
@@ -54,7 +62,7 @@ globalThis.fetch = async (u, o) => {
   return fetcher(u, o);
 };
 const { default: handler } = await import('../../api/_weather-svc.js');
-const ask = async (q, payment) => { const out = {}; const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.json = b; } }; await handler({ method: 'GET', url: `/api/weather?q=${encodeURIComponent(q)}`, headers: payment ? { 'payment-signature': payment } : {} }, res); return out; };
+const ask = async (q, payment, qs = `q=${encodeURIComponent(q)}`) => { const out = {}; const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.json = b; } }; await handler({ method: 'GET', url: `/api/weather?${qs}`, headers: payment ? { 'payment-signature': payment } : {} }, res); return out; };
 const due = await ask('Berlin');
 assert.equal(due.status, 402); assert.ok(due.json.resource.description.length <= 500 && due.json.resource.tags.length <= 5);
 assert.ok((await ask('')).json.input_required); assert.equal((await ask('Nowhereville')).status, 400);
@@ -63,6 +71,10 @@ assert.equal((await ask('48.85,2.35', pay)).status, 502); assert.equal(settled, 
 down = false; saved['41'] = 'new-york';
 const paid = await ask('41,-74', pay);
 assert.equal(paid.status, 200); assert.equal(paid.json.paid, true); assert.equal(settled, 1);
+for (const [qs, want] of [['lat=52.52&lon=13.41', '52.52,13.41'], ['city=Berlin&country=DE&units=metric', 'Berlin, DE']]) {
+  const other = await ask('', pay, qs); assert.equal(other.status, 200, qs); assert.equal(other.json.results[0].query, want); assert.equal(other.json.results[0].timezone, 'Europe/Berlin');
+}
+assert.equal(settled, 3); assert.equal((await ask('', pay, 'lat=52.52')).status, 400); assert.equal((await ask('', pay, 'lat=91&lon=0')).status, 400); assert.equal(settled, 3, 'bad input is not charged');
 
 // The example in the 402 is a real answer, cut to one hour and one day, and OpenAPI has every field.
 const ex = due.json.extensions.bazaar.info.output.example;
@@ -72,6 +84,8 @@ const schema = JSON.parse(fs.readFileSync(new URL('../../public/openapi.json', i
 for (const k of Object.keys(paid.json)) assert.ok(schema[k], `openapi: ${k}`);
 const rs = schema.results.items.properties;
 for (const k of Object.keys(berlin)) assert.ok(rs[k], `openapi: ${k}`);
-for (const k of Object.keys(berlin.now)) assert.ok(rs.now.properties[k], k);
+for (const k of Object.keys(berlin.now)) { assert.ok(rs.now.properties[k], k); assert.ok(rs.hourly.items.properties[k], k); }
+const listed = due.json.extensions.bazaar.schema.properties.input.properties.queryParams;
+assert.ok(!listed.required); for (const k of Object.keys(listed.properties)) assert.ok(JSON.parse(fs.readFileSync(new URL('../../public/openapi.json', import.meta.url))).paths['/api/weather'].get.parameters.some((x) => x.name === k), k);
 for (const k of Object.keys(berlin.daily[0])) assert.ok(rs.daily.items.properties[k], k);
 console.log('weather: ok');

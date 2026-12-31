@@ -11,7 +11,9 @@ const T = { type: 'string' };
 // launchPrice: true only for the per-call services in the US$0.001 launch offer; anything else always charges its own price.
 // alias: a second query name read when param is absent (tech-stack takes ?url= or ?domain=, like the API it copies).
 // parse(value, searchParams) may read optional query fields too.
-export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, alias, paramSchema, example, exampleOut, parse, run, ready, docs = `${SITE}/agents#${service}` }) {
+// read(searchParams) returns the value when more than one query name can carry it (weather takes q, city, or lat and lon);
+// queryProps describes those names, and then no single one is marked as required.
+export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, alias, paramSchema, example, exampleOut, queryProps, read, parse, run, ready, docs = `${SITE}/agents#${service}` }) {
   const price = () => (launchPrice ? priceNow(regular) : regular);
   const path = `/api/${service}`, resource = SITE + path;
   const usage = `GET ${path}?${param}=${example}`;
@@ -24,7 +26,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
       extensions: { bazaar: {
         info: { input: { type: 'http', method: 'GET', queryParams: { [param]: example } }, output: { type: 'json', example: exampleOut } },
         schema: { type: 'object', properties: {
-          input: { type: 'object', properties: { type: T, method: T, queryParams: { type: 'object', properties: { [param]: paramSchema }, required: [param] } }, required: ['type', 'method', 'queryParams'] },
+          input: { type: 'object', properties: { type: T, method: T, queryParams: { type: 'object', properties: { [param]: paramSchema, ...queryProps }, ...(queryProps ? {} : { required: [param] }) } }, required: ['type', 'method', 'queryParams'] },
           output: { type: 'object', properties: { type: T, example: { type: 'object' } }, required: ['type', 'example'] },
         }, required: ['input', 'output'] },
       } },
@@ -41,7 +43,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
     if (q.get('health') === '1') return health(res, service, ready ? await ready() : {});
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET, HEAD'); return free(res, 405, 'Method not allowed, use GET'); }
     const header = req.headers['payment-signature'] || req.headers['x-payment'];
-    const value = String(q.get(param) || (alias && q.get(alias)) || '').trim();
+    const value = String(read ? read(q) : q.get(param) || (alias && q.get(alias)) || '').trim();
     if (!value && !header && !req.x402Channel) return challenge(res, 'Payment Required', parse('', q).error && `${param}: ${paramSchema.description}`);
     const parsed = parse(value, q);
     if (parsed.error) return free(res, 400, parsed.error);
