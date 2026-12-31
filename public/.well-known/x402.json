@@ -78,6 +78,43 @@
   {
    "accepts": [
     {
+     "amount": "10000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Academic paper search over Crossref and arXiv in one call, merged into one ranked list without duplicates. GET ?q=retrieval augmented generation. Title, authors, year, venue, DOI, citation count, retraction flag, open PDF link and arXiv abstract. A DOI or arXiv id works as q. Filters: year_from, year_to, source; sort by relevance, recency or citations. Names any source that did not answer. US$0.01 per call in USDC on Base. No key. No result, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.01",
+    "currency": "USD"
+   },
+   "tags": [
+    "academic-search",
+    "paper-search",
+    "arxiv",
+    "crossref",
+    "citations"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/paper-search"
+  },
+  {
+   "accepts": [
+    {
      "amount": "20000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
@@ -1037,6 +1074,43 @@
     "domain"
    ],
    "url": "https://leandrocaladoferreira.com/api/dns-lookup"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "10000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Academic paper search over Crossref and arXiv in one call, merged into one ranked list without duplicates. GET ?q=retrieval augmented generation. Title, authors, year, venue, DOI, citation count, retraction flag, open PDF link and arXiv abstract. A DOI or arXiv id works as q. Filters: year_from, year_to, source; sort by relevance, recency or citations. Names any source that did not answer. US$0.01 per call in USDC on Base. No key. No result, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.01",
+    "currency": "USD"
+   },
+   "tags": [
+    "academic-search",
+    "paper-search",
+    "arxiv",
+    "crossref",
+    "citations"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/paper-search"
   },
   {
    "accepts": [

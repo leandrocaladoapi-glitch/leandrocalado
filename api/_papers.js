@@ -175,7 +175,7 @@ export async function searchPapers(i, io = live, budget = 20000) {
     : { ...(i.source !== 'arxiv' ? { crossref: crossref(io, i) } : {}), ...(i.source !== 'crossref' ? { arxiv: arxiv(io, i, until) } : {}) };
   const names = Object.keys(jobs), done = await Promise.allSettled(Object.values(jobs));
   done.forEach((d, n) => {
-    if (d.status === 'fulfilled') { sources[names[n]] = { ok: true, matches: d.value.length }; lists.push(d.value); if (d.value.title?.length) lists.push(d.value.title); } else sources[names[n]] = { ok: false, reason: d.reason.reason || 'failed' };
+    if (d.status === 'fulfilled') { sources[names[n]] = { ok: true, candidates: d.value.length }; lists.push(d.value); if (d.value.title?.length) lists.push(d.value.title); } else sources[names[n]] = { ok: false, reason: d.reason.reason || 'failed' };
   });
   const inYears = (p) => i.arxivId || i.doi || (!i.year_from || p.year >= i.year_from) && (!i.year_to || (p.year && p.year <= i.year_to));
   // Recency and citations reorder the relevant matches; they do not dig up the newest or most cited unrelated work.

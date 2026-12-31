@@ -12,7 +12,7 @@ const T = { type: 'string' };
 // alias: a second query name read when param is absent (tech-stack takes ?url= or ?domain=, like the API it copies).
 // parse(value, searchParams) may read optional query fields too.
 // read(searchParams) returns the value when more than one query name can carry it (weather takes q, city, or lat and lon);
-// queryProps describes those names, and then no single one is marked as required.
+// queryProps describes those names, and then no single one is marked as required. Without read, queryProps are optional extras.
 export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, alias, paramSchema, example, exampleOut, queryProps, read, parse, run, ready, docs = `${SITE}/agents#${service}` }) {
   const price = () => (launchPrice ? priceNow(regular) : regular);
   const path = `/api/${service}`, resource = SITE + path;
@@ -26,7 +26,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
       extensions: { bazaar: {
         info: { input: { type: 'http', method: 'GET', queryParams: { [param]: example } }, output: { type: 'json', example: exampleOut } },
         schema: { type: 'object', properties: {
-          input: { type: 'object', properties: { type: T, method: T, queryParams: { type: 'object', properties: { [param]: paramSchema, ...queryProps }, ...(queryProps ? {} : { required: [param] }) } }, required: ['type', 'method', 'queryParams'] },
+          input: { type: 'object', properties: { type: T, method: T, queryParams: { type: 'object', properties: { [param]: paramSchema, ...queryProps }, ...(queryProps && read ? {} : { required: [param] }) } }, required: ['type', 'method', 'queryParams'] },
           output: { type: 'object', properties: { type: T, example: { type: 'object' } }, required: ['type', 'example'] },
         }, required: ['input', 'output'] },
       } },
