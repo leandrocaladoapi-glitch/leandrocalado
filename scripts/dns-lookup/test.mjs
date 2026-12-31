@@ -32,6 +32,8 @@ x = await get({ 'a.com TXT': [['v=spf1 -all'], ['v=spf1 ~all']], '_dmarc.a.com T
 assert.equal(x.r.mail.spf.valid, false); assert.equal(x.r.mail.dmarc.valid, false); assert.equal(x.r.mail.mx_status, 'null_mx');
 x = await get({ 'a.com A': Array.from({ length: 101 }, (_, i) => `1.1.1.${i}`) }); assert.equal(x.r.records.A.length, 100); assert.deepEqual(x.r.truncated, ['A']);
 
+x = await get({ 'w.a.com CNAME': ['b.net'], 'w.a.com A': ['1.1.1.1'], 'w.a.com SOA': 'EBADRESP', '_dmarc.w.a.com TXT': 'ENODATA' }, 'w.a.com'); assert.deepEqual([x.r.records.SOA, x.r.complete], [[], true]);
+
 // The 402 through data.js: price, receiver, network. Bad input is a free 400. No facilitator is called.
 globalThis.fetch = async (u) => { throw new Error(`unexpected fetch ${u}`); };
 const call = async (url) => { const out = { headers: {} }; const res = { setHeader(k, v) { out.headers[k] = v; return res; }, status(c) { out.status = c; return res; }, json(j) { out.json = j; return res; }, end() { return res; } }; await data({ method: 'GET', url, headers: {}, query: {} }, res); return out; };

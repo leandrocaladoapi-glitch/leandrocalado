@@ -87,6 +87,8 @@ async function lookupOne(domain, io, until) {
     records[t] = a.found.slice(0, MAX_RECORDS);
     if (a.found.length > MAX_RECORDS) truncated.push(t);
   });
+  // A name with a CNAME has no SOA of its own (RFC 1034), and Node reports the redirected answer as an error.
+  if (records.CNAME?.length) { records.SOA = []; delete errors.SOA; }
   const read = answers.filter((a) => !a.failed);
   const exists = read.some((a) => a.found.length) ? true : read.some((a) => a.nx) ? false : read.length ? true : null;
   let dmarc = { value: { present: false } };
@@ -106,5 +108,5 @@ export async function dnsLookup(domains, io = system, budget = 9000) {
   const results = await Promise.all(domains.map((d) => lookupOne(d, io, until)));
   // Charged only when every name got at least one real answer from DNS ("does not exist" is one).
   return { delivered: results.every((r) => r.exists !== null), body: { count: results.length, results, checked_at: new Date().toISOString(),
-    note: '[] means DNS answered that there is no such record. null means the lookup failed: read errors and try again, do not treat it as absent. Records only: no WHOIS, no registrar or expiry dates.' } };
+    note: '[] means DNS answered that there is no such record. null means the lookup failed: read errors and try again, do not treat it as absent. For a name with a CNAME, the other types are the ones of the name it points to, except SOA. DNSSEC is not validated. No WHOIS, no registrar or expiry dates.' } };
 }
