@@ -1,0 +1,17 @@
+[
+ {"q": "Attention is all you need", "want": "1706.03762"},
+ {"q": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "want": "2005.11401"},
+ {"q": "Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation", "want": "10.14778/3641204.3641221", "or": "2308.15363"},
+ {"q": "ReAct synergizing reasoning and acting in language models", "want": "2210.03629"},
+ {"q": "SWE-bench can language models resolve real-world github issues", "want": "2310.06770"},
+ {"q": "MapReduce simplified data processing on large clusters", "want": "10.1145/1327452.1327492"},
+ {"q": "Deep learning LeCun Bengio Hinton Nature 2015", "want": "10.1038/nature14539"},
+ {"q": "Spider large-scale human-labeled dataset text-to-SQL cross-domain semantic parsing", "want": "10.18653/v1/d18-1425", "or": "1809.08887"},
+ {"q": "Dremel interactive analysis of web-scale datasets", "want": "10.14778/1920841.1920886", "or": "10.1145/1953122.1953148"},
+ {"q": "Highly accurate protein structure prediction with AlphaFold", "want": "10.1038/s41586-021-03819-2"},
+ {"q": "Chain-of-thought prompting elicits reasoning in large language models", "want": "2201.11903"},
+ {"q": "Delta Lake high-performance ACID table storage over cloud object stores", "want": "10.14778/3415478.3415560"},
+ {"q": "10.1038/nature14539", "want": "10.1038/nature14539"},
+ {"q": "arXiv:1810.04805", "want": "1810.04805"},
+ {"q": "Lost in the middle how language models use long contexts", "want": "2307.03172", "or": "10.1162/tacl_a_00638"}
+]
