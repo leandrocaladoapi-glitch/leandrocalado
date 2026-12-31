@@ -1,7 +1,7 @@
 {
  "feed": "agent-signal-feed",
  "version": "1.0",
- "generated_at": "2026-12-30T17:21:08.979385+00:00",
+ "generated_at": "2026-12-31T17:33:04.508450+00:00",
  "license": "Compiled cross-signal licensed via https://leandrocaladoferreira.com/licensing.html ; source fields keep their own licenses below.",
  "sources": {
   "kev": "CISA Known Exploited Vulnerabilities, CC0",
@@ -11,9 +11,18 @@
   "attention": "Wikimedia pageviews CC0 via Trend Radar"
  },
  "risk": {
-  "kev_total": 1882,
-  "kev_catalog_version": "2026.12.30",
+  "kev_total": 1883,
+  "kev_catalog_version": "2026.12.31",
   "kev_recent": [
+   {
+    "cve": "CVE-2026-160777",
+    "vendor": "Halo Service Solutions",
+    "product": "HaloPSA",
+    "name": "Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+    "date_added": "2026-12-31",
+    "due": "2027-01-03",
+    "ransomware": "Unknown"
+   },
    {
     "cve": "CVE-2026-107105",
     "vendor": "Trellix",
@@ -136,15 +145,6 @@
     "vendor": "Six Apart",
     "product": "Movable Type",
     "name": "Six Apart Movable Type Code Injection Vulnerability",
-    "date_added": "2026-12-28",
-    "due": "2026-12-31",
-    "ransomware": "Unknown"
-   },
-   {
-    "cve": "CVE-2026-155261",
-    "vendor": "Rocket Software",
-    "product": "Rocket Terminal Emulator",
-    "name": "Rocket Software Rocket Terminal Emulator Missing Authentication for Critical Function Vulnerability",
     "date_added": "2026-12-28",
     "due": "2026-12-31",
     "ransomware": "Unknown"
@@ -309,58 +309,58 @@
   ]
  },
  "research": {
-  "arxiv_agent_papers_total_matches": 12129,
+  "arxiv_agent_papers_total_matches": 12171,
   "arxiv_agent_papers_last_7d_in_top20": 20,
   "arxiv_recent": [
    {
-    "title": "Safe in Words, Not in Deeds: Measuring the Stated-to-Enacted Safety Gap in Agentic Systems",
-    "id": "http://arxiv.org/abs/2612.46899v1",
-    "published": "2026-12-29T16:31:57Z"
+    "title": "Meta-Rubrics: Learning to Discover Rubrics at Deployment for Efficient Task Adaptation",
+    "id": "http://arxiv.org/abs/2612.49083v1",
+    "published": "2026-12-30T18:41:28Z"
    },
    {
-    "title": "Aligned by Default, Divergent on Request:Human LLM Judgments of Social Touch for Embodied AI",
-    "id": "http://arxiv.org/abs/2612.46877v1",
-    "published": "2026-12-29T16:15:34Z"
+    "title": "Asking or Confirming? How People and Simulated Users Answer AI Agents' Clarifying Questions",
+    "id": "http://arxiv.org/abs/2612.49042v1",
+    "published": "2026-12-30T18:24:34Z"
    },
    {
-    "title": "The Firefly Effect: Emergent Temporal Synchronization of Multi-Agent LLMs",
-    "id": "http://arxiv.org/abs/2612.46851v1",
-    "published": "2026-12-29T16:00:26Z"
+    "title": "ProtoGuard: Safe and Token-Efficient LLM Agent Interaction Through Formal Protocols",
+    "id": "http://arxiv.org/abs/2612.48936v1",
+    "published": "2026-12-30T17:33:06Z"
    },
    {
-    "title": "Discovering explicit mechanics formulations with agentic AI",
-    "id": "http://arxiv.org/abs/2612.46805v1",
-    "published": "2026-12-29T15:33:30Z"
+    "title": "AI Agents Replacing Human Players: Application in Game Balancing",
+    "id": "http://arxiv.org/abs/2612.48927v1",
+    "published": "2026-12-30T17:30:49Z"
    },
    {
-    "title": "A Deep Dive into Privileged Critics for Agentic RL",
-    "id": "http://arxiv.org/abs/2612.46772v1",
-    "published": "2026-12-29T15:11:17Z"
+    "title": "Learning What to Keep: Online Semantic Retention for Long-Horizon LLM Contexts",
+    "id": "http://arxiv.org/abs/2612.48925v1",
+    "published": "2026-12-30T17:30:08Z"
    },
    {
-    "title": "When Do LLM Agents Reproduce Human Social Structure? An Identifiability Audit of Generative Social Simulators",
-    "id": "http://arxiv.org/abs/2612.46719v1",
-    "published": "2026-12-29T14:43:26Z"
+    "title": "EviMap: Measured Evidence as Memory for Self-Improving LLM Agent Harnesses",
+    "id": "http://arxiv.org/abs/2612.48915v1",
+    "published": "2026-12-30T17:25:50Z"
    },
    {
-    "title": "Beyond SDK Upgrades: Migration Responses and Protocol Support in the MCP Ecosystem",
-    "id": "http://arxiv.org/abs/2612.46586v1",
-    "published": "2026-12-29T13:27:45Z"
+    "title": "FidOpt: A frictionless research exchange for biomedical imaging",
+    "id": "http://arxiv.org/abs/2612.48856v1",
+    "published": "2026-12-30T16:56:35Z"
    },
    {
-    "title": "DrugArc: Evaluating AI Agents from Scientific Investigation to Drug Development Decisions",
-    "id": "http://arxiv.org/abs/2612.46573v1",
-    "published": "2026-12-29T13:22:09Z"
+    "title": "Self-evolving AI agents acquire and transfer experimental know-how",
+    "id": "http://arxiv.org/abs/2612.48797v1",
+    "published": "2026-12-30T16:34:07Z"
    },
    {
-    "title": "The Cost of Incomplete Schemas: Write-Time Reconciliation in LLM-Agent Memory Systems",
-    "id": "http://arxiv.org/abs/2612.46553v1",
-    "published": "2026-12-29T13:14:13Z"
+    "title": "Scaling Laws for Evaluation Ambiguity in AI Control",
+    "id": "http://arxiv.org/abs/2612.48776v1",
+    "published": "2026-12-30T16:23:25Z"
    },
    {
-    "title": "ExecSafe: Benchmarking and Verifying Code Interpreter Agent Safety Beyond Harmless Outcomes",
-    "id": "http://arxiv.org/abs/2612.46545v1",
-    "published": "2026-12-29T13:09:14Z"
+    "title": "Replay-Consistent Is Not Correct: A Case Study and a Ground-Truth Test for Decision-Certificate Verifiers",
+    "id": "http://arxiv.org/abs/2612.48620v1",
+    "published": "2026-12-30T15:15:52Z"
    }
   ],
   "hf_own_datasets": 14,
