@@ -1,4 +1,4 @@
-// MCP server (Streamable HTTP, stateless, JSON responses) over fifteen of the paid x402 APIs of this site.
+// MCP server (Streamable HTTP, stateless, JSON responses) over sixteen of the paid x402 APIs of this site.
 // Payment follows the x402 MCP transport: a paid tool called without payment returns isError:true with the
 // PaymentRequired terms in structuredContent and content[0].text; the client repeats the call with
 // _meta["x402/payment"] and gets the result plus _meta["x402/payment-response"].
@@ -16,11 +16,12 @@ import weather, { PARAM as PLACES } from './_weather-svc.js';
 import { uptimeCheck, nameCheckApi, exchangeRate } from './_web-checks-svc.js';
 import tokenRisk from './_token-risk-svc.js';
 import { techStackApi, base64Api } from './_site-file-svc.js';
+import { dnsLookupApi, DNS_PARAM } from './_dns-svc.js';
 import { PROMO, promoOn } from './_x402.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.12.0', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.13.0', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
@@ -67,6 +68,9 @@ export const TOOLS = [
   { name: 'encode_url_base64', title: 'URL to Base64', handler: base64Api, fullPrice: true, method: 'GET', path: '/api/base64', query: { max_bytes: '1000000', data_uri: '0' },
     description: `Fetch one public file (image, PDF, anything) and get it back as base64 with mime type, size and sha256, to pass to a vision model or attach inline. Through MCP the file can be up to 1 MB and the data URI is left out (the REST endpoint /api/base64 takes 3 MB and adds it). Public addresses only, redirects checked, nothing stored. Costs US$0.02 per call ${PAY}. A failed download is not charged.`,
     inputSchema: obj({ url: str('One public http(s) URL of the file, up to 1 MB', 2048) }, ['url']) },
+  { name: 'lookup_dns', title: 'DNS Lookup', handler: dnsLookupApi, fullPrice: true, method: 'GET', path: '/api/dns-lookup',
+    description: `DNS records for up to 10 domains in one call: A, AAAA, CNAME, MX, NS, TXT, SOA and CAA, with SPF and DMARC picked out and the DMARC policy, also when it comes from a parent domain. A record that does not exist is an empty list; a lookup that failed is null with the reason. No WHOIS. Costs US$0.02 per call, not per domain, ${PAY}. If a domain gets no answer at all, nothing is charged.`,
+    inputSchema: obj({ domain: { ...DNS_PARAM, minLength: 1, maxLength: 2600 } }, ['domain']) },
   { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
     description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
     inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },
@@ -112,6 +116,7 @@ const EXAMPLES = {
   get_token_risk: { token: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' },
   detect_tech_stack: { url: 'https://example.com' },
   encode_url_base64: { url: 'https://www.google.com/favicon.ico' },
+  lookup_dns: { domain: 'example.com,github.com' },
   search_topics: { q: 'databricks' },
   get_attention_forecast: { item: 'chatgpt' },
 };

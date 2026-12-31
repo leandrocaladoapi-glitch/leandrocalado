@@ -53,6 +53,43 @@
      "scheme": "exact"
     }
    ],
+   "description": "DNS lookup for up to 10 domains in one call. GET ?domain=example.com,github.com. Per domain: A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records, with SPF and DMARC picked out and the DMARC policy, also when it comes from a parent domain. A record that does not exist is an empty list; a lookup that failed is null with the reason, never mixed up. US$0.02 per call, not per domain, in USDC on Base. No WHOIS. No key. If a domain gets no answer, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.02",
+    "currency": "USD"
+   },
+   "tags": [
+    "dns",
+    "mx",
+    "spf",
+    "dmarc",
+    "domain"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/dns-lookup"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "20000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
    "description": "Fetch one public file and get it back as base64 for a vision model, an email attachment or an inline embed. GET ?url=https://example.com/logo.png. Returns base64, a data URI, mime type, size in bytes and sha256, in the count/items shape used by other base64-encode-url APIs. Files up to 3 MB (the 4.5 MB response cap); data URI up to 1.5 MB. Public addresses only, redirects checked. Nothing is stored. US$0.02 per call in USDC on Base. Failed download, no charge.",
    "method": "GET",
    "mimeType": "application/json",
@@ -963,6 +1000,43 @@
     "due-diligence"
    ],
    "url": "https://leandrocaladoferreira.com/api/token-risk"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "20000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "DNS lookup for up to 10 domains in one call. GET ?domain=example.com,github.com. Per domain: A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records, with SPF and DMARC picked out and the DMARC policy, also when it comes from a parent domain. A record that does not exist is an empty list; a lookup that failed is null with the reason, never mixed up. US$0.02 per call, not per domain, in USDC on Base. No WHOIS. No key. If a domain gets no answer, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.02",
+    "currency": "USD"
+   },
+   "tags": [
+    "dns",
+    "mx",
+    "spf",
+    "dmarc",
+    "domain"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/dns-lookup"
   },
   {
    "accepts": [

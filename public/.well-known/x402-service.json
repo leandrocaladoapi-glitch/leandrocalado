@@ -1,7 +1,7 @@
 {
  "x402": "1.0",
  "name": "SQL Write Gate",
- "description": "Check SQL before an AI agent runs it: allow, block or needs_count, with the reason. One statement or up to 6 per call. Default deny, no database access. Fifteen more pay-per-call APIs on the same domain: see services.",
+ "description": "Check SQL before an AI agent runs it: allow, block or needs_count, with the reason. One statement or up to 6 per call. Default deny, no database access. Sixteen more pay-per-call APIs on the same domain: see services.",
  "capabilities": [
   "sql",
   "guardrails",
@@ -35,6 +35,24 @@
    ],
    "method": "GET",
    "endpoint": "https://leandrocaladoferreira.com/api/token-risk",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.02",
+    "unit": "request"
+   }
+  },
+  {
+   "id": "dns-lookup",
+   "name": "DNS Lookup",
+   "capabilities": [
+    "dns",
+    "mx",
+    "spf",
+    "dmarc",
+    "domain"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/dns-lookup",
    "pricing": {
     "currency": "USDC",
     "base": "0.02",

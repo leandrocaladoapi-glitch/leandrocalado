@@ -335,6 +335,10 @@
       "destination": "/api/data?service=tech-stack"
     },
     {
+      "source": "/api/dns-lookup",
+      "destination": "/api/data?service=dns-lookup"
+    },
+    {
       "source": "/api/base64",
       "destination": "/api/data?service=base64"
     },

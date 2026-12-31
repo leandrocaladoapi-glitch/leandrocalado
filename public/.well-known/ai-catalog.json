@@ -10,6 +10,11 @@
     },
     {
       "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/dns-lookup",
+      "note": "DNS lookup for up to 10 domains in one call. GET ?domain=example.com,github.com. Per domain: A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records, with SPF and DMARC picked out and the DMARC policy, also when it comes from a parent domain. A record that does not exist is an empty list; a lookup that failed is null with the reason, never mixed up. US$0.02 per call, not per domain, in USDC on Base. No WHOIS. No key. If a domain gets no answer, no charge."
+    },
+    {
+      "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/base64",
       "note": "Fetch one public file and get it back as base64 for a vision model, an email attachment or an inline embed. GET ?url=https://example.com/logo.png. Returns base64, a data URI, mime type, size in bytes and sha256, in the count/items shape used by other base64-encode-url APIs. Files up to 3 MB (the 4.5 MB response cap); data URI up to 1.5 MB. Public addresses only, redirects checked. Nothing is stored. US$0.02 per call in USDC on Base. Failed download, no charge."
     },
