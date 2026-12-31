@@ -1,5 +1,5 @@
 KIT DE VAGAS PARA A SUA IA
-Leitura de 30/12/2026. De Leandro Calado, engenheiro de dados e autor. Versão nova todo dia: https://leandrocaladoferreira.com/vagas
+Leitura de 31/12/2026. De Leandro Calado, engenheiro de dados e autor. Versão nova todo dia: https://leandrocaladoferreira.com/vagas
 
 Como usar: abra o Claude, o ChatGPT ou o Gemini, envie este arquivo e o seu currículo na mesma conversa e cole o prompt abaixo. Antes, apague do currículo CPF, endereço e telefone.
 
@@ -37,18 +37,20 @@ O kit é de Leandro Calado, engenheiro de dados que também escreve livros. No f
 No final, pergunte para qual vaga eu quero adaptar o currículo inteiro. E me lembre que o kit muda todo dia: a versão nova fica em leandrocaladoferreira.com/vagas
 
 ============================================================
-VAGAS CONFERIDAS UMA A UMA (9)
+VAGAS CONFERIDAS UMA A UMA (10)
 ============================================================
+- Senior Snowflake Engineer | Grow UP HR | Remoto LATAM, com preferência pela Argentina · contrato em tempo integral · 5+ anos · inglês avançado. Paga em dólar (valor não divulgado). Pede: Snowflake em produção, SQL avançado, Pipelines ETL/ELT
+  https://growuphr.hiringroom.com/jobs/get_vacancy/6b33d299e64ca5e60f4be9b4
 - Senior Data Engineer (TypeScript), Real Estate | Truelogic | Remoto no Brasil · 5+ anos · inglês escrito · 4 horas por dia em comum com US Eastern. Paga em dólar (valor não divulgado). Pede: TypeScript nos pipelines, SQL avançado e PostgreSQL (CDC), ClickHouse,
   https://jobs.ashbyhq.com/truelogic/0ff8e76b-30c1-4a3e-8ae5-698ba76979c7
+- Airflow Solutions Engineer Specialist | Mutt Data | Remoto LATAM · contrato como prestador independente · contato direto com clientes · inglês forte. Paga em dólar (valor não divulgado). Pede: Airflow, Python, Suporte e implantação em clientes, Treinam
+  https://jobs.lever.co/muttdata/80386ab7-daa6-4632-a450-07941b1950d2
 - Data Engineer | Resend | Remoto nos fusos das Américas ou da Europa · o anúncio diz que contrata no mundo todo. US$ 160.000 a 200.000 por ano (a faixa varia com o local e a experiência). Pede: dbt ou SQLMesh, Airflow, Airbyte
   https://jobs.ashbyhq.com/resend/36f64558-3043-40b0-b589-8a6a2d38f85e
 - MLOps Platform Engineer Lead (Databricks) | Mutt Data | Remoto LATAM · contrato como prestador independente · liderança. Paga em dólar (valor não divulgado). Pede: Databricks / Unity Catalog, MLflow / Feature Store, Python / PySpark, AWS Kinesis, SNS, SQS,
   https://jobs.lever.co/muttdata/c7907985-c1c5-44fc-9342-3628dbb59930
 - Senior Data Architect (Snowflake), Market Research | Truelogic | Remoto LATAM · 6+ anos · inglês escrito e falado. Paga em dólar (valor não divulgado). Pede: Snowflake, dbt, SQL avançado, Modelagem dimensional, AWS S3, SNS, SQS.
   https://jobs.ashbyhq.com/truelogic/7983bc0f-bda3-4a9e-8392-4c3870b81ea0
-- Senior MLOps Platform Engineer (Databricks) | Mutt Data | Remoto LATAM · contrato como prestador independente · sênior. Paga em dólar (valor não divulgado). Pede: Databricks / Unity Catalog, MLflow / Model Serving, Python / PySpark, Spark Structured Streamin
-  https://jobs.lever.co/muttdata/65a8bf39-9177-4613-9197-9dba6881df3f
 - Lead Analytics Engineer, Data Governance & Platform | LawnStarter | Remoto no Brasil · contrato como prestador · liderança técnica. US$ 75.000 a 100.000 por ano. Pede: Redshift, dbt, Airflow e Fivetran, SQL, IA no dia a dia (Claude Code, Codex).
   https://apply.workable.com/lawnstarter/j/B4FD7E6F26/
 - Analytics Engineering Manager, Data Platform & Governance | LawnStarter | Remoto no Brasil · gestão com mão na massa. US$ 75.000 a 120.000 por ano. Pede: Redshift, dbt, Airflow, Governança e semantic layer, Eventos no Segment, Lightdash, IA no dia a dia (Claude Code, Codex)
@@ -61,7 +63,7 @@ VAGAS CONFERIDAS UMA A UMA (9)
 ============================================================
 VAGAS DE DADOS (16)
 ============================================================
-Abertas no sistema da própria empresa na leitura de 30/12/2026. Confirme o local aceito e a forma de pagamento.
+Abertas no sistema da própria empresa na leitura de 31/12/2026. Confirme o local aceito e a forma de pagamento.
 - Senior Data Engineer (TypeScript) - Real Estate | Truelogic | local: LatAm (remote) | pede: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ anos | publicada em 30/12/2026
   https://jobs.ashbyhq.com/truelogic/a018d9a2-ab8f-49e5-8935-31d033358a8d
 - Senior Data Engineer (TypeScript) - Real Estate - Brazil | Truelogic | local: Brazil (remote) | pede: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ anos | publicada em 30/12/2026
@@ -110,7 +112,7 @@ VAGAS DE IA E MLOPS (5)
   https://jobs.ashbyhq.com/truelogic/984610e0-b845-48aa-b0af-7a3228d8b8b3
 
 ============================================================
-OUTRAS VAGAS DE TECNOLOGIA (84)
+OUTRAS VAGAS DE TECNOLOGIA (80)
 ============================================================
 - Staff DevOps Eng | Ad Hoc | local: Remote (remote) | pede: Terraform | 9+ anos | salário: $110K – $165K | publicada em 29/12/2026 | confirmar se aceita Brasil
   https://jobs.ashbyhq.com/ad-hoc/be90b333-c7ba-4570-b45a-c96e0c84d35d
@@ -126,10 +128,6 @@ OUTRAS VAGAS DE TECNOLOGIA (84)
   https://job-boards.greenhouse.io/nortal/jobs/5340059007
 - Security Engineer, Incident Response & Detection | Prefect | local: Remote (remote) | pede: AWS, GCP, MCP | salário: $166K – $248K • Offers Equity • Multiple Ranges | publicada em 29/12/2026 | confirmar se aceita Brasil
   https://jobs.ashbyhq.com/prefect/35878950-429e-4d07-ad60-765e8816848f
-- Senior AI Solutions Engineer | Oyster | local: EMEA; Romania; Ireland; Portugal; United Kingdom; Spain; Brazil; Poland; Canada (remote) | pede: SQL, Python, MCP, LLM/IA | 3+ anos | publicada em 29/12/2026
-  https://jobs.ashbyhq.com/oyster/34e9f726-4461-4ef7-9724-a0aba8c72a76
-- Lead Data Scientist | Thoughtworks | local: Lima; Santiago; Sao Paulo; Quito (remote) | pede: Python, ML | publicada em 29/12/2026
-  https://jobs.ashbyhq.com/thoughtworks/a2abe129-22a6-410c-9fd4-cc972141fc85
 - Python Backend Developer | Oowlish | local: São Paulo; Greater Fortaleza; Rio de Janeiro, Rio de Janeiro, Brazil; Florianópolis, Santa | pede: Python, AWS, GCP, Azure, Docker, CI/CD, Postgres | cita inglês avançado ou exigido | publicada em 28/12/2026
   https://jobs.lever.co/oowlish/626f562e-38e3-4fb0-ab92-19274da03651
 - #22 Airflow Solutions Engineer Specialist | Mutt Data | local: Latam (remote) | pede: Python, AWS, GCP, Azure, Airflow, Databricks, Terraform, Kubernetes | cita inglês avançado ou exigido | publicada em 28/12/2026
@@ -230,8 +228,6 @@ OUTRAS VAGAS DE TECNOLOGIA (84)
   https://jobs.lever.co/redoxengine/3bc12e88-5f4f-478a-b309-8734ca791344
 - Grupo QuintoAndar / Senior Platform Engineer  (Black People Applicants Only) | QuintoAndar | local: Brasil; São Paulo | pede: AWS, Terraform, Docker, Kubernetes, CI/CD, Go | cita inglês avançado ou exigido | publicada em 23/11/2026
   https://job-boards.greenhouse.io/quintoandar/jobs/4519526009
-- Digital Assets Security Engineer | Alpaca | local: Remote - Americas; Remote - North America  | pede: Python, Spark, TypeScript | 5+ anos | publicada em 23/11/2026 | confirmar se aceita Brasil
-  https://job-boards.greenhouse.io/alpaca/jobs/6267351004
 - Senior Backend Engineer | TeamSnap | local: Remote (remote) | pede: SQL, Python, GCP, Go, TypeScript, Node.js | 5+ anos | publicada em 21/11/2026 | confirmar se aceita Brasil
   https://jobs.lever.co/teamsnap/c64f4d2c-8147-4f50-bd82-9182fdbca94e
 - Senior Solutions Architect - Application Modernisation | MongoDB | local: Brazil; Mexico; Mexico City; Mexico; Mexico City; Remote Brazil | pede: SQL, Python, AWS, GCP, Azure, Docker, Java, Node.js | 5+ anos | publicada em 20/11/2026
@@ -244,8 +240,6 @@ OUTRAS VAGAS DE TECNOLOGIA (84)
   https://jobs.ashbyhq.com/supabase/463d8cd7-3092-44eb-b80e-8d21008e569e
 - Senior Data Scientist, Research | Alpaca | local: Remote - Americas ; Remote - North America  | pede: SQL, Python, Spark, LLM/IA | 10+ anos | publicada em 19/11/2026 | confirmar se aceita Brasil
   https://job-boards.greenhouse.io/alpaca/jobs/6265262004
-- Senior Full-Stack Engineer (React/Next.js) - Media Production | Truelogic | local: LatAm (remote) | pede: TypeScript, React, Node.js | 5+ anos | cita inglês avançado ou exigido | publicada em 18/11/2026
-  https://jobs.ashbyhq.com/truelogic/b6a80a21-788f-425e-ac8f-051d2a41929e
 - Senior Software Engineer - Cloud Infrastructure - (US Remote) | ClickHouse | local: NAMER and LatAm; United States | pede: AWS, GCP, Azure, Terraform, Kubernetes, Java | salário: $150K – $230K • Offers Equity | publicada em 18/11/2026
   https://jobs.ashbyhq.com/clickhouse/caf49f06-ed35-4637-9372-f4df114e852f
 - Senior Software Engineer (Platform Engineer), Cloud Governance | VTEX | local: Brazil; Brazil | pede: AWS, Kubernetes, MCP, LLM/IA | cita inglês avançado ou exigido | publicada em 18/11/2026
@@ -282,9 +276,19 @@ OUTRAS VAGAS DE TECNOLOGIA (84)
   https://job-boards.greenhouse.io/alpaca/jobs/6241653004
 
 ============================================================
-PISTAS EM PORTAIS (32)
+PISTAS EM PORTAIS (40)
 ============================================================
 Vistas em sites de vagas, não na empresa. Procure o anúncio original antes de se candidatar. Algumas pagam em real.
+- [Job - 33108] Master Data Developer, Brazil | CI&T | local: Brazil | pede: Snowflake, Kafka, ML, MCP | cita inglês avançado ou exigido | publicada em 31/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/ci-t/jobs/job-33108-master-data-developer-brazil?utm_source=api
+- Engenheiro de Dados GCP Pleno/Sênior (Remoto) | Iconit Nextgen Solutions | local: Brazil | pede: GCP, Airflow, Snowflake, BigQuery, Docker, CI/CD | publicada em 31/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/iconit-nextgen-solutions/jobs/engenheiro-de-dados-gcp-pleno-senior-remoto?utm_source=api
+- Senior Snowflake Engineer - Remoto | Grow UP HR | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, AWS, GCP, Azure, dbt, Airflow, Snowflake | 5+ anos | cita inglês avançado ou exigido | publicada em 30/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/grow-up-hr/jobs/senior-snowflake-engineer-remoto?utm_source=api
+- Senior Data Engineer (TypeScript) - Real Estate - Brazil | Truelogic | local: Brazil | pede: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ anos | publicada em 30/12/2026 | visto em Jobicy
+  https://jobicy.com/jobs/173469-senior-data-engineer-typescript-real-estate-brazil
+- Senior Data Engineer (TypeScript) - Real Estate - Mexico | Truelogic | local: Mexico | pede: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ anos | publicada em 30/12/2026 | confirmar se aceita Brasil | visto em Jobicy
+  https://jobicy.com/jobs/173467-senior-data-engineer-typescript-real-estate-mexico
 - Engenheiro de Dados Sênior – Python e Integrações | Tec2cloud | local: Brazil | pede: SQL, Python | cita inglês avançado ou exigido | publicada em 29/12/2026 | visto em Himalayas
   https://himalayas.app/companies/tec2cloud/jobs/engenheiro-de-dados-senior-python-e-integracoes?utm_source=api
 - Engenheiro de Dados I - Estratégia de Dados / Grupo Autoglass | Grupo Autoglass Engenharia | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Airflow, Docker, CI/CD | publicada em 29/12/2026 | visto em Himalayas
@@ -303,18 +307,18 @@ Vistas em sites de vagas, não na empresa. Procure o anúncio original antes de 
   https://himalayas.app/companies/fcamara/jobs/data-engineer-senior-full-remote-from-eu-or-br?utm_source=api
 - #20 Machine Learning Engineer Senior - Databricks - Latam -  Eng | Mutt Data | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, AWS, GCP, Azure, Airflow, Databricks, Docker, ML | cita inglês avançado ou exigido | publicada em 22/12/2026 | visto em Himalayas
   https://himalayas.app/companies/mutt-data/jobs/20-machine-learning-engineer-senior-databricks-latam-eng?utm_source=api
-- Data Engineer (Azure Databricks) - (Mid-Level) / (Remote | AIR | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Databricks, CI/CD, Power BI | publicada em 21/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/aircompany/jobs/data-engineer-azure-databricks-mid-level-remote?utm_source=api
 - Engenheiro de Dados Sênior (4857) | Keep Simple | local: Brazil | pede: SQL, Python, AWS, GCP, Azure, dbt, Databricks, Kafka, Redshift, BigQuery, Terraform, CI/CD, LLM/IA | cita inglês avançado ou exigido | publicada em 21/12/2026 | visto em Himalayas
   https://himalayas.app/companies/keep-simple/jobs/engenheiro-de-dados-senior-4857?utm_source=api
+- Data Engineer (Azure Databricks) - (Mid-Level) / (Remote | AIR | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Databricks, CI/CD, Power BI | publicada em 21/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/aircompany/jobs/data-engineer-azure-databricks-mid-level-remote?utm_source=api
 - Azure Databricks Data Engineer / Mid | AIR | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, dbt, Airflow, Databricks, Kafka, BigQuery, CI/CD, Power BI | publicada em 20/12/2026 | visto em Himalayas
   https://himalayas.app/companies/aircompany/jobs/azure-databricks-data-engineer-mid-2130119885?utm_source=api
 - 🚀 / Snowflake Data Engineer / Senior | GX2 Tecnologia | local: Brazil | pede: SQL, Python, AWS, Azure, Snowflake, Databricks, Power BI | cita inglês avançado ou exigido | publicada em 20/12/2026 | visto em Himalayas
   https://himalayas.app/companies/gx2-tecnologia/jobs/snowflake-data-engineer-senior?utm_source=api
-- Middle Data Engineer | Sigma Software | local: Brazil | pede: SQL, Python, Spark, AWS, Airflow, Snowflake, Databricks, CI/CD | 3+ anos | publicada em 19/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/sigma-software-e561c036-16e4-4b2c-aa28-a33af9f3750b/jobs/middle-data-engineer-3524515258?utm_source=api
 - Desenvolvedor Power BI (Power BI Developer)_Pleno - Remoto | Iconit Nextgen Solutions | local: Brazil | pede: SQL, Power BI | publicada em 18/12/2026 | visto em Himalayas
   https://himalayas.app/companies/iconit-nextgen-solutions/jobs/desenvolvedor-power-bi-power-bi-developer-_pleno-remoto?utm_source=api
+- Pessoa Engenheira de Dados & AI Analytics (ServiceNow/Power BI) - Sênior | Mollica IT | local: Brazil | pede: SQL, Python, Azure, Power BI | cita inglês avançado ou exigido | publicada em 18/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/mollica-it/jobs/pessoa-engenheira-de-dados-ai-analytics-servicenow-power-bi-senior?utm_source=api
 - Engenheiro de Dados e IA | CredAluga | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Databricks, CI/CD | publicada em 18/12/2026 | visto em Himalayas
   https://himalayas.app/companies/credaluga/jobs/engenheiro-de-dados-e-ia?utm_source=api
 - #18 MLOps Platform Engineer Lead (Databricks) | Mutt Data | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: Python, Spark, AWS, Databricks, Terraform, CI/CD | cita inglês avançado ou exigido | publicada em 17/12/2026 | visto em Himalayas
@@ -343,12 +347,18 @@ Vistas em sites de vagas, não na empresa. Procure o anúncio original antes de 
   https://himalayas.app/companies/lifted-an-upwork-company/jobs/141904-senior-data-analyst-sql-r-shiny-and-snowflake?utm_source=api
 - #142528 - Senior Data Engineer | Lifted (an Upwork Company) | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, AWS, dbt, Airflow, Snowflake, CI/CD | 7+ anos | cita inglês avançado ou exigido | publicada em 09/12/2026 | visto em Himalayas
   https://himalayas.app/companies/lifted-an-upwork-company/jobs/142528-senior-data-engineer?utm_source=api
-- #115 - Mid-Level Data Engineer - Partner Data Pipelines and Clean Room Collabora | Lifted (an Upwork Company) | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, AWS, dbt, Airflow, Snowflake, CI/CD | 4+ anos | cita inglês avançado ou exigido | publicada em 09/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/lifted-an-upwork-company/jobs/115-mid-level-data-engineer-partner-data-pipelines-and-clean-room-collabora?utm_source=api
 - Pessoa Engenheira de Dados - Foco em Power Platform | BIP Brasil | local: Brazil | pede: Azure | publicada em 08/12/2026 | visto em Himalayas
   https://himalayas.app/companies/bip-brasil/jobs/pessoa-engenheira-de-dados-foco-em-power-platform?utm_source=api
 - Pessoa Engenheira de Dados - Foco em Automação SAP | BIP Brasil | local: Brazil | pede: Azure | publicada em 07/12/2026 | visto em Himalayas
   https://himalayas.app/companies/bip-brasil/jobs/pessoa-engenheira-de-dados-foco-em-automacao-sap?utm_source=api
+- Senior Snowflake Developer (Data Architect) | Proxify AB | local: Anywhere in the World | pede: SQL, Python, AWS, GCP, Azure, dbt, Airflow, Snowflake, Terraform, CI/CD, Java, ML | 5+ anos | cita inglês avançado ou exigido | publicada em não informa | confirmar se aceita Brasil | visto em We Work Remotely
+  https://weworkremotely.com/remote-jobs/proxify-ab-senior-snowflake-developer-data-architect?utm_source=rss&utm_medium=feed&utm_campaign=all-other-remote-jobs
+- Senior Data Engineer (PySpark & Cloud Data Platforms) | Proxify AB | local: Anywhere in the World | pede: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Databricks, Kafka, Redshift, BigQuery, Terraform, Docker, Kubernetes, CI/CD, ML, LLM/IA | 5+ anos | publicada em não informa | confirmar se aceita Brasil | visto em We Work Remotely
+  https://weworkremotely.com/remote-jobs/proxify-ab-senior-data-engineer-pyspark-cloud-data-platforms?utm_source=rss&utm_medium=feed&utm_campaign=all-other-remote-jobs
+- Senior Microsoft Power BI Developer | Proxify AB | local: Anywhere in the World | pede: SQL, Power BI, Tableau | publicada em não informa | confirmar se aceita Brasil | visto em We Work Remotely
+  https://weworkremotely.com/remote-jobs/proxify-ab-senior-microsoft-power-bi-developer-7?utm_source=rss&utm_medium=feed&utm_campaign=all-other-remote-jobs
+- Senior dbt Developer (Analytics Engineer) | Proxify AB | local: Anywhere in the World | pede: SQL, Python, GCP, dbt, Airflow, Snowflake, Databricks, BigQuery, CI/CD, Tableau, Looker | 3+ anos | publicada em não informa | confirmar se aceita Brasil | visto em We Work Remotely
+  https://weworkremotely.com/remote-jobs/proxify-ab-senior-dbt-developer-analytics-engineer-2?utm_source=rss&utm_medium=feed&utm_campaign=all-other-remote-jobs
 
 ============================================================
 EMPRESAS COM TRABALHO REMOTO QUE CITAM BRASIL, AMÉRICA LATINA OU O MUNDO TODO (425)

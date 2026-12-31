@@ -1,5 +1,5 @@
 AI JOB KIT: REMOTE DATA AND AI JOBS
-Read on December 30, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
+Read on December 31, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
 
 How to use: open Claude, ChatGPT or Gemini, send this file and your resume in the same chat, and paste the prompt below. First, delete your home address, phone and any ID number from the resume.
 
@@ -105,10 +105,12 @@ DATA ENGINEERING JOBS (32)
   https://job-boards.greenhouse.io/oddball/jobs/8197764003
 
 ============================================================
-AI AND ML ENGINEERING JOBS (41)
+AI AND ML ENGINEERING JOBS (43)
 ============================================================
 - AI Engineer | Netguru | accepts: Europe | location text: Poland; Poland (remote) | asks for: Python, AWS, Azure, Snowflake, ML, LLM/AI | 4+ years | posted 2026-12-30
   https://apply.workable.com/j/19158158A5
+- Staff ML Engineer — ML Platform & MLOps (AI-First) | StoneCo | accepts: Check the posting | location text: Remoto; STONE - TECH | asks for: Spark, AWS, Databricks, Kafka, Terraform, Kubernetes, CI/CD, LLM/AI | posted 2026-12-30
+  https://job-boards.greenhouse.io/stone/jobs/8201320003
 - Senior Machine Learning Engineer, Pricing & Customization | Hopper | accepts: US, Canada, Europe, UK | location text: New York - Remote; Austin - Remote; United States - Remote (remote) | asks for: SQL, Python, Scala, ML | 7+ years | pay: CA$200K – CA$230K | posted 2026-12-21
   https://jobs.ashbyhq.com/hopper/01542fac-7e6c-4148-82b7-797bfd0e6e41
 - Senior AI/ML Engineer (GenAI, AWS) | Provectus | accepts: Europe, LATAM | location text: Serbia; North Macedonia (remote) | asks for: Python, Spark, AWS, GCP, Azure, Airflow, Kubernetes, CI/CD, TypeScript, MCP, LLM/AI | 5+ years | posted 2026-12-21
@@ -123,6 +125,8 @@ AI AND ML ENGINEERING JOBS (41)
   https://jobs.ashbyhq.com/hopper/f650e801-e173-449e-b770-816e40279ec1
 - Software Engineer New Grad, Machine Learning Platform - Quora (Remote) | Quora | accepts: US, Canada | location text: Remote - Multiple Locations; United States; Canada (remote) | asks for: Python, AWS, Docker, Kubernetes, ML, LLM/AI | pay: $97,600 - $139,000 USD + equity + benefits | posted 2026-12-16
   https://jobs.ashbyhq.com/quora/cf34f80e-fe5c-454d-bc9a-4c59993ffda0
+- Senior Machine Learning Engineer | Thorn | accepts: US | location text: Remote (US-Based, Some Travel Required); Remote, US | asks for: Python, AWS, Terraform, Kubernetes, CI/CD, ML | 5+ years | pay: $154,000 - $212,750/year | posted 2026-12-16
+  https://www.thorn.org/careers/application/?gh_jid=8989754002
 - Sr Architect, Machine Learning – Identity, Fraud & Risk | Twilio | accepts: US | location text: Remote - US; Remote - US | asks for: SQL, Python, Spark, Kafka, Java, Scala, ML, LLM/AI | 15+ years | pay: $282,240 - $352,800 Based in New York (out | posted 2026-12-16
   https://job-boards.greenhouse.io/twilio/jobs/8396149
 - Lead Machine Learning Engineer | Nubank | accepts: LATAM | location text: Buenos Aires (remote) | asks for: SQL, Python, AWS, GCP, Azure, Airflow, Kubernetes, Power BI, Tableau, Looker, ML | posted 2026-12-16
@@ -191,12 +195,10 @@ AI AND ML ENGINEERING JOBS (41)
   https://jobs.ashbyhq.com/nerdwallet/607b43fe-2a13-4f41-a1f7-28a070e604ed
 
 ============================================================
-DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (18)
+DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (17)
 ============================================================
 - Principal Full-Stack Data Scientist  - Foundational Models | Stitch Fix | accepts: US | location text: Remote, USA; San Francisco, CA | asks for: SQL, Python, Spark, ML, LLM/AI | 3+ years | pay: $200,000 — $237,000 USD This link leads to | posted 2026-12-29
   https://www.stitchfix.com/careers/jobs?gh_jid=8521715&gh_jid=8521715
-- Lead Data Scientist | Thoughtworks | accepts: LATAM | location text: Lima; Santiago; Sao Paulo; Quito (remote) | asks for: Python, ML | posted 2026-12-29
-  https://jobs.ashbyhq.com/thoughtworks/a2abe129-22a6-410c-9fd4-cc972141fc85
 - Staff, Applied Data Scientist | Twilio | accepts: US | location text: Remote - US; Remote - US | asks for: SQL, Python, Spark, ML, LLM/AI | 7+ years | pay: $159,120 - $198,900 Based in New York (out | posted 2026-12-14
   https://job-boards.greenhouse.io/twilio/jobs/8405793
 - Senior Data Scientist - Risk ML and AI | Mercury | accepts: US, Canada | location text: San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States; A | asks for: SQL, Python, dbt, ML, LLM/AI | 5+ years | pay: $200,700 — $250,900 USD Canadian employees | posted 2026-12-11
