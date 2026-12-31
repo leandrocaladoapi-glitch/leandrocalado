@@ -1,0 +1,17 @@
+[
+ {"q": "BERT pre-training of deep bidirectional transformers for language understanding", "want": "1810.04805", "or": "10.18653/v1/n19-1423"},
+ {"q": "Deep residual learning for image recognition", "want": "1512.03385", "or": "10.1109/cvpr.2016.90"},
+ {"q": "Bigtable a distributed storage system for structured data", "want": "10.1145/1365815.1365816"},
+ {"q": "Spanner Google's globally distributed database", "want": "10.1145/2491245", "or": "10.1145/2518037.2491245"},
+ {"q": "The Google file system", "want": "10.1145/945445.945450", "or": "10.1145/1165389.945450"},
+ {"q": "LoRA low-rank adaptation of large language models", "want": "2106.09685"},
+ {"q": "Toolformer language models can teach themselves to use tools", "want": "2302.04761"},
+ {"q": "Dense passage retrieval for open-domain question answering", "want": "2004.04906", "or": "10.18653/v1/2020.emnlp-main.550"},
+ {"q": "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena", "want": "2306.05685"},
+ {"q": "Apache Spark a unified engine for big data processing", "want": "10.1145/2934664"},
+ {"q": "XGBoost a scalable tree boosting system", "want": "1603.02754", "or": "10.1145/2939672.2939785"},
+ {"q": "Adam a method for stochastic optimization", "want": "1412.6980"},
+ {"q": "Mastering the game of Go with deep neural networks and tree search", "want": "10.1038/nature16961"},
+ {"q": "The Snowflake elastic data warehouse", "want": "10.1145/2882903.2903741"},
+ {"q": "Billion-scale similarity search with GPUs", "want": "1702.08734", "or": "10.1109/tbdata.2019.2921572"}
+]

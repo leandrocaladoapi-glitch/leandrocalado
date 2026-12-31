@@ -339,6 +339,10 @@
       "destination": "/api/data?service=dns-lookup"
     },
     {
+      "source": "/api/paper-search",
+      "destination": "/api/data?service=paper-search"
+    },
+    {
       "source": "/api/base64",
       "destination": "/api/data?service=base64"
     },

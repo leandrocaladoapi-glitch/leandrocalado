@@ -60,6 +60,24 @@
    }
   },
   {
+   "id": "paper-search",
+   "name": "Paper Search",
+   "capabilities": [
+    "academic-search",
+    "paper-search",
+    "arxiv",
+    "crossref",
+    "citations"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/paper-search",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.01",
+    "unit": "request"
+   }
+  },
+  {
    "id": "base64",
    "name": "URL to Base64",
    "capabilities": [

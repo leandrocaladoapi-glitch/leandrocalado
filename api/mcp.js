@@ -17,11 +17,12 @@ import { uptimeCheck, nameCheckApi, exchangeRate } from './_web-checks-svc.js';
 import tokenRisk from './_token-risk-svc.js';
 import { techStackApi, base64Api } from './_site-file-svc.js';
 import { dnsLookupApi, DNS_PARAM } from './_dns-svc.js';
+import { paperSearchApi, PAPERS_PARAMS } from './_papers-svc.js';
 import { PROMO, promoOn } from './_x402.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.13.0', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.14.0', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
@@ -71,6 +72,9 @@ export const TOOLS = [
   { name: 'lookup_dns', title: 'DNS Lookup', handler: dnsLookupApi, fullPrice: true, method: 'GET', path: '/api/dns-lookup',
     description: `DNS records for up to 10 domains in one call: A, AAAA, CNAME, MX, NS, TXT, SOA and CAA, with SPF and DMARC picked out and the DMARC policy, also when it comes from a parent domain. A record that does not exist is an empty list; a lookup that failed is null with the reason. No WHOIS. Costs US$0.02 per call, not per domain, ${PAY}. If a domain gets no answer at all, nothing is charged.`,
     inputSchema: obj({ domain: { ...DNS_PARAM, minLength: 1, maxLength: 2600 } }, ['domain']) },
+  { name: 'search_papers', title: 'Paper Search', handler: paperSearchApi, fullPrice: true, method: 'GET', path: '/api/paper-search',
+    description: `Search academic papers in Crossref and arXiv with one call, merged into one ranked list without duplicates: title, authors, year, venue, DOI, citation count, retraction flag, open PDF link, and the abstract for arXiv papers. q takes search words, a title, a DOI or an arXiv id. If a source does not answer it is named in sources, so a missing paper is not read as nonexistent. Costs US$0.01 per call ${PAY}. No result, no charge.`,
+    inputSchema: obj({ ...PAPERS_PARAMS, q: { ...PAPERS_PARAMS.q, minLength: 1, maxLength: 300 } }, ['q']) },
   { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
     description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
     inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },
@@ -117,6 +121,7 @@ const EXAMPLES = {
   detect_tech_stack: { url: 'https://example.com' },
   encode_url_base64: { url: 'https://www.google.com/favicon.ico' },
   lookup_dns: { domain: 'example.com,github.com' },
+  search_papers: { q: 'retrieval augmented generation', maxItems: '5' },
   search_topics: { q: 'databricks' },
   get_attention_forecast: { item: 'chatgpt' },
 };
