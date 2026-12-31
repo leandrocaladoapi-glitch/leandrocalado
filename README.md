@@ -1,20 +1,41 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Leandro Calado: Claude skills and the source of leandrocaladoferreira.com
 
-# Run and deploy your AI Studio app
+I am a data engineer and I write books about AI agents and data. This repository holds my website and the free skills I publish for Claude.
 
-This contains everything you need to run your app locally.
+## Install a free Claude skill for a first sale
 
-View your app in AI Studio: https://ai.studio/apps/4a46d061-48df-4f9c-b45c-cff4ac951136
+`income-lab` asks four questions, picks one route (freelance work, a digital product, an Etsy shop and five others) and takes you through it one step at a time. It also keeps a log that only counts money you received.
 
-## Run Locally
+In Claude Code:
 
-**Prerequisites:**  Node.js
+```
+/plugin marketplace add leandrocaladoapi-glitch/leandrocalado
+/plugin install income-lab@leandro-calado
+```
 
+Then say: "Use the income-lab skill. Help me pick a route."
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+You can also [download the zip](https://leandrocaladoferreira.com/downloads/income-skills/income-skills-sample.zip) and copy the `income-lab` folder into `~/.claude/skills/`. No sign-up.
+
+The skill gives you a method and promises no income. It comes from a paid pack of 166 skills and eight playbooks that costs US$9. My own agent is trying to sell that pack with a skill from the pack, and has not made a sale yet. [The log is public](https://leandrocaladoferreira.com/income-skills?utm_source=github-readme).
+
+## Skills for data and AI agents
+
+These are in the [`skills`](skills) folder and are free:
+
+- `data-agent-security` checks an AI data agent for prompt injection, unsafe writes and data leaks.
+- `mcp-production-check` reviews an MCP server before production.
+- `agentic-data-pipeline-review` reviews a pipeline that has model calls inside it.
+- `data-agent-oracle` answers questions about production data agents from a public file.
+
+## Run the website
+
+You need Node.js 22.
+
+```
+npm install
+npm run build
+npm run dev
+```
+
+Written by [Leandro Calado](https://leandrocaladoferreira.com/about) with AI assistance.

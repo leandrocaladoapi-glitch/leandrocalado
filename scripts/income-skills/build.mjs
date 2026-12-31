@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const D = JSON.parse(fs.readFileSync('scripts/income-skills/data.json', 'utf8'));
 const SITE = 'https://leandrocaladoferreira.com', HUB = `${SITE}/income-skills`, IMG = `${SITE}/income-skills/share.png`;
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const md = (s) => e(s).replace(/\[([^\]]+)\]\((https?:[^)]+|\/[^)]*)\)/g, (_, t, u) => `<a href="${u}"${u[0] === '/' ? '' : ' rel="nofollow noopener"'}>${t}</a>`);
+const md = (s) => e(s).replace(/\[([^\]]+)\]\((https?:[^)]+|\/[^)]*)\)/g, (_, t, u) => `<a href="${u}"${u[0] === '/' ? '' : ' rel="nofollow noopener"'}>${t}</a>`).replace(/`([^`]+)`/g, '<code>$1</code>');
 const usd = (n) => Number(n).toFixed(2);
 const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const person = { '@type': 'Person', name: 'Leandro Calado', url: `${SITE}/about` };

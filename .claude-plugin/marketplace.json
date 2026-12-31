@@ -1,0 +1,36 @@
+{
+  "name": "leandro-calado",
+  "description": "Claude skills by Leandro Calado, data engineer and technical author.",
+  "owner": {
+    "name": "Leandro Calado",
+    "url": "https://leandrocaladoferreira.com/about"
+  },
+  "plugins": [
+    {
+      "name": "income-lab",
+      "displayName": "Income Lab",
+      "description": "Picks one route to a first sale (freelance, digital product, affiliate site, YouTube, Etsy, app, selling to companies), runs it one step at a time and keeps an honest money log. Free. It does not promise income.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Leandro Calado"
+      },
+      "homepage": "https://leandrocaladoferreira.com/income-skills?utm_source=claude-plugin",
+      "category": "business",
+      "keywords": [
+        "first sale",
+        "make money with claude",
+        "side project",
+        "freelance",
+        "digital products"
+      ],
+      "source": {
+        "source": "archive",
+        "url": "https://raw.githubusercontent.com/leandrocaladoapi-glitch/leandrocalado/main/public/downloads/income-skills/income-skills-sample.zip",
+        "sha256": "f5e185fbd1905688c5376391fde9c2ed44530b52d4a3783ea38b0e49d7f7d230"
+      },
+      "skills": [
+        "./income-lab"
+      ]
+    }
+  ]
+}
