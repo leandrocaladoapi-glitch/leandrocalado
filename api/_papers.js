@@ -12,7 +12,7 @@ const COUNTER = 'https://abacus.jasoncameron.dev/hit/leandrocaladoferreira-com/a
 export const MAX_ITEMS = 20;
 const POOL = 40;
 const TYPES = ['journal-article', 'proceedings-article', 'posted-content', 'book-chapter', 'book', 'monograph', 'report', 'dissertation'];
-const SELECT = 'DOI,title,author,issued,container-title,publisher,type,is-referenced-by-count,updated-by,link,license';
+const SELECT = 'DOI,title,subtitle,author,issued,container-title,publisher,type,is-referenced-by-count,updated-by,link,license';
 
 const DOI = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/\S+)$/i;
 const ARXIV = /^(?:https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/|arxiv:\s*|(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?10\.48550\/arxiv\.)?(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?\/\d{7})(?:v\d+)?(?:\.pdf)?$/i;
@@ -51,9 +51,11 @@ const tidy = (s) => unescape(s).replace(/\s+/g, ' ').trim();
 export function fromCrossref(w) {
   const d = w.issued?.['date-parts']?.[0] || [];
   const pdf = (w.link || []).find((l) => l['content-type'] === 'application/pdf')?.URL;
+  // Crossref keeps "MapReduce" and "simplified data processing on large clusters" in two fields.
+  const main = tidy(strip(w.title?.[0])), sub = tidy(strip(w.subtitle?.[0]));
   const open = (w.license || []).map((l) => l.URL).find((u) => /creativecommons\.org/i.test(u || ''));
   return {
-    title: tidy(strip(w.title?.[0])), authors: (w.author || []).map((a) => a.name || [a.given, a.family].filter(Boolean).join(' ')).filter(Boolean),
+    title: sub && !main.toLowerCase().includes(sub.toLowerCase()) ? `${main}: ${sub}` : main, authors: (w.author || []).map((a) => a.name || [a.given, a.family].filter(Boolean).join(' ')).filter(Boolean),
     year: d[0] || null, date: d[0] ? d.map((x) => String(x).padStart(2, '0')).join('-') : null,
     venue: tidy(strip(w['container-title']?.[0])) || null, publisher: w.publisher || null, type: w.type || null,
     doi: w.DOI.toLowerCase(), arxiv_id: null, url: `https://doi.org/${w.DOI}`,
@@ -101,11 +103,18 @@ async function get(io, url, ms, accept) {
   return r;
 }
 async function crossref(io, i) {
+  if (i.doi) return works(io, i, 'doi');
+  // Two orders of relevance: the whole citation, and the title alone. The first decides whether Crossref answered.
+  const [bib, title] = await Promise.allSettled([works(io, i, 'query.bibliographic'), works(io, i, 'query.title')]);
+  if (bib.status === 'rejected') throw bib.reason;
+  return Object.assign(bib.value, { title: title.status === 'fulfilled' ? title.value : [] });
+}
+async function works(io, i, field) {
   let url;
-  if (i.doi) url = `https://api.crossref.org/works/${encodeURIComponent(i.doi)}?mailto=${MAILTO}`;
+  if (field === 'doi') url = `https://api.crossref.org/works/${encodeURIComponent(i.doi)}?mailto=${MAILTO}`;
   else {
     const filter = [...TYPES.map((t) => `type:${t}`), ...(i.year_from ? [`from-pub-date:${i.year_from}`] : []), ...(i.year_to ? [`until-pub-date:${i.year_to}`] : [])].join(',');
-    url = `https://api.crossref.org/works?${new URLSearchParams({ 'query.bibliographic': i.q, rows: String(POOL), filter, select: SELECT, mailto: MAILTO })}`;
+    url = `https://api.crossref.org/works?${new URLSearchParams({ [field]: i.q, rows: String(POOL), filter, select: SELECT, mailto: MAILTO })}`;
   }
   let r;
   try { r = await get(io, url, 9000, 'application/json'); } catch (e) {
@@ -141,7 +150,8 @@ export function merge(lists, q) {
     const keys = [p.doi, titleKey(p)], old = keys.map((k) => seen.get(k)).find(Boolean);
     const score = 1 / (20 + rank);
     if (old) {
-      if (!old.sources.includes(p.sources[0])) { old.sources.push(p.sources[0]); old.score += score; }
+      if (!old.sources.includes(p.sources[0])) old.sources.push(p.sources[0]);
+      old.score += score;
       for (const k of ['arxiv_id', 'pdf_url', 'license', 'abstract', 'citations', 'retracted']) old[k] ??= p[k];
       // Two DOIs for one work (preprint and journal): keep the citation count of the version cited most.
       if (p.citations > old.citations) old.citations = p.citations;
@@ -150,8 +160,9 @@ export function merge(lists, q) {
       return;
     }
     const t = words(p.title), has = new Set(t);
-    // Rank from each source, plus how much of the question is in the title, plus an exact title.
-    const item = { ...p, score: score + (want.length ? 0.05 * want.filter((w) => has.has(w)).length / want.length : 0) + (t.join(' ') === phrase ? 0.1 : 0) };
+    // Rank from each source, how much of the question is in the title, an exact title, and a little for citations,
+    // which separates the original from later copies of its title.
+    const item = { ...p, score: score + (want.length ? 0.05 * want.filter((w) => has.has(w)).length / want.length : 0) + (t.join(' ') === phrase ? 0.1 : 0) + 0.004 * Math.log10(1 + (p.citations || 0)) };
     out.push(item); for (const k of keys) seen.set(k, item);
   });
   return out.sort((a, b) => b.score - a.score);
@@ -164,7 +175,7 @@ export async function searchPapers(i, io = live, budget = 20000) {
     : { ...(i.source !== 'arxiv' ? { crossref: crossref(io, i) } : {}), ...(i.source !== 'crossref' ? { arxiv: arxiv(io, i, until) } : {}) };
   const names = Object.keys(jobs), done = await Promise.allSettled(Object.values(jobs));
   done.forEach((d, n) => {
-    if (d.status === 'fulfilled') { sources[names[n]] = { ok: true, matches: d.value.length }; lists.push(d.value); } else sources[names[n]] = { ok: false, reason: d.reason.reason || 'failed' };
+    if (d.status === 'fulfilled') { sources[names[n]] = { ok: true, matches: d.value.length }; lists.push(d.value); if (d.value.title?.length) lists.push(d.value.title); } else sources[names[n]] = { ok: false, reason: d.reason.reason || 'failed' };
   });
   const inYears = (p) => i.arxivId || i.doi || (!i.year_from || p.year >= i.year_from) && (!i.year_to || (p.year && p.year <= i.year_to));
   // Recency and citations reorder the relevant matches; they do not dig up the newest or most cited unrelated work.
