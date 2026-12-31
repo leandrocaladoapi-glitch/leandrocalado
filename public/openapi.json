@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.23.0",
+  "version": "1.24.0",
   "description": "Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02) returns public on-chain facts about one ERC-20 token on Base, Tech Stack Detect (US$0.02) names the technologies a website runs on, and URL to Base64 (US$0.02) returns one public file as base64 with mime, size and sha256. DNS Lookup (US$0.02) returns the DNS records, SPF and DMARC of up to 10 domains per call. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -601,25 +601,65 @@
   "/api/weather": {
    "get": {
     "operationId": "getWeather",
-    "summary": "Weather now, next 24 hours and daily forecast for up to 10 places",
-    "description": "Weather now, next 24 hours and daily forecast for up to 10 places in one call, worldwide. GET ?q=Berlin;New York;-33.87,151.21 (a city, a city with country code, or lat,lon; semicolons between places). Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and condition, plus daily min, max and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "summary": "Weather forecast by city name or coordinates, for up to 10 places",
+    "description": "Weather forecast by city name or coordinates: current weather, the next 24 hours and a daily forecast, for one city or up to 10 cities in one call, worldwide. GET ?city=Paris, ?lat=48.85&lon=2.35 or ?q=Berlin;New York;Tokyo. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV, plus daily high, low and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "weather",
+     "weather-forecast",
      "forecast",
      "temperature",
-     "batch",
-     "data"
+     "batch"
     ],
     "parameters": [
      {
       "name": "q",
       "in": "query",
-      "required": true,
-      "description": "One place or up to 10 separated by \";\": a city (15,000 people or more), \"City, CC\" with a 2-letter country code (US states work too: \"Portland, ME\"), or lat,lon",
+      "required": false,
+      "description": "One place or up to 10 separated by \";\": a city (15,000 people or more), \"City, CC\" or \"City, Country\" (\"Portland, ME\" and \"Austin, Texas\" work for US states), or lat,lon. Send q, city, or lat with lon",
       "schema": {
        "type": "string"
       },
       "example": "Berlin"
+     },
+     {
+      "name": "city",
+      "in": "query",
+      "required": false,
+      "description": "City name; same as q. location, name and address work too",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Paris"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Optional with one city: 2-letter country code",
+      "schema": {
+       "type": "string"
+      },
+      "example": "FR"
+     },
+     {
+      "name": "lat",
+      "in": "query",
+      "required": false,
+      "description": "Latitude -90 to 90, with lon, instead of a city; latitude works too",
+      "schema": {
+       "type": "number"
+      },
+      "example": 48.85
+     },
+     {
+      "name": "lon",
+      "in": "query",
+      "required": false,
+      "description": "Longitude -180 to 180, with lat; longitude works too",
+      "schema": {
+       "type": "number"
+      },
+      "example": 2.35
      },
      {
       "name": "PAYMENT-SIGNATURE",
@@ -767,6 +807,13 @@
                  "null"
                 ],
                 "description": "MET Norway symbol code, e.g. lightrain"
+               },
+               "uv_index_clear_sky": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "UV index if the sky were clear; null where the source has none (the last days)"
                }
               }
              },
@@ -845,6 +892,13 @@
                   "null"
                  ],
                  "description": "MET Norway symbol code, e.g. lightrain"
+                },
+                "uv_index_clear_sky": {
+                 "type": [
+                  "number",
+                  "null"
+                 ],
+                 "description": "UV index if the sky were clear; null where the source has none (the last days)"
                 }
                }
               }

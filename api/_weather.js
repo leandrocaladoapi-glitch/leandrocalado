@@ -25,6 +25,23 @@ function cities() {
   return index;
 }
 
+// "France" -> FR and "Texas" -> TX: agents write names as often as codes.
+const STATES = 'Alabama AL|Alaska AK|Arizona AZ|Arkansas AR|California CA|Colorado CO|Connecticut CT|Delaware DE|District of Columbia DC|Florida FL|Georgia GA|Hawaii HI|Idaho ID|Illinois IL|Indiana IN|Iowa IA|Kansas KS|Kentucky KY|Louisiana LA|Maine ME|Maryland MD|Massachusetts MA|Michigan MI|Minnesota MN|Mississippi MS|Missouri MO|Montana MT|Nebraska NE|Nevada NV|New Hampshire NH|New Jersey NJ|New Mexico NM|New York NY|North Carolina NC|North Dakota ND|Ohio OH|Oklahoma OK|Oregon OR|Pennsylvania PA|Rhode Island RI|South Carolina SC|South Dakota SD|Tennessee TN|Texas TX|Utah UT|Vermont VT|Virginia VA|Washington WA|West Virginia WV|Wisconsin WI|Wyoming WY';
+let areas;
+// A name can be both a state and a country (Georgia), so it maps to a list of { country } or { region }.
+function areasNamed(text) {
+  if (!areas) {
+    areas = new Map();
+    const add = (name, area) => { const k = fold(name); areas.set(k, [...(areas.get(k) || []), area]); };
+    const names = new Intl.DisplayNames(['en'], { type: 'region' });
+    for (const code of new Set([...cities().values()].flat().map((p) => p.country))) { try { add(names.of(code), { country: code }); } catch { /* not a region code */ } }
+    for (const s of STATES.split('|')) add(s.slice(0, -3), { country: 'US', region: s.slice(-2) });
+    for (const n of ['USA', 'United States of America']) add(n, { country: 'US' });
+    for (const n of ['UK', 'Great Britain', 'England', 'Scotland', 'Wales', 'Northern Ireland']) add(n, { country: 'GB' });
+  }
+  return areas.get(fold(text)) || [];
+}
+
 export function findPlace(raw) {
   const text = raw.trim();
   const c = text.match(/^(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
@@ -33,10 +50,22 @@ export function findPlace(raw) {
     return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : { error: 'latitude must be -90 to 90 and longitude -180 to 180' };
   }
   const [name, ...rest] = text.split(',').map((x) => x.trim());
-  const hint = rest.map((x) => x.toUpperCase());
-  const found = (cities().get(fold(name)) || []).filter((p) => hint.every((h) => h === p.country || h === p.region || (h === 'USA' && p.country === 'US') || (h === 'UK' && p.country === 'GB')));
-  if (!found.length) return { error: 'place not found; use a city of 15,000 people or more, "City, CC" with a 2-letter country code, or lat,lon' };
+  const hint = rest.filter(Boolean).map((x) => ({ code: x.toUpperCase(), areas: areasNamed(x) }));
+  const found = (cities().get(fold(name)) || []).filter((p) => hint.every((h) => h.code === p.country || h.code === p.region
+    || h.areas.some((a) => a.country === p.country && (!a.region || a.region === p.region))));
+  if (!found.length) return { error: 'place not found; use a city of 15,000 people or more, "City, Country" or "City, CC", or lat,lon' };
   return { ...found[0], ...(found.length > 1 ? { other_matches: found.length - 1 } : {}) };
+}
+
+// The names other weather APIs use, read when q is absent: lat and lon, or city (location, name, address) with an optional country.
+export function placesFromQuery(sp) {
+  const get = (...names) => { for (const n of names) { const v = String(sp.get(n) ?? '').trim(); if (v) return v; } return ''; };
+  const q = get('q');
+  if (q) return q;
+  const lat = get('lat', 'latitude'), lon = get('lon', 'longitude', 'lng');
+  if (lat || lon) return `${lat},${lon}`;
+  const city = get('city', 'location', 'name', 'address'), country = get('country');
+  return city && country && !city.includes(';') ? `${city}, ${country}` : city;
 }
 
 export function parsePlaces(value) {
@@ -86,6 +115,7 @@ export function shape(data, tz, now) {
     time: new Date(x.at).toISOString().replace('.000', ''), temp_c: n(x.i.air_temperature), temp_f: f(x.i.air_temperature),
     feels_like_c: n(x.i.apparent_air_temperature), humidity_pct: n(x.i.relative_humidity), wind_ms: n(x.i.wind_speed),
     wind_from_deg: n(x.i.wind_from_direction), cloud_pct: n(x.i.cloud_area_fraction), pressure_hpa: n(x.i.air_pressure_at_sea_level),
+    uv_index_clear_sky: n(x.i.ultraviolet_index_clear_sky),
     precip_mm: n((x.h1 || x.h6)?.details?.precipitation_amount), precip_hours: x.h1 ? 1 : x.h6 ? 6 : null,
     condition: (x.h1 || x.h6)?.summary?.symbol_code ?? null,
   });

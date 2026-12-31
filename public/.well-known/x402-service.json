@@ -154,10 +154,10 @@
    "name": "Weather",
    "capabilities": [
     "weather",
+    "weather-forecast",
     "forecast",
     "temperature",
-    "batch",
-    "data"
+    "batch"
    ],
    "method": "GET",
    "endpoint": "https://leandrocaladoferreira.com/api/weather",
