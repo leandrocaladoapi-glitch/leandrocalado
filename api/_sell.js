@@ -14,10 +14,11 @@ const T = { type: 'string' };
 // parse(value, searchParams) may read optional query fields too.
 // read(searchParams) returns the value when more than one query name can carry it (weather takes q, city, or lat and lon);
 // queryProps describes those names, and then no single one is marked as required. Without read, queryProps are optional extras.
-export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, alias, paramSchema, example, exampleOut, queryProps, read, parse, run, ready, docs = `${SITE}/agents#${service}` }) {
+// item: { slug, value } for an address that answers one fixed value, such as /api/exchange-rate/usd-eur: no input needed.
+export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, alias, paramSchema, example, exampleOut, queryProps, read, parse, run, ready, item, docs = `${SITE}/agents#${service}` }) {
   const price = () => (launchPrice ? priceNow(regular) : regular);
-  const path = `/api/${service}`, resource = SITE + path;
-  const usage = `GET ${path}?${param}=${example}`;
+  const path = `/api/${service}${item ? `/${item.slug}` : ''}`, resource = SITE + path;
+  const usage = item ? `GET ${path}` : `GET ${path}?${param}=${example}`;
   const related = seeAlso(service), more = related.length ? { see_also: related } : {};
   const challenge = async (res, error = 'Payment Required', inputRequired) => {
     const description = launchPrice ? pricedText(text, regular) : text, promo = launchPrice ? promoInfo(regular) : null;
@@ -26,9 +27,9 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
       resource: { url: resource, description, serviceName: name, tags, mimeType: 'application/json' },
       accepts: await acceptsFor(price()),
       extensions: { bazaar: {
-        info: { input: { type: 'http', method: 'GET', queryParams: { [param]: example } }, output: { type: 'json', example: exampleOut } },
+        info: { input: { type: 'http', method: 'GET', ...(item ? {} : { queryParams: { [param]: example } }) }, output: { type: 'json', example: exampleOut } },
         schema: { type: 'object', properties: {
-          input: { type: 'object', properties: { type: T, method: T, queryParams: { type: 'object', properties: { [param]: paramSchema, ...queryProps }, ...(queryProps && read ? {} : { required: [param] }) } }, required: ['type', 'method', 'queryParams'] },
+          input: { type: 'object', properties: { type: T, method: T, ...(item ? {} : { queryParams: { type: 'object', properties: { [param]: paramSchema, ...queryProps }, ...(queryProps && read ? {} : { required: [param] }) } }) }, required: item ? ['type', 'method'] : ['type', 'method', 'queryParams'] },
           output: { type: 'object', properties: { type: T, example: { type: 'object' } }, required: ['type', 'example'] },
         }, required: ['input', 'output'] },
       } },
@@ -45,7 +46,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
     if (q.get('health') === '1') return health(res, service, ready ? await ready() : {});
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET, HEAD'); return free(res, 405, 'Method not allowed, use GET'); }
     const header = req.headers['payment-signature'] || req.headers['x-payment'];
-    const value = String(read ? read(q) : q.get(param) || (alias && q.get(alias)) || '').trim();
+    const value = item ? item.value : String(read ? read(q) : q.get(param) || (alias && q.get(alias)) || '').trim();
     if (!value && !header && !req.x402Channel) return challenge(res, 'Payment Required', parse('', q).error && `${param}: ${paramSchema.description}`);
     const parsed = parse(value, q);
     if (parsed.error) return free(res, 400, parsed.error);
