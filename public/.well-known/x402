@@ -337,7 +337,7 @@
   {
    "accepts": [
     {
-     "amount": "2000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -349,7 +349,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Dependency security check: find npm and PyPI package vulnerabilities before install, up to 20 packages in one call. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
+   "description": "Dependency security check: find npm and PyPI package vulnerabilities before install, up to 20 packages in one call. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.001 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -359,7 +359,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.002",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -374,7 +374,7 @@
   {
    "accepts": [
     {
-     "amount": "2000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -386,7 +386,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Web page to markdown: scrape any public URL to clean, LLM-ready Markdown, 1 to 5 pages in one call. Main content without menus, tables kept, absolute links, title, author, date and sha256. GET ?url=https://example.com (separate several with a space). Fetch webpage content for RAG and research. Plain HTTP fetch: no JavaScript, no login; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
+   "description": "Web page to markdown: scrape any public URL to clean, LLM-ready Markdown, 1 to 5 pages in one call. Main content without menus, tables kept, absolute links, title, author, date and sha256. GET ?url=https://example.com (separate several with a space). Fetch webpage content for RAG and research. Plain HTTP fetch: no JavaScript, no login; robots.txt is respected. US$0.001 per call, not per page, in USDC on Base. If no page can be read, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -396,7 +396,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.002",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -411,7 +411,7 @@
   {
    "accepts": [
     {
-     "amount": "2000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -423,7 +423,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Extract tables from a web page as JSON: HTML table to typed JSON, 1 to 5 pages in one call (colspan and rowspan expanded, footnote marks removed, layout tables skipped), plus CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
+   "description": "Extract tables from a web page as JSON: HTML table to typed JSON, 1 to 5 pages in one call (colspan and rowspan expanded, footnote marks removed, layout tables skipped), plus CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.001 per call, not per page, in USDC on Base. No table found, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -433,7 +433,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.002",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -448,7 +448,7 @@
   {
    "accepts": [
     {
-     "amount": "2000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -460,7 +460,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Weather forecast by city name or coordinates: current weather, the next 24 hours and a daily forecast, for one city or up to 10 cities in one call, worldwide. GET ?city=Paris, ?lat=48.85&lon=2.35 or ?q=Berlin;New York;Tokyo. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV, plus daily high, low and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge.",
+   "description": "Weather forecast by city name or coordinates: current weather, the next 24 hours and a daily forecast, for one city or up to 10 cities in one call, worldwide. GET ?city=Paris, ?lat=48.85&lon=2.35 or ?q=Berlin;New York;Tokyo. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV, plus daily high, low and rain in the local calendar. Data: MET Norway. US$0.001 per call, not per place, in USDC on Base. If no place can be answered, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -470,7 +470,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.002",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -524,7 +524,7 @@
   {
    "accepts": [
     {
-     "amount": "5000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -536,7 +536,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.005 per call in USDC on Base.",
+   "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.001 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -546,7 +546,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.005",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -1187,7 +1187,7 @@
   {
    "accepts": [
     {
-     "amount": "2000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1199,7 +1199,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Dependency security check: find npm and PyPI package vulnerabilities before install, up to 20 packages in one call. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
+   "description": "Dependency security check: find npm and PyPI package vulnerabilities before install, up to 20 packages in one call. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.001 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1209,7 +1209,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.002",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -1224,7 +1224,7 @@
   {
    "accepts": [
     {
-     "amount": "2000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1236,7 +1236,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Web page to markdown: scrape any public URL to clean, LLM-ready Markdown, 1 to 5 pages in one call. Main content without menus, tables kept, absolute links, title, author, date and sha256. GET ?url=https://example.com (separate several with a space). Fetch webpage content for RAG and research. Plain HTTP fetch: no JavaScript, no login; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
+   "description": "Web page to markdown: scrape any public URL to clean, LLM-ready Markdown, 1 to 5 pages in one call. Main content without menus, tables kept, absolute links, title, author, date and sha256. GET ?url=https://example.com (separate several with a space). Fetch webpage content for RAG and research. Plain HTTP fetch: no JavaScript, no login; robots.txt is respected. US$0.001 per call, not per page, in USDC on Base. If no page can be read, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1246,7 +1246,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.002",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -1261,7 +1261,7 @@
   {
    "accepts": [
     {
-     "amount": "2000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1273,7 +1273,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Extract tables from a web page as JSON: HTML table to typed JSON, 1 to 5 pages in one call (colspan and rowspan expanded, footnote marks removed, layout tables skipped), plus CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
+   "description": "Extract tables from a web page as JSON: HTML table to typed JSON, 1 to 5 pages in one call (colspan and rowspan expanded, footnote marks removed, layout tables skipped), plus CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.001 per call, not per page, in USDC on Base. No table found, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1283,7 +1283,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.002",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -1298,7 +1298,7 @@
   {
    "accepts": [
     {
-     "amount": "2000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1310,7 +1310,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Weather forecast by city name or coordinates: current weather, the next 24 hours and a daily forecast, for one city or up to 10 cities in one call, worldwide. GET ?city=Paris, ?lat=48.85&lon=2.35 or ?q=Berlin;New York;Tokyo. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV, plus daily high, low and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge.",
+   "description": "Weather forecast by city name or coordinates: current weather, the next 24 hours and a daily forecast, for one city or up to 10 cities in one call, worldwide. GET ?city=Paris, ?lat=48.85&lon=2.35 or ?q=Berlin;New York;Tokyo. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV, plus daily high, low and rain in the local calendar. Data: MET Norway. US$0.001 per call, not per place, in USDC on Base. If no place can be answered, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1320,7 +1320,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.002",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [
@@ -1374,7 +1374,7 @@
   {
    "accepts": [
     {
-     "amount": "5000",
+     "amount": "1000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
       "name": "USD Coin",
@@ -1386,7 +1386,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.005 per call in USDC on Base.",
+   "description": "Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.001 per call in USDC on Base.",
    "method": "POST",
    "mimeType": "application/json",
    "payment": {
@@ -1396,7 +1396,7 @@
     "protocol": "x402"
    },
    "price": {
-    "amount": "0.005",
+    "amount": "0.001",
     "currency": "USD"
    },
    "tags": [

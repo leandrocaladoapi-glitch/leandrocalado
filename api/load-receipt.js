@@ -1,6 +1,6 @@
 // x402 v2 pay-per-call: load receipt for AI data agents. POST the counts and hashes measured before and after a warehouse
 // load; get pass / fail / needs_evidence with the check that failed. Arithmetic on what the caller sends: no database access.
-// Price: US$0.005 per call (5000 USDC atomic, 6dp). Facilitators and health come from _x402.js.
+// Price: US$0.001 per call (1000 USDC atomic, 6dp). Facilitators and health come from _x402.js.
 // Never charged: wrong method (405), POST without payment (402 terms), invalid body (400), ?health=1.
 // Privacy: checked in memory and returned to the caller only. Nothing from the request body is logged or stored.
 // Public payTo only; no private key or seed here.
@@ -9,13 +9,13 @@ import { PAY_TO, USDC_BASE, verifyPayment, settlePayment, health, logPaidCall, p
 import { counted } from './_count.js';
 import { checkLoad, CHECKS } from './_load-receipt.js';
 
-const REGULAR = '5000';
+const REGULAR = '1000';
 const AMOUNT_NOW = () => priceNow(REGULAR);
 const RESOURCE = 'https://leandrocaladoferreira.com/api/load-receipt';
 const DOCS = 'https://leandrocaladoferreira.com/agents#load-receipt';
 const BENCHMARK = 'https://huggingface.co/datasets/lcaladoferreira/did-your-data-agent-tell-you';
 // Coinbase refuses to verify or settle when this passes 500 characters, and only sales it settles enter the Bazaar.
-export const DESCRIPTION = 'Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.005 per call in USDC on Base.';
+export const DESCRIPTION = 'Check that a finished warehouse load did what was asked and survives a retry or late event. POST file list, key and row counts, hashes of untouched tables, of a reload and of a reverse-order load, and the diff against a spec run; get pass, fail or needs_evidence per check. Missing evidence is never a pass. On a synthetic load with 8 seeded deviations, the checks flag 8 of 8 (4 of 8 without the spec-run diff). No database access. US$0.001 per call in USDC on Base.';
 const EXAMPLE_IN = {
   files: { expected: ['orders_12-06.csv', 'orders_12-07.csv'], loaded: ['orders_12-06.csv'] },
   keys: { expected: 80000, loaded: 40000, rejected: 0 },

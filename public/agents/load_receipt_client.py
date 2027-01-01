@@ -13,7 +13,7 @@ needs_evidence. Only counts, hashes and file names leave your machine; no row is
   uv run load_receipt_client.py check --db wh.duckdb --target fact_orders --key order_id \\
       --source "read_csv('landing/*.csv', filename = true)" --file-column filename --waive spec_diff
       after the load: measures files, keys and hashes, prints the request and the price, pays nothing
-  EVM_PRIVATE_KEY=0x... uv run load_receipt_client.py check ...      pays US$0.005 and prints the verdict
+  EVM_PRIVATE_KEY=0x... uv run load_receipt_client.py check ...      pays US$0.001 and prints the verdict
 
 --db takes a .duckdb file or a postgresql:// URL. Exit code: 0 pass, 1 fail, 2 needs_evidence, 3 not paid.
 The key stays on your machine: it signs one USDC authorization, it is never sent. Use a wallet that holds
@@ -155,7 +155,7 @@ def signer_from_env():
 
 
 def main():
-    p = argparse.ArgumentParser(description="Measure a warehouse load and get a Load Receipt (US$0.005 per call).")
+    p = argparse.ArgumentParser(description="Measure a warehouse load and get a Load Receipt (US$0.001 per call).")
     sub = p.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("before", help="hash the tables that must not change, before the load")
     b.add_argument("--db", required=True)
