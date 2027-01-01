@@ -18,6 +18,7 @@ import tokenRisk from './_token-risk-svc.js';
 import { techStackApi, base64Api } from './_site-file-svc.js';
 import { dnsLookupApi, DNS_PARAM } from './_dns-svc.js';
 import { paperSearchApi, PAPERS_PARAMS } from './_papers-svc.js';
+import { emailCheckApi, EMAIL_PARAM } from './_email-svc.js';
 import { PROMO, promoOn } from './_x402.js';
 import { preflight } from './_count.js';
 
@@ -76,6 +77,9 @@ export const TOOLS = [
   { name: 'search_papers', title: 'Paper Search', handler: paperSearchApi, fullPrice: true, method: 'GET', path: '/api/paper-search',
     description: `Search academic papers in Crossref and arXiv with one call, merged into one ranked list without duplicates: title, authors, year, venue, DOI, citation count, retraction flag, open PDF link, and the abstract for arXiv papers. q takes search words, a title, a DOI or an arXiv id. If a source does not answer it is named in sources, so a missing paper is not read as nonexistent. Costs US$0.01 per call ${PAY}. No result, no charge.`,
     inputSchema: obj({ ...PAPERS_PARAMS, q: { ...PAPERS_PARAMS.q, minLength: 1, maxLength: 300 } }, ['q']) },
+  { name: 'check_emails', title: 'Email Check', handler: emailCheckApi, fullPrice: true, method: 'GET', path: '/api/email-check',
+    description: `Validate up to 20 email addresses in one call, from DNS only. Per address: verdict (domain_ok, risky, undeliverable or unknown) with the reasons, syntax, MX records, null MX, mail provider, SPF, DMARC, disposable domain, role account, free provider and common domain typos. No mail server is contacted, so it does not say whether the mailbox exists. Costs US$0.01 per call, not per address, ${PAY}. If a lookup fails, nothing is charged.`,
+    inputSchema: obj({ email: { ...EMAIL_PARAM, description: 'One email address, or up to 20 separated by commas, e.g. someone@example.com', minLength: 3, maxLength: 5200 } }, ['email']) },
   { name: 'search_topics', title: 'Agent Search', handler: agentSearch, method: 'GET', path: '/api/agent-search',
     description: `Search the Trend Radar catalog (about 180 AI tools, data tools, coins, stocks, apps and games) by name or category. Returns up to 10 ranked topics with a link to each 28-day attention forecast. This catalog only, not the open web. Costs US$0.005 per call ${PAY}. No results, no charge. For the plain topic list use list_forecast_topics, which is free.`,
     inputSchema: obj({ q: str('Search words, matched against topic names and categories, e.g. databricks', 200) }, ['q']) },
@@ -123,6 +127,7 @@ const EXAMPLES = {
   encode_url_base64: { url: 'https://www.google.com/favicon.ico' },
   lookup_dns: { domain: 'example.com,github.com' },
   search_papers: { q: 'retrieval augmented generation', maxItems: '5' },
+  check_emails: { email: 'someone@example.com' },
   search_topics: { q: 'databricks' },
   get_attention_forecast: { item: 'chatgpt' },
 };

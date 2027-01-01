@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "description": "Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02) returns public on-chain facts about one ERC-20 token on Base, Tech Stack Detect (US$0.02) names the technologies a website runs on, and URL to Base64 (US$0.02) returns one public file as base64 with mime, size and sha256. DNS Lookup (US$0.02) returns the DNS records, SPF and DMARC of up to 10 domains per call. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/token-risk?token=0x... returns on-chain facts and flag codes for one ERC-20 token on Base (US$0.02, facts only, not financial advice). GET /api/dns-lookup?domain= returns DNS records, SPF and DMARC for up to 10 domains (US$0.02). GET /api/paper-search?q= searches academic papers in Crossref and arXiv (US$0.01). GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. GET /api/price-sheet and GET /api/income-skills?pack=income-skills each sell one file, returned as zip_base64. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/token-risk?token=0x... returns on-chain facts and flag codes for one ERC-20 token on Base (US$0.02, facts only, not financial advice). GET /api/dns-lookup?domain= returns DNS records, SPF and DMARC for up to 10 domains (US$0.02). GET /api/paper-search?q= searches academic papers in Crossref and arXiv (US$0.01). GET /api/email-check?email= validates up to 20 email addresses from DNS, no SMTP probe (US$0.01). GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. GET /api/price-sheet and GET /api/income-skills?pack=income-skills each sell one file, returned as zip_base64. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -1812,6 +1812,281 @@
       "mode": "fixed",
       "currency": "USD",
       "amount": "0.02"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    }
+   }
+  },
+  "/api/email-check": {
+   "get": {
+    "operationId": "checkEmails",
+    "summary": "Email validation from DNS for up to 20 addresses",
+    "description": "Email validation for up to 20 addresses in one call, from DNS only. GET ?email=someone@example.com. Per address: verdict (domain_ok, risky, undeliverable, unknown) with reasons, syntax, MX records, null MX, mail provider, SPF, DMARC, disposable domain, role account, free provider and common domain typos. No SMTP probe: it does not say whether the mailbox exists. US$0.01 per call, not per address, in USDC on Base. No key. If a lookup fails, no charge. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), a lookup that failed (502).",
+    "tags": [
+     "email",
+     "email-validation",
+     "email-verification",
+     "mx",
+     "disposable"
+    ],
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "description": "One email address, or up to 20 separated by commas, e.g. someone@example.com. Send + as %2B",
+      "schema": {
+       "type": "string"
+      },
+      "example": "someone@example.com"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "count": {
+           "type": "number"
+          },
+          "mailbox_checked": {
+           "type": "boolean",
+           "description": "Always false: no mail server is contacted"
+          },
+          "summary": {
+           "type": "object",
+           "properties": {
+            "domain_ok": {
+             "type": "number"
+            },
+            "risky": {
+             "type": "number"
+            },
+            "undeliverable": {
+             "type": "number"
+            },
+            "unknown": {
+             "type": "number"
+            }
+           }
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "email": {
+              "type": "string"
+             },
+             "verdict": {
+              "type": "string",
+              "enum": [
+               "domain_ok",
+               "risky",
+               "undeliverable",
+               "unknown"
+              ],
+              "description": "domain_ok: the domain can take mail, the mailbox was not checked. unknown: not settled, do not treat as bad"
+             },
+             "reasons": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             },
+             "syntax_valid": {
+              "type": "boolean"
+             },
+             "domain": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "domain_accepts_mail": {
+              "type": [
+               "boolean",
+               "null"
+              ]
+             },
+             "disposable": {
+              "type": "boolean",
+              "description": "true when the domain is on the list of throwaway domains; false is not proof"
+             },
+             "role_account": {
+              "type": "boolean"
+             },
+             "free_provider": {
+              "type": "boolean"
+             },
+             "did_you_mean": {
+              "type": "string",
+              "description": "Only for common misspellings of large providers"
+             },
+             "needs_smtputf8": {
+              "type": "boolean"
+             },
+             "mail": {
+              "type": "object",
+              "properties": {
+               "mx_status": {
+                "type": "string",
+                "enum": [
+                 "present",
+                 "none",
+                 "null_mx",
+                 "unknown"
+                ]
+               },
+               "mx": {
+                "type": [
+                 "array",
+                 "null"
+                ],
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "priority": {
+                   "type": "number"
+                  },
+                  "exchange": {
+                   "type": "string"
+                  }
+                 }
+                }
+               },
+               "provider": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "spf": {
+                "type": [
+                 "object",
+                 "null"
+                ],
+                "properties": {
+                 "present": {
+                  "type": "boolean"
+                 },
+                 "valid": {
+                  "type": "boolean"
+                 },
+                 "record": {
+                  "type": "string"
+                 },
+                 "all": {
+                  "type": [
+                   "string",
+                   "null"
+                  ],
+                  "description": "pass, fail, softfail or neutral"
+                 },
+                 "redirect": {
+                  "type": "string"
+                 },
+                 "problem": {
+                  "type": "string"
+                 }
+                }
+               },
+               "dmarc": {
+                "type": [
+                 "object",
+                 "null"
+                ],
+                "properties": {
+                 "present": {
+                  "type": "boolean"
+                 },
+                 "valid": {
+                  "type": "boolean"
+                 },
+                 "record": {
+                  "type": "string"
+                 },
+                 "found_at": {
+                  "type": "string"
+                 },
+                 "policy": {
+                  "type": [
+                   "string",
+                   "null"
+                  ]
+                 },
+                 "inherited": {
+                  "type": "boolean"
+                 },
+                 "problem": {
+                  "type": "string"
+                 }
+                }
+               }
+              }
+             },
+             "errors": {
+              "type": "object",
+              "additionalProperties": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          },
+          "disposable_list_date": {
+           "type": "string"
+          },
+          "checked_at": {
+           "type": "string"
+          },
+          "note": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input, not charged"
+     },
+     "402": {
+      "description": "Payment required: x402 v2 terms in the body and the PAYMENT-REQUIRED header"
+     },
+     "502": {
+      "description": "Nothing delivered, not charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.01"
      },
      "protocols": [
       {

@@ -78,6 +78,24 @@
    }
   },
   {
+   "id": "email-check",
+   "name": "Email Check",
+   "capabilities": [
+    "email",
+    "email-validation",
+    "email-verification",
+    "mx",
+    "disposable"
+   ],
+   "method": "GET",
+   "endpoint": "https://leandrocaladoferreira.com/api/email-check",
+   "pricing": {
+    "currency": "USDC",
+    "base": "0.01",
+    "unit": "request"
+   }
+  },
+  {
    "id": "base64",
    "name": "URL to Base64",
    "capabilities": [

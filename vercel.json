@@ -363,6 +363,10 @@
       "destination": "/api/data?service=paper-search"
     },
     {
+      "source": "/api/email-check",
+      "destination": "/api/data?service=email-check"
+    },
+    {
       "source": "/api/base64",
       "destination": "/api/data?service=base64"
     },

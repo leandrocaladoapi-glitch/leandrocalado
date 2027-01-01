@@ -7,7 +7,8 @@ export const EMAIL_PARAM = { type: 'string', description: 'One email address, or
 export const emailCheckApi = paidGet({
   service: 'email-check', name: 'Email Check', amount: '10000', description: EMAIL_DESCRIPTION, param: 'email', paramSchema: EMAIL_PARAM,
   tags: ['email', 'email-validation', 'email-verification', 'mx', 'disposable'], example: 'someone@example.com',
-  exampleOut: {"results": [{}]},
+  // Real answer for someone@example.com on 2027-01-01.
+  exampleOut: {"paid": true, "count": 1, "mailbox_checked": false, "summary": {"domain_ok": 0, "risky": 0, "undeliverable": 1, "unknown": 0}, "results": [{"email": "someone@example.com", "verdict": "undeliverable", "reasons": ["domain_says_it_takes_no_mail"], "syntax_valid": true, "domain": "example.com", "domain_accepts_mail": false, "disposable": false, "role_account": false, "free_provider": false, "mail": {"mx_status": "null_mx", "mx": [{"priority": 0, "exchange": "."}], "provider": null, "spf": {"present": true, "record": "v=spf1 -all", "all": "fail"}, "dmarc": {"present": true, "record": "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s", "found_at": "_dmarc.example.com", "policy": "reject", "inherited": false}}}], "disposable_list_date": "2027-01-01", "checked_at": "2027-01-01T10:53:55.940Z"},
   parse: parseEmails, run: (input) => checkEmails(input),
   ready: async () => { const { delivered, body } = await checkEmails(['postmaster@ecb.europa.eu']); return { probe_ok: delivered, probe_verdict: body.results[0].verdict }; },
 });
