@@ -40,7 +40,7 @@ const clean = {
   CAA: (l) => l.map(({ critical, ...tag }) => { const [name, val] = Object.entries(tag).find(([k]) => k !== 'type') || ['unknown', null]; return { critical, tag: name, value: val }; }),
 };
 // { found: [...] } | { found: [], nx: true } | { failed: reason }
-async function query(io, name, type, left) {
+export async function query(io, name, type, left) {
   let timer;
   try {
     const out = await Promise.race([io.resolve(name, type), new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error('timed out'), { code: 'TIMEOUT' })), left); })]);
@@ -52,7 +52,7 @@ async function query(io, name, type, left) {
   } finally { clearTimeout(timer); }
 }
 
-function spfOf(txt) {
+export function spfOf(txt) {
   const hits = txt.filter((t) => /^v=spf1(\s|$)/i.test(t));
   if (!hits.length) return { present: false };
   if (hits.length > 1) return { present: true, valid: false, problem: 'more than one SPF record', records: hits };
@@ -60,7 +60,7 @@ function spfOf(txt) {
   return { present: true, record: hits[0], all: all ? { '-': 'fail', '~': 'softfail', '?': 'neutral' }[all[1]] || 'pass' : null, ...(redirect ? { redirect: redirect[1] } : {}) };
 }
 // The policy can sit on a parent name, so walk up to the last two labels. A failed step stops the walk: unknown, not absent.
-async function dmarcOf(io, domain, until) {
+export async function dmarcOf(io, domain, until) {
   const labels = domain.split('.');
   for (let i = 0; i <= Math.min(labels.length - 2, 4); i++) {
     const at = `_dmarc.${labels.slice(i).join('.')}`, r = await query(io, at, 'TXT', Math.max(1, until - Date.now()));
@@ -76,7 +76,7 @@ async function dmarcOf(io, domain, until) {
   return { value: { present: false } };
 }
 
-const system = { resolve: (name, type) => dns.resolve(name, type) };
+export const system = { resolve: (name, type) => dns.resolve(name, type) };
 async function lookupOne(domain, io, until) {
   const left = () => Math.max(1, until - Date.now());
   const answers = await Promise.all(TYPES.map((t) => query(io, domain, t, left())));

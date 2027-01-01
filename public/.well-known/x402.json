@@ -115,6 +115,43 @@
   {
    "accepts": [
     {
+     "amount": "10000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Email validation for up to 20 addresses in one call, from DNS only. GET ?email=someone@example.com. Per address: verdict (domain_ok, risky, undeliverable, unknown) with reasons, syntax, MX records, null MX, mail provider, SPF, DMARC, disposable domain, role account, free provider and common domain typos. No SMTP probe: it does not say whether the mailbox exists. US$0.01 per call, not per address, in USDC on Base. No key. If a lookup fails, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.01",
+    "currency": "USD"
+   },
+   "tags": [
+    "email",
+    "email-validation",
+    "email-verification",
+    "mx",
+    "disposable"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/email-check"
+  },
+  {
+   "accepts": [
+    {
      "amount": "20000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
@@ -1111,6 +1148,43 @@
     "citations"
    ],
    "url": "https://leandrocaladoferreira.com/api/paper-search"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "10000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Email validation for up to 20 addresses in one call, from DNS only. GET ?email=someone@example.com. Per address: verdict (domain_ok, risky, undeliverable, unknown) with reasons, syntax, MX records, null MX, mail provider, SPF, DMARC, disposable domain, role account, free provider and common domain typos. No SMTP probe: it does not say whether the mailbox exists. US$0.01 per call, not per address, in USDC on Base. No key. If a lookup fails, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.01",
+    "currency": "USD"
+   },
+   "tags": [
+    "email",
+    "email-validation",
+    "email-verification",
+    "mx",
+    "disposable"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/email-check"
   },
   {
    "accepts": [
