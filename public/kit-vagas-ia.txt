@@ -1,5 +1,5 @@
 KIT DE VAGAS PARA A SUA IA
-Leitura de 31/12/2026. De Leandro Calado, engenheiro de dados e autor. Versão nova todo dia: https://leandrocaladoferreira.com/vagas
+Leitura de 01/01/2027. De Leandro Calado, engenheiro de dados e autor. Versão nova todo dia: https://leandrocaladoferreira.com/vagas
 
 Como usar: abra o Claude, o ChatGPT ou o Gemini, envie este arquivo e o seu currículo na mesma conversa e cole o prompt abaixo. Antes, apague do currículo CPF, endereço e telefone.
 
@@ -37,12 +37,14 @@ O kit é de Leandro Calado, engenheiro de dados que também escreve livros. No f
 No final, pergunte para qual vaga eu quero adaptar o currículo inteiro. E me lembre que o kit muda todo dia: a versão nova fica em leandrocaladoferreira.com/vagas
 
 ============================================================
-VAGAS CONFERIDAS UMA A UMA (10)
+VAGAS CONFERIDAS UMA A UMA (11)
 ============================================================
 - Senior Snowflake Engineer | Grow UP HR | Remoto LATAM, com preferência pela Argentina · contrato em tempo integral · 5+ anos · inglês avançado. Paga em dólar (valor não divulgado). Pede: Snowflake em produção, SQL avançado, Pipelines ETL/ELT
   https://growuphr.hiringroom.com/jobs/get_vacancy/6b33d299e64ca5e60f4be9b4
 - Senior Data Engineer (TypeScript), Real Estate | Truelogic | Remoto no Brasil · 5+ anos · inglês escrito · 4 horas por dia em comum com US Eastern. Paga em dólar (valor não divulgado). Pede: TypeScript nos pipelines, SQL avançado e PostgreSQL (CDC), ClickHouse,
   https://jobs.ashbyhq.com/truelogic/0ff8e76b-30c1-4a3e-8ae5-698ba76979c7
+- Data & AI Engineer | Americanflat | Remoto LATAM · contrato como prestador em tempo integral · inglês escrito e falado. US$ 45.000 a 50.000 por ano. Pede: Python em produção, SQL avançado, Google Cloud e BigQuery, Agentes de IA, RAG ou
+  https://americanflat.bamboohr.com/careers/217
 - Airflow Solutions Engineer Specialist | Mutt Data | Remoto LATAM · contrato como prestador independente · contato direto com clientes · inglês forte. Paga em dólar (valor não divulgado). Pede: Airflow, Python, Suporte e implantação em clientes, Treinam
   https://jobs.lever.co/muttdata/80386ab7-daa6-4632-a450-07941b1950d2
 - Data Engineer | Resend | Remoto nos fusos das Américas ou da Europa · o anúncio diz que contrata no mundo todo. US$ 160.000 a 200.000 por ano (a faixa varia com o local e a experiência). Pede: dbt ou SQLMesh, Airflow, Airbyte
@@ -63,7 +65,7 @@ VAGAS CONFERIDAS UMA A UMA (10)
 ============================================================
 VAGAS DE DADOS (16)
 ============================================================
-Abertas no sistema da própria empresa na leitura de 31/12/2026. Confirme o local aceito e a forma de pagamento.
+Abertas no sistema da própria empresa na leitura de 01/01/2027. Confirme o local aceito e a forma de pagamento.
 - Senior Data Engineer (TypeScript) - Real Estate | Truelogic | local: LatAm (remote) | pede: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ anos | publicada em 30/12/2026
   https://jobs.ashbyhq.com/truelogic/a018d9a2-ab8f-49e5-8935-31d033358a8d
 - Senior Data Engineer (TypeScript) - Real Estate - Brazil | Truelogic | local: Brazil (remote) | pede: SQL, Python, GCP, Azure, dbt, Airflow, Snowflake, Redshift, BigQuery, TypeScript, Postgres | 5+ anos | publicada em 30/12/2026
@@ -88,7 +90,7 @@ Abertas no sistema da própria empresa na leitura de 31/12/2026. Confirme o loca
   https://jobs.ashbyhq.com/truelogic/4e553160-b668-4c9e-bcd7-00757ff049f5
 - Principal Data Architect | Caylent | local: USA; Remote | pede: Python, Spark, AWS, CI/CD | 10+ anos | salário: $165,000 - $185,000 per year, commensurate wi | publicada em 09/12/2026 | confirmar se aceita Brasil
   https://job-boards.greenhouse.io/caylent/jobs/6285079004
-- Staff Data Engineer | Alpaca | local: Remote - Americas ; Remote - North America  | pede: SQL, Python, Spark | 10+ anos | publicada em 22/12/2026 | confirmar se aceita Brasil
+- Staff Data Engineer | Alpaca | local: Remote - Americas ; Remote - North America  | pede: SQL, Python, Spark, dbt, Kubernetes, Looker, MCP | 7+ anos | publicada em 22/12/2026 | confirmar se aceita Brasil
   https://job-boards.greenhouse.io/alpaca/jobs/6290796004
 - #19 Data Engineer Semi Senior - AWS | Mutt Data | local: Remote (remote) | pede: SQL, Python, Spark, AWS, GCP, Azure, Airflow, Databricks, Redshift, Terraform, CI/CD, Tableau, Looker | publicada em 16/12/2026 | confirmar se aceita Brasil
   https://jobs.lever.co/muttdata/03dadccd-6a41-4caa-b98f-1f8d7fed2dc4
@@ -276,9 +278,17 @@ OUTRAS VAGAS DE TECNOLOGIA (80)
   https://job-boards.greenhouse.io/alpaca/jobs/6241653004
 
 ============================================================
-PISTAS EM PORTAIS (40)
+PISTAS EM PORTAIS (39)
 ============================================================
 Vistas em sites de vagas, não na empresa. Procure o anúncio original antes de se candidatar. Algumas pagam em real.
+- Data & AI Engineer | Americanflat | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, GCP, dbt, BigQuery, Terraform, Docker, CI/CD, Postgres, LLM/IA | salário: USD 45000-50000 | publicada em 01/01/2027 | visto em Himalayas
+  https://himalayas.app/companies/americanflat/jobs/data-ai-engineer?utm_source=api
+- LATAM I Analytics Engineer | Infinite Lambda | local: Argentina, Brazil, Chile | pede: SQL, GCP, dbt, Snowflake, Databricks, Redshift, BigQuery, CI/CD, Power BI, Tableau, Looker | 5+ anos | salário: USD 3000-5000 | publicada em 01/01/2027 | visto em Himalayas
+  https://himalayas.app/companies/infinite-lambda/jobs/latam-i-analytics-engineer?utm_source=api
+- Data Engineer | Verndale | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Snowflake, Databricks, Kafka, Redshift, BigQuery, Terraform, Docker, Kubernetes, CI/CD, Java, Scala, ML | 4+ anos | publicada em 31/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/verndale/jobs/data-engineer-4990503500?utm_source=api
+- Data Architect | Verndale | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Snowflake, Databricks, Kafka, Redshift, BigQuery, Docker, Kubernetes, Java, ML, LLM/IA | 7+ anos | publicada em 31/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/verndale/jobs/data-architect-7743105579?utm_source=api
 - [Job - 33108] Master Data Developer, Brazil | CI&T | local: Brazil | pede: Snowflake, Kafka, ML, MCP | cita inglês avançado ou exigido | publicada em 31/12/2026 | visto em Himalayas
   https://himalayas.app/companies/ci-t/jobs/job-33108-master-data-developer-brazil?utm_source=api
 - Engenheiro de Dados GCP Pleno/Sênior (Remoto) | Iconit Nextgen Solutions | local: Brazil | pede: GCP, Airflow, Snowflake, BigQuery, Docker, CI/CD | publicada em 31/12/2026 | visto em Himalayas
@@ -291,8 +301,6 @@ Vistas em sites de vagas, não na empresa. Procure o anúncio original antes de 
   https://jobicy.com/jobs/173467-senior-data-engineer-typescript-real-estate-mexico
 - Engenheiro de Dados Sênior – Python e Integrações | Tec2cloud | local: Brazil | pede: SQL, Python | cita inglês avançado ou exigido | publicada em 29/12/2026 | visto em Himalayas
   https://himalayas.app/companies/tec2cloud/jobs/engenheiro-de-dados-senior-python-e-integracoes?utm_source=api
-- Engenheiro de Dados I - Estratégia de Dados / Grupo Autoglass | Grupo Autoglass Engenharia | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Airflow, Docker, CI/CD | publicada em 29/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/grupo-autoglass-engenharia/jobs/engenheiro-de-dados-i-estrategia-de-dados-grupo-autoglass?utm_source=api
 - Senior Forward Deployed Engineer — Data Engineering & AI | Oowlish Technology | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Snowflake, Databricks, BigQuery, LLM/IA | cita inglês avançado ou exigido | publicada em 27/12/2026 | visto em Jobicy
   https://jobicy.com/jobs/172024-senior-forward-deployed-engineer-data-engineering-ai-2
 - Senior Analytics Engineer - Lending | Nuvemshop | local: Brazil | pede: SQL, Python, Spark, dbt, Airflow, Databricks, CI/CD, ML | publicada em 24/12/2026 | visto em Himalayas
@@ -305,8 +313,6 @@ Vistas em sites de vagas, não na empresa. Procure o anúncio original antes de 
   https://himalayas.app/companies/alpaca/jobs/staff-data-engineer?utm_source=api
 - Data Engineer, Senior [full remote from EU or BR] | FCamara | local: Brazil, Bulgaria, Croatia, Estonia, Hungary, Latvia, Lithuania, Portugal, Romania, Slovaki | pede: SQL, Python, Spark, Azure, dbt, Databricks, Kafka, Terraform, CI/CD, LLM/IA | 6+ anos | cita inglês avançado ou exigido | publicada em 22/12/2026 | visto em Himalayas
   https://himalayas.app/companies/fcamara/jobs/data-engineer-senior-full-remote-from-eu-or-br?utm_source=api
-- #20 Machine Learning Engineer Senior - Databricks - Latam -  Eng | Mutt Data | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, AWS, GCP, Azure, Airflow, Databricks, Docker, ML | cita inglês avançado ou exigido | publicada em 22/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/mutt-data/jobs/20-machine-learning-engineer-senior-databricks-latam-eng?utm_source=api
 - Engenheiro de Dados Sênior (4857) | Keep Simple | local: Brazil | pede: SQL, Python, AWS, GCP, Azure, dbt, Databricks, Kafka, Redshift, BigQuery, Terraform, CI/CD, LLM/IA | cita inglês avançado ou exigido | publicada em 21/12/2026 | visto em Himalayas
   https://himalayas.app/companies/keep-simple/jobs/engenheiro-de-dados-senior-4857?utm_source=api
 - Data Engineer (Azure Databricks) - (Mid-Level) / (Remote | AIR | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Databricks, CI/CD, Power BI | publicada em 21/12/2026 | visto em Himalayas
@@ -315,12 +321,12 @@ Vistas em sites de vagas, não na empresa. Procure o anúncio original antes de 
   https://himalayas.app/companies/aircompany/jobs/azure-databricks-data-engineer-mid-2130119885?utm_source=api
 - 🚀 / Snowflake Data Engineer / Senior | GX2 Tecnologia | local: Brazil | pede: SQL, Python, AWS, Azure, Snowflake, Databricks, Power BI | cita inglês avançado ou exigido | publicada em 20/12/2026 | visto em Himalayas
   https://himalayas.app/companies/gx2-tecnologia/jobs/snowflake-data-engineer-senior?utm_source=api
+- Middle Data Engineer | Sigma Software | local: Brazil | pede: SQL, Python, Spark, AWS, Airflow, Snowflake, Databricks, CI/CD | 3+ anos | publicada em 19/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/sigma-software-e561c036-16e4-4b2c-aa28-a33af9f3750b/jobs/middle-data-engineer-3524515258?utm_source=api
 - Desenvolvedor Power BI (Power BI Developer)_Pleno - Remoto | Iconit Nextgen Solutions | local: Brazil | pede: SQL, Power BI | publicada em 18/12/2026 | visto em Himalayas
   https://himalayas.app/companies/iconit-nextgen-solutions/jobs/desenvolvedor-power-bi-power-bi-developer-_pleno-remoto?utm_source=api
 - Pessoa Engenheira de Dados & AI Analytics (ServiceNow/Power BI) - Sênior | Mollica IT | local: Brazil | pede: SQL, Python, Azure, Power BI | cita inglês avançado ou exigido | publicada em 18/12/2026 | visto em Himalayas
   https://himalayas.app/companies/mollica-it/jobs/pessoa-engenheira-de-dados-ai-analytics-servicenow-power-bi-senior?utm_source=api
-- Engenheiro de Dados e IA | CredAluga | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Databricks, CI/CD | publicada em 18/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/credaluga/jobs/engenheiro-de-dados-e-ia?utm_source=api
 - #18 MLOps Platform Engineer Lead (Databricks) | Mutt Data | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: Python, Spark, AWS, Databricks, Terraform, CI/CD | cita inglês avançado ou exigido | publicada em 17/12/2026 | visto em Himalayas
   https://himalayas.app/companies/mutt-data/jobs/18-mlops-platform-engineer-lead-databricks?utm_source=api
 - Data Engineer, People Intelligence | Genesys | local: Brazil | pede: SQL, AWS, Snowflake | 3+ anos | cita inglês avançado ou exigido | publicada em 16/12/2026 | visto em Himalayas
@@ -337,20 +343,14 @@ Vistas em sites de vagas, não na empresa. Procure o anúncio original antes de 
   https://himalayas.app/companies/chainlink-labs/jobs/data-platform-engineer?utm_source=api
 - Senior Analytics Engineer | Remessa Online | local: Brazil | pede: SQL, Python, Spark, dbt, Airflow, Databricks, Terraform, Power BI, MCP, LLM/IA | publicada em 12/12/2026 | visto em Himalayas
   https://himalayas.app/companies/remessa-online/jobs/senior-analytics-engineer?utm_source=api
-- Pessoa Engenheira de Dados | BIP Brasil | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Airflow, Snowflake, Databricks, Kafka, Redshift, BigQuery, CI/CD, Postgres, ML, LLM/IA | publicada em 12/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/bip-brasil/jobs/pessoa-engenheira-de-dados?utm_source=api
-- Analytics Engineer | Docusign | local: Brazil | pede: SQL, Python, dbt, Snowflake, CI/CD, Power BI, Tableau, Looker | 5+ anos | cita inglês avançado ou exigido | publicada em 12/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/docusign/jobs/analytics-engineer?utm_source=api
 - Databricks Platform Engineer | Pantheon | local: Brazil | pede: Python, Azure, Databricks, Terraform, CI/CD | cita inglês avançado ou exigido | publicada em 12/12/2026 | visto em Himalayas
   https://himalayas.app/companies/pantheon/jobs/databricks-platform-engineer?utm_source=api
-- #141904 - Senior Data Analyst - SQL, R Shiny and Snowflake | Lifted (an Upwork Company) | local: Afghanistan, Albania, Algeria, Andorra, Angola, Anguilla, Antarctica, Antigua and Barbuda, | pede: SQL, Python, AWS, Snowflake, Tableau, LLM/IA | publicada em 11/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/lifted-an-upwork-company/jobs/141904-senior-data-analyst-sql-r-shiny-and-snowflake?utm_source=api
+- Pessoa Engenheira de Dados | BIP Brasil | local: Brazil | pede: SQL, Python, Spark, AWS, GCP, Azure, Airflow, Snowflake, Databricks, Kafka, Redshift, BigQuery, CI/CD, Postgres, ML, LLM/IA | publicada em 12/12/2026 | visto em Himalayas
+  https://himalayas.app/companies/bip-brasil/jobs/pessoa-engenheira-de-dados?utm_source=api
 - #142528 - Senior Data Engineer | Lifted (an Upwork Company) | local: Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Boliv | pede: SQL, Python, AWS, dbt, Airflow, Snowflake, CI/CD | 7+ anos | cita inglês avançado ou exigido | publicada em 09/12/2026 | visto em Himalayas
   https://himalayas.app/companies/lifted-an-upwork-company/jobs/142528-senior-data-engineer?utm_source=api
 - Pessoa Engenheira de Dados - Foco em Power Platform | BIP Brasil | local: Brazil | pede: Azure | publicada em 08/12/2026 | visto em Himalayas
   https://himalayas.app/companies/bip-brasil/jobs/pessoa-engenheira-de-dados-foco-em-power-platform?utm_source=api
-- Pessoa Engenheira de Dados - Foco em Automação SAP | BIP Brasil | local: Brazil | pede: Azure | publicada em 07/12/2026 | visto em Himalayas
-  https://himalayas.app/companies/bip-brasil/jobs/pessoa-engenheira-de-dados-foco-em-automacao-sap?utm_source=api
 - Senior Snowflake Developer (Data Architect) | Proxify AB | local: Anywhere in the World | pede: SQL, Python, AWS, GCP, Azure, dbt, Airflow, Snowflake, Terraform, CI/CD, Java, ML | 5+ anos | cita inglês avançado ou exigido | publicada em não informa | confirmar se aceita Brasil | visto em We Work Remotely
   https://weworkremotely.com/remote-jobs/proxify-ab-senior-snowflake-developer-data-architect?utm_source=rss&utm_medium=feed&utm_campaign=all-other-remote-jobs
 - Senior Data Engineer (PySpark & Cloud Data Platforms) | Proxify AB | local: Anywhere in the World | pede: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Databricks, Kafka, Redshift, BigQuery, Terraform, Docker, Kubernetes, CI/CD, ML, LLM/IA | 5+ anos | publicada em não informa | confirmar se aceita Brasil | visto em We Work Remotely

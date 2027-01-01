@@ -1,5 +1,5 @@
 AI JOB KIT: REMOTE DATA AND AI JOBS
-Read on December 31, 2026 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
+Read on January 1, 2027 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
 
 How to use: open Claude, ChatGPT or Gemini, send this file and your resume in the same chat, and paste the prompt below. First, delete your home address, phone and any ID number from the resume.
 
@@ -49,7 +49,7 @@ DATA ENGINEERING JOBS (32)
   https://jobs.ashbyhq.com/truelogic/0ff8e76b-30c1-4a3e-8ae5-698ba76979c7
 - Sr. Data Engineer | phData | accepts: India | location text: India - Remote; India - Remote | asks for: SQL, Python, Spark, AWS, GCP, Azure, dbt, Airflow, Snowflake, Databricks, Kafka, BigQuery, CI/CD, Java, Scala | 5+ years | posted 2026-12-27
   https://www.phdata.io/jobs?gh_jid=8154775
-- Staff Data Engineer | Alpaca | accepts: Check the posting | location text: Remote - Americas ; Remote - North America  | asks for: SQL, Python, Spark | 10+ years | posted 2026-12-22
+- Staff Data Engineer | Alpaca | accepts: Check the posting | location text: Remote - Americas ; Remote - North America  | asks for: SQL, Python, Spark, dbt, Kubernetes, Looker, MCP | 7+ years | posted 2026-12-22
   https://job-boards.greenhouse.io/alpaca/jobs/6290796004
 - Data Engineer | Glitch | accepts: Asia-Pacific | location text: Sydney (remote) | asks for: SQL, Python, GCP, dbt, Snowflake, Databricks, BigQuery, Postgres | posted 2026-12-21
   https://jobs.ashbyhq.com/glitch/f31fe634-2167-4bfa-a661-f8a0db0ebbe2
