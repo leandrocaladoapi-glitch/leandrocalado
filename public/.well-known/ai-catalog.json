@@ -111,12 +111,12 @@
     {
       "type": "openapi",
       "url": "https://leandrocaladoferreira.com/openapi.json",
-      "note": "OpenAPI 3.1 contract of the nine paid x402 endpoints"
+      "note": "OpenAPI 3.1 contract of the 19 pay-per-call x402 APIs and 3 paid files"
     },
     {
       "type": "mcp-server",
       "url": "https://leandrocaladoferreira.com/api/mcp",
-      "note": "MCP server (Streamable HTTP, no account) with thirteen of the paid APIs as tools: get_token_risk, check_uptime, check_company_name, get_exchange_rates, check_packages, read_web_pages, extract_tables, get_weather, sql_write_gate, check_load_receipt, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
+      "note": "MCP server (Streamable HTTP, no account) with 18 of the paid APIs as tools: sql_write_gate, check_load_receipt, check_packages, read_web_pages, extract_tables, get_weather, check_uptime, check_company_name, get_exchange_rates, get_token_risk, detect_tech_stack, encode_url_base64, lookup_dns, search_papers, check_emails, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
     },
     {
       "type": "agent-payable-endpoint",
@@ -160,7 +160,7 @@
     {
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/attention-forecast",
-      "note": "Daily 28-day public-attention forecast for one topic: AI tools, data/AI engineering tools, crypto coins, stocks, apps, games and gadgets. Returns the last 28 days of Wikipedia pageviews, a TimesFM 2.5 forecast with a 10-90% band, expected change, a rising, steady or cooling signal and the public backtest error. Attention, not price: not financial advice. US$0.01 per call in USDC on Base. Free topic list: ?list=1."
+      "note": "Trend forecast for one topic: will public interest rise or fall in the next 28 days? GET ?item=chatgpt. About 180 AI tools, data tools, crypto coins, stocks, apps, games and gadgets. Returns 28 daily values with a 10-90% band, expected change, a rising, steady or cooling signal, the last 28 days of Wikipedia pageviews and the public backtest error. Model: TimesFM 2.5. Attention, not price: not financial advice. US$0.01 per call in USDC on Base. Free topic list: ?list=1."
     },
     {
       "type": "agent-payable-endpoint",
