@@ -2,8 +2,8 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.27.0",
-  "description": "Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.001), Web Read (US$0.001), Table Extract (US$0.001), Weather (US$0.001), SQL Write Gate (US$0.005), Load Receipt (US$0.001), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02) returns public on-chain facts about one ERC-20 token on Base, Tech Stack Detect (US$0.02) names the technologies a website runs on, and URL to Base64 (US$0.02) returns one public file as base64 with mime, size and sha256. DNS Lookup (US$0.02) returns the DNS records, SPF and DMARC of up to 10 domains per call. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
+  "version": "1.28.0",
+  "description": "19 pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.001), Web Read (US$0.001), Table Extract (US$0.001), Weather (US$0.001), Uptime Check (US$0.01), Company Name Check (US$0.02), Exchange Rate (US$0.01), DNS Lookup (US$0.02), Email Check (US$0.01), Paper Search (US$0.01), Tech Stack Detect (US$0.02), URL to Base64 (US$0.02), Token Risk (US$0.02), SQL Write Gate (US$0.005), Load Receipt (US$0.001), SQL Cases (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005). Exchange Rate and Weather also have one address per currency pair and per city, with no input. 3 files are sold once each at a fixed price: Agent API Price Sheet (US$1), Income Skills Pack (US$9), USDC File Shop (US$5). All the per-call APIs but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
    "email": "contato@lcfconsulting.com.br",
@@ -13,7 +13,7 @@
    "url": "https://leandrocaladoferreira.com/favicon.svg",
    "altText": "Agent Signal Feed"
   },
-  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/token-risk?token=0x... returns on-chain facts and flag codes for one ERC-20 token on Base (US$0.02, facts only, not financial advice). GET /api/dns-lookup?domain= returns DNS records, SPF and DMARC for up to 10 domains (US$0.02). GET /api/paper-search?q= searches academic papers in Crossref and arXiv (US$0.01). GET /api/email-check?email= validates up to 20 email addresses from DNS, no SMTP probe (US$0.01). GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. GET /api/price-sheet and GET /api/income-skills?pack=income-skills each sell one file, returned as zip_base64. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
+  "x-guidance": "Pick an endpoint, call it without payment to get HTTP 402 with the price, then repeat the call with a PAYMENT-SIGNATURE header carrying the x402 v2 payment payload. GET /api/package-check?packages= checks up to 20 packages per call. GET /api/web-read?url= reads up to 5 public pages per call. GET /api/table-extract?url= returns the tables of up to 5 public pages (HTML, CSV/TSV, Markdown) as typed JSON. POST /api/sql-write-gate checks one SQL statement, or up to 6 per call, before a write (JSON body: sql or statements, writable_tables, max_rows). POST /api/load-receipt checks a finished warehouse load (JSON body: files, keys, untouched, spec_diff, waive). GET /api/sql-cases?seed= returns 40 labeled SQL statements to test an agent or a guardrail. GET /api/agent-search?q= finds topics. GET /api/token-risk?token=0x... returns on-chain facts and flag codes for one ERC-20 token on Base (US$0.02, facts only, not financial advice). GET /api/dns-lookup?domain= returns DNS records, SPF and DMARC for up to 10 domains (US$0.02). GET /api/paper-search?q= searches academic papers in Crossref and arXiv (US$0.01). GET /api/email-check?email= validates up to 20 email addresses from DNS, no SMTP probe (US$0.01). GET /api/uptime-check?url= says if a site is up (US$0.01). GET /api/name-check?company_name= checks a name in domains, GitHub, npm and PyPI (US$0.02). GET /api/exchange-rate?pair= returns up to 20 ECB rates (US$0.01), and GET /api/exchange-rate/usd-eur returns one pair (US$0.005). GET /api/attention-forecast?item= returns a 28-day forecast; ?list=1 is the free topic list. GET /api/agent-feed takes no parameters. GET /api/price-sheet and GET /api/income-skills?pack=income-skills each sell one file, returned as zip_base64. Bad input is refused before payment and never charged: a paid call to agent-search without q is 400, an unknown attention-forecast item is 404, and a paid call with the wrong HTTP method is 405 with an Allow header. A call with no payment and no input (bare GET on any endpoint, empty JSON body on the POST ones) returns the 402 terms, with input_required naming what to send where input is needed. MCP clients can use https://leandrocaladoferreira.com/api/mcp. Docs: https://leandrocaladoferreira.com/agents."
  },
  "servers": [
   {
@@ -4980,6 +4980,521 @@
       "mode": "fixed",
       "currency": "USD",
       "amount": "5.00"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  },
+  "/api/exchange-rate/{pair}": {
+   "get": {
+    "operationId": "getExchangeRateForPair",
+    "summary": "One official daily exchange rate, one address per pair",
+    "description": "One currency pair per address, no query: GET /api/exchange-rate/usd-eur. Returns the official daily rate, the inverse and its date. 870 pairs of 30 currencies, from the European Central Bank reference rates, free on its site. Not for trading. US$0.005 per call in USDC on Base. For two or more pairs, /api/exchange-rate takes 20 in one call for US$0.01.",
+    "tags": [
+     "exchange-rate",
+     "currency",
+     "forex",
+     "conversion",
+     "finance"
+    ],
+    "parameters": [
+     {
+      "name": "pair",
+      "in": "path",
+      "required": true,
+      "description": "Two different codes joined by a hyphen, lowercase or uppercase. Codes: EUR, USD, JPY, CZK, DKK, GBP, HUF, PLN, RON, SEK, CHF, ISK, NOK, TRY, AUD, BRL, CAD, CNY, HKD, IDR, ILS, INR, KRW, MXN, MYR, NZD, PHP, SGD, THB, ZAR",
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z]{3}-[A-Za-z]{3}$"
+      },
+      "example": "usd-eur"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "date": {
+           "type": "string"
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "from": {
+              "type": "string"
+             },
+             "to": {
+              "type": "string"
+             },
+             "ok": {
+              "type": "boolean"
+             },
+             "rate": {
+              "type": "number"
+             },
+             "inverse": {
+              "type": "number"
+             },
+             "error": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "currencies": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "source": {
+           "type": "string"
+          },
+          "note": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object",
+           "properties": {}
+          }
+         }
+        }
+       }
+      }
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "404": {
+      "description": "Address not in the list; nothing charged"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "Nothing could be delivered; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.005"
+     },
+     "protocols": [
+      {
+       "x402": {}
+      }
+     ],
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7"
+    },
+    "security": [
+     {
+      "PAYMENT-SIGNATURE": []
+     }
+    ]
+   }
+  },
+  "/api/weather/{city}": {
+   "get": {
+    "operationId": "getWeatherForCity",
+    "summary": "Weather for one city, one address per city",
+    "description": "One city per address, no query: GET /api/weather/tokyo-jp. Returns current weather, the next 24 hours and a daily forecast. 300 of the biggest cities; every address is in resourceUrls of https://leandrocaladoferreira.com/.well-known/x402. Data: MET Norway. US$0.001 per call in USDC on Base. For any other place, or up to 10 in one call at the same price, use /api/weather.",
+    "tags": [
+     "weather",
+     "weather-forecast",
+     "forecast",
+     "temperature",
+     "batch"
+    ],
+    "parameters": [
+     {
+      "name": "city",
+      "in": "path",
+      "required": true,
+      "description": "City name and two-letter country code, joined by hyphens",
+      "schema": {
+       "type": "string"
+      },
+      "example": "tokyo-jp"
+     },
+     {
+      "name": "PAYMENT-SIGNATURE",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Paid answer (JSON)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "paid": {
+           "type": "boolean"
+          },
+          "places_ok": {
+           "type": "integer"
+          },
+          "places_failed": {
+           "type": "integer"
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "query": {
+              "type": "string"
+             },
+             "ok": {
+              "type": "boolean"
+             },
+             "error": {
+              "type": "string"
+             },
+             "place": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "country": {
+                "type": "string"
+               },
+               "region": {
+                "type": "string"
+               },
+               "lat": {
+                "type": "number"
+               },
+               "lon": {
+                "type": "number"
+               },
+               "other_matches": {
+                "type": "integer",
+                "description": "Other cities with the same name; the biggest one was used"
+               }
+              }
+             },
+             "timezone": {
+              "type": "string"
+             },
+             "forecast_updated_at": {
+              "type": "string"
+             },
+             "stale": {
+              "type": "boolean"
+             },
+             "now": {
+              "type": "object",
+              "properties": {
+               "time": {
+                "type": "string"
+               },
+               "temp_c": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "temp_f": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "feels_like_c": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "humidity_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "wind_ms": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "wind_from_deg": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "cloud_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "pressure_hpa": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "precip_mm": {
+                "type": [
+                 "number",
+                 "null"
+                ]
+               },
+               "precip_hours": {
+                "type": [
+                 "integer",
+                 "null"
+                ],
+                "description": "Hours the amount covers: 1, or 6 far from now"
+               },
+               "condition": {
+                "type": [
+                 "string",
+                 "null"
+                ],
+                "description": "MET Norway symbol code, e.g. lightrain"
+               },
+               "uv_index_clear_sky": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "UV index if the sky were clear; null where the source has none (the last days)"
+               }
+              }
+             },
+             "hourly": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "time": {
+                 "type": "string"
+                },
+                "temp_c": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "temp_f": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "feels_like_c": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "humidity_pct": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "wind_ms": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "wind_from_deg": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "cloud_pct": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "pressure_hpa": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "precip_mm": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "precip_hours": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "description": "Hours the amount covers: 1, or 6 far from now"
+                },
+                "condition": {
+                 "type": [
+                  "string",
+                  "null"
+                 ],
+                 "description": "MET Norway symbol code, e.g. lightrain"
+                },
+                "uv_index_clear_sky": {
+                 "type": [
+                  "number",
+                  "null"
+                 ],
+                 "description": "UV index if the sky were clear; null where the source has none (the last days)"
+                }
+               }
+              }
+             },
+             "daily": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "date": {
+                 "type": "string"
+                },
+                "min_c": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "max_c": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "min_f": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "max_f": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "precip_mm": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "max_wind_ms": {
+                 "type": [
+                  "number",
+                  "null"
+                 ]
+                },
+                "partial": {
+                 "type": "boolean",
+                 "description": "Fewer than 18 hours of that local day are covered, for example the rest of today"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "attribution": {
+           "type": "string"
+          },
+          "note": {
+           "type": "string"
+          },
+          "settlement": {
+           "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "402": {
+      "$ref": "#/components/responses/PaymentRequired"
+     },
+     "404": {
+      "description": "Address not in the list; nothing charged"
+     },
+     "405": {
+      "$ref": "#/components/responses/MethodNotAllowed"
+     },
+     "502": {
+      "description": "No place could be answered; nothing charged"
+     }
+    },
+    "x-payment-info": {
+     "price": {
+      "mode": "fixed",
+      "currency": "USD",
+      "amount": "0.001"
      },
      "protocols": [
       {
