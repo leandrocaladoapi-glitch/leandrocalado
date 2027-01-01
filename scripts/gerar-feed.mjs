@@ -16,6 +16,7 @@ const HEAD_LINK = `<link rel="alternate" type="application/rss+xml" title="${FEE
 const INCLUIR = [
   /^\/trend-radar$/,
   /^\/income-skills\/episode-[^/]+$/,
+  /^\/income-skills\/digital-product-landing-page-no-sales$/,
   /^\/ai-agent-reliability\/[^/]+$/,
   /^\/data-engineering\/[^/]+$/,
   /^\/harness-engineering\/[^/]+$/,

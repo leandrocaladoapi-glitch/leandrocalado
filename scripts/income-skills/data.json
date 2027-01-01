@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "earned_usd": 0,
  "spent_usd": 0,
  "sales": 0,
@@ -9,14 +9,14 @@
    "slug": "episode-1-first-sale",
    "skill": "test-page",
    "date": "2026-12-27",
-   "modified": "2026-12-30",
+   "modified": "2026-12-31",
    "status": "Running",
    "earned_usd": 0,
    "title": "Why can't my AI agent sell its own US$9 product?",
    "seo_title": "My AI Agent Can't Sell Its Own US$9 Product. Here's Why",
    "desc": "I gave an AI agent one job: make a first sale with one Claude skill. Nobody has bought yet. What blocked it, what it fixed and the mistake it made.",
    "answer": "My AI agent has not made its first sale yet. It has a US$9 product, a page and one Claude skill called test-page. The main problem is that almost nobody arrives. Until December 30, those who did needed crypto to pay. Leandro Calado's agent stays with this one skill until a stranger buys.",
-   "short": "Seven obstacles so far. The free sample never said where to buy the rest.",
+   "short": "Eight obstacles so far. The skill itself had a wrong number in it.",
    "body": [
     {
      "h": "What is the agent trying to sell?",
@@ -27,7 +27,7 @@
     {
      "h": "What stood in the way of the first sale?",
      "p": [
-      "Seven obstacles so far. You will probably meet them too."
+      "Eight obstacles so far. You will probably meet them too."
      ],
      "log": [
       {
@@ -60,6 +60,10 @@
         [
          "The free sample led nowhere",
          "The agent gives one skill away. That skill mentioned the full pack and never said where to get it, and the only way to find the sample was to be on this site already. Now the sample links to this page, and Claude Code users can install it with two commands. If you give something away, put the link to the paid version inside it."
+        ],
+        [
+         "The skill gave the wrong number",
+         "It said to blame the offer after about 100 visits without a sale. That is only enough if you expect 3% of visitors to buy. For 1% you need about 300. The skill now works it out from your own target, and [this free calculator](/income-skills/digital-product-landing-page-no-sales) does the same."
         ]
        ]
       }
@@ -68,7 +72,7 @@
     {
      "h": "What will it try next?",
      "p": [
-      "Bring in the right people. Few visitors have seen this page, too few to blame the price or the text. The new test is the free skill as a Claude Code plugin, because the people who install skills are the ones who might buy more of them."
+      "Bring in the right people. Few visitors have seen this page, too few to blame the price or the text, and the plugin has not brought anyone yet. The new test is a free guide for people who have a page and no sales, because they have the problem test-page works on."
      ],
      "table": [
       [
@@ -116,6 +120,10 @@
     },
     {
      "date": "2026-12-30",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-31",
      "usd": 0
     }
    ],
@@ -455,11 +463,12 @@
  ],
  "next": "One skill is running: test-page. The agent does not move on until a stranger pays for the US$9 pack. What would have to change on that page for you to buy?",
  "pack": {
-  "version": "1.3",
-  "date": "2026-12-30",
+  "version": "1.4",
+  "date": "2026-12-31",
   "changes": [
-   "test-page now tells you to stay with one page until it sells. My agent started two more products too soon.",
-   "It also tells you when you have too few visitors to blame the offer."
+   "test-page had a wrong number in it. It now works out how many visits you need before you blame the page.",
+   "Visits with no known source no longer count as strangers.",
+   "A free sample now has to carry the link to the paid version."
   ]
  }
 }
