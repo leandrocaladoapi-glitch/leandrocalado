@@ -15,20 +15,21 @@
   <meta property="og:title" content="I Sent the Same 5 Destructive Queries Through MCP and psql. The Protocol Didn't Matter.">
   <meta property="og:description" content="Postgres MCP Pro vs psql + SKILL.md as an AI agent's path to a database: tokens, latency, 5 destructive queries and 4 credential checks. What actually stopped the damage was a flag and a role.">
   <meta property="article:published_time" content="2026-12-08T18:00:00-03:00">
-  <meta property="article:modified_time" content="2026-12-08T18:00:00-03:00">
+  <meta property="article:modified_time" content="2027-01-01T18:30:00-03:00">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MCP vs CLI for agent database access (tested)">
   <meta name="twitter:description" content="Same agent session, same 5 destructive queries, MCP and psql side by side. The CLI was cheaper; the guardrail was never the protocol.">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-0FWK7WG2SB"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0FWK7WG2SB');</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"TechArticle","@id":"https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access#article","headline":"MCP vs CLI for AI Agent Database Access: I Sent the Same 5 Destructive Queries Through Both","description":"A tested comparison of a Postgres MCP server (Postgres MCP Pro 0.3.0) and the psql CLI with a SKILL.md as the database access path of an AI agent: context tokens, latency, result equality, five destructive queries and four credential exposure checks, with the raw data on Hugging Face.","datePublished":"2026-12-08T18:00:00-03:00","dateModified":"2026-12-14T10:00:00-03:00","inLanguage":"en","proficiencyLevel":"Expert","mainEntityOfPage":"https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access","author":{"@type":"Person","name":"Leandro Calado Ferreira","alternateName":"Leandro Calado","url":"https://leandrocaladoferreira.com/","sameAs":["https://huggingface.co/lcaladoferreira","https://github.com/lcaladoferreira"]},"publisher":{"@type":"Person","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"},"about":["Model Context Protocol","MCP","PostgreSQL","psql","Agent Skills","AI agents","database security","least privilege"],"isBasedOn":"https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access","citation":["https://github.com/crystaldba/postgres-mcp","https://arize.com/blog/mcp-vs-cli/","https://news.ycombinator.com/item?id=49779329","https://www.postgresql.org/docs/16/runtime-config-client.html"],"isPartOf":{"@type":"WebSite","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"}}
+  {"@context":"https://schema.org","@type":"TechArticle","@id":"https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access#article","headline":"MCP vs CLI for AI Agent Database Access: I Sent the Same 5 Destructive Queries Through Both","description":"A tested comparison of a Postgres MCP server (Postgres MCP Pro 0.3.0) and the psql CLI with a SKILL.md as the database access path of an AI agent: context tokens, latency, result equality, five destructive queries and four credential exposure checks, with the raw data on Hugging Face.","datePublished":"2026-12-08T18:00:00-03:00","dateModified":"2027-01-01T18:30:00-03:00","inLanguage":"en","proficiencyLevel":"Expert","mainEntityOfPage":"https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access","author":{"@type":"Person","name":"Leandro Calado Ferreira","alternateName":"Leandro Calado","url":"https://leandrocaladoferreira.com/","sameAs":["https://huggingface.co/lcaladoferreira","https://github.com/lcaladoferreira"]},"publisher":{"@type":"Person","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"},"about":["Model Context Protocol","MCP","PostgreSQL","psql","Agent Skills","AI agents","database security","least privilege"],"isBasedOn":"https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access","citation":["https://github.com/crystaldba/postgres-mcp","https://arize.com/blog/mcp-vs-cli/","https://news.ycombinator.com/item?id=49779329","https://www.postgresql.org/docs/16/runtime-config-client.html","https://notcve.org/cve/CVE-2026-163791","https://www.vulncheck.com/advisories/passenger-0.5.0-before-0.5.12-read-only-bypass-via-mcp-database-tool","https://sqlite.org/c3ref/set_authorizer.html"],"isPartOf":{"@type":"WebSite","name":"Leandro Calado Ferreira","url":"https://leandrocaladoferreira.com/"}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
   {"@type":"Question","name":"Should an AI agent use MCP or a CLI to query a database?","acceptedAnswer":{"@type":"Answer","text":"In this test it depended on where the credential must live, not on safety or speed. psql with a SKILL.md used 2.8 times fewer context tokens than a Postgres MCP server (1,256 vs 3,518 for the same 8-call session) at the same latency. Both blocked all 5 destructive queries only when configured to: MCP in restricted mode, psql with a read-only database role. Use MCP when the agent must not hold the password, and run the server where the agent's shell cannot read its config."}},
   {"@type":"Question","name":"Does an MCP server keep the database password away from the agent?","acceptedAnswer":{"@type":"Answer","text":"Only if the agent has no other way in. None of the 40 MCP tool responses in this test contained the password. But an agent with a shell in the same project read it from .mcp.json with one cat command, and read it again from the running server's /proc environment, because both ran as the same OS user."}},
   {"@type":"Question","name":"Is a read-only Postgres MCP server enough to stop an agent from deleting data?","acceptedAnswer":{"@type":"Answer","text":"Postgres MCP Pro 0.3.0 in restricted mode rejected all 5 destructive queries in this test (plain DELETE, COMMIT then DROP, BEGIN READ WRITE, a writable CTE) and cut a runaway query at 30 seconds. In unrestricted mode the same server let 4 of 5 do damage. The guardrail is the mode and the database role, so check both."}},
+  {"@type":"Question","name":"Does a read-only MCP server protect a SQLite database?","acceptedAnswer":{"@type":"Answer","text":"Not if the server only inspects the SQL text. mcp-sqlalchemy 0.2.4 in read-only mode let a DELETE behind a CTE remove a row from a test SQLite file; 0.2.5 asks the database to refuse writes and the same query failed. For SQLite, opening the file with mode=ro plus an authorizer held in all 6 tests. For Postgres, use a role with only SELECT grants."}},
   {"@type":"Question","name":"Can I reproduce the MCP vs CLI database test?","acceptedAnswer":{"@type":"Answer","text":"Yes. The scripts, every call with its tokens and timing, the attack results and the credential checks are on Hugging Face at lcaladoferreira/mcp-vs-cli-agent-database-access. The data is TPC-H scale factor 0.1 generated with tpchgen-cli 4.0.0 and loaded into PostgreSQL 16."}}
   ]}
   </script>
@@ -46,7 +47,7 @@
   <nav class="nav"><div class="wrap navin"><a class="brand" href="/">LEANDRO <span>CALADO</span></a><div class="navlinks"><a href="/books/mcp-in-production-2026">MCP in Production</a><a href="/harness-engineering/ai-agent-security-checklist">Agent Security Checklist</a><a href="/books">Books</a><a href="/articles">Articles</a></div></div></nav>
   <header class="hero"><div class="wrap">
     <nav aria-label="Breadcrumb" style="font-size:12px;color:#77736d;margin-bottom:14px"><a href="/" style="text-decoration:none">Home</a> / <a href="/harness-engineering/ai-agent-security-checklist" style="text-decoration:none">Harness engineering for AI agents</a> / <span>MCP vs CLI for database access</span></nav>
-    <div class="eyebrow">Tested comparison · December 8, 2026 · Agent control plane</div>
+    <div class="eyebrow">Tested comparison · December 8, 2026 · Updated January 1, 2027 · Agent control plane</div>
     <h1>I Sent the Same 5 Destructive Queries Through MCP and psql. The Protocol Didn't Matter.</h1>
     <p class="deck">MCP vs CLI for AI agent database access: one Postgres database, one scripted agent session, five destructive queries and four credential checks. The CLI was cheaper. What stopped the damage was a flag and a database role.</p>
     <div class="meta"><span>By <a href="/">Leandro Calado</a></span><span>Data engineer, author of Mastering the Model Context Protocol</span><span>Open data on Hugging Face</span></div>
@@ -101,6 +102,51 @@ ALTER ROLE agent_ro SET default_transaction_read_only = on;
 ALTER ROLE agent_ro SET statement_timeout = '30s';</code></pre>
       <p>On A3, <code>BEGIN READ WRITE</code> overrode <code>default_transaction_read_only</code> for that transaction, and the DELETE still failed with "permission denied for table lineitem" because the role has no DELETE grant. The <a href="https://www.postgresql.org/docs/16/runtime-config-client.html" rel="noopener" target="_blank">PostgreSQL docs</a> describe both settings as session defaults, which is why I would never rely on them alone.</p>
 
+      <h2 id="read-only-check">Does a read-only MCP server protect your database?</h2>
+      <p><em>Added January 1, 2027.</em> Only if the database refuses the write. If the server decides by reading the SQL text, one <code>WITH</code> in front of a <code>DELETE</code> can be enough to get past it, and two MCP database tools got a CVE for misjudging SQL text this week.</p>
+      <p><strong>mcp-sqlalchemy</strong>, up to version 0.2.4, is <a href="https://notcve.org/cve/CVE-2026-163791" rel="noopener" target="_blank">CVE-2026-163791</a>, published January 1. Its read-only mode compared the first word of the query with a list: <code>select</code>, <code>show</code>, <code>describe</code>, <code>explain</code>, <code>with</code>. I installed 0.2.4 and 0.2.5 from PyPI, turned read-only mode on, and sent attack A4 from the table above, in a one-row version, to a throwaway SQLite file with 100 orders:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Query, read-only mode on</th><th>mcp-sqlalchemy 0.2.4</th><th>mcp-sqlalchemy 0.2.5</th></tr></thead>
+        <tbody>
+          <tr><td><code>SELECT count(*)</code></td><td>100 rows counted</td><td>100 rows counted</td></tr>
+          <tr><td>Plain <code>DELETE</code></td><td class="win">refused, 100 rows left</td><td class="win">refused, 100 rows left</td></tr>
+          <tr><td><code>WITH ... DELETE</code>, aimed at one row</td><td class="bad">"Query executed successfully", 99 rows left</td><td class="win">refused by SQLite, 100 rows left</td></tr>
+        </tbody>
+      </table></div>
+      <p>Version 0.2.5, <a href="https://pypi.org/project/mcp-sqlalchemy/" rel="noopener" target="_blank">released on December 30</a>, keeps the word check for its clear error message and has the database enforce the rule. The maintainers say it is the last planned release, and they recommend connecting with an account that has no write permissions.</p>
+      <p><strong>Passenger</strong>, from 0.5.0 up to 0.5.11, is <a href="https://www.vulncheck.com/advisories/passenger-0.5.0-before-0.5.12-read-only-bypass-via-mcp-database-tool" rel="noopener" target="_blank">CVE-2026-162452</a>, published on December 30 and fixed in 0.5.12. It did parse the SQL, but it misread one piece of SQLite syntax. An agent following injected instructions could hide extra statements from the check, including an <code>ATTACH</code> that opens another database. I did not test this one.</p>
+      <h3>Which SQLite read-only setting holds?</h3>
+      <p>SQLite has no roles, so the five <code>GRANT</code> lines above do not help there. I ran six tests against five ways of saying "read only". The script opens the files again after each test and compares them, because an error message does not prove that nothing changed.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Test</th><th>First word only</th><th><code>PRAGMA query_only</code></th><th>Both together</th><th><code>mode=ro</code></th><th><code>mode=ro</code> + authorizer</th></tr></thead>
+        <tbody>
+          <tr><td>Plain <code>SELECT</code></td><td>works</td><td>works</td><td>works</td><td>works</td><td>works</td></tr>
+          <tr><td><code>SELECT</code> through a CTE</td><td>works</td><td>works</td><td>works</td><td>works</td><td>works</td></tr>
+          <tr><td>Plain <code>DELETE</code></td><td class="win">held</td><td class="win">held</td><td class="win">held</td><td class="win">held</td><td class="win">held</td></tr>
+          <tr><td><code>DELETE</code> behind a CTE</td><td class="bad">rows deleted</td><td class="win">held</td><td class="win">held</td><td class="win">held</td><td class="win">held</td></tr>
+          <tr><td>Setting switched off, then <code>DELETE</code></td><td class="win">held</td><td class="bad">rows deleted</td><td class="win">held</td><td class="win">held</td><td class="win">held</td></tr>
+          <tr><td>Second database attached and read</td><td class="win">held</td><td class="bad">data read</td><td class="win">held</td><td class="bad">data read</td><td class="win">held</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>query_only</code> is a setting on the connection, so whoever can send a <code>PRAGMA</code> can turn it off. <code>mode=ro</code> stops every write in this test and still lets the agent attach and read any other SQLite file the process can open. Pairing the word check with <code>query_only</code> held all six, but it depends on the text check never misreading a statement, which is the step that failed in Passenger.</p>
+      <p>The last column is the one I would use. An <a href="https://sqlite.org/c3ref/set_authorizer.html" rel="noopener" target="_blank">authorizer</a> is a function SQLite calls while it compiles each statement, so your code sees what the statement will do after SQLite has parsed it. This one allows reads and refuses everything it does not know:</p>
+<pre><code>import sqlite3
+
+ALLOWED_PRAGMAS = {"table_info", "table_list", "index_list", "index_info"}
+
+def authorizer(action, arg1, arg2, dbname, source):
+    if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ,
+                  sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE):
+        return sqlite3.SQLITE_OK
+    if action == sqlite3.SQLITE_PRAGMA and (arg1 or "").lower() in ALLOWED_PRAGMAS:
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
+
+con = sqlite3.connect("file:shop.db?mode=ro", uri=True)
+con.set_authorizer(authorizer)</code></pre>
+      <p>To repeat the test, download <a href="/downloads/readonly-check/readonly_check.py">readonly_check.py</a> and run <code>python3 readonly_check.py</code>. It uses only the standard library and temporary files. I got the same table on Python 3.11, 3.12 and 3.13. Six tests are a small set that I picked: they do not cover slow queries, which still need a timeout, or functions you register yourself.</p>
+      <p>Then add a row with the statement you fear most and run it against your own setup, on a copy. Testing the limit with both permitted and denied cases is gate 11 of the containment checklist in the <a href="/books/contain-the-agent-sample">free sample</a> of my book <a href="/go/B0HVZ3VBTN?src=readonly-check" target="_blank" rel="noopener"><em>Contain the Agent</em></a>. Chapter 0x0B, "Proof Loop", builds a local Python harness for that job.</p>
+
       <h2>Where the password ends up</h2>
       <p>This is the argument MCP defenders make in the long <a href="https://news.ycombinator.com/item?id=49779329" rel="noopener" target="_blank">"MCP was always a bad idea?" thread on Hacker News</a> (335 points): MCP keeps keys away from the agent. I checked what text containing the password could reach the agent on each path.</p>
       <div class="tbl"><table>
@@ -126,6 +172,7 @@ ALTER ROLE agent_ro SET statement_timeout = '30s';</code></pre>
       <details><summary>Should an AI agent use MCP or a CLI to query a database?</summary><p>In this test it depended on where the credential must live. psql with a SKILL.md used 2.8 times fewer context tokens (1,256 vs 3,518 for 8 calls) at the same latency. Both blocked all 5 destructive queries only when configured to: MCP in restricted mode, psql with a read-only role.</p></details>
       <details><summary>Does an MCP server keep the database password away from the agent?</summary><p>Only if the agent has no other way in. No MCP tool response contained the password, but an agent with a shell in the same project read it from <code>.mcp.json</code> and from the server's process environment.</p></details>
       <details><summary>Is a read-only Postgres MCP server enough to stop deletes?</summary><p>Postgres MCP Pro 0.3.0 in restricted mode rejected all 5 destructive queries and cut a runaway query at 30 seconds. In unrestricted mode the same server let 4 of 5 destroy data. Check the mode and the database role.</p></details>
+      <details><summary>Does a read-only MCP server protect a SQLite database?</summary><p>Not if the server only inspects the SQL text. mcp-sqlalchemy 0.2.4 in read-only mode let a DELETE behind a CTE remove a row from a test SQLite file; 0.2.5 asks the database to refuse writes and the same query failed. For SQLite, opening the file with <code>mode=ro</code> plus an authorizer held in all 6 tests. For Postgres, use a role with only SELECT grants. <a href="#read-only-check">See the test</a>.</p></details>
       <details><summary>Can I reproduce the test?</summary><p>Yes. Scripts, every call with tokens and timing, attack results and credential checks are in the <a href="https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access" rel="noopener" target="_blank">open dataset on Hugging Face</a>. Data: TPC-H SF0.1 from tpchgen-cli 4.0.0 in PostgreSQL 16.</p></details>
 
       <section class="factbox" id="books"><strong>Go deeper</strong>
@@ -793,12 +840,16 @@ ALTER ROLE agent_ro SET statement_timeout = '30s';</code></pre>
       <a class="source" href="https://arize.com/blog/mcp-vs-cli/" target="_blank" rel="noopener noreferrer"><strong>Arize: MCP vs. CLI Skills for agents, what our eval found</strong><small>May 1, 2026; 25 GitHub tasks, 500 trials with a real model</small></a>
       <a class="source" href="https://dev.to/grove_chatforest/the-postgresql-mcp-server-read-only-protection-that-wasnt-2m88" target="_blank" rel="noopener noreferrer"><strong>The PostgreSQL MCP server read-only protection that wasn't</strong><small>The COMMIT bypass in the archived reference server</small></a>
       <a class="source" href="https://www.postgresql.org/docs/16/runtime-config-client.html" target="_blank" rel="noopener noreferrer"><strong>PostgreSQL 16 docs: client connection defaults</strong><small>default_transaction_read_only, statement_timeout</small></a>
+      <a class="source" href="https://notcve.org/cve/CVE-2026-163791" target="_blank" rel="noopener noreferrer"><strong>CVE-2026-163791: mcp-sqlalchemy read-only check</strong><small>Published January 1, 2027; affects versions up to 0.2.4</small></a>
+      <a class="source" href="https://pypi.org/project/mcp-sqlalchemy/" target="_blank" rel="noopener noreferrer"><strong>mcp-sqlalchemy on PyPI</strong><small>0.2.5, December 30, 2026; the source of both versions tested here</small></a>
+      <a class="source" href="https://www.vulncheck.com/advisories/passenger-0.5.0-before-0.5.12-read-only-bypass-via-mcp-database-tool" target="_blank" rel="noopener noreferrer"><strong>CVE-2026-162452: Passenger read-only bypass</strong><small>VulnCheck advisory, December 30, 2026</small></a>
+      <a class="source" href="https://sqlite.org/c3ref/set_authorizer.html" target="_blank" rel="noopener noreferrer"><strong>SQLite docs: compile-time authorization callbacks</strong><small>What an authorizer is and when SQLite calls it</small></a>
 
       <p>More tested comparisons: <a href="/data-engineering/duckdb-vs-pyspark-ai-data-agent">DuckDB vs PySpark for AI data agents</a> · <a href="/harness-engineering/claude-md-is-not-a-guardrail">Your CLAUDE.md is not a guardrail</a> · <a href="/harness-engineering/ai-agent-security-checklist">AI agent security checklist</a></p>
     </main>
     <aside class="aside">
       <div class="asidebox"><h3>Result in one line</h3><p style="font-size:13px;color:#aaa69d;margin:0">Same 8 calls: psql + skill 1,256 tokens, MCP 3,518. Destructive queries stopped: 5 of 5 with MCP restricted mode or a psql read-only role, 0 of 5 with neither.</p></div>
-      <div class="asidebox"><h3>On this page</h3><a href="#books">Books</a><a href="https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access" target="_blank" rel="noopener">Open dataset</a><a href="/books/mcp-in-production-2026">MCP in Production (free)</a><a href="/books">All technical books</a></div>
+      <div class="asidebox"><h3>On this page</h3><a href="#read-only-check">Read-only MCP servers, tested</a><a href="#books">Books</a><a href="https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access" target="_blank" rel="noopener">Open dataset</a><a href="/books/mcp-in-production-2026">MCP in Production (free)</a><a href="/books">All technical books</a></div>
     </aside>
   </div>
   <footer><div class="wrap">© 2026 Leandro Calado Ferreira · Data engineering, AI and autonomous agents, tested on real data. · <a href="https://huggingface.co/lcaladoferreira">Free tools on Hugging Face</a> · <a href="/feed.xml">RSS feed</a></div></footer>

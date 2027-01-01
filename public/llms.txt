@@ -74,6 +74,7 @@ Harness engineering, permissions, identity, MCP for data access, cost and observ
 - **MCP vs CLI for AI Agent Database Access (Tested, 2026)** (December 8, 2026, by Leandro Calado): Postgres MCP Pro 0.3.0 vs psql 16 + SKILL.md on TPC-H SF0.1 in PostgreSQL 16; context tokens, latency, 5 destructive queries on 4 paths, 4 credential exposure checks.
   - URL: https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access
   - Data: https://huggingface.co/datasets/lcaladoferreira/mcp-vs-cli-agent-database-access
+  - Update, January 1, 2027: is a read-only MCP server enough? mcp-sqlalchemy 0.2.4 vs 0.2.5 and 5 SQLite read-only setups in 6 tests: https://leandrocaladoferreira.com/harness-engineering/mcp-vs-cli-agent-database-access#read-only-check
 - **AI Agent Security Checklist**: https://leandrocaladoferreira.com/harness-engineering/ai-agent-security-checklist
 - **Harness Engineering for AI Coding Agents** (book page): https://leandrocaladoferreira.com/books/harness-engineering-ai-coding-agents
 - **Agent Least-Privilege Kit** (December 6, 2026, by Leandro Calado): derives minimal PostgreSQL GRANTs for a data agent's own role from its query log, lists privileges its shared login never used (sample: 7 used of 35 held) and fails CI on privilege drift.
