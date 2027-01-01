@@ -10,7 +10,7 @@ const S = {
   'name-check': ['?company_name=', '0.02', 'Is a company or product name free as a domain and on GitHub, npm and PyPI'],
   'exchange-rate': ['?pair=', '0.01', 'Official ECB rates for up to 20 currency pairs'],
   'paper-search': ['?q=', '0.01', 'Papers from Crossref and arXiv in one list'],
-  'web-read': ['?url=', '0.002', 'Up to 5 web pages as clean Markdown'],
+  'web-read': ['?url=', '0.001', 'Up to 5 web pages as clean Markdown'],
   'sql-write-gate': ['', '0.005', 'Check a SQL statement before an agent runs it (POST)'],
 };
 const NEXT = {

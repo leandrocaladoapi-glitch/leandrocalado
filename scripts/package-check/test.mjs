@@ -37,7 +37,7 @@ assert.equal(body.results[2].upgrade_to, null);
 
 const call = async (url, headers = {}) => { const out = {}; const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.json = b; return res; } }; await handler({ method: 'GET', url, headers }, res); return out; };
 const terms = await call('/api/package-check');
-assert.equal(terms.status, 402); assert.ok(terms.json.input_required); assert.equal(terms.json.accepts[0].amount, priceNow('2000'));
+assert.equal(terms.status, 402); assert.ok(terms.json.input_required); assert.equal(terms.json.accepts[0].amount, priceNow('1000'));
 const pay = { 'payment-signature': Buffer.from(JSON.stringify({ x402Version: 2, accepted: terms.json.accepts[0], payload: {} })).toString('base64') };
 assert.equal((await call('/api/package-check?packages=lodash', pay)).status, 400);
 assert.equal((await call('/api/package-check', pay)).status, 400);

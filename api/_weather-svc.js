@@ -3,7 +3,7 @@
 import { paidGet } from './_sell.js';
 import { parsePlaces, placesFromQuery, forecast } from './_weather.js';
 
-export const DESCRIPTION = 'Weather forecast by city name or coordinates: current weather, the next 24 hours and a daily forecast, for one city or up to 10 cities in one call, worldwide. GET ?city=Paris, ?lat=48.85&lon=2.35 or ?q=Berlin;New York;Tokyo. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV, plus daily high, low and rain in the local calendar. Data: MET Norway. US$0.002 per call, not per place, in USDC on Base. If no place can be answered, no charge.';
+export const DESCRIPTION = 'Weather forecast by city name or coordinates: current weather, the next 24 hours and a daily forecast, for one city or up to 10 cities in one call, worldwide. GET ?city=Paris, ?lat=48.85&lon=2.35 or ?q=Berlin;New York;Tokyo. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV, plus daily high, low and rain in the local calendar. Data: MET Norway. US$0.001 per call, not per place, in USDC on Base. If no place can be answered, no charge.';
 export const PARAM = { type: 'string', description: 'One place or up to 10 separated by ";": a city (15,000 people or more), "City, CC" or "City, Country" ("Portland, ME" and "Austin, Texas" work for US states), or lat,lon' };
 const s = (type, description) => ({ type, description });
 export const QUERY = {
@@ -13,7 +13,7 @@ export const QUERY = {
   lon: s('number', 'Longitude -180 to 180, with lat; longitude works too'),
 };
 export default paidGet({
-  service: 'weather', name: 'Weather', amount: '2000', launchPrice: true, description: DESCRIPTION, param: 'q', paramSchema: PARAM,
+  service: 'weather', name: 'Weather', amount: '1000', launchPrice: true, description: DESCRIPTION, param: 'q', paramSchema: PARAM,
   tags: ['weather', 'weather-forecast', 'forecast', 'temperature', 'batch'], example: 'Berlin',
   queryProps: QUERY, read: placesFromQuery,
   // Real answer for the saved source file in scripts/weather, cut to one hour and one day; test.mjs compares it.

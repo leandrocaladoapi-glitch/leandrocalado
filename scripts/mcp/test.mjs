@@ -109,18 +109,18 @@ assert.equal(facilitator, 0);
 
 // Table Extract: same price everywhere, terms only.
 const te = (await call('extract_tables', { url: 'https://example.com' })).structuredContent;
-assert.equal(te.accepts[0].amount, priceNow('2000'));
+assert.equal(te.accepts[0].amount, priceNow('1000'));
 assert.ok(te.resource.description.length <= 500 && te.resource.tags.length <= 5);
-assert.equal(x402.resources.find((r) => r.url === te.resource.url).price.amount, usdOf(priceNow('2000')));
-assert.equal(openapi.paths['/api/table-extract'].get['x-payment-info'].price.amount, usdOf(priceNow('2000')));
-assert.equal(market.tools.find((r) => r.url === te.resource.url).price, usdOf(priceNow('2000')));
+assert.equal(x402.resources.find((r) => r.url === te.resource.url).price.amount, usdOf(priceNow('1000')));
+assert.equal(openapi.paths['/api/table-extract'].get['x-payment-info'].price.amount, usdOf(priceNow('1000')));
+assert.equal(market.tools.find((r) => r.url === te.resource.url).price, usdOf(priceNow('1000')));
 
 // Weather: same price everywhere, terms only (the paid path is in scripts/weather/test.mjs).
 const we = (await call('get_weather', { q: 'Berlin' })).structuredContent;
-assert.equal(we.accepts[0].amount, priceNow('2000'));
-assert.equal(x402.resources.find((r) => r.url === we.resource.url).price.amount, usdOf(priceNow('2000')));
-assert.equal(openapi.paths['/api/weather'].get['x-payment-info'].price.amount, usdOf(priceNow('2000')));
-assert.equal(market.tools.find((r) => r.url === we.resource.url).price, usdOf(priceNow('2000')));
+assert.equal(we.accepts[0].amount, priceNow('1000'));
+assert.equal(x402.resources.find((r) => r.url === we.resource.url).price.amount, usdOf(priceNow('1000')));
+assert.equal(openapi.paths['/api/weather'].get['x-payment-info'].price.amount, usdOf(priceNow('1000')));
+assert.equal(market.tools.find((r) => r.url === we.resource.url).price, usdOf(priceNow('1000')));
 
 // Uptime Check, Company Name Check and Exchange Rate: same price everywhere, terms only (paid path in scripts/web-checks/test.mjs).
 for (const [tool, args, path, units] of [['check_uptime', { url: 'https://example.com' }, '/api/uptime-check', '10000'], ['check_company_name', { company_name: 'Acme Robotics' }, '/api/name-check', '20000'], ['get_exchange_rates', { pair: 'USD-EUR' }, '/api/exchange-rate', '10000'], ['get_token_risk', { token: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' }, '/api/token-risk', '20000']]) {
@@ -134,11 +134,11 @@ for (const [tool, args, path, units] of [['check_uptime', { url: 'https://exampl
 
 // Web Read: same price everywhere, checked on the terms only (the paid path opens real sockets).
 const wr = (await call('read_web_pages', { url: 'https://example.com' })).structuredContent;
-assert.equal(wr.accepts[0].amount, priceNow('2000'));
+assert.equal(wr.accepts[0].amount, priceNow('1000'));
 assert.ok(wr.resource.description.length <= 500 && wr.resource.tags.length <= 5);
-assert.equal(x402.resources.find((r) => r.url === wr.resource.url).price.amount, usdOf(priceNow('2000')));
-assert.equal(openapi.paths['/api/web-read'].get['x-payment-info'].price.amount, usdOf(priceNow('2000')));
-assert.equal(market.tools.find((r) => r.url === wr.resource.url).price, usdOf(priceNow('2000')));
+assert.equal(x402.resources.find((r) => r.url === wr.resource.url).price.amount, usdOf(priceNow('1000')));
+assert.equal(openapi.paths['/api/web-read'].get['x-payment-info'].price.amount, usdOf(priceNow('1000')));
+assert.equal(market.tools.find((r) => r.url === wr.resource.url).price, usdOf(priceNow('1000')));
 
 facilitator = 0; settle = true;
 const pay = { x402Version: 2, accepted: {}, payload: {} };

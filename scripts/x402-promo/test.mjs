@@ -18,12 +18,14 @@ assert.equal(mcpPriced('Costs US$0.01 per call x', end + 1000), 'Costs US$0.01 p
 const now = await live();
 assert.equal(Object.keys(now).length, SERVICES.length);
 const on = Date.now() <= end;
+// Five services charge US$0.001 for good: the price the Coinbase catalog has listed for them since the launch offer.
+const REGULAR = { 'package-check': '1000', 'web-read': '1000', 'table-extract': '1000', weather: '1000', 'load-receipt': '1000', 'sql-write-gate': '5000', 'agent-search': '5000', 'agent-feed': '5000', 'attention-forecast': '10000' };
 for (const x of Object.values(now)) {
   assert.ok(x.description.length <= 500, `${x.service}: ${x.description.length} characters`);
   if (on) {
     assert.equal(x.amount, PROMO.amount, x.service);
     assert.ok(x.description.includes(`US$0.001 per call until ${PROMO.ends.slice(0, 10)} (then US$`), x.service);
-  } else assert.notEqual(x.amount, PROMO.amount, x.service);
+  } else assert.equal(x.amount, REGULAR[x.service], x.service);
 }
 // Every offer file an agent can build a payment from asks what the live 402 asks. An old amount there is refused as
 // "Payment terms do not match". Fails after the launch price ends until apply.mjs runs again.
