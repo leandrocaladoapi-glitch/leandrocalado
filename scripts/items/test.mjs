@@ -1,5 +1,6 @@
 // Every address per pair and per city shows its own 402 without input, and two of them deliver the value they name.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import data from '../../api/data.js';
 import { itemPaths, CURRENCIES } from '../../api/_items.js';
 import { parsePlaces } from '../../api/_weather.js';
@@ -19,4 +20,6 @@ for (const bad of ['/api/exchange-rate/usd-usd', '/api/exchange-rate/usd-xxx', '
 assert.equal((await ask('/api/exchange-rate')).json.resource.url, 'https://leandrocaladoferreira.com/api/exchange-rate');
 assert.equal((await ask('/api/weather?q=Berlin')).status, 402);
 assert.ok(parsePlaces('35.6895,139.6917').input); assert.equal(CURRENCIES.length, 30);
+const listed = new Set(JSON.parse(fs.readFileSync('public/.well-known/x402', 'utf8')).resourceUrls);
+assert.ok(paths.every((p) => listed.has(`https://leandrocaladoferreira.com${p}`)), 'run scripts/items/apply.mjs');
 console.log(`items: ok (${paths.length} addresses)`);
