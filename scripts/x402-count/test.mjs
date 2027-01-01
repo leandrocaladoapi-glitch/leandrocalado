@@ -53,7 +53,7 @@ assert.deepEqual((await post({ headers: sign({ ...due.json.accepts[0], amount: '
 assert.deepEqual((await post({ headers: { 'x-payment': '%%%' } })).labels, ['sql-write-gate-garbled']);
 assert.deepEqual((await post({ body: {} })).labels, ['sql-write-gate-probe']);
 assert.deepEqual((await post({ body: {}, headers: { 'user-agent': 'SomeBot/2.0' } })).labels, ['sql-write-gate-probe']);
-assert.deepEqual((await post({ body: {}, headers: pay })).labels, ['sql-write-gate-bad']);
+assert.deepEqual((await post({ body: {}, headers: pay })).labels, ['sql-write-gate-badpaid']);
 assert.deepEqual((await post({ body: { sql: 1 } })).labels, ['sql-write-gate-bad']);
 assert.deepEqual((await post({ headers: { 'user-agent': 'Mozilla/5.0 (compatible; caixa-bot/1.0; +https://leandrocaladoferreira.com)' } })).labels, ['sql-write-gate-team']);
 assert.deepEqual((await post({ headers: { 'user-agent': 'SomeBot/2.0' } })).labels, ['sql-write-gate-bot']);
@@ -67,7 +67,10 @@ assert.deepEqual((await send(receipt, { method: 'POST' })).labels, ['load-receip
 const bare = await send(search);
 assert.equal(bare.status, 402); assert.deepEqual(bare.json.input_required, ['q']); assert.deepEqual(bare.labels, ['agent-search-probe']);
 const paidBare = await send(search, { headers: sign(bare.json.accepts[0]) });
-assert.equal(paidBare.status, 400); assert.deepEqual(paidBare.labels, ['agent-search-bad']);
+assert.equal(paidBare.status, 400); assert.deepEqual(paidBare.labels, ['agent-search-badpaid']);
+// A browser asks permission before the paid call: 204, not counted.
+const pre = await send(search, { method: 'OPTIONS' });
+assert.equal(pre.status, 204); assert.deepEqual(pre.labels, []);
 // Free answers are not counted.
 assert.deepEqual((await send(forecast, { url: '/?list=1' })).labels, []);
 assert.deepEqual((await send(gate, { url: '/?health=1' })).labels, []);

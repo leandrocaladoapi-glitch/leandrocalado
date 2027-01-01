@@ -2,7 +2,7 @@
 import { paidGet } from './_sell.js';
 import { parsePackages, checkPackages } from './_package-check.js';
 
-export const DESCRIPTION = 'Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.';
+export const DESCRIPTION = 'Dependency security check: find npm and PyPI package vulnerabilities before install, up to 20 packages in one call. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.';
 export const PARAM = { type: 'string', description: 'Up to 20 comma-separated packages as ecosystem:name@version (version optional), e.g. npm:lodash@4.17.20,pypi:requests' };
 export default paidGet({
   service: 'package-check', name: 'Package Check', amount: '2000', launchPrice: true, description: DESCRIPTION, param: 'packages', paramSchema: PARAM,

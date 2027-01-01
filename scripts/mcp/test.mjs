@@ -38,6 +38,7 @@ assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
 // answers with the x402 terms of its example call; paying with no arguments is refused before any facilitator call.
 {
   assert.equal((await send(undefined, 'GET')).status, 405);
+  assert.equal((await send(undefined, 'OPTIONS')).status, 204);
   assert.equal((await send(undefined, 'POST')).status, 400);
   assert.equal((await send({}, 'POST')).status, 400);
   for (const name of ['check_packages', 'sql_write_gate', 'detect_tech_stack', 'encode_url_base64']) {
@@ -145,9 +146,11 @@ for (const [n, a] of [['sql_write_gate', { sql: 'SELECT 1' }], ['sql_write_gate'
   for (const p of [undefined, pay]) {
     const r = await call(n, a, p);
     assert.equal(r.isError, true);
-    // An empty call without payment gets the example terms (see above); paying it, or any bad call, never asks for payment.
-    if (!p && !Object.keys(a).length && r.structuredContent) assert.match(r.structuredContent.input_required, /call again/, n);
-    else assert.equal(r.structuredContent, undefined, 'a bad call must not ask for payment');
+    // Without payment, a bad call gets the terms of the example call and what to fix; with payment it is refused.
+    // Neither reaches a facilitator, so neither can be charged.
+    // An unknown topic is a 404: still refused plainly.
+    if (!p && (n !== 'get_attention_forecast' || !a.item)) { assert.equal(r.structuredContent?.x402Version, 2, n); assert.match(r.structuredContent.input_required, /call again with your arguments/, n); }
+    else assert.equal(r.structuredContent, undefined, 'a paid bad call is refused, never charged');
   }
 }
 // An empty call, the way directories open a tool, gets the x402 terms of the example call, the price and a call that

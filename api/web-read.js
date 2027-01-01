@@ -2,7 +2,7 @@
 import { paidGet } from './_sell.js';
 import { parseUrls, readPages } from './_web-read.js';
 
-export const DESCRIPTION = 'Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.';
+export const DESCRIPTION = 'Web page to markdown: scrape any public URL to clean, LLM-ready Markdown, 1 to 5 pages in one call. Main content without menus, tables kept, absolute links, title, author, date and sha256. GET ?url=https://example.com (separate several with a space). Fetch webpage content for RAG and research. Plain HTTP fetch: no JavaScript, no login; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.';
 export const PARAM = { type: 'string', description: 'One public http(s) URL, or up to 5 separated by spaces (%20), e.g. https://example.com/article' };
 export default paidGet({
   service: 'web-read', name: 'Web Read', amount: '2000', launchPrice: true, description: DESCRIPTION, param: 'url', paramSchema: PARAM,
