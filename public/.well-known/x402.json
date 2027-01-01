@@ -312,7 +312,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
+   "description": "Dependency security check: find npm and PyPI package vulnerabilities before install, up to 20 packages in one call. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -349,7 +349,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
+   "description": "Web page to markdown: scrape any public URL to clean, LLM-ready Markdown, 1 to 5 pages in one call. Main content without menus, tables kept, absolute links, title, author, date and sha256. GET ?url=https://example.com (separate several with a space). Fetch webpage content for RAG and research. Plain HTTP fetch: no JavaScript, no login; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -386,7 +386,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
+   "description": "Extract tables from a web page as JSON: HTML table to typed JSON, 1 to 5 pages in one call (colspan and rowspan expanded, footnote marks removed, layout tables skipped), plus CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1312,7 +1312,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check up to 20 packages in one call before your agent installs them. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
+   "description": "Dependency security check: find npm and PyPI package vulnerabilities before install, up to 20 packages in one call. GET ?packages=npm:lodash@4.17.20,pypi:requests. Per package: ok, vulnerable, malicious or not_found (catches invented names), CVEs with severity, a rechecked version to upgrade to, latest version, license and deprecation. npm, PyPI, Go, Cargo, Maven, NuGet, RubyGems. Live OSV.dev and deps.dev data. US$0.002 per call, not per package, in USDC on Base. If a lookup fails, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1349,7 +1349,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Read up to 5 public web pages in one call as clean Markdown: main content without menus, tables kept as tables, absolute links, title, author, date and a sha256 of the text. GET ?url=https://example.com (separate several with a space). For RAG, research and data pipelines. Plain HTTP fetch: pages that need JavaScript or a login are not read; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
+   "description": "Web page to markdown: scrape any public URL to clean, LLM-ready Markdown, 1 to 5 pages in one call. Main content without menus, tables kept, absolute links, title, author, date and sha256. GET ?url=https://example.com (separate several with a space). Fetch webpage content for RAG and research. Plain HTTP fetch: no JavaScript, no login; robots.txt is respected. US$0.002 per call, not per page, in USDC on Base. If no page can be read, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1386,7 +1386,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
+   "description": "Extract tables from a web page as JSON: HTML table to typed JSON, 1 to 5 pages in one call (colspan and rowspan expanded, footnote marks removed, layout tables skipped), plus CSV/TSV files and Markdown tables. Per column: a unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. GET ?url=https://example.com. US$0.002 per call, not per page, in USDC on Base. No table found, no charge.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {

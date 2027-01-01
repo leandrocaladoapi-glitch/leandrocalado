@@ -13,7 +13,7 @@ const BOT = /bot\b|crawl|spider|monitor|uptime|health|probe|scanner/i;
 // probe: price shown to a call with no usable input (bare GET, empty body, search without q), named crawler or not
 // garbled: payment header that is not base64 JSON (a probe, or a broken client)
 // terms / funds / down / other: readable payment refused (down: no facilitator gave a reason, so it may be our fault)
-// bad: 400, 404 or 405 | err: 5xx | team: our own checks, any outcome | null: free answers, not counted
+// badpaid: 400 with a payment attached (a buyer sent wrong input; refused, never charged) | bad: other 400, 404 or 405 | err: 5xx | team: our own checks, any outcome | null: free answers, not counted
 export function outcome({ status, body, paymentSent, userAgent = '' }) {
   let o = null;
   const why = String(body?.error || '');
@@ -25,7 +25,7 @@ export function outcome({ status, body, paymentSent, userAgent = '' }) {
     else if (/^(Payment (verification|settlement) failed$|no facilitator|\w*Error\b)/.test(why)) o = 'down';
     else o = 'other';
   } else if (status === 200 && body?.paid === true) o = 'paid';
-  else if (status === 400 || status === 404 || status === 405) o = 'bad';
+  else if (status === 400 || status === 404 || status === 405) o = status === 400 && paymentSent ? 'badpaid' : 'bad';
   else if (status >= 500) o = 'err';
   return o && TEAM.test(userAgent) ? 'team' : o;
 }
@@ -38,8 +38,13 @@ export function count(service, o) {
   } catch { /* counting never breaks a sale */ }
 }
 
+// Browser agents and wallets ask permission (OPTIONS) before sending PAYMENT-SIGNATURE. The CORS headers come from
+// vercel.json; without a 2xx here the browser never sends the paid call. Nothing is charged or counted.
+export const preflight = (res) => res.status(204).end();
+
 // Wraps a handler and counts the answer it gives. req.x402Channel (set by the MCP server) counts it there too.
 export const counted = (service, handler) => async (req, res) => {
+  if (req.method === 'OPTIONS') return preflight(res);
   let status = 200, body;
   const { status: setStatus, json } = res;
   res.status = (c) => { status = c; return setStatus.call(res, c); };

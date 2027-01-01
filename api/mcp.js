@@ -19,10 +19,11 @@ import { techStackApi, base64Api } from './_site-file-svc.js';
 import { dnsLookupApi, DNS_PARAM } from './_dns-svc.js';
 import { paperSearchApi, PAPERS_PARAMS } from './_papers-svc.js';
 import { PROMO, promoOn } from './_x402.js';
+import { preflight } from './_count.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const SITE = 'https://leandrocaladoferreira.com';
-export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.14.0', websiteUrl: `${SITE}/agents` };
+export const SERVER = { name: 'leandrocalado-data-agent-tools', title: 'Data Agent Tools by Leandro Calado', version: '1.15.0', websiteUrl: `${SITE}/agents` };
 const PAY = 'in USDC on Base (eip155:8453) via x402';
 const obj = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false });
 const str = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
@@ -46,7 +47,7 @@ export const TOOLS = [
     description: `Read up to 5 public web pages as clean Markdown: main content, tables kept, absolute links, title, author, date and sha256. Plain HTTP fetch, so pages that need JavaScript or a login are not read; robots.txt is respected. Costs US$0.002 per call, not per page, ${PAY}. If no page can be read, nothing is charged.`,
     inputSchema: obj({ url: { ...PAGE_URL, minLength: 1, maxLength: 10000 } }, ['url']) },
   { name: 'extract_tables', title: 'Table Extract', handler: tableExtract, method: 'GET', path: '/api/table-extract',
-    description: `Extract every table from up to 5 public pages as typed JSON: HTML tables (colspan and rowspan expanded, footnote marks removed, layout tables skipped), CSV/TSV files and Markdown tables. Per column: unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. Values with leading zeros stay text. Plain HTTP fetch, no JavaScript; robots.txt is respected. Costs US$0.002 per call, not per page, ${PAY}. No table found, no charge.`,
+    description: `Extract tables from a web page as JSON: HTML table to typed JSON, 1 to 5 pages in one call (colspan and rowspan expanded, footnote marks removed, layout tables skipped), plus CSV/TSV files and Markdown tables. Per column: unique snake_case key, type (integer, number, percent, boolean, date, datetime, string) and null count; typed rows and a sha256. Values with leading zeros stay text. Plain HTTP fetch, no JavaScript; robots.txt is respected. Costs US$0.002 per call, not per page, ${PAY}. No table found, no charge.`,
     inputSchema: obj({ url: { ...TABLE_URL, minLength: 1, maxLength: 10000 } }, ['url']) },
   { name: 'get_weather', title: 'Weather', handler: weather, method: 'GET', path: '/api/weather',
     description: `Weather forecast by city name or coordinates: current weather, the next 24 hours and a daily forecast, for one city or up to 10 cities in one call, worldwide. Per place: temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV, plus daily high, low and rain in the local calendar. Data: MET Norway. Costs US$0.002 per call, not per place, ${PAY}. If no place can be answered, nothing is charged.`,
@@ -148,24 +149,25 @@ async function callTool(params, userAgent) {
   if (!tool) return null;
   const args = params.arguments ?? {};
   const payment = params._meta?.['x402/payment'];
-  // A paid tool called with no arguments and no payment (how directory probers open a session) gets the payment terms
-  // of its example call. Paying them with no arguments is still refused below before any facilitator call, so nothing
-  // can be charged for an empty call.
-  if (!payment && args && typeof args === 'object' && !Array.isArray(args) && !Object.keys(args).length && EXAMPLES[tool.name] && /US\$0\.\d+ per call/.test(toolText(tool))) {
+  // A paid tool called without payment and with missing or wrong arguments (directory probers, agents asking the price)
+  // gets the payment terms of its example call plus what to fix. Paying a call with bad arguments is still refused
+  // before any facilitator call, so nothing can be charged for it.
+  const priced = !payment && EXAMPLES[tool.name] && /US\$0\.\d+ per call/.test(toolText(tool));
+  const exampleTerms = async (why) => {
     const r = await run(tool, EXAMPLES[tool.name], null, userAgent);
-    if (r.status === 402 && !String(r.json?.error).startsWith('Unknown item')) {
-      const terms = { ...r.json, ...hint(tool), input_required: `call again with your arguments, e.g. ${JSON.stringify(EXAMPLES[tool.name])}` };
-      return { isError: true, structuredContent: terms, content: text(terms) };
-    }
-  }
+    if (r.status !== 402 || String(r.json?.error).startsWith('Unknown item')) return null;
+    const terms = { ...r.json, ...hint(tool), input_required: `${why}; call again with your arguments, e.g. ${JSON.stringify(EXAMPLES[tool.name])}` };
+    return { isError: true, structuredContent: terms, content: text(terms) };
+  };
   const bad = badArgs(tool, args);
-  if (bad) return refuse(bad, hint(tool));
+  if (bad) return (priced && await exampleTerms(bad)) || refuse(bad, hint(tool));
   const r = await run(tool, args, payment, userAgent);
   if (r.status === 402) {
     // An unknown topic must not trigger an automatic payment.
     if (String(r.json.error).startsWith('Unknown item')) return refuse('unknown item; call list_forecast_topics (free) for valid slugs');
     return { isError: true, structuredContent: r.json, content: text(r.json) };
   }
+  if (r.status === 400 && priced) { const t = await exampleTerms(r.json?.error || 'Invalid arguments'); if (t) return t; }
   if (r.status === 400) return { isError: true, content: text({ ...r.json, charged: false, ...hint(tool) }) };
   if (r.status !== 200) return { isError: true, content: text(r.json) };
   const receipt = r.headers['payment-response'];
@@ -177,6 +179,7 @@ export default async function handler(req, res) {
   const fail = (code, message, id = null, status = 200) => res.status(status).json({ jsonrpc: '2.0', id, error: { code, message } });
   // No plain HTTP 402 here on purpose: payment is asked inside tools/call (x402 MCP transport). Registries such as
   // nohumans.directory list an /mcp address free only while it does not answer an ordinary HTTP 402.
+  if (req.method === 'OPTIONS') return preflight(res);
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return fail(-32000, `Stateless MCP server: send JSON-RPC with POST. Docs: ${SITE}/agents`, null, 405);
