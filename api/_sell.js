@@ -2,6 +2,7 @@
 // No input: 402 with the price. Bad input: 400. Paid: verify, do the work, settle only if the work delivered something.
 import { verifyPayment, settlePayment, health, logPaidCall, priceNow, pricedText, promoInfo, acceptsFor, matchAccepted } from './_x402.js';
 import { counted } from './_count.js';
+import { seeAlso } from './_see-also.js';
 
 const SITE = 'https://leandrocaladoferreira.com';
 const T = { type: 'string' };
@@ -17,6 +18,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
   const price = () => (launchPrice ? priceNow(regular) : regular);
   const path = `/api/${service}`, resource = SITE + path;
   const usage = `GET ${path}?${param}=${example}`;
+  const related = seeAlso(service), more = related.length ? { see_also: related } : {};
   const challenge = async (res, error = 'Payment Required', inputRequired) => {
     const description = launchPrice ? pricedText(text, regular) : text, promo = launchPrice ? promoInfo(regular) : null;
     const body = {
@@ -30,7 +32,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
           output: { type: 'object', properties: { type: T, example: { type: 'object' } }, required: ['type', 'example'] },
         }, required: ['input', 'output'] },
       } },
-      docs, ...(promo ? { promo } : {}), ...(inputRequired ? { input_required: inputRequired } : {}),
+      docs, ...more, ...(promo ? { promo } : {}), ...(inputRequired ? { input_required: inputRequired } : {}),
     };
     res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
     res.status(402).json(body);
@@ -62,7 +64,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
     logPaidCall({ endpoint: path, req, payload, settlement, amount });
     const receipt = { success: true, transaction: settlement.transaction || null, network: settlement.network || reqs.network, payer: settlement.payer || null, amount, asset: reqs.asset, payTo: reqs.payTo };
     res.setHeader('PAYMENT-RESPONSE', Buffer.from(JSON.stringify(receipt)).toString('base64'));
-    res.status(200).json({ paid: true, ...out.body, settlement: receipt });
+    res.status(200).json({ paid: true, ...out.body, ...more, settlement: receipt });
   }
   return counted(service, handler);
 }
