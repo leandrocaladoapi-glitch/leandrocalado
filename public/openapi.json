@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.26.0",
+  "version": "1.27.0",
   "description": "Ten pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.002), Web Read (US$0.002), Table Extract (US$0.002), Weather (US$0.002), SQL Write Gate (US$0.005), Load Receipt (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005) and SQL Cases (US$0.005). Token Risk (US$0.02) returns public on-chain facts about one ERC-20 token on Base, Tech Stack Detect (US$0.02) names the technologies a website runs on, and URL to Base64 (US$0.02) returns one public file as base64 with mime, size and sha256. DNS Lookup (US$0.02) returns the DNS records, SPF and DMARC of up to 10 domains per call. Two files are sold once each at a fixed price: Agent API Price Sheet (US$1) and Income Skills Pack (US$9). All but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -211,6 +211,24 @@
           },
           "sources": {
            "type": "string"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -368,6 +386,24 @@
           },
           "note": {
            "type": "string"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -557,6 +593,24 @@
           },
           "settlement": {
            "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -965,6 +1019,24 @@
           },
           "settlement": {
            "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -1136,6 +1208,24 @@
           "settlement": {
            "type": "object",
            "properties": {}
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -1791,6 +1881,24 @@
           },
           "settlement": {
            "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -2066,6 +2174,24 @@
           },
           "settlement": {
            "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -2336,6 +2462,24 @@
           },
           "settlement": {
            "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -2487,6 +2631,24 @@
           },
           "settlement": {
            "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -2675,6 +2837,24 @@
           },
           "settlement": {
            "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -2817,6 +2997,24 @@
           "settlement": {
            "type": "object",
            "properties": {}
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
@@ -4428,6 +4626,24 @@
           },
           "settlement": {
            "type": "object"
+          },
+          "see_also": {
+           "type": "array",
+           "description": "Other paid services that often come next, with address and price. Nothing is called or charged for them here.",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "price_usd": {
+              "type": "string"
+             },
+             "does": {
+              "type": "string"
+             }
+            }
+           }
           }
          }
         }
