@@ -11,7 +11,7 @@ const save = (f, text) => { if (read(f) === text) return; if (check) stale.push(
 const saveJson = (f, j, n) => save(f, JSON.stringify(j, null, n) + (read(f).endsWith('\n') ? '\n' : ''));
 const SITE = 'https://leandrocaladoferreira.com';
 const NAMES = { 'package-check': 'Package Check', 'web-read': 'Web Read', 'table-extract': 'Table Extract', weather: 'Weather', 'uptime-check': 'Uptime Check',
-  'name-check': 'Company Name Check', 'exchange-rate': 'Exchange Rate', 'dns-lookup': 'DNS Lookup', 'email-check': 'Email Check', 'paper-search': 'Paper Search',
+  'name-check': 'Company Name Check', 'exchange-rate': 'Exchange Rate', 'dns-lookup': 'DNS Lookup', 'email-check': 'Email Check', 'prompt-injection': 'Prompt Injection Check', 'paper-search': 'Paper Search',
   'tech-stack': 'Tech Stack Detect', base64: 'URL to Base64', 'token-risk': 'Token Risk', 'sql-write-gate': 'SQL Write Gate', 'load-receipt': 'Load Receipt',
   'sql-cases': 'SQL Cases', 'agent-search': 'Agent Topic Search', 'attention-forecast': 'Attention Forecast', 'agent-feed': 'Agent Signal Feed' };
 const FILES = { 'price-sheet': 'Agent API Price Sheet', 'income-skills': 'Income Skills Pack', 'file-shop': 'USDC File Shop' };

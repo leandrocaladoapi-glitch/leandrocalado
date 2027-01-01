@@ -375,6 +375,10 @@
       "destination": "/api/data?service=email-check"
     },
     {
+      "source": "/api/prompt-injection",
+      "destination": "/api/data?service=prompt-injection"
+    },
+    {
       "source": "/api/base64",
       "destination": "/api/data?service=base64"
     },
