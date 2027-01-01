@@ -335,6 +335,10 @@
       "destination": "/api/data?service=weather"
     },
     {
+      "source": "/api/weather/:item",
+      "destination": "/api/data?service=weather&item=:item"
+    },
+    {
       "source": "/api/uptime-check",
       "destination": "/api/data?service=uptime-check"
     },
@@ -345,6 +349,10 @@
     {
       "source": "/api/exchange-rate",
       "destination": "/api/data?service=exchange-rate"
+    },
+    {
+      "source": "/api/exchange-rate/:item",
+      "destination": "/api/data?service=exchange-rate&item=:item"
     },
     {
       "source": "/api/token-risk",
