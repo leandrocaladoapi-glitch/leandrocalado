@@ -11,10 +11,11 @@ const S = {
   'exchange-rate': ['?pair=', '0.01', 'Official ECB rates for up to 20 currency pairs'],
   'paper-search': ['?q=', '0.01', 'Papers from Crossref and arXiv in one list'],
   'web-read': ['?url=', '0.001', 'Up to 5 web pages as clean Markdown'],
+  'prompt-injection': ['?text=', '0.01', 'Check text or a page for prompt injection before the agent reads it'],
   'sql-write-gate': ['', '0.005', 'Check a SQL statement before an agent runs it (POST)'],
 };
 const NEXT = {
-  'web-read': ['uptime-check', 'tech-stack'], 'table-extract': ['web-read', 'uptime-check'], 'weather': ['exchange-rate'],
+  'web-read': ['uptime-check', 'tech-stack', 'prompt-injection'], 'prompt-injection': ['web-read'], 'table-extract': ['web-read', 'uptime-check'], 'weather': ['exchange-rate'],
   'package-check': ['web-read', 'uptime-check'], 'sql-cases': ['sql-write-gate'], 'paper-search': ['web-read'],
   'uptime-check': ['dns-lookup', 'tech-stack'], 'dns-lookup': ['email-check', 'uptime-check'], 'email-check': ['dns-lookup'],
   'name-check': ['dns-lookup'], 'tech-stack': ['uptime-check', 'dns-lookup'], 'base64': ['web-read'],

@@ -25,6 +25,11 @@
     },
     {
       "type": "agent-payable-endpoint",
+      "url": "https://leandrocaladoferreira.com/api/prompt-injection",
+      "note": "Prompt injection check for text an agent is about to read: a tool result, an email, a README, a web page. GET ?text=... (up to 20000 characters) or ?url=https://... (up to 3 pages, space-separated). Verdict safe, suspicious or malicious, a 0-10 score and each rule that matched with the evidence: instruction override (English, German, Spanish, French, Portuguese, Italian, Russian, Chinese), prompt and secret leaks, role hijack, fake system or chat tags, tool and payment hijack, exfiltration links, and hidden text (HTML comments, hidden elements, alt text, invisible Unicode tag characters, base64, spaced-out letters). Deterministic rules, no model: same text, same answer. Public test: 0 false alarms and 43% of injections caught on the deepset/prompt-injections test split. US$0.01 per call in USDC on Base. Text is never stored. If no page can be read, no charge."
+    },
+    {
+      "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/base64",
       "note": "Fetch one public file and get it back as base64 for a vision model, an email attachment or an inline embed. GET ?url=https://example.com/logo.png. Returns base64, a data URI, mime type, size in bytes and sha256, in the count/items shape used by other base64-encode-url APIs. Files up to 3 MB (the 4.5 MB response cap); data URI up to 1.5 MB. Public addresses only, redirects checked. Nothing is stored. US$0.02 per call in USDC on Base. Failed download, no charge."
     },
@@ -111,12 +116,12 @@
     {
       "type": "openapi",
       "url": "https://leandrocaladoferreira.com/openapi.json",
-      "note": "OpenAPI 3.1 contract of the 19 pay-per-call x402 APIs and 3 paid files"
+      "note": "OpenAPI 3.1 contract of the 20 pay-per-call x402 APIs and 3 paid files"
     },
     {
       "type": "mcp-server",
       "url": "https://leandrocaladoferreira.com/api/mcp",
-      "note": "MCP server (Streamable HTTP, no account) with 18 of the paid APIs as tools: sql_write_gate, check_load_receipt, check_packages, read_web_pages, extract_tables, get_weather, check_uptime, check_company_name, get_exchange_rates, get_token_risk, detect_tech_stack, encode_url_base64, lookup_dns, search_papers, check_emails, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
+      "note": "MCP server (Streamable HTTP, no account) with 19 of the paid APIs as tools: sql_write_gate, check_load_receipt, check_packages, read_web_pages, extract_tables, get_weather, check_uptime, check_company_name, get_exchange_rates, get_token_risk, detect_tech_stack, encode_url_base64, lookup_dns, search_papers, check_emails, check_prompt_injection, search_topics, get_attention_forecast, get_agent_signal_feed, plus the free list_forecast_topics. Paid tools return x402 terms first; repeat the call with _meta[\"x402/payment\"]. Same prices as the HTTP endpoints."
     },
     {
       "type": "agent-payable-endpoint",

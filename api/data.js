@@ -7,9 +7,10 @@ import siteFile from './_site-file-svc.js';
 import dnsSvc from './_dns-svc.js';
 import papersSvc from './_papers-svc.js';
 import emailSvc from './_email-svc.js';
+import injectionSvc from './_injection-svc.js';
 import { itemFor } from './_items.js';
 
-const SERVICES = { weather, ...checks, 'token-risk': tokenRisk, ...siteFile, ...dnsSvc, ...papersSvc, ...emailSvc };
+const SERVICES = { weather, ...checks, 'token-risk': tokenRisk, ...siteFile, ...dnsSvc, ...papersSvc, ...emailSvc, ...injectionSvc };
 export default function handler(req, res) {
   const u = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   const [, , family, slug] = u.pathname.split('/');

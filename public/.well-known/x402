@@ -152,6 +152,44 @@
   {
    "accepts": [
     {
+     "amount": "10000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Prompt injection check for text an agent is about to read: a tool result, an email, a README, a web page. GET ?text=... (up to 20000 characters) or ?url=https://... (up to 3 pages, space-separated). Verdict safe, suspicious or malicious, a 0-10 score and each rule that matched with the evidence: instruction override (English, German, Spanish, French, Portuguese, Italian, Russian, Chinese), prompt and secret leaks, role hijack, fake system or chat tags, tool and payment hijack, exfiltration links, and hidden text (HTML comments, hidden elements, alt text, invisible Unicode tag characters, base64, spaced-out letters). Deterministic rules, no model: same text, same answer. Public test: 0 false alarms and 43% of injections caught on the deepset/prompt-injections test split. US$0.01 per call in USDC on Base. Text is never stored. If no page can be read, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.01",
+    "currency": "USD"
+   },
+   "tags": [
+    "prompt-injection",
+    "security",
+    "guardrails",
+    "llm-security",
+    "agent-safety",
+    "jailbreak"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/prompt-injection"
+  },
+  {
+   "accepts": [
+    {
      "amount": "20000",
      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
      "extra": {
@@ -831,6 +869,7 @@
   "https://leandrocaladoferreira.com/api/dns-lookup",
   "https://leandrocaladoferreira.com/api/paper-search",
   "https://leandrocaladoferreira.com/api/email-check",
+  "https://leandrocaladoferreira.com/api/prompt-injection",
   "https://leandrocaladoferreira.com/api/base64",
   "https://leandrocaladoferreira.com/api/tech-stack",
   "https://leandrocaladoferreira.com/api/uptime-check",
@@ -2168,6 +2207,44 @@
     "disposable"
    ],
    "url": "https://leandrocaladoferreira.com/api/email-check"
+  },
+  {
+   "accepts": [
+    {
+     "amount": "10000",
+     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "extra": {
+      "name": "USD Coin",
+      "version": "2"
+     },
+     "maxTimeoutSeconds": 300,
+     "network": "eip155:8453",
+     "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+     "scheme": "exact"
+    }
+   ],
+   "description": "Prompt injection check for text an agent is about to read: a tool result, an email, a README, a web page. GET ?text=... (up to 20000 characters) or ?url=https://... (up to 3 pages, space-separated). Verdict safe, suspicious or malicious, a 0-10 score and each rule that matched with the evidence: instruction override (English, German, Spanish, French, Portuguese, Italian, Russian, Chinese), prompt and secret leaks, role hijack, fake system or chat tags, tool and payment hijack, exfiltration links, and hidden text (HTML comments, hidden elements, alt text, invisible Unicode tag characters, base64, spaced-out letters). Deterministic rules, no model: same text, same answer. Public test: 0 false alarms and 43% of injections caught on the deepset/prompt-injections test split. US$0.01 per call in USDC on Base. Text is never stored. If no page can be read, no charge.",
+   "method": "GET",
+   "mimeType": "application/json",
+   "payment": {
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "network": "eip155:8453",
+    "payTo": "0xa7cf2bc6e24bb342e860d49b1c122a27d1d3ded7",
+    "protocol": "x402"
+   },
+   "price": {
+    "amount": "0.01",
+    "currency": "USD"
+   },
+   "tags": [
+    "prompt-injection",
+    "security",
+    "guardrails",
+    "llm-security",
+    "agent-safety",
+    "jailbreak"
+   ],
+   "url": "https://leandrocaladoferreira.com/api/prompt-injection"
   },
   {
    "accepts": [
