@@ -14,7 +14,7 @@ export default function handler(req, res) {
   const u = new URL(req.url || '/', 'https://leandrocaladoferreira.com');
   const [, , family, slug] = u.pathname.split('/');
   const item = family === 'data' ? itemFor(u.searchParams.get('service'), u.searchParams.get('item')) : itemFor(family, slug);
-  if (item) return item(req, res);
+  if (item) { req.x402Item = true; return item(req, res); }
   if (slug || u.searchParams.get('item')) return res.status(404).json({ error: 'unknown address; nothing was charged', charged: false, try: [`/api/exchange-rate/usd-eur`, `/api/weather/tokyo-jp`] });
   const run = SERVICES[u.pathname.split('/').pop()] || SERVICES[u.searchParams.get('service')];
   if (!run) return res.status(404).json({ error: 'unknown service', services: Object.keys(SERVICES).map((s) => `/api/${s}`) });

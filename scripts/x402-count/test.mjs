@@ -8,6 +8,7 @@ import forecast from '../../api/attention-forecast.js';
 import receipt from '../../api/load-receipt.js';
 import mcp from '../../api/mcp.js';
 import { outcome } from '../../api/_count.js';
+import data from '../../api/data.js';
 
 let hits = [], mode = 'ok', counterDown = false;
 console.log = () => {};
@@ -57,6 +58,11 @@ assert.deepEqual((await post({ body: {}, headers: pay })).labels, ['sql-write-ga
 assert.deepEqual((await post({ body: { sql: 1 } })).labels, ['sql-write-gate-bad']);
 assert.deepEqual((await post({ headers: { 'user-agent': 'Mozilla/5.0 (compatible; caixa-bot/1.0; +https://leandrocaladoferreira.com)' } })).labels, ['sql-write-gate-team']);
 assert.deepEqual((await post({ headers: { 'user-agent': 'SomeBot/2.0' } })).labels, ['sql-write-gate-bot']);
+// An address per pair or city counts for its service and once more for the family, without saying which pair or city.
+assert.deepEqual((await send(data, { url: '/api/exchange-rate/usd-eur' })).labels, ['exchange-rate-due', 'exchange-rate-item-due']);
+assert.deepEqual((await send(data, { url: '/api/weather/tokyo-jp', headers: { 'user-agent': 'SomeBot/2.0' } })).labels, ['weather-bot', 'weather-item-bot']);
+assert.deepEqual((await send(data, { url: '/api/exchange-rate' })).labels, ['exchange-rate-probe']);
+assert.ok(!hits.join().includes('usd'));
 assert.deepEqual((await post({ headers: { 'user-agent': 'python-httpx/0.28' } })).labels, ['sql-write-gate-due']);
 assert.equal(outcome({ status: 402, body: { error: 'invalid_nonce' }, paymentSent: true }), 'other');
 
