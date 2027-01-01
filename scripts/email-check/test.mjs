@@ -35,6 +35,9 @@ r = await one({ ...up, 'x.com MX': mx('m.x.net'), 'x.com TXT': 'ESERVFAIL', '_dm
 // List, role, free, typo.
 r = await one({ ...up, 'mailinator.com MX': mx('m.x.net') }, 'joe@mailinator.com'); assert.deepEqual([r.verdict, r.disposable], ['risky', true]);
 r = await one({ ...up, 'a.mailinator.com MX': mx('m.x.net') }, 'joe@a.mailinator.com'); assert.equal(r.disposable, true);
+// Second list (mailchecker 6.0.21, filtered by DNS, Tranco and PSL): added domains flag, legit ones it also listed do not.
+r = await one({ ...up, 'hexmail.tech MX': mx('m.x.net') }, 'joe@hexmail.tech'); assert.equal(r.disposable, true);
+for (const d of ['yandex.net', 'duck.com', 'nus.edu.sg', 'a.msk.ru', 'a.pp.ua', 'simplelogin.co', 'forwardemail.net']) { r = await one({ ...up, [`${d} MX`]: mx('m.x.net') }, `joe@${d}`); assert.equal(r.disposable, false, d); }
 r = await one({ ...up, 'gmial.com MX': mx('m.x.net') }, 'joe+x@gmial.com'); assert.deepEqual([r.verdict, r.did_you_mean], ['risky', 'joe+x@gmail.com']);
 r = await one({ ...up, 'mail.com MX': mx('m.x.net') }, 'Info+a@mail.com'); assert.deepEqual([r.verdict, r.role_account, r.free_provider, r.disposable, r.did_you_mean], ['domain_ok', true, true, false, undefined]);
 const google = await one({ 'x.com MX': mx('aspmx.l.google.com'), 'aspmx.l.google.com A': ['8.8.8.8'] }); assert.equal(google.mail.provider, 'Google');
