@@ -42,7 +42,8 @@ export function count(service, o) {
 // vercel.json; without a 2xx here the browser never sends the paid call. Nothing is charged or counted.
 export const preflight = (res) => res.status(204).end();
 
-// Wraps a handler and counts the answer it gives. req.x402Channel (set by the MCP server) counts it there too.
+// Wraps a handler and counts the answer it gives. req.x402Channel (set by the MCP server) counts it there too;
+// req.x402Item (set by api/data.js) does the same for the addresses per currency pair and per city.
 export const counted = (service, handler) => async (req, res) => {
   if (req.method === 'OPTIONS') return preflight(res);
   let status = 200, body;
@@ -54,6 +55,7 @@ export const counted = (service, handler) => async (req, res) => {
     const o = outcome({ status, body, paymentSent: Boolean(h['payment-signature'] || h['x-payment']), userAgent: String(h['user-agent'] || '') });
     count(service, o);
     if (req.x402Channel) count(req.x402Channel, o);
+    if (req.x402Item) count(`${service}-item`, o); // one address per pair or city (api/_items.js): the family, never which one
   };
   try { await handler(req, res); } catch (e) { status = 500; tally(); throw e; }
   tally();
