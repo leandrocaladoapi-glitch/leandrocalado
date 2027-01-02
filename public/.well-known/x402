@@ -276,7 +276,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. One location, one request, no cache. US$0.01 per call in USDC on Base. No subscription, no key.",
+   "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, one request, no cache. US$0.01 per call in USDC on Base. No key.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -350,7 +350,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Official daily exchange rates for up to 20 currency pairs in one call. GET ?pair=USD-EUR,GBP-JPY. Returns the rate, the inverse and the rate date for each pair, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. US$0.01 per call, not per pair, in USDC on Base.",
+   "description": "Official daily exchange rates: one currency pair, or up to 20 in one call. GET ?from=USD&to=EUR or ?pair=USD-EUR,GBP-JPY. Returns the rate, the inverse and the rate date, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. US$0.01 per call, not per pair, in USDC on Base.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -2335,7 +2335,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. One location, one request, no cache. US$0.01 per call in USDC on Base. No subscription, no key.",
+   "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, one request, no cache. US$0.01 per call in USDC on Base. No key.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -2409,7 +2409,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Official daily exchange rates for up to 20 currency pairs in one call. GET ?pair=USD-EUR,GBP-JPY. Returns the rate, the inverse and the rate date for each pair, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. US$0.01 per call, not per pair, in USDC on Base.",
+   "description": "Official daily exchange rates: one currency pair, or up to 20 in one call. GET ?from=USD&to=EUR or ?pair=USD-EUR,GBP-JPY. Returns the rate, the inverse and the rate date, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. US$0.01 per call, not per pair, in USDC on Base.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {

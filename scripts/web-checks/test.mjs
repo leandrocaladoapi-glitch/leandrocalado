@@ -1,7 +1,7 @@
 // node scripts/web-checks/test.mjs — uptime-check, name-check and exchange-rate, with the network mocked.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseUptime, uptime, parseName, nameCheck, reservedReason, parsePairs, parseEcb, exchange } from '../../api/_web-checks.js';
+import { parseUptime, parseUptimeCall, uptime, parseName, nameCheck, reservedReason, parsePairs, parseEcb, exchange } from '../../api/_web-checks.js';
 import checks from '../../api/_web-checks-svc.js';
 import data from '../../api/data.js';
 
@@ -66,4 +66,30 @@ for (const [s, price] of [['uptime-check', '10000'], ['name-check', '20000'], ['
   }
 }
 assert.equal((await ask('/api/data')).status, 404);
+
+// The query shape of the APIs agents already buy from: ?from=&to= for rates, ?timeout_ms= and ?method= for uptime.
+const call = (q) => parseUptimeCall('https://a.com', new URLSearchParams(q));
+assert.deepEqual(call('').input, { href: 'https://a.com/', method: 'GET', budget: 10000 });
+assert.deepEqual(call('timeout_ms=30000&method=head').input, { href: 'https://a.com/', method: 'HEAD', budget: 15000 });
+for (const bad of ['timeout_ms=5', 'timeout_ms=abc', 'timeout_ms=-900', 'method=POST']) assert.ok(call(bad).error, bad);
+let sent; await uptime('https://a.com/', { method: 'HEAD', get: async (u, left, net) => { sent = net; return { status: 200, headers: {}, ms: 1 }; } }); assert.deepEqual(sent, { method: 'HEAD' });
+
+let settled = 0;
+globalThis.fetch = async (u) => {
+  if (/\/verify$/.test(u)) return { ok: true, status: 200, json: async () => ({ isValid: true }) };
+  if (/\/settle$/.test(u)) { settled++; return { ok: true, status: 200, json: async () => ({ success: true, transaction: '0xtx' }) }; }
+  if (/ecb\.europa\.eu/.test(u)) return { ok: true, text: async () => xml };
+  throw new Error('no network in tests');
+};
+const due = await ask('/api/exchange-rate?from=USD&to=EUR'); assert.equal(due.status, 402); assert.equal(due.json.input_required, undefined);
+const payment = Buffer.from(JSON.stringify({ x402Version: 2, accepted: due.json.accepts[0], payload: {} })).toString('base64');
+const buy = async (url) => { const o = {}; const res = { setHeader() {}, status(c) { o.status = c; return res; }, json(b) { o.json = b; } }; await data({ method: 'GET', url, headers: { 'payment-signature': payment } }, res); return o; };
+const one = await buy('/api/exchange-rate?from=usd&to=EUR');
+assert.equal(one.status, 200); assert.deepEqual([one.json.from, one.json.to, one.json.rate, one.json.inverse_rate], ['USD', 'EUR', 0.5, 2]); assert.equal(one.json.results.length, 1); assert.equal(settled, 1);
+// The rewrite in vercel.json adds ?service= to the same query.
+assert.equal((await buy('/api/data?service=exchange-rate&from=USD&to=EUR')).json.rate, 0.5); assert.equal(settled, 2);
+const many = await buy('/api/exchange-rate?pair=USD-EUR,GBP-JPY'); assert.equal(many.status, 200); assert.equal(many.json.rate, undefined); assert.equal(many.json.results.length, 2); assert.equal(settled, 3);
+for (const [bad, status] of [['from=USD', 400], ['to=EUR', 400], ['from=USD&to=EUR,GBP-JPY', 400], ['from=dollars&to=EUR', 400], ['from=USD&to=XXX', 502]]) assert.equal((await buy(`/api/exchange-rate?${bad}`)).status, status, bad);
+assert.equal((await ask('/api/exchange-rate?from=USD')).status, 400); assert.equal((await ask('/api/uptime-check?url=example.com&method=DELETE')).status, 400);
+assert.equal(settled, 3, 'bad input and missing rates are not charged');
 console.log('web-checks: ok');
