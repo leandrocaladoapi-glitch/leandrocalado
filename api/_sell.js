@@ -14,12 +14,13 @@ const T = { type: 'string' };
 // parse(value, searchParams) may read optional query fields too.
 // read(searchParams) returns the value when more than one query name can carry it (weather takes q, city, or lat and lon);
 // queryProps describes those names, and then no single one is marked as required. Without read, queryProps are optional extras.
+// links: shown in the 402 only, so a buyer or crawler that lands here finds the addresses that take no input.
 // item: { slug, value } for an address that answers one fixed value, such as /api/exchange-rate/usd-eur: no input needed.
-export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, alias, paramSchema, example, exampleOut, queryProps, read, parse, run, ready, item, docs = `${SITE}/agents#${service}` }) {
+export function paidGet({ service, name, amount: regular, launchPrice = false, description: text, tags, param, alias, paramSchema, example, exampleOut, queryProps, read, parse, run, ready, item, links, docs = `${SITE}/agents#${service}` }) {
   const price = () => (launchPrice ? priceNow(regular) : regular);
   const path = `/api/${service}${item ? `/${item.slug}` : ''}`, resource = SITE + path;
   const usage = item ? `GET ${path}` : `GET ${path}?${param}=${example}`;
-  const related = seeAlso(service), more = related.length ? { see_also: related } : {};
+  const related = seeAlso(service), more = related.length ? { see_also: related } : {}, priced = links ? { one_value_addresses: links } : {};
   const challenge = async (res, error = 'Payment Required', inputRequired) => {
     const description = launchPrice ? pricedText(text, regular) : text, promo = launchPrice ? promoInfo(regular) : null;
     const body = {
@@ -33,7 +34,7 @@ export function paidGet({ service, name, amount: regular, launchPrice = false, d
           output: { type: 'object', properties: { type: T, example: { type: 'object' } }, required: ['type', 'example'] },
         }, required: ['input', 'output'] },
       } },
-      docs, ...more, ...(promo ? { promo } : {}), ...(inputRequired ? { input_required: inputRequired } : {}),
+      docs, ...priced, ...more, ...(promo ? { promo } : {}), ...(inputRequired ? { input_required: inputRequired } : {}),
     };
     res.setHeader('PAYMENT-REQUIRED', Buffer.from(JSON.stringify(body)).toString('base64'));
     res.status(402).json(body);
