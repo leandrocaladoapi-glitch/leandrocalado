@@ -25,6 +25,7 @@ export function parseUptimeCall(value, q = new URLSearchParams()) {
   return { input: { href: u.input, method, budget: Math.min(Number(wait || 10000), MAX_WAIT) } };
 }
 // One request; the body is not downloaded. Every address connected to must be public (same lookup as web-read).
+// Node gives each address of a name 250 ms before it moves on, which cuts off healthy servers far away; here it is 3 s.
 // `net` is only for scripts/web-checks/real-servers.mjs, which points names at servers on this machine.
 export function head(url, left, { cookie, ...net } = {}) {
   return new Promise((resolve, reject) => {
@@ -32,7 +33,7 @@ export function head(url, left, { cookie, ...net } = {}) {
     const done = (f, x) => { clearTimeout(timer); f(x); req.destroy(); };
     // How far the request got before it failed.
     const failed = (e) => done(reject, Object.assign(e, { stage: connectMs === null ? (dnsMs === null && !isIP(url.hostname.replace(/^\[|\]$/g, '')) ? 'dns' : 'connect') : url.protocol === 'https:' && !tls ? 'tls' : 'response' }));
-    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, agent: false, rejectUnauthorized: false, headers: { 'user-agent': UA, accept: '*/*', ...(cookie ? { cookie } : {}) }, ...net }, (res) => {
+    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, autoSelectFamilyAttemptTimeout: 3000, agent: false, rejectUnauthorized: false, headers: { 'user-agent': UA, accept: '*/*', ...(cookie ? { cookie } : {}) }, ...net }, (res) => {
       done(resolve, { status: res.statusCode, headers: res.headers, tls, dnsMs, connectMs, ms: Math.round(performance.now() - t0) });
     });
     const timer = setTimeout(() => failed(Object.assign(new Error('timed out'), { code: 'TIMEOUT' })), left);
