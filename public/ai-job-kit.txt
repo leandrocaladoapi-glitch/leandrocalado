@@ -1,5 +1,5 @@
 AI JOB KIT: REMOTE DATA AND AI JOBS
-Read on January 1, 2027 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
+Read on January 2, 2027 from the companies' own hiring systems. By Leandro Calado, data engineer and author. New version every day: https://leandrocaladoferreira.com/remote-data-engineer-jobs
 
 How to use: open Claude, ChatGPT or Gemini, send this file and your resume in the same chat, and paste the prompt below. First, delete your home address, phone and any ID number from the resume.
 
@@ -195,7 +195,7 @@ AI AND ML ENGINEERING JOBS (43)
   https://jobs.ashbyhq.com/nerdwallet/607b43fe-2a13-4f41-a1f7-28a070e604ed
 
 ============================================================
-DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (17)
+DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (16)
 ============================================================
 - Principal Full-Stack Data Scientist  - Foundational Models | Stitch Fix | accepts: US | location text: Remote, USA; San Francisco, CA | asks for: SQL, Python, Spark, ML, LLM/AI | 3+ years | pay: $200,000 — $237,000 USD This link leads to | posted 2026-12-29
   https://www.stitchfix.com/careers/jobs?gh_jid=8521715&gh_jid=8521715
@@ -229,8 +229,6 @@ DATA ANALYST, DATA SCIENCE AND OTHER ML JOBS (17)
   https://job-boards.greenhouse.io/mercury/jobs/6248613004
 - Staff Data Scientist - Credit and Lending ML | Mercury | accepts: US, Canada | location text: San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States; A | asks for: SQL, Python, LLM/AI | 7+ years | pay: $239,000 — $298,800 USD Canadian employees | posted 2026-11-04
   https://job-boards.greenhouse.io/mercury/jobs/6248646004
-- Staff Data Scientist, SEO & AEO | Headway | accepts: US | location text: New York, NY; San Francisco, CA; Seattle, WA; Remote (remote) | asks for: SQL, Python, Spark, dbt | pay: $212K – $265K | posted 2026-11-02
-  https://jobs.ashbyhq.com/headway/6c392811-80da-44cb-a54e-630914cdb6da
 
 ============================================================
 COMPANIES WITH REMOTE WORK (844)
