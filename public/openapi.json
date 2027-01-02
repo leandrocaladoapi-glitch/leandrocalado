@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "description": "20 pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.001), Web Read (US$0.001), Table Extract (US$0.001), Weather (US$0.001), Uptime Check (US$0.01), Company Name Check (US$0.02), Exchange Rate (US$0.01), DNS Lookup (US$0.02), Email Check (US$0.01), Prompt Injection Check (US$0.01), Paper Search (US$0.01), Tech Stack Detect (US$0.02), URL to Base64 (US$0.02), Token Risk (US$0.02), SQL Write Gate (US$0.005), Load Receipt (US$0.001), SQL Cases (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005). Exchange Rate and Weather also have one address per currency pair and per city, with no input. 3 files are sold once each at a fixed price: Agent API Price Sheet (US$1), Income Skills Pack (US$9), USDC File Shop (US$5). All the per-call APIs but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1082,7 +1082,7 @@
    "get": {
     "operationId": "checkUptime",
     "summary": "Check if a website is up",
-    "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. One location, one request, no cache. US$0.01 per call in USDC on Base. No subscription, no key. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, one request, no cache. US$0.01 per call in USDC on Base. No key. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "uptime",
      "monitoring",
@@ -1100,6 +1100,28 @@
        "type": "string"
       },
       "example": "https://example.com"
+     },
+     {
+      "name": "timeout_ms",
+      "in": "query",
+      "required": false,
+      "description": "How long to wait in milliseconds, 500 to 15000, default 10000. A larger number is read as 15000",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "method",
+      "in": "query",
+      "required": false,
+      "description": "GET (default) or HEAD. The body is not downloaded either way",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "GET",
+        "HEAD"
+       ]
+      }
      },
      {
       "name": "PAYMENT-SIGNATURE",
@@ -3275,7 +3297,7 @@
    "get": {
     "operationId": "getExchangeRate",
     "summary": "Official daily exchange rates",
-    "description": "Official daily exchange rates for up to 20 currency pairs in one call. GET ?pair=USD-EUR,GBP-JPY. Returns the rate, the inverse and the rate date for each pair, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. US$0.01 per call, not per pair, in USDC on Base. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "description": "Official daily exchange rates: one currency pair, or up to 20 in one call. GET ?from=USD&to=EUR or ?pair=USD-EUR,GBP-JPY. Returns the rate, the inverse and the rate date, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. US$0.01 per call, not per pair, in USDC on Base. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "exchange-rate",
      "currency",
@@ -3287,12 +3309,30 @@
      {
       "name": "pair",
       "in": "query",
-      "required": true,
-      "description": "One pair or up to 20 separated by commas, ISO 4217 codes, e.g. USD-EUR or USD-EUR,GBP-JPY",
+      "required": false,
+      "description": "One pair or up to 20 separated by commas, ISO 4217 codes, e.g. USD-EUR or USD-EUR,GBP-JPY. Send pair, or from and to",
       "schema": {
        "type": "string"
       },
       "example": "USD-EUR"
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "With to, instead of pair: the currency you have, e.g. USD",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "With from, instead of pair: the currency you want, e.g. EUR",
+      "schema": {
+       "type": "string"
+      }
      },
      {
       "name": "PAYMENT-SIGNATURE",
@@ -3358,6 +3398,22 @@
           "settlement": {
            "type": "object",
            "properties": {}
+          },
+          "from": {
+           "type": "string",
+           "description": "Only when the call used from and to"
+          },
+          "to": {
+           "type": "string",
+           "description": "Only when the call used from and to"
+          },
+          "rate": {
+           "type": "number",
+           "description": "Only when the call used from and to"
+          },
+          "inverse_rate": {
+           "type": "number",
+           "description": "Only when the call used from and to"
           }
          }
         }
@@ -5300,6 +5356,22 @@
           "settlement": {
            "type": "object",
            "properties": {}
+          },
+          "from": {
+           "type": "string",
+           "description": "Only when the call used from and to"
+          },
+          "to": {
+           "type": "string",
+           "description": "Only when the call used from and to"
+          },
+          "rate": {
+           "type": "number",
+           "description": "Only when the call used from and to"
+          },
+          "inverse_rate": {
+           "type": "number",
+           "description": "Only when the call used from and to"
           }
          }
         }

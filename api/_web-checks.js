@@ -15,6 +15,15 @@ export function parseUptime(value) {
   const c = checkUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : `https://${v}`);
   return c.error ? c : { input: c.url.href };
 }
+// Optional ?timeout_ms= and ?method=, under the names other uptime APIs use. A longer wait than MAX_WAIT is cut to it: the paid call itself has 30 s.
+export const MAX_WAIT = 15000;
+export function parseUptimeCall(value, q = new URLSearchParams()) {
+  const u = parseUptime(value), wait = q.get('timeout_ms') || '', method = (q.get('method') || 'GET').toUpperCase();
+  if (u.error) return u;
+  if (wait && (!/^\d{1,6}$/.test(wait) || Number(wait) < 500)) return { error: `timeout_ms is a whole number from 500 to ${MAX_WAIT}` };
+  if (method !== 'GET' && method !== 'HEAD') return { error: 'method is GET or HEAD' };
+  return { input: { href: u.input, method, budget: Math.min(Number(wait || 10000), MAX_WAIT) } };
+}
 // One request; the body is not downloaded. Every address connected to must be public (same lookup as web-read).
 // `net` is only for scripts/web-checks/real-servers.mjs, which points names at servers on this machine.
 export function head(url, left, net = {}) {
@@ -39,12 +48,12 @@ export function head(url, left, net = {}) {
   });
 }
 const REASONS = [[/not public/, 'private_address'], [/ENOTFOUND|ENODATA/, 'dns_not_found'], [/EAI_AGAIN|ESERVFAIL/, 'dns_error'], [/ECONNREFUSED/, 'connection_refused'], [/ECONNRESET|EPIPE|socket hang up/, 'connection_reset'], [/TIMEOUT|timed out|ETIMEDOUT/, 'timeout'], [/EHOSTUNREACH|ENETUNREACH/, 'unreachable'], [/SSL|TLS|EPROTO|CERT/, 'tls_error'], [/HPE_/, 'invalid_response']];
-export async function uptime(href, { get = head, budget = 10000 } = {}) {
+export async function uptime(href, { get = head, budget = 10000, method = 'GET' } = {}) {
   const deadline = Date.now() + budget, redirects = [], checked_at = new Date().toISOString();
   let url = new URL(href), r;
   try {
     for (;;) {
-      r = await get(url, Math.max(1, deadline - Date.now()));
+      r = await get(url, Math.max(1, deadline - Date.now()), method === 'GET' ? {} : { method });
       if (![301, 302, 303, 307, 308].includes(r.status) || !r.headers.location) break;
       if (redirects.length === 5) return { delivered: true, body: { url: href, up: false, reason: 'too_many_redirects', status: r.status, redirects, checked_at } };
       const next = checkUrl(new URL(r.headers.location, url).href);
@@ -132,6 +141,15 @@ export function parsePairs(value) {
     input.push([m[1], m[2]]);
   }
   return { input };
+}
+// ?from=USD&to=EUR, the names other rate APIs use, is one pair.
+export const readPair = (q) => q.get('pair') || (q.get('from') || q.get('to') ? `${(q.get('from') || '').trim()}-${(q.get('to') || '').trim()}` : '');
+export function parsePairsCall(value, q = new URLSearchParams()) {
+  const one = !q.get('pair') && Boolean(q.get('from') || q.get('to'));
+  if (one && !(q.get('from') && q.get('to'))) return { error: 'from and to go together, e.g. from=USD&to=EUR' };
+  const p = parsePairs(value);
+  if (p.error) return p;
+  return one && p.input.length > 1 ? { error: 'from and to take one code each; for several pairs use pair=USD-EUR,GBP-JPY' } : { input: { pairs: p.input, one } };
 }
 export function parseEcb(xml) {
   const date = xml.match(/time=['"](\d{4}-\d\d-\d\d)['"]/)?.[1], rates = { EUR: 1 };
