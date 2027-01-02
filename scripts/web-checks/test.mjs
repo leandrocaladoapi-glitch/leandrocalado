@@ -10,7 +10,7 @@ for (const bad of ['', 'http://127.0.0.1/', 'http://localhost', 'http://[::1]/',
 assert.equal(parseUptime('example.com/x').input, 'https://example.com/x');
 const tls = { valid: true }, site = (map) => async (u) => { const r = map[u.href]; if (r instanceof Error) throw r; return { headers: {}, tls, ms: 5, ...r }; };
 const err = (code) => Object.assign(new Error(code), { code });
-const run = async (map, u = 'https://a.com/') => uptime(u, { get: site(map) });
+const run = async (map, u = 'https://a.com/') => uptime(u, { get: site(map), pause: 1 });
 assert.deepEqual([(await run({ 'https://a.com/': { status: 200 } })).body.up, (await run({ 'https://a.com/': { status: 404 } })).body.ok, (await run({ 'https://a.com/': { status: 404 } })).body.up], [true, false, true]);
 assert.equal((await run({ 'https://a.com/': { status: 503 } })).body.reason, 'server_error');
 assert.equal((await run({ 'https://a.com/': { status: 200, tls: { valid: false } } })).body.reason, 'invalid_certificate');
@@ -18,6 +18,15 @@ for (const [c, r] of [['ENOTFOUND', 'dns_not_found'], ['EAI_AGAIN', 'dns_error']
 const inside = await run({ 'https://a.com/': new Error('address is not public') }); assert.equal(inside.delivered, false, 'private address: not charged');
 const hop = await run({ 'https://a.com/': { status: 301, headers: { location: 'http://10.0.0.1/' } } }); assert.equal(hop.body.reason, 'redirect_refused'); assert.equal(hop.body.redirects[0].to, null);
 assert.equal((await run({ 'https://a.com/': { status: 302, headers: { location: '/' } } })).body.reason, 'too_many_redirects');
+
+// Checked once more before we say it is down, and cookies stay with the host that set them
+let calls = 0; const seen = [];
+const flaky = await uptime('https://a.com/', { pause: 1, get: async () => { if (!calls++) throw err('ECONNRESET'); return { status: 200, headers: {}, tls, ms: 5 }; } });
+assert.deepEqual([flaky.body.up, flaky.body.attempts, flaky.body.first_attempt.reason], [true, 2, 'connection_reset']);
+calls = 0; const gone = await uptime('https://a.com/', { pause: 1, get: async () => { calls++; throw err('ENOTFOUND'); } });
+assert.deepEqual([calls, gone.body.attempts], [1, undefined], 'a name that does not exist is not asked twice');
+await uptime('https://a.com/', { get: async (u, left, o) => { seen.push([u.host, o.cookie]); return seen.length === 1 ? { status: 302, headers: { location: '/b', 'set-cookie': ['k=v; Secure'] }, tls, ms: 1 } : seen.length === 2 ? { status: 302, headers: { location: 'https://b.com/' }, tls, ms: 1 } : { status: 200, headers: {}, tls, ms: 1 }; } });
+assert.deepEqual(seen, [['a.com', undefined], ['a.com', 'k=v'], ['b.com', undefined]]);
 
 // Name
 assert.equal(parseName('Acme Robotics, Inc.').input.slug, 'acmerobotics'); assert.equal(parseName('Café & Co').input.slug, 'cafeand'); assert.equal(parseName('Cisco').input.slug, 'cisco'); assert.ok(parseName('!').error);

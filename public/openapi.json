@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Paid data APIs for AI agents (x402)",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "description": "20 pay-per-call JSON APIs for AI agents, paid with x402 in USDC on Base, no account or API key: Package Check (US$0.001), Web Read (US$0.001), Table Extract (US$0.001), Weather (US$0.001), Uptime Check (US$0.01), Company Name Check (US$0.02), Exchange Rate (US$0.01), DNS Lookup (US$0.02), Email Check (US$0.01), Prompt Injection Check (US$0.01), Paper Search (US$0.01), Tech Stack Detect (US$0.02), URL to Base64 (US$0.02), Token Risk (US$0.02), SQL Write Gate (US$0.005), Load Receipt (US$0.001), SQL Cases (US$0.005), Agent Topic Search (US$0.005), Attention Forecast (US$0.01), Agent Signal Feed (US$0.005). Exchange Rate and Weather also have one address per currency pair and per city, with no input. 3 files are sold once each at a fixed price: Agent API Price Sheet (US$1), Income Skills Pack (US$9), USDC File Shop (US$5). All the per-call APIs but SQL Cases are also tools on an MCP server at https://leandrocaladoferreira.com/api/mcp.",
   "contact": {
    "name": "Leandro Calado Ferreira",
@@ -1082,7 +1082,7 @@
    "get": {
     "operationId": "checkUptime",
     "summary": "Check if a website is up",
-    "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, one request, no cache. US$0.01 per call in USDC on Base. No key. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
+    "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, no cache; a failed connection is tried twice. US$0.01 per call in USDC on Base. No key. Without input and without payment you get the 402 terms and input_required. Not charged: bad input (400), nothing delivered (502).",
     "tags": [
      "uptime",
      "monitoring",
@@ -1226,6 +1226,23 @@
             "response"
            ],
            "description": "When no HTTP answer came: the step that failed"
+          },
+          "attempts": {
+           "type": "integer",
+           "description": "2 when the first check got a timeout, a reset, an unreachable network or no DNS answer and a second one was made. Absent otherwise"
+          },
+          "first_attempt": {
+           "type": "object",
+           "description": "With attempts: why the first check failed",
+           "properties": {
+            "reason": {
+             "type": "string"
+            },
+            "stage": {
+             "type": "string",
+             "nullable": true
+            }
+           }
           },
           "settlement": {
            "type": "object",

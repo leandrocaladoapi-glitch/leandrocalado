@@ -41,7 +41,7 @@
     {
       "type": "agent-payable-endpoint",
       "url": "https://leandrocaladoferreira.com/api/uptime-check",
-      "note": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, one request, no cache. US$0.01 per call in USDC on Base. No key."
+      "note": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, no cache; a failed connection is tried twice. US$0.01 per call in USDC on Base. No key."
     },
     {
       "type": "agent-payable-endpoint",

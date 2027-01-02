@@ -42,7 +42,7 @@ export const PAPERS_PARAMS = {
 const { q: PAPERS_Q, ...OPTIONAL } = PAPERS_PARAMS;
 export const paperSearchApi = paidGet({
   service: 'paper-search', name: 'Paper Search', amount: '10000', description: PAPERS_DESCRIPTION, param: 'q', paramSchema: PAPERS_Q, queryProps: OPTIONAL,
-  tags: ['academic-search', 'paper-search', 'arxiv', 'crossref', 'citations'], example: 'Text-to-SQL Empowered by Large Language Models',
+  tags: ['academic paper search', 'arxiv search', 'research papers', 'crossref', 'citations'], example: 'Text-to-SQL Empowered by Large Language Models',
   // Real answer on 2026-12-31 with maxItems=1; the abstract is cut here, not in the paid answer.
   exampleOut: {"paid": true, "count": 1, "complete": true, "sources": {"crossref": {"ok": true, "candidates": 40}, "arxiv": {"ok": true, "candidates": 9}}, "items": [{"title": "Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation", "year": 2024, "date": "2024-01", "venue": "Proceedings of the VLDB Endowment", "publisher": "Association for Computing Machinery (ACM)", "type": "journal-article", "doi": "10.14778/3641204.3641221", "arxiv_id": "2308.15363", "url": "https://doi.org/10.14778/3641204.3641221", "pdf_url": "https://arxiv.org/pdf/2308.15363", "license": null, "citations": 375, "retracted": false, "abstract": "Large language models (LLMs) have emerged as a new paradigm for Text-to-SQL task. [...]", "sources": ["crossref", "arxiv"], "authors": ["Dawei Gao", "Haibin Wang", "Yaliang Li", "Xiuyu Sun", "Yichen Qian", "Bolin Ding", "Jingren Zhou"]}], "checked_at": "2026-12-31T22:05:42.094Z"},
   parse: parsePapers, run: (input) => searchPapers(input),
