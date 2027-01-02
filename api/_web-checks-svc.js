@@ -1,6 +1,7 @@
 // Examples are real answers from 2026-12-29 (name-check and exchange-rate cut to a few lines).
 // The three paid endpoints over _web-checks.js. Served by data.js through rewrites in vercel.json.
 import { paidGet } from './_sell.js';
+import { after } from './_items.js';
 import { parseUptime, uptime, parseName, nameCheck, parsePairs, exchange } from './_web-checks.js';
 
 export const uptimeCheck = paidGet({
@@ -22,7 +23,7 @@ export const nameCheckApi = paidGet({
   ready: async () => { const { body } = await nameCheck({ name: 'Example', slug: 'example', dashed: 'example' }); return { domains: body.domains.map((d) => `${d.domain} ${d.status}`), handles: body.handles.map((h) => `${h.site} ${h.status}`) }; },
 });
 export const exchangeRate = paidGet({
-  service: 'exchange-rate', name: 'Exchange Rate', amount: '10000',
+  links: after('exchange-rate'), service: 'exchange-rate', name: 'Exchange Rate', amount: '10000',
   description: 'Official daily exchange rates for up to 20 currency pairs in one call. GET ?pair=USD-EUR,GBP-JPY. Returns the rate, the inverse and the rate date for each pair, across EUR and the 29 currencies of the European Central Bank list. For invoicing, accounting and price conversion, not trading. The ECB publishes these rates free on its site; you pay for the pairs calculated as JSON. US$0.01 per call, not per pair, in USDC on Base.',
   param: 'pair', paramSchema: { type: 'string', description: 'One pair or up to 20 separated by commas, ISO 4217 codes, e.g. USD-EUR or USD-EUR,GBP-JPY' },
   tags: ['exchange-rate', 'currency', 'forex', 'conversion', 'finance'], example: 'USD-EUR',

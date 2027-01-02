@@ -20,6 +20,12 @@ for (const bad of ['/api/exchange-rate/usd-usd', '/api/exchange-rate/usd-xxx', '
 assert.equal((await ask('/api/exchange-rate')).json.resource.url, 'https://leandrocaladoferreira.com/api/exchange-rate');
 assert.equal((await ask('/api/weather?q=Berlin')).status, 402);
 assert.ok(parsePlaces('35.6895,139.6917').input); assert.equal(CURRENCIES.length, 30);
+// Following the links in the 402s reaches every address of a family, starting from the batch endpoint.
+for (const f of ['exchange-rate', 'weather']) {
+  const found = new Set(), queue = [`/api/${f}`];
+  while (queue.length) for (const u of (await ask(queue.pop())).json.one_value_addresses.try) { const p = new URL(u).pathname; if (!found.has(p)) { found.add(p); queue.push(p); } }
+  assert.equal(found.size, paths.filter((p) => p.startsWith(`/api/${f}/`)).length, f);
+}
 const listed = new Set(JSON.parse(fs.readFileSync('public/.well-known/x402', 'utf8')).resourceUrls);
 assert.ok(paths.every((p) => listed.has(`https://leandrocaladoferreira.com${p}`)), 'run scripts/items/apply.mjs');
 console.log(`items: ok (${paths.length} addresses)`);

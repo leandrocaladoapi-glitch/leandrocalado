@@ -17,7 +17,18 @@ for (const line of cities.split('\n')) {
   if (places.size === TOP) break;
 }
 
+const PATHS = {
+  'exchange-rate': CURRENCIES.flatMap((a) => CURRENCIES.filter((b) => b !== a).map((b) => `/api/exchange-rate/${a}-${b}`.toLowerCase())),
+  weather: [...places.keys()].map((s) => `/api/weather/${s}`),
+};
+// Addresses to try next, a different handful for each page, so a crawler that follows them reaches the whole list.
+const SITE = 'https://leandrocaladoferreira.com', LIST = `${SITE}/.well-known/x402`;
+export const after = (family, slug) => {
+  const all = PATHS[family], i = all.indexOf(`/api/${family}/${slug}`);
+  return { count: all.length, price_usd: family === 'weather' ? '0.001' : '0.005', input: 'none', try: [1, 2, 3, 4, 5].map((n) => SITE + all[(i + n) % all.length]), list: LIST };
+};
 const pair = (from, to) => paidGet({
+  links: after('exchange-rate', `${from}-${to}`.toLowerCase()),
   service: 'exchange-rate', name: `${from} to ${to} rate`, amount: '5000', item: { slug: `${from}-${to}`.toLowerCase(), value: `${from}-${to}` },
   description: `${from} to ${to} exchange rate: the official daily rate, the inverse and its date, as JSON. GET, no input. From the European Central Bank reference rates, free on its site. Not for trading. US$0.005 per call in USDC on Base. Several pairs: /api/exchange-rate takes 20 in one call for US$0.01.`,
   tags: ['exchange-rate', 'currency', 'forex', from.toLowerCase(), to.toLowerCase()],
@@ -25,6 +36,7 @@ const pair = (from, to) => paidGet({
   parse: parsePairs, run: (input) => exchange(input),
 });
 const city = (slug, { name, country, at }) => paidGet({
+  links: after('weather', slug),
   service: 'weather', name: `Weather ${name}`.slice(0, 32), amount: '1000', item: { slug, value: at },
   description: `Weather in ${name}, ${country}: current weather, the next 24 hours and a daily forecast, as JSON. GET, no input. Temperature in C and F, feels-like, humidity, wind, cloud, pressure, rain and UV. Data: MET Norway. US$0.001 per call in USDC on Base. Several cities: /api/weather takes 10 in one call for the same price.`,
   tags: ['weather', 'weather-forecast', 'forecast', 'temperature', slugOf(name).slice(0, 32)],
@@ -40,7 +52,4 @@ export function itemFor(family, slug) {
   const [from, to, more] = s.toUpperCase().split('-');
   return !more && from !== to && CURRENCIES.includes(from) && CURRENCIES.includes(to) ? pair(from, to) : null;
 }
-export const itemPaths = () => [
-  ...CURRENCIES.flatMap((a) => CURRENCIES.filter((b) => b !== a).map((b) => `/api/exchange-rate/${a}-${b}`.toLowerCase())),
-  ...[...places.keys()].map((s) => `/api/weather/${s}`),
-];
+export const itemPaths = () => [...PATHS['exchange-rate'], ...PATHS.weather];
