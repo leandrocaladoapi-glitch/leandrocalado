@@ -30,11 +30,11 @@
     "currency": "USD"
    },
    "tags": [
-    "token-security",
-    "erc20",
-    "base",
-    "onchain",
-    "due-diligence"
+    "token security check",
+    "erc20 risk",
+    "base token",
+    "contract check",
+    "token due diligence"
    ],
    "url": "https://leandrocaladoferreira.com/api/token-risk"
   },
@@ -67,11 +67,11 @@
     "currency": "USD"
    },
    "tags": [
-    "dns",
-    "mx",
-    "spf",
-    "dmarc",
-    "domain"
+    "dns lookup",
+    "mx records",
+    "spf check",
+    "dmarc check",
+    "domain dns records"
    ],
    "url": "https://leandrocaladoferreira.com/api/dns-lookup"
   },
@@ -104,9 +104,9 @@
     "currency": "USD"
    },
    "tags": [
-    "academic-search",
-    "paper-search",
-    "arxiv",
+    "academic paper search",
+    "arxiv search",
+    "research papers",
     "crossref",
     "citations"
    ],
@@ -141,11 +141,11 @@
     "currency": "USD"
    },
    "tags": [
-    "email",
-    "email-validation",
-    "email-verification",
-    "mx",
-    "disposable"
+    "email validation",
+    "verify email address",
+    "mx check",
+    "disposable email check",
+    "bulk email check"
    ],
    "url": "https://leandrocaladoferreira.com/api/email-check"
   },
@@ -178,12 +178,11 @@
     "currency": "USD"
    },
    "tags": [
-    "prompt-injection",
-    "security",
-    "guardrails",
-    "llm-security",
-    "agent-safety",
-    "jailbreak"
+    "prompt injection detection",
+    "jailbreak detection",
+    "llm security",
+    "ai guardrails",
+    "agent safety"
    ],
    "url": "https://leandrocaladoferreira.com/api/prompt-injection"
   },
@@ -216,11 +215,11 @@
     "currency": "USD"
    },
    "tags": [
-    "base64",
-    "encoding",
-    "data-uri",
-    "image",
-    "file"
+    "url to base64",
+    "base64 encode",
+    "image to base64",
+    "data uri",
+    "file encoding"
    ],
    "url": "https://leandrocaladoferreira.com/api/base64"
   },
@@ -253,11 +252,11 @@
     "currency": "USD"
    },
    "tags": [
-    "tech-stack",
-    "technology-detection",
-    "website",
-    "lead-enrichment",
-    "web-intelligence"
+    "tech stack detection",
+    "website technology",
+    "what is a site built with",
+    "lead enrichment",
+    "cms detection"
    ],
    "url": "https://leandrocaladoferreira.com/api/tech-stack"
   },
@@ -276,7 +275,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, one request, no cache. US$0.01 per call in USDC on Base. No key.",
+   "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, no cache; a failed connection is tried twice. US$0.01 per call in USDC on Base. No key.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -290,11 +289,11 @@
     "currency": "USD"
    },
    "tags": [
-    "uptime",
-    "monitoring",
-    "status",
-    "ssl",
-    "website"
+    "uptime check",
+    "website status",
+    "is a website up",
+    "http status check",
+    "ssl certificate expiry"
    ],
    "url": "https://leandrocaladoferreira.com/api/uptime-check"
   },
@@ -327,11 +326,11 @@
     "currency": "USD"
    },
    "tags": [
-    "domain-availability",
-    "startup",
-    "branding",
-    "naming",
-    "business"
+    "company name availability",
+    "startup name check",
+    "domain availability",
+    "brand name check",
+    "business name"
    ],
    "url": "https://leandrocaladoferreira.com/api/name-check"
   },
@@ -364,11 +363,11 @@
     "currency": "USD"
    },
    "tags": [
-    "exchange-rate",
-    "currency",
+    "currency exchange rate",
+    "currency conversion",
     "forex",
-    "conversion",
-    "finance"
+    "ecb rates",
+    "usd to eur"
    ],
    "url": "https://leandrocaladoferreira.com/api/exchange-rate"
   },
@@ -401,11 +400,11 @@
     "currency": "USD"
    },
    "tags": [
-    "security",
-    "vulnerabilities",
-    "packages",
-    "npm",
-    "pypi"
+    "npm vulnerability check",
+    "pypi security check",
+    "dependency security",
+    "package vulnerabilities",
+    "cve"
    ],
    "url": "https://leandrocaladoferreira.com/api/package-check"
   },
@@ -438,11 +437,11 @@
     "currency": "USD"
    },
    "tags": [
-    "web-scraping",
-    "markdown",
-    "web-reader",
-    "rag",
-    "extract"
+    "url to markdown",
+    "read web page",
+    "web scraping",
+    "webpage content for llm",
+    "article extractor"
    ],
    "url": "https://leandrocaladoferreira.com/api/web-read"
   },
@@ -475,11 +474,11 @@
     "currency": "USD"
    },
    "tags": [
-    "table-extraction",
-    "csv",
-    "json",
-    "data-pipeline",
-    "etl"
+    "html table to json",
+    "extract tables",
+    "table extraction",
+    "csv to json",
+    "web page tables"
    ],
    "url": "https://leandrocaladoferreira.com/api/table-extract"
   },
@@ -512,11 +511,11 @@
     "currency": "USD"
    },
    "tags": [
-    "weather",
-    "weather-forecast",
-    "forecast",
+    "weather forecast",
+    "current weather",
+    "weather by city",
     "temperature",
-    "batch"
+    "batch weather"
    ],
    "url": "https://leandrocaladoferreira.com/api/weather"
   },
@@ -1105,11 +1104,11 @@
     "currency": "USD"
    },
    "tags": [
-    "token-security",
-    "erc20",
-    "base",
-    "onchain",
-    "due-diligence"
+    "token security check",
+    "erc20 risk",
+    "base token",
+    "contract check",
+    "token due diligence"
    ],
    "url": "https://leandrocaladoferreira.com/api/token-risk"
   },
@@ -1142,11 +1141,11 @@
     "currency": "USD"
    },
    "tags": [
-    "dns",
-    "mx",
-    "spf",
-    "dmarc",
-    "domain"
+    "dns lookup",
+    "mx records",
+    "spf check",
+    "dmarc check",
+    "domain dns records"
    ],
    "url": "https://leandrocaladoferreira.com/api/dns-lookup"
   },
@@ -1179,9 +1178,9 @@
     "currency": "USD"
    },
    "tags": [
-    "academic-search",
-    "paper-search",
-    "arxiv",
+    "academic paper search",
+    "arxiv search",
+    "research papers",
     "crossref",
     "citations"
    ],
@@ -1216,11 +1215,11 @@
     "currency": "USD"
    },
    "tags": [
-    "email",
-    "email-validation",
-    "email-verification",
-    "mx",
-    "disposable"
+    "email validation",
+    "verify email address",
+    "mx check",
+    "disposable email check",
+    "bulk email check"
    ],
    "url": "https://leandrocaladoferreira.com/api/email-check"
   },
@@ -1253,12 +1252,11 @@
     "currency": "USD"
    },
    "tags": [
-    "prompt-injection",
-    "security",
-    "guardrails",
-    "llm-security",
-    "agent-safety",
-    "jailbreak"
+    "prompt injection detection",
+    "jailbreak detection",
+    "llm security",
+    "ai guardrails",
+    "agent safety"
    ],
    "url": "https://leandrocaladoferreira.com/api/prompt-injection"
   },
@@ -1291,11 +1289,11 @@
     "currency": "USD"
    },
    "tags": [
-    "base64",
-    "encoding",
-    "data-uri",
-    "image",
-    "file"
+    "url to base64",
+    "base64 encode",
+    "image to base64",
+    "data uri",
+    "file encoding"
    ],
    "url": "https://leandrocaladoferreira.com/api/base64"
   },
@@ -1328,11 +1326,11 @@
     "currency": "USD"
    },
    "tags": [
-    "tech-stack",
-    "technology-detection",
-    "website",
-    "lead-enrichment",
-    "web-intelligence"
+    "tech stack detection",
+    "website technology",
+    "what is a site built with",
+    "lead enrichment",
+    "cms detection"
    ],
    "url": "https://leandrocaladoferreira.com/api/tech-stack"
   },
@@ -1351,7 +1349,7 @@
      "scheme": "exact"
     }
    ],
-   "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, one request, no cache. US$0.01 per call in USDC on Base. No key.",
+   "description": "Check if a website or API is up, live, from the outside. GET ?url=https://example.com. Returns up true or false, HTTP status, latency, DNS and connect time, every redirect, final URL, TLS certificate (valid, issuer, days left) and server headers. When it is down you get the reason: DNS, refused, timeout, bad certificate, 5xx. Optional timeout_ms and method=HEAD. One location, no cache; a failed connection is tried twice. US$0.01 per call in USDC on Base. No key.",
    "method": "GET",
    "mimeType": "application/json",
    "payment": {
@@ -1365,11 +1363,11 @@
     "currency": "USD"
    },
    "tags": [
-    "uptime",
-    "monitoring",
-    "status",
-    "ssl",
-    "website"
+    "uptime check",
+    "website status",
+    "is a website up",
+    "http status check",
+    "ssl certificate expiry"
    ],
    "url": "https://leandrocaladoferreira.com/api/uptime-check"
   },
@@ -1402,11 +1400,11 @@
     "currency": "USD"
    },
    "tags": [
-    "domain-availability",
-    "startup",
-    "branding",
-    "naming",
-    "business"
+    "company name availability",
+    "startup name check",
+    "domain availability",
+    "brand name check",
+    "business name"
    ],
    "url": "https://leandrocaladoferreira.com/api/name-check"
   },
@@ -1439,11 +1437,11 @@
     "currency": "USD"
    },
    "tags": [
-    "exchange-rate",
-    "currency",
+    "currency exchange rate",
+    "currency conversion",
     "forex",
-    "conversion",
-    "finance"
+    "ecb rates",
+    "usd to eur"
    ],
    "url": "https://leandrocaladoferreira.com/api/exchange-rate"
   },
@@ -1476,11 +1474,11 @@
     "currency": "USD"
    },
    "tags": [
-    "security",
-    "vulnerabilities",
-    "packages",
-    "npm",
-    "pypi"
+    "npm vulnerability check",
+    "pypi security check",
+    "dependency security",
+    "package vulnerabilities",
+    "cve"
    ],
    "url": "https://leandrocaladoferreira.com/api/package-check"
   },
@@ -1513,11 +1511,11 @@
     "currency": "USD"
    },
    "tags": [
-    "web-scraping",
-    "markdown",
-    "web-reader",
-    "rag",
-    "extract"
+    "url to markdown",
+    "read web page",
+    "web scraping",
+    "webpage content for llm",
+    "article extractor"
    ],
    "url": "https://leandrocaladoferreira.com/api/web-read"
   },
@@ -1550,11 +1548,11 @@
     "currency": "USD"
    },
    "tags": [
-    "table-extraction",
-    "csv",
-    "json",
-    "data-pipeline",
-    "etl"
+    "html table to json",
+    "extract tables",
+    "table extraction",
+    "csv to json",
+    "web page tables"
    ],
    "url": "https://leandrocaladoferreira.com/api/table-extract"
   },
@@ -1587,11 +1585,11 @@
     "currency": "USD"
    },
    "tags": [
-    "weather",
-    "weather-forecast",
-    "forecast",
+    "weather forecast",
+    "current weather",
+    "weather by city",
     "temperature",
-    "batch"
+    "batch weather"
    ],
    "url": "https://leandrocaladoferreira.com/api/weather"
   },

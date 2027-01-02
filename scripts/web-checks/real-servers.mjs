@@ -54,13 +54,15 @@ const cases = [
   ['certificate for another name', { up: false, reason: 'invalid_certificate', problem: 'ERR_TLS_CERT_ALTNAME_INVALID' }, await web(reply(200), cert('other', 'other.test', -1, 20))],
   ['self-signed certificate', { up: false, reason: 'invalid_certificate', problem: 'DEPTH_ZERO_SELF_SIGNED_CERT' }, await web(reply(200), { key: fs.readFileSync(f('self.key')), cert: fs.readFileSync(f('self.pem')) })],
   ['HEAD, on a server that refuses GET', { up: true, ok: true, status: 200 }, await web((q, r) => reply(q.method === 'HEAD' ? 200 : 405)(q, r)), { method: 'HEAD' }],
+  ['redirects until its cookie comes back', { up: true, ok: true, status: 200 }, await web((q, r) => (/seen=1/.test(q.headers.cookie || '') ? reply(200) : reply(302, { location: '/', 'set-cookie': 'seen=1; Path=/; HttpOnly' }))(q, r))],
+  ['drops the first connection, then answers', { up: true, ok: true, status: 200, attempts: 2 }, await (() => { let n = 0; return web((q, r) => (n++ ? reply(200)(q, r) : q.socket.destroy())); })()],
   ['redirect loop', { up: false, reason: 'too_many_redirects' }, await web(reply(302, { location: '/' }))],
   ['redirect into a private network', { up: false, reason: 'redirect_refused' }, await web(reply(302, { location: 'http://10.0.0.1/' }))],
 ];
 const local = (h, o, cb) => setImmediate(() => (o.all ? cb(null, [{ address: '127.0.0.1', family: 4 }]) : cb(null, '127.0.0.1', 4)));
 const rows = [];
 for (const [name, want, port, o = {}] of cases) {
-  const { body } = await uptime(o.url || S, { budget: 2000, method: o.method, get: (u, left, sent) => head(u, left, { ...sent, port, lookup: o.lookup || local, ...(u.protocol === 'https:' ? { ca } : {}) }) });
+  const { body } = await uptime(o.url || S, { budget: 2000, pause: 50, method: o.method, get: (u, left, sent) => head(u, left, { ...sent, port, lookup: o.lookup || local, ...(u.protocol === 'https:' ? { ca } : {}) }) });
   const got = { ...body, problem: body.tls?.problem }, wrong = Object.keys(want).filter((k) => got[k] !== want[k]);
   rows.push({ case: name, right: !wrong.length, want, got: Object.fromEntries(['up', 'ok', 'reason', 'stage', 'status', 'problem'].filter((k) => got[k] != null).map((k) => [k, got[k]])), upDownRight: got.up === want.up });
 }

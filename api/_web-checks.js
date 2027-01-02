@@ -25,14 +25,15 @@ export function parseUptimeCall(value, q = new URLSearchParams()) {
   return { input: { href: u.input, method, budget: Math.min(Number(wait || 10000), MAX_WAIT) } };
 }
 // One request; the body is not downloaded. Every address connected to must be public (same lookup as web-read).
+// Node gives each address of a name 250 ms before it moves on, which cuts off healthy servers far away; here it is 3 s.
 // `net` is only for scripts/web-checks/real-servers.mjs, which points names at servers on this machine.
-export function head(url, left, net = {}) {
+export function head(url, left, { cookie, ...net } = {}) {
   return new Promise((resolve, reject) => {
     const t0 = performance.now(); let tls = null, dnsMs = null, connectMs = null;
     const done = (f, x) => { clearTimeout(timer); f(x); req.destroy(); };
     // How far the request got before it failed.
     const failed = (e) => done(reject, Object.assign(e, { stage: connectMs === null ? (dnsMs === null && !isIP(url.hostname.replace(/^\[|\]$/g, '')) ? 'dns' : 'connect') : url.protocol === 'https:' && !tls ? 'tls' : 'response' }));
-    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, agent: false, rejectUnauthorized: false, headers: { 'user-agent': UA, accept: '*/*' }, ...net }, (res) => {
+    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, autoSelectFamilyAttemptTimeout: 3000, agent: false, rejectUnauthorized: false, headers: { 'user-agent': UA, accept: '*/*', ...(cookie ? { cookie } : {}) }, ...net }, (res) => {
       done(resolve, { status: res.statusCode, headers: res.headers, tls, dnsMs, connectMs, ms: Math.round(performance.now() - t0) });
     });
     const timer = setTimeout(() => failed(Object.assign(new Error('timed out'), { code: 'TIMEOUT' })), left);
@@ -48,12 +49,31 @@ export function head(url, left, net = {}) {
   });
 }
 const REASONS = [[/not public/, 'private_address'], [/ENOTFOUND|ENODATA/, 'dns_not_found'], [/EAI_AGAIN|ESERVFAIL/, 'dns_error'], [/ECONNREFUSED/, 'connection_refused'], [/ECONNRESET|EPIPE|socket hang up/, 'connection_reset'], [/TIMEOUT|timed out|ETIMEDOUT/, 'timeout'], [/EHOSTUNREACH|ENETUNREACH/, 'unreachable'], [/SSL|TLS|EPROTO|CERT/, 'tls_error'], [/HPE_/, 'invalid_response']];
-export async function uptime(href, { get = head, budget = 10000, method = 'GET' } = {}) {
-  const deadline = Date.now() + budget, redirects = [], checked_at = new Date().toISOString();
+// One failed connection is not proof that a site is down: in 200 real sites checked from two machines, 4 failed on one and answered on
+// the other. So these failures are checked once more, and `attempts` says how many checks were made. Both fit in TOTAL_WAIT.
+const ONCE_MORE = new Set(['timeout', 'connection_reset', 'unreachable', 'dns_error']), TOTAL_WAIT = 22000;
+export async function uptime(href, { pause = 1000, budget = 10000, ...o } = {}) {
+  const t0 = Date.now(), first = await once(href, { ...o, budget });
+  if (!ONCE_MORE.has(first.body.reason)) return first;
+  await new Promise((r) => { setTimeout(r, pause); });
+  const second = await once(href, { ...o, budget: Math.min(budget, TOTAL_WAIT - (Date.now() - t0)) });
+  return second.delivered ? { ...second, body: { ...second.body, attempts: 2, first_attempt: { reason: first.body.reason, stage: first.body.stage || null } } } : first;
+}
+// Cookies set by a redirect go back to the same host only, as a browser does; some sites redirect forever without them.
+function keepCookies(jar, url, set) {
+  for (const line of [].concat(set || []).slice(0, 20)) {
+    const pair = String(line).split(';')[0].trim(), at = pair.indexOf('=');
+    if (at > 0 && pair.length < 4096) (jar[url.host] ||= new Map()).set(pair.slice(0, at), pair);
+  }
+}
+async function once(href, { get = head, budget, method = 'GET' }) {
+  const jar = {}, deadline = Date.now() + budget, redirects = [], checked_at = new Date().toISOString();
   let url = new URL(href), r;
   try {
     for (;;) {
-      r = await get(url, Math.max(1, deadline - Date.now()), method === 'GET' ? {} : { method });
+      const cookie = jar[url.host] && [...jar[url.host].values()].join('; ');
+      r = await get(url, Math.max(1, deadline - Date.now()), { ...(method === 'GET' ? {} : { method }), ...(cookie ? { cookie } : {}) });
+      keepCookies(jar, url, r.headers['set-cookie']);
       if (![301, 302, 303, 307, 308].includes(r.status) || !r.headers.location) break;
       if (redirects.length === 5) return { delivered: true, body: { url: href, up: false, reason: 'too_many_redirects', status: r.status, redirects, checked_at } };
       const next = checkUrl(new URL(r.headers.location, url).href);

@@ -6,7 +6,7 @@ export const EMAIL_DESCRIPTION = 'Email validation for up to 20 addresses in one
 export const EMAIL_PARAM = { type: 'string', description: 'One email address, or up to 20 separated by commas, e.g. someone@example.com. Send + as %2B' };
 export const emailCheckApi = paidGet({
   service: 'email-check', name: 'Email Check', amount: '10000', description: EMAIL_DESCRIPTION, param: 'email', paramSchema: EMAIL_PARAM,
-  tags: ['email', 'email-validation', 'email-verification', 'mx', 'disposable'], example: 'someone@example.com',
+  tags: ['email validation', 'verify email address', 'mx check', 'disposable email check', 'bulk email check'], example: 'someone@example.com',
   // Real answer for someone@example.com on 2027-01-01.
   exampleOut: {"paid": true, "count": 1, "mailbox_checked": false, "summary": {"domain_ok": 0, "risky": 0, "undeliverable": 1, "unknown": 0}, "results": [{"email": "someone@example.com", "verdict": "undeliverable", "reasons": ["domain_says_it_takes_no_mail"], "syntax_valid": true, "domain": "example.com", "domain_accepts_mail": false, "disposable": false, "role_account": false, "free_provider": false, "mail": {"mx_status": "null_mx", "mx": [{"priority": 0, "exchange": "."}], "provider": null, "spf": {"present": true, "record": "v=spf1 -all", "all": "fail"}, "dmarc": {"present": true, "record": "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s", "found_at": "_dmarc.example.com", "policy": "reject", "inherited": false}}}], "disposable_list_date": "2027-01-01", "checked_at": "2027-01-01T10:53:55.940Z"},
   parse: parseEmails, run: (input) => checkEmails(input),

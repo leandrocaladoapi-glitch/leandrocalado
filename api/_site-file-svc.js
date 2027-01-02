@@ -8,7 +8,7 @@ export const TECH_DESCRIPTION = `Detect what a website runs on from one public p
 export const TECH_PARAM = { type: 'string', description: 'One public http(s) address, e.g. https://example.com. A bare domain is read as https. You can send domain=example.com instead' };
 export const techStackApi = paidGet({
   service: 'tech-stack', name: 'Tech Stack Detect', amount: '20000', description: TECH_DESCRIPTION, param: 'url', alias: 'domain', paramSchema: TECH_PARAM,
-  tags: ['tech-stack', 'technology-detection', 'website', 'lead-enrichment', 'web-intelligence'], example: 'https://vercel.com',
+  tags: ['tech stack detection', 'website technology', 'what is a site built with', 'lead enrichment', 'cms detection'], example: 'https://vercel.com',
   // Real answer for https://vercel.com/ from a fetch of 2026-12-30.
   exampleOut: {"paid":true,"url":"https://vercel.com/","final_url":"https://vercel.com/","status":200,"technologies":[{"name":"Next.js","category":"JavaScript framework","version":null,"confidence":"high","evidence":["header: x-powered-by","asset: /vc-ap-vercel-marketing/_next/static/immutable/media/07a39a8a4660cc7c.p.1v5bejj26fx9h.woff2"]},{"name":"React","category":"JavaScript framework","version":null,"confidence":"medium","evidence":["html: self.__next_f"]},{"name":"Vercel","category":"Hosting","version":null,"confidence":"high","evidence":["header: server","header: x-vercel-id"]}],"by_category":{"JavaScript framework":["Next.js","React"],"Hosting":["Vercel"]},"technologies_detected":3,"signals":{"server":"Vercel","x_powered_by":"Next.js, Payload","generator":[],"cookie_names":["_v-consent","_v-visitor-id","_v-visitor-id-renewed"],"hsts":true,"csp":true},"warnings":[],"coverage_note":"Rules over the first HTML response, its headers and cookie names. No JavaScript is run."},
   parse: parseTarget, run: techStack,
@@ -19,7 +19,7 @@ export const BASE64_DESCRIPTION = 'Fetch one public file and get it back as base
 export const BASE64_PARAM = { type: 'string', description: 'One public http(s) URL of the file, up to 3 MB. Optional max_bytes=<n> lowers the cap; data_uri=0 leaves the data URI out' };
 export const base64Api = paidGet({
   service: 'base64', name: 'URL to Base64', amount: '20000', description: BASE64_DESCRIPTION, param: 'url', paramSchema: BASE64_PARAM,
-  tags: ['base64', 'encoding', 'data-uri', 'image', 'file'], example: 'https://www.google.com/favicon.ico',
+  tags: ['url to base64', 'base64 encode', 'image to base64', 'data uri', 'file encoding'], example: 'https://www.google.com/favicon.ico',
   // Size and sha256 of the real file on 2026-12-30; base64 cut.
   exampleOut: { paid: true, count: 1, items: [{ type: 'base64_encoded_url', url: 'https://www.google.com/favicon.ico', final_url: 'https://www.google.com/favicon.ico', content_type: 'image/x-icon', mime: 'image/x-icon', size_bytes: 5430, sha256: '6da5620880159634213e197fafca1dde0272153be3e4590818533fab8d040770', base64: 'AAABAAIAEBAAAAEAIABoBAAAJgAAACAgAAABACAAqBAAAI4EAAAoAAAA...', data_uri: 'data:image/x-icon;base64,AAABAAIAEBAAAAEAIABoBAAAJgAAACAg...' }] },
   parse: parseFile, run: encodeFile,
