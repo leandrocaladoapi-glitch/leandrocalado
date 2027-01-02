@@ -1,7 +1,9 @@
 // node scripts/web-read/test.mjs          no private address is ever reachable, robots.txt, Markdown
 // node scripts/web-read/test.mjs --live   reads real public pages
 import assert from 'node:assert/strict';
-import { isPublic, checkUrl, parseUrls, robotsAllows, toMarkdown, readPages } from '../../api/_web-read.js';
+import http from 'node:http';
+import https from 'node:https';
+import { isPublic, checkUrl, parseUrls, robotsAllows, toMarkdown, readPages, get } from '../../api/_web-read.js';
 
 if (process.argv.includes('--live')) {
   for (const urls of [['https://en.wikipedia.org/wiki/Data_engineering', 'https://docs.x402.org', 'https://www.postgresql.org/docs/current/datatype.html', 'https://news.ycombinator.com/', 'https://arxiv.org/abs/1706.03762'], ['http://localtest.me/', 'http://169.254.169.254.nip.io/latest/meta-data/']]) {
@@ -31,4 +33,13 @@ assert.ok(cells.includes('| [z](https://x.com/z) |'), cells);
 assert.ok(!/steal|javascript:|Menu/.test(p.markdown));
 for (const evil of ['<div>'.repeat(200000), '<b>x</b>'.repeat(100000), '<p>'.repeat(200000)]) { const t0 = Date.now(); assert.throws(() => toMarkdown(evil, new URL('https://x.com/')), /too complex/); assert.ok(Date.now() - t0 < 1000); }
 for (const deep of ['<div>'.repeat(590), '<p>'.repeat(20000), '<td>'.repeat(20000), '<li>'.repeat(20000)]) { const t0 = Date.now(); try { toMarkdown(`${deep}text`, new URL('https://x.com/')); } catch { /* refused is fine */ } assert.ok(Date.now() - t0 < 8000, `${deep.slice(0, 5)} ${Date.now() - t0} ms`); console.log(deep.slice(0, 5), Date.now() - t0, 'ms'); }
+// Each address gets 3 s to connect (Node's default is 250 ms, which reported slow sites as unreachable). Seen at socket creation,
+// before any lookup, so no network is needed: .invalid names never resolve (RFC 6761).
+for (const [agent, scheme] of [[http.globalAgent, 'http'], [https.globalAgent, 'https']]) {
+  const orig = agent.createConnection, seen = [];
+  agent.createConnection = function (o, cb) { seen.push(o.autoSelectFamilyAttemptTimeout); return orig.call(this, o, cb); };
+  await get(new URL(`${scheme}://connect-timeout.invalid/`), Date.now() + 3000).catch(() => {});
+  agent.createConnection = orig;
+  assert.deepEqual(seen, [3000], `${scheme}: ${seen}`);
+}
 console.log('web-read: ok');
