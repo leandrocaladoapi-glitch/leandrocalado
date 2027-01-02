@@ -28,4 +28,10 @@ for (const f of ['exchange-rate', 'weather']) {
 }
 const listed = new Set(JSON.parse(fs.readFileSync('public/.well-known/x402', 'utf8')).resourceUrls);
 assert.ok(paths.every((p) => listed.has(`https://leandrocaladoferreira.com${p}`)), 'run scripts/items/apply.mjs');
+const openapi = JSON.parse(fs.readFileSync('public/openapi.json', 'utf8')), ids = new Set();
+for (const p of paths) {
+  const op = openapi.paths[p]?.get; assert.ok(op, `${p}: run scripts/items/apply.mjs`); assert.ok(!ids.has(op.operationId), op.operationId); ids.add(op.operationId);
+  assert.equal(Math.round(Number(op['x-payment-info'].price.amount) * 1e6), p.includes('weather') ? 1000 : 5000, p);
+  assert.ok(openapi.components.responses[op.responses['200'].$ref.split('/').pop()]);
+}
 console.log(`items: ok (${paths.length} addresses)`);
