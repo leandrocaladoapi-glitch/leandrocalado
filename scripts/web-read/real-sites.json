@@ -1,0 +1,4585 @@
+{
+ "about": "Home page of each of the 200 domains in scripts/web-checks/real-sites.json read with the /api/web-read code, before (Node's 250 ms per address) and after (3 s per address), on two GitHub-hosted machines on 2027-01-02, same machine for both versions. Each entry is [read, error]. Sites where the two versions disagreed were read again with both, and with curl.",
+ "node": "v24.24.0",
+ "date": "2027-01-02",
+ "summary": [
+  {
+   "machine": 1,
+   "before": {
+    "read": 109,
+    "unreachable_or_timed_out": 43
+   },
+   "after": {
+    "read": 109,
+    "unreachable_or_timed_out": 43
+   }
+  },
+  {
+   "machine": 2,
+   "before": {
+    "read": 107,
+    "unreachable_or_timed_out": 50
+   },
+   "after": {
+    "read": 110,
+    "unreachable_or_timed_out": 44
+   }
+  }
+ ],
+ "disagreed": {
+  "hnol.net": {
+   "before": [
+    false,
+    "the site could not be reached"
+   ],
+   "after": [
+    true,
+    null
+   ],
+   "before_again": [
+    false,
+    "the site could not be reached"
+   ],
+   "after_again": [
+    true,
+    null
+   ],
+   "curl_status": 200
+  },
+  "chryslercapital.com": {
+   "before": [
+    false,
+    "timed out"
+   ],
+   "after": [
+    true,
+    null
+   ],
+   "before_again": [
+    true,
+    null
+   ],
+   "after_again": [
+    true,
+    null
+   ],
+   "curl_status": 200
+  },
+  "boacompra.com": {
+   "before": [
+    false,
+    "timed out"
+   ],
+   "after": [
+    false,
+    "the site answered HTTP 404"
+   ],
+   "before_again": [
+    false,
+    "the site answered HTTP 404"
+   ],
+   "after_again": [
+    false,
+    "the site answered HTTP 404"
+   ],
+   "curl_status": 404
+  },
+  "repology.org": {
+   "before": [
+    true,
+    null
+   ],
+   "after": [
+    false,
+    "robots.txt does not allow this page"
+   ],
+   "before_again": [
+    false,
+    "robots.txt does not allow this page"
+   ],
+   "after_again": [
+    false,
+    "robots.txt does not allow this page"
+   ],
+   "curl_status": 200
+  },
+  "clearonline.ca": {
+   "before": [
+    true,
+    null
+   ],
+   "after": [
+    false,
+    "robots.txt does not allow this page"
+   ],
+   "before_again": [
+    false,
+    "robots.txt does not allow this page"
+   ],
+   "after_again": [
+    false,
+    "robots.txt does not allow this page"
+   ],
+   "curl_status": 200
+  },
+  "gizlimabet.com": {
+   "before": [
+    false,
+    "timed out"
+   ],
+   "after": [
+    true,
+    null
+   ],
+   "before_again": [
+    true,
+    null
+   ],
+   "after_again": [
+    true,
+    null
+   ],
+   "curl_status": 200
+  },
+  "bellapierre.com": {
+   "before": [
+    false,
+    "timed out"
+   ],
+   "after": [
+    true,
+    null
+   ],
+   "before_again": [
+    true,
+    null
+   ],
+   "after_again": [
+    true,
+    null
+   ],
+   "curl_status": 200
+  },
+  "poslovni.si": {
+   "before": [
+    false,
+    "timed out"
+   ],
+   "after": [
+    true,
+    null
+   ],
+   "before_again": [
+    true,
+    null
+   ],
+   "after_again": [
+    true,
+    null
+   ],
+   "curl_status": 200
+  }
+ },
+ "sites": {
+  "lodgingmagazine.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "talkinglands.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "givesendgo.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "pendergastkc.org": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "lisimg.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "hebisd.edu": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "ebilanzplus.de": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "ofody.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "vertexhousesource.it": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "dn-static.se": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "trapofinovendas.com.br": {
+   "before": [
+    [
+     false,
+     "page structure is too complex"
+    ],
+    [
+     false,
+     "page structure is too complex"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "page structure is too complex"
+    ],
+    [
+     false,
+     "page structure is too complex"
+    ]
+   ]
+  },
+  "ljv-nrw.de": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "newclasses.org": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "jccmi.edu": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "dol.com.br": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "neustar.us": {
+   "before": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "salesdorado.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "weblocator.de": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "ponds.com": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "hcgdhdsgpa.icu": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 400"
+    ],
+    [
+     false,
+     "the site answered HTTP 400"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 400"
+    ],
+    [
+     false,
+     "the site answered HTTP 400"
+    ]
+   ]
+  },
+  "eviloverlord.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "bricodepot.pt": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "cenepred.gob.pe": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "charmhub.io": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "therightscoop.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "prologistics.info": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "allicreative.com": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "dnsmadeeasy.org": {
+   "before": [
+    [
+     false,
+     "address is not public"
+    ],
+    [
+     false,
+     "address is not public"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "address is not public"
+    ],
+    [
+     false,
+     "address is not public"
+    ]
+   ]
+  },
+  "altairdns.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "dbc.co.id": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "africareers.net": {
+   "before": [
+    [
+     false,
+     "page structure is too complex"
+    ],
+    [
+     false,
+     "page structure is too complex"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "page structure is too complex"
+    ],
+    [
+     false,
+     "page structure is too complex"
+    ]
+   ]
+  },
+  "flyingv.com.ph": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "freelancer.co.th": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "786bd.party": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "goremedical.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "resultadojogobicho.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "sloflix.com": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "gamoniac.fr": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "hnol.net": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "acesseradio.com.br": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "qytfufolsd.com": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "esportsawards.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "swatka.pl": {
+   "before": [
+    [
+     false,
+     "too many redirects"
+    ],
+    [
+     false,
+     "too many redirects"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "too many redirects"
+    ],
+    [
+     false,
+     "too many redirects"
+    ]
+   ]
+  },
+  "moon61drives.top": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "openbazaar.org": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "rapidcpanelserver.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "fugle.tw": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "sparxhockey.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "ooredootunisia.com": {
+   "before": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "isubqo.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "hair-beauty-center.de": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "foodpolitics.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "les2marmottes.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "nowl.ink": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "a3logics.com": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "sonna.so": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "ader-paris.fr": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "idtechproducts.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "brooks-parts.com": {
+   "before": [
+    [
+     false,
+     "the page could not be read"
+    ],
+    [
+     false,
+     "the page could not be read"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the page could not be read"
+    ],
+    [
+     false,
+     "the page could not be read"
+    ]
+   ]
+  },
+  "planetrugby.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "chubut.gov.ar": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "elitebookietower.com": {
+   "before": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ]
+  },
+  "cafam.edu.co": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "androidfilehost.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "mim.gov.it": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "kumatori.lg.jp": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "board-game.co.uk": {
+   "before": [
+    [
+     false,
+     "page structure is too complex"
+    ],
+    [
+     false,
+     "page structure is too complex"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "page structure is too complex"
+    ],
+    [
+     false,
+     "page structure is too complex"
+    ]
+   ]
+  },
+  "entornopositivo.com.mx": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "chryslercapital.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "uaeinsides.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "oklahomacompletehealth.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "primaryhomeworkhelp.co.uk": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "boacompra.com": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 404"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 404"
+    ],
+    [
+     false,
+     "the site answered HTTP 404"
+    ]
+   ]
+  },
+  "vbscwofik.cc": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "global14.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "gpspower.net": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "luminanjak.pro": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "repology.org": {
+   "before": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ]
+  },
+  "clearonline.ca": {
+   "before": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ]
+  },
+  "jobs-search.org": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "egz.cn": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "gizlimabet.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "mfnso.ru": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "c188wangi.com": {
+   "before": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "mails.su": {
+   "before": [
+    [
+     false,
+     "the page could not be read"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the page could not be read"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "expresspersonnel.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "bellapierre.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "poslovni.si": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "goldworksvault.it": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "amedei.it": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "oberberg-online.de": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "m58fq6.com": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "joylovedolls.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "zorcha.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "oiisoisoohjko3k.com": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "brasilenergia.com.br": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "sagemuranoerponlineservices.es": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "vijayaartjewellery.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "alanon-saratov.ru": {
+   "before": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "coolkesha.vip": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "horosho-tam.ru": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "n0c.world": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "porncreate.app": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "spinorhino.eu": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "workera.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "datteln.de": {
+   "before": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "uni-score.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "kritikes-aggelies.gr": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "sportsplanner.com": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 503"
+    ],
+    [
+     false,
+     "the site answered HTTP 503"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 503"
+    ],
+    [
+     false,
+     "the site answered HTTP 503"
+    ]
+   ]
+  },
+  "mecatechnic.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "vancouverjeans.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "elecond.ru": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "pomegranate.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "moka-gsm.ro": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "ashmoret-itu.co.il": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "ladesofort.de": {
+   "before": [
+    [
+     false,
+     "page structure is too complex"
+    ],
+    [
+     false,
+     "page structure is too complex"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "page structure is too complex"
+    ],
+    [
+     false,
+     "page structure is too complex"
+    ]
+   ]
+  },
+  "3t.io": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "bpratv.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "pistolo-6110.com": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "primeluckyspherepoint.nl": {
+   "before": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ]
+  },
+  "runcornandwidnesworld.co.uk": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "brfirmas.org": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "qmuz.kz": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "butikziip.ir": {
+   "before": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "zee33mrss.xyz": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "transelectrica.ro": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "easyweek.ru": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "foerderdatenbank.de": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "xobor.de": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "sabkagame.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "firebaseapp.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "northwooduk.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "dobresny.cz": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "campbasel.ch": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "rainberrytv.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "pfestore.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "bakebao.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "dgs.ru": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "forumtilea.it": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "manchesteronline.co.uk": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "goodyear.com.br": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "shahaizi.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "goovi.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "amis.sk": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "vaschdiplom.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "99only.com": {
+   "before": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "timed out"
+    ]
+   ]
+  },
+  "patriotchampion.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "aunworks.jp": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 503"
+    ],
+    [
+     false,
+     "the site answered HTTP 503"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 503"
+    ],
+    [
+     false,
+     "the site answered HTTP 503"
+    ]
+   ]
+  },
+  "vianor.se": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "prizrak.net": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "nicolajoyeria.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "exploitee.rs": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "vibsenterprises.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "a-solution.info": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "opendemocracy.net": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "warnerbros.de": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "nouse.co.uk": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "lunargamblezone.com": {
+   "before": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ]
+  },
+  "bhavans.info": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "hellogithub.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "cabemanis88rank.xyz": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "casinoplata.zone": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "sovsport.ru": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "golakehavasu.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "wizarview.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "web-pre.com": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 404"
+    ],
+    [
+     false,
+     "the site answered HTTP 404"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 404"
+    ],
+    [
+     false,
+     "the site answered HTTP 404"
+    ]
+   ]
+  },
+  "unilininsulation.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "hik-partner.com": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "easemytrip.ae": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "wittledefender.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "g9f3hij.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "fishersci.at": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "drheducationci.org": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "newlineporn.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "eeqwv.com": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "spincorner24.de": {
+   "before": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ]
+  },
+  "mindnode.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "7a7ee.com": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "flova.ai": {
+   "before": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ],
+    [
+     false,
+     "no readable text; the page may need JavaScript, which this service does not run"
+    ]
+   ]
+  },
+  "defrax.biz": {
+   "before": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site answered HTTP 403"
+    ],
+    [
+     false,
+     "the site answered HTTP 403"
+    ]
+   ]
+  },
+  "sprunkiphases.io": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "engoo.co.kr": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "nemsis.de": {
+   "before": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "timed out"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "shimotsuke.co.jp": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "lkq.sk": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "lime-technologies.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "apiose188.com": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "comerciarios.org.br": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "pkugamping.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "tob.rs": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "kotsukaikan.co.jp": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "docslib.org": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "f1686.fit": {
+   "before": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "the site could not be reached"
+    ],
+    [
+     false,
+     "the site could not be reached"
+    ]
+   ]
+  },
+  "apt.ch": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "ivyhalldispensary.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "mystnodes.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "cencert.pl": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "hentairider.com": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "hygieia.com.au": {
+   "before": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ],
+   "after": [
+    [
+     true,
+     null
+    ],
+    [
+     true,
+     null
+    ]
+   ]
+  },
+  "allwinbet.bet": {
+   "before": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ],
+   "after": [
+    [
+     false,
+     "robots.txt does not allow this page"
+    ],
+    [
+     false,
+     "robots.txt does not allow this page"
+    ]
+   ]
+  }
+ }
+}

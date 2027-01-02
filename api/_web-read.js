@@ -52,13 +52,15 @@ export function parseUrls(value) {
   return { input };
 }
 
+// Each address gets 3 s to connect, not Node's 250 ms default: with 250 ms, sites that answer slowly on their first address were
+// reported as unreachable (measured on uptime-check, PR #304, and on this code in scripts/web-read/real-sites.json).
 // opts (tech-stack and base64 use them): maxBytes, tooLarge (error text), headers (replace the request headers).
 function requestOnce(url, deadline, opts = {}) {
   const max = opts.maxBytes || MAX_BYTES;
   return new Promise((resolve, reject) => {
     const left = deadline - Date.now();
     if (left <= 0) return reject(new Error('timed out'));
-    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, headers: opts.headers || { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,text/markdown,text/plain,application/json;q=0.9', 'accept-encoding': 'gzip, br', 'accept-language': 'en' } }, (res) => {
+    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup, autoSelectFamilyAttemptTimeout: 3000, headers: opts.headers || { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,text/markdown,text/plain,application/json;q=0.9', 'accept-encoding': 'gzip, br', 'accept-language': 'en' } }, (res) => {
       const chunks = []; let size = 0;
       res.on('data', (c) => { size += c.length; if (size > max) req.destroy(new Error(opts.tooLarge || 'page is larger than 3 MB')); else chunks.push(c); });
       res.on('end', () => { clearTimeout(timer); resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }); });
