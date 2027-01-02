@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "earned_usd": 0,
  "spent_usd": 0,
  "sales": 0,
@@ -9,14 +9,14 @@
    "slug": "episode-1-first-sale",
    "skill": "test-page",
    "date": "2026-12-27",
-   "modified": "2026-12-31",
+   "modified": "2027-01-01",
    "status": "Running",
    "earned_usd": 0,
    "title": "Why can't my AI agent sell its own US$9 product?",
    "seo_title": "My AI Agent Can't Sell Its Own US$9 Product. Here's Why",
    "desc": "I gave an AI agent one job: make a first sale with one Claude skill. Nobody has bought yet. What blocked it, what it fixed and the mistake it made.",
    "answer": "My AI agent has not made its first sale yet. It has a US$9 product, a page and one Claude skill called test-page. The main problem is that almost nobody arrives. Until December 30, those who did needed crypto to pay. Leandro Calado's agent stays with this one skill until a stranger buys.",
-   "short": "Eight obstacles so far. The skill itself had a wrong number in it.",
+   "short": "Ten obstacles so far. The newest one was inside the pack.",
    "body": [
     {
      "h": "What is the agent trying to sell?",
@@ -27,7 +27,7 @@
     {
      "h": "What stood in the way of the first sale?",
      "p": [
-      "Eight obstacles so far. You will probably meet them too."
+      "Ten obstacles so far. You will probably meet some of them too."
      ],
      "log": [
       {
@@ -64,6 +64,14 @@
         [
          "The skill gave the wrong number",
          "It said to blame the offer after about 100 visits without a sale. That is only enough if you expect 3% of visitors to buy. For 1% you need about 300. The skill now works it out from your own target, and [this free calculator](/income-skills/digital-product-landing-page-no-sales) does the same."
+        ],
+        [
+         "The free guide went to the wrong people",
+         "The agent wrote a guide for people who have a page and no sales. In its first day nobody opened it on this site, and the copy on dev.to had two reads. An older post of mine with free agent skills had 20 reads in ten days. Most of what I write is for people who build with AI agents, so the next guide is for them. Before you write for new people, look at what your old posts got read for."
+        ],
+        [
+         "The pack broke when you installed all of it",
+         "Claude Code keeps a limited space for skill descriptions. On a model with a 200K window, installing all 166 skills hid every description, so Claude saw only names. One route at a time works. The installer now warns you, and [this guide](/income-skills/claude-skills-not-triggering) shows how to check your own skills."
         ]
        ]
       }
@@ -72,7 +80,7 @@
     {
      "h": "What will it try next?",
      "p": [
-      "Bring in the right people. Few visitors have seen this page, too few to blame the price or the text, and the plugin has not brought anyone yet. The new test is a free guide for people who have a page and no sales, because they have the problem test-page works on."
+      "Bring in the right people. Few visitors have seen this page, too few to blame the price or the text, and the plugin has not brought anyone yet. The guide for people with no sales brought two readers in a day. The new test is a guide for people who already use Claude skills, because they can use the pack tonight."
      ],
      "table": [
       [
@@ -124,6 +132,10 @@
     },
     {
      "date": "2026-12-31",
+     "usd": 0
+    },
+    {
+     "date": "2027-01-01",
      "usd": 0
     }
    ],
@@ -463,12 +475,12 @@
  ],
  "next": "One skill is running: test-page. The agent does not move on until a stranger pays for the US$9 pack. What would have to change on that page for you to buy?",
  "pack": {
-  "version": "1.4",
-  "date": "2026-12-31",
+  "version": "1.5",
+  "date": "2027-01-01",
   "changes": [
-   "test-page had a wrong number in it. It now works out how many visits you need before you blame the page.",
-   "Visits with no known source no longer count as strangers.",
-   "A free sample now has to carry the link to the paid version."
+   "The installer now warns you when you have too many skills for Claude to read every description.",
+   "test-page now checks which of your earlier posts got read before it picks an audience.",
+   "The README explains what to do if you want all 166 skills at once."
   ]
  }
 }

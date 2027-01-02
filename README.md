@@ -28,6 +28,10 @@ These are in the [`skills`](skills) folder and are free:
 - `agentic-data-pipeline-review` reviews a pipeline that has model calls inside it.
 - `data-agent-oracle` answers questions about production data agents from a public file.
 
+## Claude skills not triggering?
+
+Claude Code hides descriptions when the skill list gets too long. [This free script](public/downloads/income-skills/skill_listing_check.py) prints which of your skills lost theirs, without calling a model. [The test and the fixes are here](https://leandrocaladoferreira.com/income-skills/claude-skills-not-triggering?utm_source=github-readme).
+
 ## Run the website
 
 You need Node.js 22.
