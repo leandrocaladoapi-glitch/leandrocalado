@@ -1,7 +1,7 @@
 {
  "feed": "agent-signal-feed",
  "version": "1.0",
- "generated_at": "2027-01-01T17:45:22.178175+00:00",
+ "generated_at": "2027-01-02T16:36:21.374087+00:00",
  "license": "Compiled cross-signal licensed via https://leandrocaladoferreira.com/licensing.html ; source fields keep their own licenses below.",
  "sources": {
   "kev": "CISA Known Exploited Vulnerabilities, CC0",
@@ -364,7 +364,7 @@
    }
   ],
   "hf_own_datasets": 14,
-  "hf_own_downloads_total": 2729,
+  "hf_own_downloads_total": 2884,
   "hf_daily_papers_listed": 30
  },
  "attention": {
