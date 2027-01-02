@@ -17,6 +17,7 @@ const INCLUIR = [
   /^\/trend-radar$/,
   /^\/income-skills\/episode-[^/]+$/,
   /^\/income-skills\/digital-product-landing-page-no-sales$/,
+  /^\/income-skills\/claude-skills-not-triggering$/,
   /^\/ai-agent-reliability\/[^/]+$/,
   /^\/data-engineering\/[^/]+$/,
   /^\/harness-engineering\/[^/]+$/,
